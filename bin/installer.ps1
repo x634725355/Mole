@@ -1,4 +1,4 @@
-# Mole - Installer command
+﻿# Mole - Installer command
 # Find old Windows Installer packages (.msi) in Downloads and move the chosen
 # ones to the Recycle Bin.
 
@@ -17,6 +17,15 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $libDir = Join-Path (Split-Path -Parent $scriptDir) "lib"
@@ -48,17 +57,17 @@ $script:InstallerItemsKept = 0
 function Show-InstallerHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo installer$esc[0m - Find and remove old installer files"
+    Write-Host "$esc[1;35mmo installer$esc[0m - 查找并移除旧安装包"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo installer [options]"
+    Write-Host "$esc[33m用法:$esc[0m mo installer [选项]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  --dry-run    Show what would be removed, change nothing"
-    Write-Host "  --debug      Enable debug logging"
-    Write-Host "  --help       Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  --dry-run    显示将要移除的内容，不做任何更改"
+    Write-Host "  --debug      启用调试日志"
+    Write-Host "  --help       显示此帮助信息"
     Write-Host ""
-    Write-Host "Lists .msi installers in your Downloads folder that are at least $($script:InstallerMinimumAgeDays) days old."
-    Write-Host "Chosen files go to the Recycle Bin."
+    Write-Host "列出 Downloads 文件夹中存放至少 $($script:InstallerMinimumAgeDays) 天的 .msi 安装包。"
+    Write-Host "选中的文件会被移到回收站。"
     Write-Host ""
 }
 
@@ -273,35 +282,35 @@ function Remove-DownloadedInstallers {
             if (-not $script:MoleDryRunMode) {
                 Write-MoleOperation -Action "SKIPPED" -Path $item.Path -Detail 'in use'
             }
-            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Skipped $($item.Name) (in use; close what has it open, then run mo installer again)"
+            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 已跳过 $($item.Name)（正在使用；请关闭占用它的程序后重新运行 mo installer）"
         }
         elseif ($state.Changed) {
             $script:InstallerItemsKept++
             if (-not $script:MoleDryRunMode) {
                 Write-MoleOperation -Action "SKIPPED" -Path $item.Path -Detail 'changed since the list'
             }
-            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Kept $($item.Name) (changed since the list)"
+            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 已保留 $($item.Name)（自列表生成后已发生变化）"
         }
         else {
             # Protected, whitelisted or refused by the Recycle Bin; Remove-SafeItem
             # has already logged and warned about a failed move.
             $script:InstallerItemsKept++
-            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Kept $($item.Name)"
+            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 已保留 $($item.Name)"
         }
     }
 }
 
 function Show-InstallerSummary {
-    $heading = if ($script:MoleDryRunMode) { 'Dry run complete - no changes made' } else { 'Installer cleanup complete' }
+    $heading = if ($script:MoleDryRunMode) { '预览完成 - 未做任何更改' } else { '安装包清理完成' }
     $details = @()
     if ($script:InstallerItemsRecycled -gt 0) {
         $size = Format-ByteSize -Bytes $script:InstallerBytesRecycled
-        $label = if ($script:MoleDryRunMode) { 'Would move to Recycle Bin' } else { 'Moved to Recycle Bin' }
-        $details += "${label}: $(Get-MoleColor -Name Green)$size$(Get-MoleColor -Name NC) | Items: $($script:InstallerItemsRecycled)"
+        $label = if ($script:MoleDryRunMode) { '将移到回收站' } else { '已移到回收站' }
+        $details += "${label}: $(Get-MoleColor -Name Green)$size$(Get-MoleColor -Name NC) | 项目数: $($script:InstallerItemsRecycled)"
     }
-    else { $details += 'Nothing was removed.' }
+    else { $details += '未移除任何文件。' }
     $left = $script:InstallerItemsHeld + $script:InstallerItemsKept
-    if ($left -gt 0) { $details += "Kept: $left" }
+    if ($left -gt 0) { $details += "保留: $left" }
     Show-SummaryBlock -Heading $heading -Details $details
 }
 
@@ -322,9 +331,9 @@ function Show-InstallerSelectionMenu {
         while ($true) {
             Clear-MoleScreen
             Write-Host ""
-            Write-Host "$esc[1;35mSelect Installers to Remove$esc[0m"
+            Write-Host "$esc[1;35m选择要移除的安装包$esc[0m"
             Write-Host ""
-            Write-Host "$esc[90mUse: $($script:Icons.NavUp)$($script:Icons.NavDown) navigate | Space select | A select all | Enter confirm | Q quit$esc[0m"
+            Write-Host "$esc[90m操作: $($script:Icons.NavUp)$($script:Icons.NavDown) 移动 | Space 选择 | A 全选 | Enter 确认 | Q 退出$esc[0m"
             Write-Host ""
 
             $pageEnd = [Math]::Min($pageStart + $pageSize, $count)
@@ -341,12 +350,12 @@ function Show-InstallerSelectionMenu {
             if ($selectedIndices.Count -gt 0) {
                 $bytes = 0
                 foreach ($idx in $selectedIndices.Keys) { $bytes += $Items[$idx].Size }
-                $noun = if ($selectedIndices.Count -eq 1) { 'file' } else { 'files' }
-                Write-Host "$esc[33mSelected:$esc[0m $($selectedIndices.Count) $noun ($(Format-ByteSize -Bytes $bytes))"
+                $noun = '个文件'
+                Write-Host "$esc[33m已选择:$esc[0m $($selectedIndices.Count) $noun（$(Format-ByteSize -Bytes $bytes)）"
             }
             $totalPages = [Math]::Ceiling($count / $pageSize)
             $currentPage = [Math]::Floor($pageStart / $pageSize) + 1
-            Write-Host "$esc[90mPage $currentPage of $totalPages | Total: $count $(if ($count -eq 1) { 'file' } else { 'files' })$esc[0m"
+            Write-Host "$esc[90m第 $currentPage / $totalPages 页 | 共: $count 个文件$esc[0m"
 
             $key = [Console]::ReadKey($true)
             switch ($key.Key) {
@@ -410,25 +419,25 @@ function Main {
     Clear-MoleScreen
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mInstaller Files$esc[0m"
+    Write-Host "$esc[1;35m安装包文件$esc[0m"
     Write-Host ""
 
     $found = Find-DownloadedInstallers
     $items = @($found.Items)
     if ($found.Held -gt 0) {
-        Write-Host "$esc[33m$($script:Icons.Warning)$esc[0m Skipped $($found.Held) in use; close what has them open, then run mo installer again"
+        Write-Host "$esc[33m$($script:Icons.Warning)$esc[0m 已跳过 $($found.Held) 个正在使用的文件；请关闭占用它们的程序后重新运行 mo installer"
     }
     if ($items.Count -eq 0) {
         if ($found.Held -eq 0) {
-            Write-Host "$esc[32m$($script:Icons.Success)$esc[0m No old installer files found"
+            Write-Host "$esc[32m$($script:Icons.Success)$esc[0m 未找到旧安装包文件"
         }
         Write-Host ""
         return
     }
 
     $total = ($items | Measure-Object -Property Size -Sum).Sum
-    $noun = if ($items.Count -eq 1) { 'installer' } else { 'installers' }
-    Write-Host "Found $esc[33m$($items.Count)$esc[0m $noun with $esc[33m$(Format-ByteSize -Bytes $total)$esc[0m"
+    $noun = '个安装包'
+    Write-Host "找到 $esc[33m$($items.Count)$esc[0m $noun，共 $esc[33m$(Format-ByteSize -Bytes $total)$esc[0m"
     Write-Host ""
 
     # Without a console to pick from, a preview covers every file, as purge
@@ -439,10 +448,10 @@ function Main {
         }
         else {
             foreach ($item in $items) {
-                Write-Host "  $($script:Icons.List) $($item.Name) ($($item.SizeHuman))"
+                Write-Host "  $($script:Icons.List) $($item.Name)（$($item.SizeHuman)）"
             }
             Write-Host ""
-            Write-Info "Run 'mo installer' in an interactive console to select files to remove"
+            Write-Info "请在交互式终端中运行 'mo installer' 来选择要移除的文件"
             return
         }
     }
@@ -450,17 +459,17 @@ function Main {
         $selected = @(Show-InstallerSelectionMenu -Items $items)
     }
     if ($null -eq $selected -or @($selected).Count -eq 0) {
-        Write-Info "No files selected"
+        Write-Info "未选择任何文件"
         return
     }
 
     Clear-MoleScreen
     Write-Host ""
     $selectedBytes = ($selected | Measure-Object -Property Size -Sum).Sum
-    Write-Host "$esc[33mThe following will be moved to the Recycle Bin ($(Format-ByteSize -Bytes $selectedBytes)):$esc[0m"
+    Write-Host "$esc[33m以下文件将被移到回收站（共 $(Format-ByteSize -Bytes $selectedBytes)）:$esc[0m"
     Write-Host ""
     foreach ($item in $selected) {
-        Write-Host "  $($script:Icons.List) $($item.Name) ($($item.SizeHuman))"
+        Write-Host "  $($script:Icons.List) $($item.Name)（$($item.SizeHuman)）"
     }
     Write-Host ""
 
@@ -469,13 +478,13 @@ function Main {
         Show-InstallerSummary
         return
     }
-    $confirm = Read-Host "Continue? (y/N)"
+    $confirm = Read-Host "继续？(y/N)"
     if ($confirm -eq 'y' -or $confirm -eq 'Y') {
         Remove-DownloadedInstallers -Items $selected
         Show-InstallerSummary
     }
     else {
-        Write-Info "Cancelled"
+        Write-Info "已取消"
     }
 }
 

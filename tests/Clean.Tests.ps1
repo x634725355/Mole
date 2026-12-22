@@ -1,4 +1,4 @@
-# Mole Windows - Cleanup Module Tests
+﻿# Mole Windows - Cleanup Module Tests
 # Pester tests for lib/clean functionality
 
 BeforeAll {
@@ -571,7 +571,7 @@ Describe "Owner cache accounting" {
         Invoke-MoleOwnerCacheCleanup -Name fixture -Query @('path') -Arguments @('prune') -Description 'Fixture cache'
         $output = Show-CleanupSummary -Stats (Get-CleanupStats) -IsDryRun $false 6>&1 | Out-String
         $output | Should -Not -Match 'already clean'
-        $output | Should -Match 'Tool cache cleanup completed'
+        $output | Should -Match '工具缓存清理完成'
     }
 }
 
@@ -623,7 +623,7 @@ Describe 'Review regressions: owner log and summary' {
         $script:ExportListFile = 'fixture-list.txt'
         $script:ExportListWritten = $true
         $output = Show-CleanupSummary -Stats @{ TotalSizeKB = 4; FilesCleaned = 2; TotalItems = 1; OwnerCleanups = 0 } -IsDryRun $true | Out-String
-        $output | Should -Match 'Potential space:.*Items: 2'
+        $output | Should -Match '可释放空间:.*项目数: 2'
         $output | Should -Not -Match 'Categories:|--whitelist'
     }
     It 'Says Removed with one item count after a real cleanup' {
@@ -633,7 +633,7 @@ Describe 'Review regressions: owner log and summary' {
         Mock Get-FreeSpace { '10 GB' }
         Mock Show-SummaryBlock { Write-Output ($Details -join "`n") }
         $output = Show-CleanupSummary -Stats @{ TotalSizeKB = 4; FilesCleaned = 2; TotalItems = 1; OwnerCleanups = 0 } -IsDryRun $false | Out-String
-        $output | Should -Match 'Removed:.*\| Items: 2'
+        $output | Should -Match '已释放空间:.*\| 项目数: 2'
         $output | Should -Not -Match 'Tracked cleanup|Items cleaned'
     }
 }

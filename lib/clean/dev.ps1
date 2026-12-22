@@ -1,4 +1,4 @@
-# Mole - Developer Tools Cleanup Module
+﻿# Mole - Developer Tools Cleanup Module
 # Cleans development tool caches and build artifacts
 
 #Requires -Version 5.1
@@ -184,12 +184,12 @@ function Clear-NpmCache {
         Clean npm, pnpm, yarn, and bun caches
     #>
     
-    Invoke-MoleOwnerCacheCleanup -Name 'npm' -Query @('config', 'get', 'cache') -Arguments @('cache', 'clean', '--force') -Description 'npm cache'
-    Invoke-MoleOwnerCacheCleanup -Name 'pnpm' -Query @('store', 'path') -Arguments @('store', 'prune') -Description 'pnpm store'
+    Invoke-MoleOwnerCacheCleanup -Name 'npm' -Query @('config', 'get', 'cache') -Arguments @('cache', 'clean', '--force') -Description 'npm 缓存'
+    Invoke-MoleOwnerCacheCleanup -Name 'pnpm' -Query @('store', 'path') -Arguments @('store', 'prune') -Description 'pnpm 存储'
 
     # Classic's download cache is rebuildable. Berry's archives are live
     # dependencies and are protected by the shared clean path policy.
-    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Yarn\Cache" -Description 'Yarn cache' -Processes @('node')
+    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Yarn\Cache" -Description 'Yarn 缓存' -Processes @('node')
 
     # A usable Bun owns its configured cache. Unknown roots and failed owner
     # commands must never fall back to deleting a guessed directory. Bun 1.4
@@ -211,7 +211,7 @@ function Clear-NpmCache {
             }
             try {
                 if ($bunDirReady) {
-                    Invoke-MoleOwnerCacheCleanup -Name 'bun' -Query @('pm', 'cache') -Arguments @('pm', 'cache', 'rm') -Description 'Bun cache' -CanRemove { Test-MoleCacheOwnerIdle -Names @('bun', 'bunx') } -WorkingDirectory $bunDir
+                    Invoke-MoleOwnerCacheCleanup -Name 'bun' -Query @('pm', 'cache') -Arguments @('pm', 'cache', 'rm') -Description 'Bun 缓存' -CanRemove { Test-MoleCacheOwnerIdle -Names @('bun', 'bunx') } -WorkingDirectory $bunDir
                 }
             }
             finally {
@@ -220,7 +220,7 @@ function Clear-NpmCache {
             }
         }
         else {
-            Clear-MoleAppCache -Path "$env:USERPROFILE\.bun\install\cache" -Description 'Bun cache' -Processes @('bun', 'bunx')
+            Clear-MoleAppCache -Path "$env:USERPROFILE\.bun\install\cache" -Description 'Bun 缓存' -Processes @('bun', 'bunx')
         }
     }
 }
@@ -235,9 +235,9 @@ function Clear-NodeBuildCaches {
     # owner, as Mole for Windows holds them. tsserver keeps one type cache for
     # every editor and runs inside the editor's own process, so that row waits
     # for each editor this file cleans, not only VS Code.
-    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\node-gyp\Cache" -Description "node-gyp cache" -Processes @('node')
-    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\electron\Cache" -Description "Electron cache" -Processes @('node')
-    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Microsoft\TypeScript" -Description "TypeScript cache" -Processes @('Code', 'Code - Insiders', 'Cursor', 'Windsurf', 'VSCodium', 'Zed', 'Trae', 'devenv', 'node')
+    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\node-gyp\Cache" -Description "node-gyp 缓存" -Processes @('node')
+    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\electron\Cache" -Description "Electron 缓存" -Processes @('node')
+    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Microsoft\TypeScript" -Description "TypeScript 缓存" -Processes @('Code', 'Code - Insiders', 'Cursor', 'Windsurf', 'VSCodium', 'Zed', 'Trae', 'devenv', 'node')
 }
 
 # ============================================================================
@@ -317,9 +317,9 @@ function Clear-UvCache {
     if (-not (Test-MoleCacheOwnerIdle -Names @('uv', 'uvx'))) { return }
 
     if (Test-DryRunMode) {
-        Add-DryRunListEntries -Description 'uv cache' -Paths @($path)
+        Add-DryRunListEntries -Description 'uv 缓存' -Paths @($path)
         $script:OwnerCleanups++
-        Write-DryRun 'uv cache'
+        Write-DryRun 'uv 缓存'
         Set-SectionActivity
         return
     }
@@ -355,7 +355,7 @@ function Clear-UvCache {
     }
     Write-MoleOperation -Action 'OWNER' -Path $path -Detail 'uv cache prune'
     $script:OwnerCleanups++
-    Write-Success 'uv cache'
+    Write-Success 'uv 缓存'
     Set-SectionActivity
 }
 
@@ -365,7 +365,7 @@ function Clear-PythonCaches {
         Clean Python and pip caches
     #>
     
-    Invoke-MoleOwnerCacheCleanup -Name 'pip' -Query @('cache', 'dir') -Arguments @('cache', 'purge') -Description 'pip cache'
+    Invoke-MoleOwnerCacheCleanup -Name 'pip' -Query @('cache', 'dir') -Arguments @('cache', 'purge') -Description 'pip 缓存'
 
     # Python bytecode caches (__pycache__)
     # Note: These are typically in project directories, cleaned by purge command
@@ -373,13 +373,13 @@ function Clear-PythonCaches {
     # pyenv cache
     $pyenvCachePath = "$env:USERPROFILE\.pyenv\cache"
     if (Test-Path $pyenvCachePath) {
-        Clear-DirectoryContents -Path $pyenvCachePath -Description "pyenv cache"
+        Clear-DirectoryContents -Path $pyenvCachePath -Description "pyenv 缓存"
     }
     
     # Poetry cache
     $poetryCachePath = "$env:LOCALAPPDATA\pypoetry\Cache"
     foreach ($leaf in @('artifacts', 'cache')) {
-        Clear-MoleAppCache -Path (Join-Path $poetryCachePath $leaf) -Description "Poetry cache" -Processes @('python', 'pythonw', 'poetry')
+        Clear-MoleAppCache -Path (Join-Path $poetryCachePath $leaf) -Description "Poetry 缓存" -Processes @('python', 'pythonw', 'poetry')
     }
     
     # conda packages
@@ -394,7 +394,7 @@ function Clear-PythonCaches {
             $tempFiles = Get-ChildItem -LiteralPath $path -Filter "*.tmp" -File -ErrorAction SilentlyContinue
             if ($tempFiles) {
                 $paths = $tempFiles | ForEach-Object { $_.FullName }
-                Remove-SafeItems -Paths $paths -Description "Conda temp files"
+                Remove-SafeItems -Paths $paths -Description "Conda 临时文件"
             }
         }
     }
@@ -402,7 +402,7 @@ function Clear-PythonCaches {
     # pytest cache
     $pytestCachePath = "$env:USERPROFILE\.pytest_cache"
     if (Test-Path $pytestCachePath) {
-        $null = Remove-SafeItem -Path $pytestCachePath -Description "pytest cache" -Recurse
+        $null = Remove-SafeItem -Path $pytestCachePath -Description "pytest 缓存" -Recurse
     }
 }
 
@@ -423,12 +423,12 @@ function Clear-DotNetDevCaches {
     
     $nugetHttpCache = "$env:LOCALAPPDATA\NuGet\v3-cache"
     if (Test-Path $nugetHttpCache) {
-        Clear-MoleAppCache -Path $nugetHttpCache -Description "NuGet HTTP cache" -Processes @('devenv', 'dotnet', 'MSBuild')
+        Clear-MoleAppCache -Path $nugetHttpCache -Description "NuGet HTTP 缓存" -Processes @('devenv', 'dotnet', 'MSBuild')
     }
     
     $nugetTempPath = "$env:LOCALAPPDATA\NuGet\plugins-cache"
     if (Test-Path $nugetTempPath) {
-        Clear-MoleAppCache -Path $nugetTempPath -Description "NuGet plugins cache" -Processes @('devenv', 'dotnet', 'MSBuild')
+        Clear-MoleAppCache -Path $nugetTempPath -Description "NuGet 插件缓存" -Processes @('devenv', 'dotnet', 'MSBuild')
     }
     
     # MSBuild temp files
@@ -436,7 +436,7 @@ function Clear-DotNetDevCaches {
     if (Test-Path $msbuildTemp) {
         $tempDirs = Get-ChildItem -Path $msbuildTemp -Directory -Filter "*temp*" -ErrorAction SilentlyContinue
         foreach ($dir in $tempDirs) {
-            Clear-MoleAppCache -Path $dir.FullName -Description "MSBuild temp" -Processes @('devenv', 'dotnet', 'MSBuild')
+            Clear-MoleAppCache -Path $dir.FullName -Description "MSBuild 临时文件" -Processes @('devenv', 'dotnet', 'MSBuild')
         }
     }
 }
@@ -462,11 +462,11 @@ function Clear-GoCaches {
     try {
         $env:GOFLAGS = '-modcacherw'
         $env:GOTOOLCHAIN = 'local'
-        Invoke-MoleOwnerCacheCleanup -Name 'go' -Query @('env', 'GOCACHE') -Arguments @('clean', '-cache') -Description 'Go build cache'
+        Invoke-MoleOwnerCacheCleanup -Name 'go' -Query @('env', 'GOCACHE') -Arguments @('clean', '-cache') -Description 'Go 构建缓存'
 
         $moduleRoot = Get-MoleOwnerCachePath -Name 'go' -Arguments @('env', 'GOMODCACHE')
         if ($moduleRoot) {
-            Clear-MoleAppCache -Path (Join-Path $moduleRoot 'cache') -Description 'Go module cache' -Processes @('go')
+            Clear-MoleAppCache -Path (Join-Path $moduleRoot 'cache') -Description 'Go 模块缓存' -Processes @('go')
         }
     }
     finally {
@@ -486,7 +486,7 @@ function Clear-GoCaches {
 }
 
 function Clear-MiseCache {
-    Invoke-MoleOwnerCacheCleanup -Name 'mise' -Query @('cache', 'path') -Arguments @('cache', 'clear') -Description 'mise cache'
+    Invoke-MoleOwnerCacheCleanup -Name 'mise' -Query @('cache', 'path') -Arguments @('cache', 'clear') -Description 'mise 缓存'
 }
 
 # ============================================================================
@@ -586,14 +586,14 @@ function Clear-RustCaches {
     $rustTooling = @('cargo', 'rustc', 'rustdoc', 'clippy-driver', 'cargo-nextest', 'rustup')
     $cargoHome = Resolve-MoleRustHome -Variable 'CARGO_HOME' -Default "$env:USERPROFILE\.cargo"
     if ($cargoHome) {
-        Clear-MoleAppCache -Path "$cargoHome\registry\cache" -Description "Cargo registry cache" -Processes $rustTooling
+        Clear-MoleAppCache -Path "$cargoHome\registry\cache" -Description "Cargo 仓库缓存" -Processes $rustTooling
     }
     $rustupHome = Resolve-MoleRustHome -Variable 'RUSTUP_HOME' -Default "$env:USERPROFILE\.rustup"
     if ($rustupHome) {
         # The first install runs as rustup-init, and every proxy installs the
         # toolchain a rust-toolchain.toml names before running it.
         $rustupWriters = $rustTooling + @('rustup-init', 'rustfmt', 'cargo-clippy')
-        Clear-MoleAppCache -Path "$rustupHome\downloads" -Description "Rustup downloads" -Processes $rustupWriters
+        Clear-MoleAppCache -Path "$rustupHome\downloads" -Description "Rustup 下载文件" -Processes $rustupWriters
     }
 }
 
@@ -685,13 +685,13 @@ function Clear-CloudCliCaches {
     # Google Cloud logs
     $gcloudLogsPath = "$env:APPDATA\gcloud\logs"
     if (Test-Path $gcloudLogsPath) {
-        Clear-DirectoryContents -Path $gcloudLogsPath -Description "gcloud logs"
+        Clear-DirectoryContents -Path $gcloudLogsPath -Description "gcloud 日志"
     }
     
     # Terraform plugin cache
     $terraformCachePath = "$env:APPDATA\terraform.d\plugin-cache"
     if (Test-Path $terraformCachePath) {
-        Clear-DirectoryContents -Path $terraformCachePath -Description "Terraform plugin cache"
+        Clear-DirectoryContents -Path $terraformCachePath -Description "Terraform 插件缓存"
     }
 }
 
@@ -716,7 +716,7 @@ function Clear-ElixirCaches {
     # Hex cache
     $hexCachePath = "$env:USERPROFILE\.hex\cache"
     if (Test-Path $hexCachePath) {
-        Clear-DirectoryContents -Path $hexCachePath -Description "Hex cache"
+        Clear-DirectoryContents -Path $hexCachePath -Description "Hex 缓存"
     }
 }
 
@@ -741,7 +741,7 @@ function Clear-HaskellCaches {
             Write-Debug "Stack temp-file scan did not complete within 15s; kept every temp file"
         }
         elseif ($scan.Files.Count -gt 0) {
-            Remove-SafeItems -Paths $scan.Files -Description "Stack temp files"
+            Remove-SafeItems -Paths $scan.Files -Description "Stack 临时文件"
         }
     }
 }
@@ -759,7 +759,7 @@ function Clear-OCamlCaches {
     # Opam download cache
     $opamDownloadCache = "$env:USERPROFILE\.opam\download-cache"
     if (Test-Path $opamDownloadCache) {
-        Clear-DirectoryContents -Path $opamDownloadCache -Description "Opam download cache"
+        Clear-DirectoryContents -Path $opamDownloadCache -Description "Opam 下载缓存"
     }
     
     # Opam repo cache
@@ -767,7 +767,7 @@ function Clear-OCamlCaches {
     if (Test-Path $opamRepoCache) {
         $cacheDirs = Get-ChildItem -Path $opamRepoCache -Directory -Filter "*cache*" -ErrorAction SilentlyContinue
         foreach ($dir in $cacheDirs) {
-            Clear-DirectoryContents -Path $dir.FullName -Description "Opam repo cache"
+            Clear-DirectoryContents -Path $dir.FullName -Description "Opam 仓库缓存"
         }
     }
 }
@@ -796,7 +796,7 @@ function Clear-EditorCaches {
     foreach ($path in $vscodeCachePaths) {
         if (Test-Path $path) {
             $owners = if ($path -eq "$env:LOCALAPPDATA\Microsoft\vscode-cpptools") { @('Code', 'Code - Insiders') } else { @('Code') }
-            Clear-MoleAppCache -Path $path -Description "VS Code cache" -Processes $owners
+            Clear-MoleAppCache -Path $path -Description "VS Code 缓存" -Processes $owners
         }
     }
     
@@ -812,7 +812,7 @@ function Clear-EditorCaches {
     )
     foreach ($path in $vscodeInsidersCachePaths) {
         if (Test-Path $path) {
-            Clear-MoleAppCache -Path $path -Description "VS Code Insiders cache" -Processes @('Code - Insiders')
+            Clear-MoleAppCache -Path $path -Description "VS Code Insiders 缓存" -Processes @('Code - Insiders')
         }
     }
     
@@ -822,18 +822,18 @@ function Clear-EditorCaches {
         "$env:APPDATA\Zed\cache"
     )
     foreach ($path in $zedCachePaths) {
-        Clear-MoleAppCache -Path $path -Description "Zed cache" -Processes @('Zed')
+        Clear-MoleAppCache -Path $path -Description "Zed 缓存" -Processes @('Zed')
     }
     
     # Sublime Text cache
     foreach ($sublimeCachePath in @("$env:LOCALAPPDATA\Sublime Text\Cache", "$env:APPDATA\Sublime Text\Cache")) {
-        Clear-MoleAppCache -Path $sublimeCachePath -Description "Sublime Text cache" -Processes @('sublime_text', 'plugin_host')
+        Clear-MoleAppCache -Path $sublimeCachePath -Description "Sublime Text 缓存" -Processes @('sublime_text', 'plugin_host')
     }
     
     # Atom cache (legacy)
     $atomCachePath = "$env:APPDATA\.atom\compile-cache"
     if (Test-Path $atomCachePath) {
-        Clear-DirectoryContents -Path $atomCachePath -Description "Atom compile cache"
+        Clear-DirectoryContents -Path $atomCachePath -Description "Atom 编译缓存"
     }
 }
 
@@ -855,7 +855,7 @@ function Clear-IdeCaches {
     foreach ($pattern in $vsCachePaths) {
         $paths = Resolve-Path $pattern -ErrorAction SilentlyContinue
         foreach ($path in $paths) {
-            Clear-MoleAppCache -Path $path.Path -Description "Visual Studio cache" -Processes @('devenv')
+            Clear-MoleAppCache -Path $path.Path -Description "Visual Studio 缓存" -Processes @('devenv')
         }
     }
     
@@ -869,7 +869,7 @@ function Clear-IdeCaches {
     foreach ($ideFolder in @(Get-ChildItem -LiteralPath $jetbrainsRoot -Directory -Force -ErrorAction SilentlyContinue)) {
         if ($ideFolder.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
         foreach ($cacheFolder in 'caches', 'index') {
-            Clear-MoleAppCache -Path (Join-Path $ideFolder.FullName $cacheFolder) -Description "$($ideFolder.Name) $cacheFolder" -Processes $jetbrainsIdes
+            Clear-MoleAppCache -Path (Join-Path $ideFolder.FullName $cacheFolder) -Description "$($ideFolder.Name) 缓存 $cacheFolder" -Processes $jetbrainsIdes
         }
     }
 }
@@ -894,7 +894,7 @@ function Clear-GitCaches {
                       Where-Object { (Test-MoleOlderThan $_ (Get-Date).AddDays(-7)) }
         if ($cacheFiles) {
             $paths = $cacheFiles | ForEach-Object { $_.FullName }
-            Remove-SafeItems -Paths $paths -Description "GitHub CLI cache"
+            Remove-SafeItems -Paths $paths -Description "GitHub CLI 缓存"
         }
     }
 }
@@ -1191,12 +1191,12 @@ function Get-MoleAiCliHomes {
     $profileRoot = $env:USERPROFILE
     $local = $env:LOCALAPPDATA
     return @(
-        @{ Label = 'Claude Code old version'; Root = (Join-Path $profileRoot '.local\share\claude\versions'); Read = 'Get-MoleClaudeOldVersions' }
-        @{ Label = 'Claude Code old version'; Root = (Join-Path $profileRoot '.local\bin'); Read = 'Get-MoleClaudeRenamedLaunchers' }
-        @{ Label = 'Codex old version'; Root = (Join-Path $profileRoot '.codex\packages\standalone'); Read = 'Get-MoleCodexOldReleases' }
-        @{ Label = 'Cursor Agent old version'; Root = (Join-Path $local 'cursor-agent'); Read = 'Get-MoleCursorAgentOldReleases' }
-        @{ Label = 'GitHub Copilot CLI old version'; Root = (Join-Path $local 'copilot\pkg\win32-x64'); Read = 'Get-MoleCopilotOldReleases' }
-        @{ Label = 'GitHub Copilot CLI old version'; Root = (Join-Path $local 'copilot\pkg\win32-arm64'); Read = 'Get-MoleCopilotOldReleases' }
+        @{ Label = 'Claude Code 旧版本'; Root = (Join-Path $profileRoot '.local\share\claude\versions'); Read = 'Get-MoleClaudeOldVersions' }
+        @{ Label = 'Claude Code 旧版本'; Root = (Join-Path $profileRoot '.local\bin'); Read = 'Get-MoleClaudeRenamedLaunchers' }
+        @{ Label = 'Codex 旧版本'; Root = (Join-Path $profileRoot '.codex\packages\standalone'); Read = 'Get-MoleCodexOldReleases' }
+        @{ Label = 'Cursor Agent 旧版本'; Root = (Join-Path $local 'cursor-agent'); Read = 'Get-MoleCursorAgentOldReleases' }
+        @{ Label = 'GitHub Copilot CLI 旧版本'; Root = (Join-Path $local 'copilot\pkg\win32-x64'); Read = 'Get-MoleCopilotOldReleases' }
+        @{ Label = 'GitHub Copilot CLI 旧版本'; Root = (Join-Path $local 'copilot\pkg\win32-arm64'); Read = 'Get-MoleCopilotOldReleases' }
     )
 }
 
@@ -1249,7 +1249,7 @@ function Invoke-DevToolsCleanup {
         Run all developer tools cleanup tasks
     #>
     
-    Start-Section "Developer tools"
+    Start-Section "开发工具"
     
     # JavaScript ecosystem
     Clear-NpmCache

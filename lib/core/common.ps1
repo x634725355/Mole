@@ -1,4 +1,4 @@
-# Mole - Common Functions Library
+﻿# Mole - Common Functions Library
 # Main entry point that loads all core modules
 
 #Requires -Version 5.1
@@ -69,9 +69,9 @@ function Initialize-Mole {
     # Ensure cache directory exists
     $cachePath = Get-CachePath
 
-    Write-Debug "Mole initialized"
-    Write-Debug "Config: $configPath"
-    Write-Debug "Cache: $cachePath"
+    Write-Debug "Mole 已初始化"
+    Write-Debug "配置: $configPath"
+    Write-Debug "缓存: $cachePath"
 }
 
 # ============================================================================

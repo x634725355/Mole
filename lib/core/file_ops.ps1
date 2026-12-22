@@ -1,4 +1,4 @@
-# Mole - Safe File Operations Module
+﻿# Mole - Safe File Operations Module
 # Provides safe file deletion and manipulation functions with protection checks
 
 #Requires -Version 5.1
@@ -765,12 +765,12 @@ function Remove-SafeItem {
         if (Test-MoleSharingViolation -Exception $_.Exception) {
             Write-Debug "Skipping in-use item $Path : $_"
             Write-MoleOperation -Action "SKIPPED" -Path $Path -Detail "in use by another process"
-            if ($Recycle) { Write-Warning "Could not recycle $Path because it is in use by another process." }
+            if ($Recycle) { Write-Warning "无法将 $Path 移到回收站，因为另一个进程正在使用它。" }
             return $false
         }
         Write-Debug "Failed to remove $Path : $_"
         Write-MoleOperation -Action "FAILED" -Path $Path -Detail $_.Exception.Message
-        if ($Recycle) { Write-Warning "Could not recycle $Path. Review the remaining files manually." }
+        if ($Recycle) { Write-Warning "无法将 $Path 移到回收站。请手动检查剩余文件。" }
         return $false
     }
 }
@@ -784,7 +784,7 @@ function Remove-SafeItems {
         [Parameter(Mandatory)]
         [string[]]$Paths,
         
-        [string]$Description = "Items",
+        [string]$Description = "项目",
         [scriptblock]$CanRemove = $null
     )
     
@@ -893,7 +893,7 @@ function Remove-SafeItems {
         $script:TotalSizeCleaned += $sizeKB
         $script:FilesCleaned += $removedCount
         $script:TotalItems++
-        $noun = if ($removedCount -eq 1) { 'item' } else { 'items' }
+        $noun = '项'
         # Empty folders still count, but a measured 0B row is noise.
         if ($totalSize -eq 0 -and -not $sizeUnknown) {
             if ($script:MoleDryRunMode) { Add-DryRunListEntries -Description $Description -Paths $dryRunPaths.ToArray() }
@@ -901,11 +901,11 @@ function Remove-SafeItems {
             return
         }
         if ($script:MoleDryRunMode) {
-            Write-DryRun "$Description $($script:Colors.Yellow)($removedCount $noun, $sizeHuman dry)$($script:Colors.NC)"
+            Write-DryRun "$Description $($script:Colors.Yellow)（共 $removedCount $noun，$sizeHuman 预览）$($script:Colors.NC)"
             Add-DryRunListEntries -Description $Description -Paths $dryRunPaths.ToArray()
         }
         else {
-            Write-Success "$Description $($script:Colors.Green)($removedCount $noun, $sizeHuman)$($script:Colors.NC)"
+            Write-Success "$Description $($script:Colors.Green)（共 $removedCount $noun，$sizeHuman）$($script:Colors.NC)"
         }
         Set-SectionActivity
     }
@@ -953,7 +953,7 @@ function Remove-OldFiles {
         
         [string]$Filter = "*",
         
-        [string]$Description = "Old files"
+        [string]$Description = "旧文件"
     )
     
     if (-not (Test-Path -LiteralPath $Path)) {
@@ -969,7 +969,7 @@ function Remove-OldFiles {
     
     if ($oldFiles -and (Test-MolePathSnapshot $rootSnapshot)) {
         $paths = $oldFiles | ForEach-Object { $_.FullName }
-        Remove-SafeItems -Paths $paths -Description "$Description (>${DaysOld}d old)"
+        Remove-SafeItems -Paths $paths -Description "$Description（超过 ${DaysOld} 天）"
     }
 }
 

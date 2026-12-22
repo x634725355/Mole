@@ -118,7 +118,7 @@ Describe "Uninstall selection under strict mode" {
 
         & { Set-StrictMode -Version Latest; Main }
 
-        Should -Invoke Write-Info -Times 1 -Exactly -ParameterFilter { $Message -eq "No applications selected" }
+        Should -Invoke Write-Info -Times 1 -Exactly -ParameterFilter { $Message -eq "未选择任何应用" }
         Should -Invoke Read-Host -Times 0 -Exactly
         Should -Invoke Uninstall-SelectedApps -Times 0 -Exactly
     }
@@ -156,7 +156,7 @@ Describe "Uninstall selection under strict mode" {
 
         & { Set-StrictMode -Version Latest; Main }
 
-        Should -Invoke Write-MoleWarning -Times 1 -Exactly -ParameterFilter { $Message -eq "No applications found" }
+        Should -Invoke Write-MoleWarning -Times 1 -Exactly -ParameterFilter { $Message -eq "未找到任何应用" }
         Should -Invoke Show-AppSelectionMenu -Times 0 -Exactly
         Should -Invoke Read-Host -Times 0 -Exactly
         Should -Invoke Uninstall-SelectedApps -Times 0 -Exactly
@@ -182,7 +182,7 @@ Describe "Uninstall selection under strict mode" {
             & { Set-StrictMode -Version Latest; Main }
 
             Should -Invoke Show-UninstallList -Times 1 -Exactly
-            Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Heading -eq 'Dry run complete - no changes made' }
+            Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Heading -eq '预览完成 - 未做任何更改' }
             Should -Invoke Show-AppSelectionMenu -Times 0 -Exactly
             Should -Invoke Read-Host -Times 0 -Exactly
             Should -Invoke Uninstall-SelectedApps -Times 0 -Exactly
@@ -540,7 +540,7 @@ Describe "Uninstalling registry apps" {
         Uninstall-SelectedApps -Apps @($app)
 
         Should -Invoke Remove-SafeItem -Times 0 -Exactly
-        Should -Invoke Write-Host -ParameterFilter { "$Object" -like "*still installed, exit code 1*" }
+        Should -Invoke Write-Host -ParameterFilter { "$Object" -like "*仍处于已安装状态，退出码 1*" }
         $script:MoleUninstallIncomplete | Should -BeTrue
     }
 
@@ -1512,7 +1512,7 @@ Describe "mo uninstall --list" {
         $rows.Count | Should -Be 2
         $rows[0] | Should -BeExactly ("  " + (Format-SizeListEntry -Name "Contoso Editor" -Size "2.0MB"))
         $rows[1] | Should -BeExactly ("  " + (Format-SizeListEntry -Name "Contoso Notes" -Size "Unknown"))
-        $script:ListLines | Should -Contain "2 application(s)"
+        $script:ListLines | Should -Contain "共 2 个应用"
     }
 
     It "Never runs an uninstaller, prompts or writes the log" {
@@ -1582,7 +1582,7 @@ Describe 'Store package eligibility at the removal boundary' {
         Should -Invoke Remove-AppxPackage -Times 0 -Exactly
         if ($Preview) {
             Should -Invoke Write-MoleOperation -Times 0 -Exactly
-            Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains 'Would uninstall: 0' }
+            Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains '将卸载: 0' }
         }
         else {
             Should -Invoke Write-MoleOperation -Times 0 -Exactly -ParameterFilter { $Action -eq 'UNINSTALLED' }
@@ -1606,14 +1606,14 @@ Describe 'Store package eligibility at the removal boundary' {
         Uninstall-SelectedApps @($script:SelectedStoreApp)
         Should -Invoke Remove-AppxPackage -Times 0 -Exactly
         Should -Invoke Write-MoleOperation -Times 0 -Exactly
-        Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains 'Would uninstall: 0' }
+        Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains '将卸载: 0' }
     }
     It 'Previews an eligible ordinary Store package without writing' {
         Set-DryRunMode -Enabled $true
         Uninstall-SelectedApps @($script:SelectedStoreApp)
         Should -Invoke Remove-AppxPackage -Times 0 -Exactly
         Should -Invoke Write-MoleOperation -Times 0 -Exactly
-        Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains 'Would uninstall: 1' }
+        Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains '将卸载: 1' }
     }
     It 'Rechecks an explicit sparse manifest even when the cached full identity still matches' {
         Mock Get-AppxPackageManifest { [xml]'<Package><Properties><AllowExternalContent>true</AllowExternalContent></Properties></Package>' }
@@ -1640,7 +1640,7 @@ Describe 'Store package eligibility at the removal boundary' {
         Should -Invoke Remove-AppxPackage -Times 0 -Exactly
         Should -Invoke Write-MoleOperation -Times 0 -Exactly -ParameterFilter { $Action -eq 'UNINSTALLED' }
         if ($Preview) {
-            Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains 'Would uninstall: 0' }
+            Should -Invoke Show-SummaryBlock -Times 1 -Exactly -ParameterFilter { $Details -contains '将卸载: 0' }
         }
     }
     It 'Still removes an exactly matched ordinary Store app, external flag=<Flag>' -TestCases @(
@@ -1698,11 +1698,11 @@ Describe 'Charge limit uninstall notice' {
         Mock Get-InstalledApplications { $script:ChargeApp }
         Mock Show-AppSelectionMenu { $script:ChargeApp }
         Main
-        Should -Invoke Write-Host -Times $Expected -Exactly -ParameterFilter { "$Object" -like '*charge limit*' }
+        Should -Invoke Write-Host -Times $Expected -Exactly -ParameterFilter { "$Object" -like '*充电上限*' }
         Should -Invoke Read-Host -Times 1 -Exactly
         Set-DryRunMode -Enabled $true
         Uninstall-SelectedApps @($script:ChargeApp)
-        Should -Invoke Write-Host -Times ($Expected * 2) -Exactly -ParameterFilter { "$Object" -like '*charge limit*' }
+        Should -Invoke Write-Host -Times ($Expected * 2) -Exactly -ParameterFilter { "$Object" -like '*充电上限*' }
         Should -Invoke Invoke-MoleUninstallProcess -Times 0 -Exactly
         Should -Invoke Remove-AppxPackage -Times 0 -Exactly
     }

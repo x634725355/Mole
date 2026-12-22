@@ -234,11 +234,11 @@ func formatUnusedTime(lastAccess time.Time) string {
 	years := days / 365
 
 	if years >= 2 {
-		return fmt.Sprintf(">%dyr", years)
+		return fmt.Sprintf(">%d 年", years)
 	} else if years >= 1 {
-		return ">1yr"
+		return ">1 年"
 	} else if months >= 3 {
-		return fmt.Sprintf(">%dmo", months)
+		return fmt.Sprintf(">%d 个月", months)
 	}
 
 	return ""
@@ -247,24 +247,24 @@ func formatUnusedTime(lastAccess time.Time) string {
 func measurementErrorReason(err error) string {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
-		return "timed out"
+		return "超时"
 	case errors.Is(err, context.Canceled):
-		return "cancelled"
+		return "已取消"
 	case isPermissionFailure(err):
-		return "access denied"
+		return "拒绝访问"
 	}
 	var pathFailure *os.PathError
 	if errors.As(err, &pathFailure) {
 		return pathFailure.Err.Error()
 	}
-	return "read error"
+	return "读取失败"
 }
 
 // Partial sizes are measured bytes, so '+' marks that additional bytes may be
 // missing. An unavailable measurement must never look like a measured zero.
 func measuredSizeLabel(size int64, state scanState) string {
 	if state == scanUnavailable || (state == scanPartial && size == 0) {
-		return "unknown"
+		return "未知"
 	}
 	label := humanizeBytes(size)
 	if state == scanPartial {
@@ -277,14 +277,21 @@ func measuredSizeLabel(size int64, state scanState) string {
 // own last column, so units line up whether or not a row is partial.
 func sizeColumn(label string) string {
 	if trimmed, partial := strings.CutSuffix(label, "+"); partial {
-		return fmt.Sprintf("%9s+", trimmed)
+		return padSizeField(trimmed) + "+"
 	}
-	return fmt.Sprintf("%9s ", label)
+	return padSizeField(label) + " "
+}
+
+func padSizeField(label string) string {
+	if pad := 9 - displayWidth(label); pad > 0 {
+		return strings.Repeat(" ", pad) + label
+	}
+	return label
 }
 
 func scanSummary(size int64, state scanState) string {
 	if state != scanComplete {
-		return "Partial scan · " + measuredSizeLabel(size, state)
+		return "部分扫描 · " + measuredSizeLabel(size, state)
 	}
-	return "Scanned " + humanizeBytes(size)
+	return "已扫描 " + humanizeBytes(size)
 }

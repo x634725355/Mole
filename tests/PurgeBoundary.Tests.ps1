@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
     $script:RepoRoot = Split-Path -Parent $PSScriptRoot
     . "$script:RepoRoot\lib\core\base.ps1"
     . "$script:RepoRoot\lib\core\log.ps1"
@@ -166,7 +166,7 @@ Describe 'Purge search paths' {
         $script:ConfigFile = Join-Path $TestDrive 'unreadable-config'
         $null = New-Item -ItemType Directory -Path $script:ConfigFile -Force
 
-        { Get-SearchPaths } | Should -Throw '*Cannot read your purge paths*'
+        { Get-SearchPaths } | Should -Throw '*无法读取 purge 路径配置*'
     }
 
     It 'falls back to the default paths when the config is missing' {
@@ -289,7 +289,7 @@ Describe 'Purge leaves an artifact in use alone' {
         $found = @(Find-ProjectArtifacts $root)
         Mock Get-PurgeProcessSnapshot { @{ Known = $false; List = @() } }
         $output = Remove-ProjectArtifacts -Projects @([pscustomobject]@{ Path = $root; Artifacts = $found }) 6>&1 | Out-String
-        $output | Should -Match 'could not check'
+        $output | Should -Match '无法检查占用情况'
         Test-Path -LiteralPath (Join-Path $root 'node_modules\payload.txt') | Should -BeTrue
     }
 
@@ -320,7 +320,7 @@ Describe 'Purge leaves an artifact in use alone' {
         $script:held += $handle
         @(Find-ProjectArtifacts $root).Count | Should -Be 0
         $output = Remove-ProjectArtifacts -Projects @([pscustomobject]@{ Path = $root; Artifacts = $found }) 6>&1 | Out-String
-        $output | Should -Match 'in use'
+        $output | Should -Match '正在使用'
         Test-Path -LiteralPath $second | Should -BeTrue
         $script:ItemsCleaned | Should -Be 0
         $handle.Dispose()
@@ -381,7 +381,7 @@ Describe 'Purge leaves an artifact in use alone' {
         $script:held += $handle
         Set-DryRunMode -Enabled $true
         $output = Remove-ProjectArtifacts -Projects @([pscustomobject]@{ Path = $root; Artifacts = $found }) 6>&1 | Out-String
-        $output | Should -Match 'in use'
+        $output | Should -Match '正在使用'
         $script:ItemsCleaned | Should -Be 0
         @(Get-ChildItem -LiteralPath $artifact -Force).Count | Should -Be 1
     }
@@ -431,7 +431,7 @@ Describe 'Purge leaves an artifact in use alone' {
         Mock Show-SummaryBlock { $script:summaryDetails = $Details }
         Mock Get-FreeSpace { '1 GB' }
         Show-PurgeSummary
-        ($script:summaryDetails -join ' ') | Should -Match 'Skipped 2'
+        ($script:summaryDetails -join ' ') | Should -Match '已跳过 2'
     }
 
     It 'a command line naming the folder in any absolute spelling keeps it' {
@@ -469,8 +469,8 @@ Describe 'Purge leaves an artifact in use alone' {
         }
         finally { $env:USERPROFILE = $saved; $holder.Dispose() }
         $exit | Should -Be 0 -Because $output
-        $output | Should -Match '1 in use or unchecked'
-        $output | Should -Not -Match 'No cleanable artifacts found'
+        $output | Should -Match '已跳过 1 个正在使用或无法检查'
+        $output | Should -Not -Match '未找到可清理的产物'
     }
 
     It 'an idle folder is removed by the real sink' {
@@ -580,7 +580,7 @@ Describe 'Purge dry run without a console' {
         $run.ExitCode | Should -Be 0 -Because $run.Output
         $run.Output | Should -Match 'app1'
         $run.Output | Should -Match 'app2'
-        $run.Output | Should -Match 'Dry run complete - no changes made'
+        $run.Output | Should -Match '预览完成 - 未做任何更改'
         Get-PurgeHomeState $userHome | Should -BeExactly $before
         Test-Path -LiteralPath (Join-Path $userHome '.config\mole\operations.log') | Should -BeFalse
     }

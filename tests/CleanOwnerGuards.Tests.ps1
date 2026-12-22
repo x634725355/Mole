@@ -1,4 +1,4 @@
-# Rows synced from Mole for Windows and Mole CLI (macOS) on 2026-11-27: Cargo's
+﻿# Rows synced from Mole for Windows and Mole CLI (macOS) on 2026-11-27: Cargo's
 # download copies, owner guards on direct-delete developer rows, Epic webcache
 # generations, Office and Drive temp guards, CrashDumps age under --system, and
 # the Windows Installer wait before an MSI uninstall.
@@ -123,14 +123,14 @@ Describe 'Developer cache rows wait for their owner' {
         Mock Get-MoleOwnerCachePath { Join-Path $TestDrive 'gomod' }
     }
     It 'Routes <Row> through the owner guard for <Owner>' -ForEach @(
-        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'node-gyp cache'; Owner = 'node' }
-        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'Electron cache'; Owner = 'node' }
-        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'TypeScript cache'; Owner = 'Code' }
-        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'TypeScript cache'; Owner = 'Cursor' }
-        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'TypeScript cache'; Owner = 'Code - Insiders' }
-        @{ Fn = 'Clear-GoCaches'; Row = 'Go module cache'; Owner = 'go' }
-        @{ Fn = 'Clear-EditorCaches'; Row = 'Zed cache'; Owner = 'Zed' }
-        @{ Fn = 'Clear-IdeCaches'; Row = 'Visual Studio cache'; Owner = 'devenv' }
+        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'node-gyp 缓存'; Owner = 'node' }
+        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'Electron 缓存'; Owner = 'node' }
+        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'TypeScript 缓存'; Owner = 'Code' }
+        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'TypeScript 缓存'; Owner = 'Cursor' }
+        @{ Fn = 'Clear-NodeBuildCaches'; Row = 'TypeScript 缓存'; Owner = 'Code - Insiders' }
+        @{ Fn = 'Clear-GoCaches'; Row = 'Go 模块缓存'; Owner = 'go' }
+        @{ Fn = 'Clear-EditorCaches'; Row = 'Zed 缓存'; Owner = 'Zed' }
+        @{ Fn = 'Clear-IdeCaches'; Row = 'Visual Studio 缓存'; Owner = 'devenv' }
     ) {
         $wantRow = $Row
         $wantOwner = $Owner

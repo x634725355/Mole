@@ -41,7 +41,7 @@ func TestParseArgsHelpGoesToStdout(t *testing.T) {
 			if stderr.Len() != 0 {
 				t.Errorf("stderr = %q, want empty: help is data, not an error", stderr.String())
 			}
-			if !strings.HasPrefix(stdout.String(), "Usage: mo status") {
+			if !strings.HasPrefix(stdout.String(), "用法: mo status") {
 				t.Errorf("stdout = %q, want it to start with the mo status usage line", stdout.String())
 			}
 		})
@@ -87,10 +87,10 @@ func TestParseArgsRejectsBadInvocations(t *testing.T) {
 		args []string
 		want string
 	}{
-		{"unknown flag", []string{"--bogus"}, "not defined"},
-		{"stray word", []string{"json"}, "unexpected argument: json"},
-		{"flag after a stray word", []string{"x", "--bogus"}, "unexpected argument: x"},
-		{"unnamed interval", []string{"--watch", "2s"}, "unexpected argument: 2s"},
+		{"unknown flag", []string{"--bogus"}, "未定义的选项"},
+		{"stray word", []string{"json"}, "意外参数: json"},
+		{"flag after a stray word", []string{"x", "--bogus"}, "意外参数: x"},
+		{"unnamed interval", []string{"--watch", "2s"}, "意外参数: 2s"},
 		{"negative threshold", []string{"--proc-cpu-threshold=-1"}, "--proc-cpu-threshold"},
 		{"zero window", []string{"--proc-cpu-window=0s"}, "--proc-cpu-window"},
 	}

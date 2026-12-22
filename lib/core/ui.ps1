@@ -1,4 +1,4 @@
-# Mole - UI Module
+﻿# Mole - UI Module
 # Provides interactive UI components (menus, confirmations, etc.)
 
 #Requires -Version 5.1
@@ -120,7 +120,7 @@ function Show-Banner {
     Write-Host "$green|  \/  | ___ | | ___ $nc"
     Write-Host "$green| |\/| |/ _ \| |/ _ \$nc"
     Write-Host "$green| |  | | (_) | |  __/$nc  ${blue}https://mole.fit/windows$nc"
-    Write-Host "$green|_|  |_|\___/|_|\___|$nc  ${green}Deep clean and optimize your PC.$nc"
+    Write-Host "$green|_|  |_|\___/|_|\___|$nc  ${green}深度清理并优化你的电脑。$nc"
     Write-Host ""
 }
 

@@ -1,4 +1,4 @@
-# Mole - Application-Specific Cleanup Module
+﻿# Mole - Application-Specific Cleanup Module
 # Cleans leftover data from uninstalled apps and app-specific caches
 
 #Requires -Version 5.1
@@ -46,7 +46,7 @@ function Clear-OfficeCache {
                     $officeApps = @('WINWORD', 'EXCEL', 'POWERPNT', 'OUTLOOK')
                     $officeIdle = { Test-MoleCacheOwnerIdle -Names $officeApps }
                     $paths = $tmpFiles | ForEach-Object { $_.FullName }
-                    Remove-SafeItems -Paths $paths -Description "Office temp files" -CanRemove $officeIdle
+                    Remove-SafeItems -Paths $paths -Description "Office 临时文件" -CanRemove $officeIdle
                 }
             }
         }
@@ -68,7 +68,7 @@ function Clear-OneDriveCache {
     
     foreach ($path in $oneDriveCachePaths) {
         if (Test-Path $path) {
-            Remove-OldFiles -Path $path -DaysOld 7 -Description "OneDrive logs"
+            Remove-OldFiles -Path $path -DaysOld 7 -Description "OneDrive 日志"
         }
     }
 }
@@ -92,12 +92,12 @@ function Clear-GoogleDriveCache {
                 if ($tmpFiles) {
                     $driveIdle = { Test-MoleCacheOwnerIdle -Names @('GoogleDriveFS') }
                     $paths = $tmpFiles | ForEach-Object { $_.FullName }
-                    Remove-SafeItems -Paths $paths -Description "Google Drive temp" -CanRemove $driveIdle
+                    Remove-SafeItems -Paths $paths -Description "Google Drive 临时文件" -CanRemove $driveIdle
                 }
             }
         }
         elseif (Test-Path $path) {
-            Remove-OldFiles -Path $path -DaysOld 7 -Description "Google Drive logs"
+            Remove-OldFiles -Path $path -DaysOld 7 -Description "Google Drive 日志"
         }
     }
 }
@@ -111,7 +111,7 @@ function Clear-AdobeData {
     # These media caches are shared by the editors; keep them while any owner
     # is active or unknown. The shared sink checks again after sizing.
     foreach ($leaf in @('Media Cache Files', 'Peak Files')) {
-        Clear-MoleAppCache -Path "$env:APPDATA\Adobe\Common\$leaf" -Description 'Adobe cache' -Processes @(
+        Clear-MoleAppCache -Path "$env:APPDATA\Adobe\Common\$leaf" -Description 'Adobe 缓存' -Processes @(
             'Adobe Premiere Pro', 'AfterFX', 'Adobe Media Encoder', 'Adobe Audition', 'Audition'
         )
     }
@@ -126,7 +126,7 @@ function Clear-AdobeData {
         $paths = Resolve-Path $pattern -ErrorAction SilentlyContinue
         foreach ($path in $paths) {
             if (Test-Path $path.Path) {
-                Clear-DirectoryContents -Path $path.Path -Description "Adobe cache"
+                Clear-DirectoryContents -Path $path.Path -Description "Adobe 缓存"
             }
         }
     }
@@ -147,7 +147,7 @@ function Clear-AutodeskData {
         $paths = Resolve-Path $pattern -ErrorAction SilentlyContinue
         foreach ($path in $paths) {
             if (Test-Path $path.Path) {
-                Clear-MoleAppCache -Path $path.Path -Description "Autodesk cache" -Processes @('acad', 'Revit', 'maya', '3dsmax', 'Inventor', 'Fusion360')
+                Clear-MoleAppCache -Path $path.Path -Description "Autodesk 缓存" -Processes @('acad', 'Revit', 'maya', '3dsmax', 'Inventor', 'Fusion360')
             }
         }
     }
@@ -166,16 +166,16 @@ function Clear-GamingPlatformCaches {
     # Each launcher's caches go only while it is closed, and its logs at seven days,
     # the way Mole for Windows holds them. Steam's own folder is under Program Files,
     # which stays protected; its web cache lives in the profile.
-    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Steam\htmlcache" -Description "Steam web cache" -Processes @('steam', 'steamwebhelper')
+    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Steam\htmlcache" -Description "Steam 网页缓存" -Processes @('steam', 'steamwebhelper')
 
     # Epic Games Launcher keeps one webcache folder per embedded CEF generation
     # (webcache, webcache_4147, webcache_4430), as Mole for Windows lists them.
     $epicSaved = "$env:LOCALAPPDATA\EpicGamesLauncher\Saved"
     foreach ($webcache in @(Get-ChildItem -LiteralPath $epicSaved -Directory -Filter 'webcache*' -Force -ErrorAction SilentlyContinue)) {
         if ($webcache.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
-        Clear-MoleAppCache -Path $webcache.FullName -Description "Epic Games webcache" -Processes @('EpicGamesLauncher')
+        Clear-MoleAppCache -Path $webcache.FullName -Description "Epic Games 网页缓存" -Processes @('EpicGamesLauncher')
     }
-    Clear-MoleOwnerLogs -Path "$env:LOCALAPPDATA\EpicGamesLauncher\Saved\Logs" -Description "Epic Games logs" -Processes @('EpicGamesLauncher')
+    Clear-MoleOwnerLogs -Path "$env:LOCALAPPDATA\EpicGamesLauncher\Saved\Logs" -Description "Epic Games 日志" -Processes @('EpicGamesLauncher')
 
     # EA app (Origin replacement). 13.822 keeps a whole Chromium profile in
     # CEF\<n>\EADesktop\BrowserCache, cookies and its sign-in store included, so
@@ -184,11 +184,11 @@ function Clear-GamingPlatformCaches {
     $eaProcesses = @('EADesktop', 'EABackgroundService', 'Origin')
     foreach ($profile in @(Get-MoleCacheProfiles "$env:LOCALAPPDATA\Electronic Arts\EA Desktop\CEF")) {
         foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache', 'DawnCache')) {
-            Clear-MoleAppCache -Path (Join-Path $profile.FullName "EADesktop\BrowserCache\$leaf") -Description "EA app $leaf" -Processes @('EADesktop')
+            Clear-MoleAppCache -Path (Join-Path $profile.FullName "EADesktop\BrowserCache\$leaf") -Description "EA 应用缓存 $leaf" -Processes @('EADesktop')
         }
     }
     foreach ($path in @(Resolve-Path "$env:APPDATA\Origin\*\cache" -ErrorAction SilentlyContinue)) {
-        Clear-MoleAppCache -Path $path.Path -Description "Origin cache" -Processes $eaProcesses
+        Clear-MoleAppCache -Path $path.Path -Description "Origin 缓存" -Processes $eaProcesses
     }
 
     # GOG Galaxy 2.1 keeps its web profile in ProgramData\GOG.com\Galaxy\webcache\<profile>,
@@ -196,10 +196,10 @@ function Clear-GamingPlatformCaches {
     # GalaxyClient stays in the tray after its window closes and holds them.
     foreach ($profile in @(Get-MoleCacheProfiles "$env:PROGRAMDATA\GOG.com\Galaxy\webcache")) {
         foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache', 'DawnCache')) {
-            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "GOG Galaxy $leaf" -Processes @('GalaxyClient')
+            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "GOG Galaxy 缓存 $leaf" -Processes @('GalaxyClient')
         }
     }
-    Clear-MoleOwnerLogs -Path "$env:PROGRAMDATA\GOG.com\Galaxy\logs" -Description "GOG Galaxy logs" -Processes @('GalaxyClient')
+    Clear-MoleOwnerLogs -Path "$env:PROGRAMDATA\GOG.com\Galaxy\logs" -Description "GOG Galaxy 日志" -Processes @('GalaxyClient')
 
     # Ubisoft Connect
     $ubisoftProcesses = @('upc', 'UbisoftConnect')
@@ -207,23 +207,23 @@ function Clear-GamingPlatformCaches {
     # Data and Cookies, so only its cache leaves go (Windows 2026-11-10).
     $ubisoftData = "$env:LOCALAPPDATA\Ubisoft Game Launcher\cache\http2"
     foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache')) {
-        Clear-MoleAppCache -Path "$ubisoftData\Default\$leaf" -Description "Ubisoft Connect $leaf" -Processes $ubisoftProcesses
+        Clear-MoleAppCache -Path "$ubisoftData\Default\$leaf" -Description "Ubisoft Connect 缓存 $leaf" -Processes $ubisoftProcesses
     }
     foreach ($leaf in @('ShaderCache', 'GrShaderCache', 'GraphiteDawnCache')) {
-        Clear-MoleAppCache -Path "$ubisoftData\$leaf" -Description "Ubisoft Connect $leaf" -Processes $ubisoftProcesses
+        Clear-MoleAppCache -Path "$ubisoftData\$leaf" -Description "Ubisoft Connect 缓存 $leaf" -Processes $ubisoftProcesses
     }
-    Clear-MoleOwnerLogs -Path "$env:LOCALAPPDATA\Ubisoft Game Launcher\logs" -Description "Ubisoft logs" -Processes $ubisoftProcesses
+    Clear-MoleOwnerLogs -Path "$env:LOCALAPPDATA\Ubisoft Game Launcher\logs" -Description "Ubisoft 日志" -Processes $ubisoftProcesses
 
     # Battle.net 2.0 keeps everything in Local; Roaming holds only Battle.net.config
     # (x64 Windows 2026-11-10). BrowserCaches\<profile> is a whole CEF profile, so
     # only its cache leaves go.
-    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Battle.net\Cache" -Description "Battle.net Cache" -Processes @('Battle.net')
+    Clear-MoleAppCache -Path "$env:LOCALAPPDATA\Battle.net\Cache" -Description "Battle.net 缓存" -Processes @('Battle.net')
     foreach ($profile in @(Get-MoleCacheProfiles "$env:LOCALAPPDATA\Battle.net\BrowserCaches")) {
         foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache', 'DawnCache')) {
-            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "Battle.net $leaf" -Processes @('Battle.net')
+            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "Battle.net 缓存 $leaf" -Processes @('Battle.net')
         }
     }
-    Clear-MoleOwnerLogs -Path "$env:LOCALAPPDATA\Battle.net\Logs" -Description "Battle.net logs" -Processes @('Battle.net')
+    Clear-MoleOwnerLogs -Path "$env:LOCALAPPDATA\Battle.net\Logs" -Description "Battle.net 日志" -Processes @('Battle.net')
 }
 
 # ============================================================================
@@ -338,7 +338,7 @@ function Clear-GameMediaFiles {
         [int]$DaysOld = 90
     )
     
-    Start-Section "Game media (>${DaysOld}d old)"
+    Start-Section "游戏媒体（超过 ${DaysOld} 天）"
     
     $cutoffDate = (Get-Date).AddDays(-$DaysOld)
     # One bounded enumeration per media root without following junctions or
@@ -358,7 +358,7 @@ function Clear-GameMediaFiles {
     foreach ($basePath in $nvidiaPaths) {
         $paths = @(Get-MoleOldFilesWithinBudget -Root $basePath -CutoffDate $cutoffDate -ExtensionPattern $mediaExtensionPattern -Recurse)
         if ($paths.Count -gt 0) {
-            Remove-SafeItems -Paths $paths -Description "NVIDIA recordings (>${DaysOld}d)"
+            Remove-SafeItems -Paths $paths -Description "NVIDIA 录制文件（超过 ${DaysOld} 天）"
         }
     }
     
@@ -374,7 +374,7 @@ function Clear-GameMediaFiles {
     foreach ($basePath in $amdPaths) {
         $paths = @(Get-MoleOldFilesWithinBudget -Root $basePath -CutoffDate $cutoffDate -ExtensionPattern $mediaExtensionPattern -Recurse)
         if ($paths.Count -gt 0) {
-            Remove-SafeItems -Paths $paths -Description "AMD ReLive recordings (>${DaysOld}d)"
+            Remove-SafeItems -Paths $paths -Description "AMD ReLive 录制文件（超过 ${DaysOld} 天）"
         }
     }
     
@@ -384,7 +384,7 @@ function Clear-GameMediaFiles {
     $xboxCapturesPath = "$env:USERPROFILE\Videos\Captures"
     $paths = @(Get-MoleOldFilesWithinBudget -Root $xboxCapturesPath -CutoffDate $cutoffDate -ExtensionPattern $mediaExtensionPattern)
     if ($paths.Count -gt 0) {
-        Remove-SafeItems -Paths $paths -Description "Xbox Game Bar captures (>${DaysOld}d)"
+        Remove-SafeItems -Paths $paths -Description "Xbox Game Bar 捕获内容（超过 ${DaysOld} 天）"
     }
     
     # -------------------------------------------------------------------------
@@ -401,7 +401,7 @@ function Clear-GameMediaFiles {
         foreach ($folder in $screenshotFolders) {
             $paths = @(Get-MoleOldFilesWithinBudget -Root $folder -CutoffDate $cutoffDate -ExtensionPattern '^\.jpg$' -Recurse)
             if ($paths.Count -gt 0) {
-                Remove-SafeItems -Paths $paths -Description "Steam screenshots (>${DaysOld}d)"
+                Remove-SafeItems -Paths $paths -Description "Steam 截图（超过 ${DaysOld} 天）"
             }
         }
     }
@@ -410,7 +410,7 @@ function Clear-GameMediaFiles {
     $steamScreenshotsPath = "$env:USERPROFILE\Pictures\Steam Screenshots"
     $paths = @(Get-MoleOldFilesWithinBudget -Root $steamScreenshotsPath -CutoffDate $cutoffDate -ExtensionPattern '^\.jpg$' -Recurse)
     if ($paths.Count -gt 0) {
-        Remove-SafeItems -Paths $paths -Description "Steam exported screenshots (>${DaysOld}d)"
+        Remove-SafeItems -Paths $paths -Description "Steam 导出的截图（超过 ${DaysOld} 天）"
     }
     
     # -------------------------------------------------------------------------
@@ -419,7 +419,7 @@ function Clear-GameMediaFiles {
     $obsRecordingsPath = "$env:USERPROFILE\Videos\OBS"
     $paths = @(Get-MoleOldFilesWithinBudget -Root $obsRecordingsPath -CutoffDate $cutoffDate -ExtensionPattern $obsExtensionPattern -Recurse)
     if ($paths.Count -gt 0) {
-        Remove-SafeItems -Paths $paths -Description "OBS recordings (>${DaysOld}d)"
+        Remove-SafeItems -Paths $paths -Description "OBS 录制文件（超过 ${DaysOld} 天）"
     }
     
     # -------------------------------------------------------------------------
@@ -430,7 +430,7 @@ function Clear-GameMediaFiles {
     foreach ($path in $gameDvrPaths) {
         $paths = @(Get-MoleOldFilesWithinBudget -Root $path.Path -CutoffDate $cutoffDate -ExtensionPattern '^\.(mp4|png)$' -Recurse)
         if ($paths.Count -gt 0) {
-            Remove-SafeItems -Paths $paths -Description "Game DVR recordings (>${DaysOld}d)"
+            Remove-SafeItems -Paths $paths -Description "Game DVR 录制文件（超过 ${DaysOld} 天）"
         }
     }
     
@@ -440,7 +440,7 @@ function Clear-GameMediaFiles {
     $medalPath = "$env:USERPROFILE\Videos\Medal"
     $paths = @(Get-MoleOldFilesWithinBudget -Root $medalPath -CutoffDate $cutoffDate -ExtensionPattern $mediaExtensionPattern -Recurse)
     if ($paths.Count -gt 0) {
-        Remove-SafeItems -Paths $paths -Description "Medal.tv clips (>${DaysOld}d)"
+        Remove-SafeItems -Paths $paths -Description "Medal.tv 片段（超过 ${DaysOld} 天）"
     }
     
     # -------------------------------------------------------------------------
@@ -453,7 +453,7 @@ function Clear-GameMediaFiles {
     foreach ($basePath in $overwolfPaths) {
         $paths = @(Get-MoleOldFilesWithinBudget -Root $basePath -CutoffDate $cutoffDate -ExtensionPattern $mediaExtensionPattern -Recurse)
         if ($paths.Count -gt 0) {
-            Remove-SafeItems -Paths $paths -Description "Overwolf/Outplayed recordings (>${DaysOld}d)"
+            Remove-SafeItems -Paths $paths -Description "Overwolf/Outplayed 录制文件（超过 ${DaysOld} 天）"
         }
     }
     
@@ -479,7 +479,7 @@ function Clear-GameMediaFiles {
         $paths = @(Get-MoleOldFilesWithinBudget -Root $path -CutoffDate $cutoffDate -Recurse)
         if ($paths.Count -gt 0) {
             $gameName = (Split-Path (Split-Path $path -Parent) -Leaf)
-            Remove-SafeItems -Paths $paths -Description "$gameName replays (>${DaysOld}d)"
+            Remove-SafeItems -Paths $paths -Description "$gameName 回放（超过 ${DaysOld} 天）"
         }
     }
     
@@ -500,7 +500,7 @@ function Invoke-AppCleanup {
         [int]$GameMediaDaysOld = 90
     )
     
-    Start-Section "Applications"
+    Start-Section "应用程序"
     
     # Productivity apps
     Clear-OfficeCache

@@ -621,7 +621,7 @@ func newModel(path string, isOverview bool) model {
 	m := model{
 		path:                path,
 		selected:            0,
-		status:              "Preparing scan...",
+		status:              "正在准备扫描...",
 		diskFree:            volumeFreeBytes(freeRoot),
 		scanning:            !isOverview,
 		filesScanned:        &filesScanned,
@@ -642,9 +642,9 @@ func newModel(path string, isOverview bool) model {
 		m.hydrateOverviewEntries()
 		if hasPendingOverviewEntries(m.entries) {
 			m.overviewScanning = true
-			m.status = "Checking system folders..."
+			m.status = "正在检查系统文件夹..."
 		} else {
-			m.status = "Ready"
+			m.status = "就绪"
 		}
 	}
 	return m

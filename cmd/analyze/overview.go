@@ -32,8 +32,8 @@ func createOverviewEntries() []dirEntry {
 	// the way the macOS overview splits Home and ~/Library.
 	home := userProfileDir()
 	if home != "" {
-		addDir("Home", home)
-		addDir("User AppData", filepath.Join(home, "AppData"))
+		addDir("主目录", home)
+		addDir("用户 AppData", filepath.Join(home, "AppData"))
 	}
 
 	addDir("Program Files", os.Getenv("ProgramFiles"))
@@ -66,19 +66,19 @@ func createInsightEntries() []dirEntry {
 		name string
 		path string
 	}{
-		{"Old Downloads (90d+)", filepath.Join(home, "Downloads")},
-		{"Temp Files", os.Getenv("TEMP")},
+		{"旧下载（90 天以上）", filepath.Join(home, "Downloads")},
+		{"临时文件", os.Getenv("TEMP")},
 		{"Windows.old", filepath.Join(systemDriveRoot(), "Windows.old")},
 		{"NVIDIA DXCache", filepath.Join(localAppData, "NVIDIA", "DXCache")},
-		{"npm Cache", filepath.Join(localAppData, "npm-cache")},
-		{"pip Cache", filepath.Join(localAppData, "pip", "Cache")},
-		{"uv Cache", filepath.Join(localAppData, "uv", "cache")},
-		{"Gradle Cache", filepath.Join(home, ".gradle", "caches")},
-		{"JetBrains Cache", filepath.Join(localAppData, "JetBrains")},
-		{"Hugging Face Cache", filepath.Join(home, ".cache", "huggingface")},
-		{"Docker Data", filepath.Join(localAppData, "Docker", "wsl")},
-		{"Podman Storage", filepath.Join(home, ".local", "share", "containers")},
-		{"WSL Data", filepath.Join(localAppData, "wsl")},
+		{"npm 缓存", filepath.Join(localAppData, "npm-cache")},
+		{"pip 缓存", filepath.Join(localAppData, "pip", "Cache")},
+		{"uv 缓存", filepath.Join(localAppData, "uv", "cache")},
+		{"Gradle 缓存", filepath.Join(home, ".gradle", "caches")},
+		{"JetBrains 缓存", filepath.Join(localAppData, "JetBrains")},
+		{"Hugging Face 缓存", filepath.Join(home, ".cache", "huggingface")},
+		{"Docker 数据", filepath.Join(localAppData, "Docker", "wsl")},
+		{"Podman 存储", filepath.Join(home, ".local", "share", "containers")},
+		{"WSL 数据", filepath.Join(localAppData, "wsl")},
 	}
 	// Store-installed WSL distributions keep their disk in their package folder.
 	if matches, err := filepath.Glob(filepath.Join(localAppData, "Packages", "*", "LocalState", "ext4.vhdx")); err == nil {
@@ -86,7 +86,7 @@ func createInsightEntries() []dirEntry {
 			candidates = append(candidates, struct {
 				name string
 				path string
-			}{"WSL Data", filepath.Dir(match)})
+			}{"WSL 数据", filepath.Dir(match)})
 		}
 	}
 

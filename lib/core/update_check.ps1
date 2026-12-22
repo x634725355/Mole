@@ -1,4 +1,4 @@
-# Optional, bounded update notices. Never install anything from this path.
+﻿# Optional, bounded update notices. Never install anything from this path.
 #Requires -Version 5.1
 
 function Test-MoleErrorRedirected { [Console]::IsErrorRedirected }
@@ -128,13 +128,13 @@ function Get-MoleUpdateNotice {
     if (([DateTime]::UtcNow.Ticks - [long]$state.CheckedTicks) -ge [TimeSpan]::TicksPerDay) { return }
     if ([version]$state.Latest -le [version]$Context.Version) { return }
     switch ($Context.Method) {
-        'winget' { $action = 'run winget upgrade tw93.MoleCLI' }
-        'Scoop' { $action = 'run scoop update mole' }
-        'Chocolatey' { $action = 'run choco upgrade mole' }
-        'Source' { $action = 'run mo update' }
-        default { $action = "download https://github.com/tw93/Mole/releases/tag/V$($state.Latest)-windows" }
+        'winget' { $action = '请运行 winget upgrade tw93.MoleCLI' }
+        'Scoop' { $action = '请运行 scoop update mole' }
+        'Chocolatey' { $action = '请运行 choco upgrade mole' }
+        'Source' { $action = '请运行 mo update' }
+        default { $action = "请下载 https://github.com/tw93/Mole/releases/tag/V$($state.Latest)-windows" }
     }
-    return "Update $($state.Latest) available, $action"
+    return "发现新版本 $($state.Latest)，$action"
 }
 
 function Show-MoleUpdateNotice {
@@ -184,7 +184,7 @@ function Show-MoleReleaseHighlights {
         $titles = @(Get-MoleReleaseHighlightTitles -Body ([string]$body.Value) -Limit 4)
         if ($titles.Count -eq 0) { return }
         Write-Host ""
-        Write-Host "What's new in $Version"
+        Write-Host "$Version 的更新内容"
         foreach ($title in $titles) { Write-Host ("  " + [char]0x2022 + " " + $title) }
         Write-Host "  https://github.com/tw93/Mole/releases/tag/V$Version-windows" -ForegroundColor DarkGray
         Write-Host ""

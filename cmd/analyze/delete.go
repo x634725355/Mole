@@ -114,7 +114,7 @@ func moveToRecycleBin(path string) (recycleOutcome, error) {
 	}
 	absPath, err := filepath.Abs(path)
 	if err != nil {
-		return recycledVerified, fmt.Errorf("failed to resolve path: %w", err)
+		return recycledVerified, fmt.Errorf("无法解析路径: %w", err)
 	}
 	if err := validateDeleteTarget(absPath); err != nil {
 		return recycledVerified, err
@@ -137,15 +137,15 @@ func validateDeleteTarget(path string) error {
 		return err
 	}
 	if isProtectedPath(path) {
-		return fmt.Errorf("protected path cannot be deleted: %s", path)
+		return fmt.Errorf("受保护路径不能删除: %s", path)
 	}
 	parent := filepath.Dir(filepath.Clean(path))
 	resolvedParent, err := resolveFinalPath(parent)
 	if err != nil {
-		return fmt.Errorf("cannot inspect parent of %s: %w", path, err)
+		return fmt.Errorf("无法检查 %s 的父目录: %w", path, err)
 	}
 	if isProtectedPath(filepath.Join(resolvedParent, filepath.Base(path))) {
-		return fmt.Errorf("protected path cannot be deleted: %s", path)
+		return fmt.Errorf("受保护路径不能删除: %s", path)
 	}
 	return nil
 }
@@ -154,16 +154,16 @@ func validateDeleteTarget(path string) error {
 // Returns error if path is empty, relative, contains null bytes, or has traversal.
 func validatePath(path string) error {
 	if path == "" {
-		return fmt.Errorf("path is empty")
+		return fmt.Errorf("路径为空")
 	}
 	if !filepath.IsAbs(path) {
-		return fmt.Errorf("path must be absolute: %s", path)
+		return fmt.Errorf("路径必须是绝对路径: %s", path)
 	}
 	if strings.Contains(path, "\x00") {
-		return fmt.Errorf("path contains null bytes")
+		return fmt.Errorf("路径包含空字节")
 	}
 	if slices.Contains(strings.FieldsFunc(path, func(r rune) bool { return r == '\\' || r == '/' }), "..") {
-		return fmt.Errorf("path contains traversal components: %s", path)
+		return fmt.Errorf("路径包含穿越成分: %s", path)
 	}
 	return nil
 }

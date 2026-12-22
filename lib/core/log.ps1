@@ -1,4 +1,4 @@
-# Mole - Logging Module
+﻿# Mole - Logging Module
 # Provides consistent logging functions with colors and icons
 
 #Requires -Version 5.1
@@ -55,21 +55,21 @@ function ConvertTo-MoleLogValue {
 function Assert-MoleSafeLogPath {
     param([string]$Path)
 
-    if ([string]::IsNullOrWhiteSpace($Path)) { throw "Empty log path" }
+    if ([string]::IsNullOrWhiteSpace($Path)) { throw "日志路径为空" }
     $parent = [System.IO.DirectoryInfo](Split-Path -Parent $Path)
     while ($null -ne $parent) {
         if ($parent.Exists -and ($parent.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
-            throw "Refusing reparse-point log directory: $($parent.FullName)"
+            throw "拒绝使用重解析点日志目录: $($parent.FullName)"
         }
         $parent = $parent.Parent
     }
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
     if ($null -ne $item) {
         if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-            throw "Refusing reparse-point log path: $Path"
+            throw "拒绝使用重解析点日志路径: $Path"
         }
         if ($item.PSIsContainer) {
-            throw "Refusing directory at log file path: $Path"
+            throw "日志文件路径上是目录: $Path"
         }
     }
 }
@@ -293,7 +293,7 @@ function Stop-Section {
     #>
     Stop-Spinner
     if ($script:CurrentSection.Active -and -not $script:CurrentSection.Activity) {
-        Write-Success "Nothing to tidy"
+        Write-Success "无需清理"
     }
     $script:CurrentSection.Active = $false
     Stop-Spinner
@@ -414,7 +414,7 @@ namespace Mole {
 }
 
 function Start-Spinner {
-    param([string]$Message = "Scanning...")
+    param([string]$Message = "正在扫描...")
     if (-not (Test-MoleInteractiveOutput)) { return }
     try {
         Initialize-MoleSpinner
@@ -426,7 +426,7 @@ function Start-Spinner {
 }
 
 function Update-Spinner {
-    param([string]$Message = "Scanning...")
+    param([string]$Message = "正在扫描...")
     Start-Spinner -Message $Message
 }
 
@@ -437,7 +437,7 @@ function Stop-Spinner {
 function Write-Progress {
     # Match the built-in parameter names used by the application/project scanners.
     param(
-        [string]$Activity = "Scanning...",
+        [string]$Activity = "正在扫描...",
         [string]$Status = "",
         [int]$PercentComplete = -1,
         [switch]$Completed,
@@ -447,7 +447,7 @@ function Write-Progress {
         [int]$Width = 30
     )
     if ($Completed) { Stop-Spinner; return }
-    $label = if ($Message) { $Message } elseif ($Status) { "$Activity, $Status" } else { $Activity }
+    $label = if ($Message) { $Message } elseif ($Status) { "$Activity，$Status" } else { $Activity }
     Update-Spinner -Message $label
 }
 
@@ -484,11 +484,11 @@ function Start-MoleDebugSession {
         $rule = "-" * 70
         $text = (@($rule) + @($Header) + @($rule)) -join "`r`n"
         [System.IO.File]::WriteAllText($path, "$text`r`n", (New-Object System.Text.UTF8Encoding $false))
-        Write-MoleDiagnosticLine "${gray}[DEBUG] Debug logging enabled. Session log: $path${nc}"
+        Write-MoleDiagnosticLine "${gray}[DEBUG] 已启用调试日志。会话日志: $path${nc}"
     }
     catch {
         $script:LogConfig.LogFile = $null
-        Write-MoleWarning "Debug log not writable: $path"
+        Write-MoleWarning "调试日志无法写入: $path"
     }
 }
 
@@ -501,7 +501,7 @@ function Complete-MoleDebugSession {
     $gray = Get-MoleColor -Name "Gray"
     $nc = Get-MoleColor -Name "NC"
     Write-MoleDiagnosticLine ""
-    Write-MoleDiagnosticLine "${gray}Debug session log saved to:${nc} $($script:LogConfig.LogFile)"
+    Write-MoleDiagnosticLine "${gray}调试会话日志已保存到:${nc} $($script:LogConfig.LogFile)"
     Write-MoleDiagnosticLine ""
 }
 

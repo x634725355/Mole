@@ -442,40 +442,40 @@ func TestFormatDiskLine(t *testing.T) {
 			name:         "empty label defaults to DISK",
 			label:        "",
 			disk:         DiskStatus{UsedPercent: 50.5, Used: 100 << 30, Total: 200 << 30},
-			wantUsed:     "100G used",
-			wantFree:     "100G free",
+			wantUsed:     "已用 100G",
+			wantFree:     "可用 100G",
 			wantNoSubstr: "%",
 		},
 		{
 			name:         "internal disk",
 			label:        "INTR",
 			disk:         DiskStatus{UsedPercent: 67.2, Used: 336 << 30, Total: 500 << 30},
-			wantUsed:     "336G used",
-			wantFree:     "164G free",
+			wantUsed:     "已用 336G",
+			wantFree:     "可用 164G",
 			wantNoSubstr: "%",
 		},
 		{
 			name:         "external disk",
 			label:        "EXTR1",
 			disk:         DiskStatus{UsedPercent: 85.0, Used: 850 << 30, Total: 1000 << 30},
-			wantUsed:     "850G used",
-			wantFree:     "150G free",
+			wantUsed:     "已用 850G",
+			wantFree:     "可用 150G",
 			wantNoSubstr: "%",
 		},
 		{
 			name:         "low usage",
 			label:        "INTR",
 			disk:         DiskStatus{UsedPercent: 15.3, Used: 15 << 30, Total: 100 << 30},
-			wantUsed:     "15G used",
-			wantFree:     "85G free",
+			wantUsed:     "已用 15G",
+			wantFree:     "可用 85G",
 			wantNoSubstr: "%",
 		},
 		{
 			name:         "used exceeds total clamps free to zero",
 			label:        "INTR",
 			disk:         DiskStatus{UsedPercent: 110.0, Used: 110 << 30, Total: 100 << 30},
-			wantUsed:     "110G used",
-			wantFree:     "0 free",
+			wantUsed:     "已用 110G",
+			wantFree:     "可用 0",
 			wantNoSubstr: "%",
 		},
 	}
@@ -489,7 +489,7 @@ func TestFormatDiskLine(t *testing.T) {
 			}
 			expectedLabel := tt.label
 			if expectedLabel == "" {
-				expectedLabel = "DISK"
+				expectedLabel = "磁盘"
 			}
 			if !strings.Contains(got, expectedLabel) {
 				t.Errorf("formatDiskLine(%q, ...) = %q, should contain label %q", tt.label, got, expectedLabel)
@@ -520,8 +520,8 @@ func TestRenderDiskCardAddsMetaLineForSingleDisk(t *testing.T) {
 	}
 
 	meta := stripANSI(card.lines[1])
-	if meta != "Total  926G · APFS" {
-		t.Fatalf("renderDiskCard() single disk meta line = %q, want %q", meta, "Total  926G · APFS")
+	if meta != "合计   926G · APFS" {
+		t.Fatalf("renderDiskCard() single disk meta line = %q, want %q", meta, "合计   926G · APFS")
 	}
 }
 
@@ -536,7 +536,7 @@ func TestRenderDiskCardDoesNotAddMetaLineForMultipleDisks(t *testing.T) {
 	}
 
 	for _, line := range card.lines {
-		if stripANSI(line) == "Total  926G · APFS" || stripANSI(line) == "Total  1000G · APFS" {
+		if stripANSI(line) == "合计   926G · APFS" || stripANSI(line) == "合计   1000G · APFS" {
 			t.Fatalf("renderDiskCard() multiple disks should not add meta line, got %q", line)
 		}
 	}
@@ -586,7 +586,7 @@ func TestRenderDiskCardShowsSMARTOnlyWhenFailing(t *testing.T) {
 	if smartLine == "" {
 		t.Fatal("a failing disk must still render a SMART row")
 	}
-	if !strings.Contains(smartLine, "Failing") || !strings.Contains(smartLine, "Back up now") {
+	if !strings.Contains(smartLine, "故障") || !strings.Contains(smartLine, "请立即备份") {
 		t.Fatalf("failing SMART row must name the state and the action, got %q", smartLine)
 	}
 }
@@ -598,8 +598,8 @@ func TestRenderDiskCardHighlightsFailingSMARTAndFitsNarrowWidth(t *testing.T) {
 	}, DiskIOStatus{})
 
 	smartLine := card.lines[2]
-	if !strings.Contains(smartLine, dangerStyle.Render("FAIL")) ||
-		!strings.Contains(smartLine, dangerStyle.Render("Back up now")) {
+	if !strings.Contains(smartLine, dangerStyle.Render("故障")) ||
+		!strings.Contains(smartLine, dangerStyle.Render("请立即备份")) {
 		t.Fatalf("failing SMART line lacks danger styling or backup hint: %q", smartLine)
 	}
 
@@ -610,9 +610,9 @@ func TestRenderDiskCardHighlightsFailingSMARTAndFitsNarrowWidth(t *testing.T) {
 			t.Fatalf("narrow disk card line exceeds %d columns: %q", narrowWidth, line)
 		}
 	}
-	if plain := stripANSI(rendered); !strings.Contains(plain, "Back up now") {
+	if plain := stripANSI(rendered); !strings.Contains(plain, "请立即备份") {
 		t.Fatalf("narrow disk card lost backup hint: %q", plain)
-	} else if !strings.Contains(plain, "FAIL") {
+	} else if !strings.Contains(plain, "故障") {
 		t.Fatalf("narrow disk card lost failing status: %q", plain)
 	}
 }
@@ -752,7 +752,7 @@ func TestRenderHeaderErrorReturnsMoleOnce(t *testing.T) {
 	if mole != "" {
 		t.Fatalf("renderHeader() mole return should be empty on error to avoid duplicate render, got %q", mole)
 	}
-	if !strings.Contains(header, "ERROR: boom") {
+	if !strings.Contains(header, "错误: boom") {
 		t.Fatalf("renderHeader() missing error text, got %q", header)
 	}
 	if strings.Count(header, "/\\_/\\") != 1 {
@@ -766,7 +766,7 @@ func TestStatusDiagnosisLinePrioritizesFailingSMART(t *testing.T) {
 		Disks: []DiskStatus{{SmartStatus: smartStatusFailing}},
 	}
 
-	if got := statusDiagnosisLine(m); got != "SMART failing, back up now" {
+	if got := statusDiagnosisLine(m); got != "SMART 故障，请立即备份" {
 		t.Fatalf("statusDiagnosisLine() = %q", got)
 	}
 }
@@ -783,7 +783,7 @@ func TestStatusDiagnosisLineUsesTopCPUProcess(t *testing.T) {
 	}
 
 	got := statusDiagnosisLine(m)
-	if got != "Xcode high CPU" {
+	if got != "Xcode CPU 占用高" {
 		t.Fatalf("statusDiagnosisLine() = %q, want top CPU process", got)
 	}
 }
@@ -796,7 +796,7 @@ func TestStatusDiagnosisLineDoesNotNameStaleCPUProcess(t *testing.T) {
 		TopProcesses: []ProcessInfo{{Name: "Xcode", CPU: 82}},
 	}
 
-	if got := statusDiagnosisLine(m); got != "CPU load high" {
+	if got := statusDiagnosisLine(m); got != "CPU 负载高" {
 		t.Fatalf("statusDiagnosisLine() = %q, want generic live-system diagnosis", got)
 	}
 }
@@ -817,7 +817,7 @@ func TestStatusDiagnosisLineUsesMemoryContributorWhenCPUIsCalm(t *testing.T) {
 	}
 
 	got := statusDiagnosisLine(m)
-	if got != "Chrome memory pressure" {
+	if got != "Chrome 内存压力大" {
 		t.Fatalf("statusDiagnosisLine() = %q, want memory contributor", got)
 	}
 }
@@ -832,7 +832,7 @@ func TestStatusDiagnosisLineDoesNotNameUnknownMemoryProcess(t *testing.T) {
 		TopProcesses: []ProcessInfo{{Name: "Chrome", Memory: 31}},
 	}
 
-	if got := statusDiagnosisLine(m); got != "Memory pressure high" {
+	if got := statusDiagnosisLine(m); got != "内存压力高" {
 		t.Fatalf("statusDiagnosisLine() = %q, want generic diagnosis for unknown freshness", got)
 	}
 }
@@ -845,7 +845,7 @@ func TestStatusDiagnosisLineFallsBackToAllClear(t *testing.T) {
 	}
 
 	got := statusDiagnosisLine(m)
-	if got != "All clear" {
+	if got != "一切正常" {
 		t.Fatalf("statusDiagnosisLine() = %q, want All clear", got)
 	}
 }
@@ -874,7 +874,7 @@ func TestRenderProcessCardShowsCollectingWhenEmpty(t *testing.T) {
 	if len(card.lines) != 1 {
 		t.Fatalf("renderProcessCard() empty lines = %d, want 1", len(card.lines))
 	}
-	if got := stripANSI(card.lines[0]); got != "Collecting..." {
+	if got := stripANSI(card.lines[0]); got != "正在采集..." {
 		t.Fatalf("renderProcessCard() empty line = %q", got)
 	}
 }
@@ -892,7 +892,7 @@ func TestBuildCardsMarksStaleProcessSampleAtNarrowAndWideWidths(t *testing.T) {
 		cards := buildCards(snapshot, width, 0, true)
 		processCard := cards[4]
 		rendered := stripANSI(renderCard(processCard, width))
-		if !strings.Contains(rendered, "STALE") {
+		if !strings.Contains(rendered, "过期") {
 			t.Fatalf("process card width %d missing stale marker: %q", width, rendered)
 		}
 		if width >= 19 && !strings.Contains(rendered, "82.0%") {
@@ -911,7 +911,7 @@ func TestBuildCardsMarksUnknownProcessFreshness(t *testing.T) {
 
 	cards := buildCards(snapshot, 56, 0, true)
 	rendered := stripANSI(renderCard(cards[4], 56))
-	if !strings.Contains(rendered, "UNKNOWN") || !strings.Contains(rendered, "Xcode") {
+	if !strings.Contains(rendered, "未知") || !strings.Contains(rendered, "Xcode") {
 		t.Fatalf("unknown-freshness process card should label retained evidence: %q", rendered)
 	}
 }
@@ -924,11 +924,11 @@ func TestBuildCardsDistinguishesEmptyProcessSampleStates(t *testing.T) {
 		snapshot MetricsSnapshot
 		want     string
 	}{
-		{name: "fresh empty", snapshot: MetricsSnapshot{ProcessStale: &fresh}, want: "No process activity"},
-		{name: "fresh alert only", snapshot: MetricsSnapshot{ProcessStale: &fresh, ProcessAlerts: []ProcessAlert{{Status: "active"}}}, want: "No process rows · active alert above"},
-		{name: "stale empty", snapshot: MetricsSnapshot{ProcessStale: &stale}, want: "STALE · no retained process activity"},
-		{name: "stale measured zero", snapshot: MetricsSnapshot{ProcessStale: &stale}, want: "STALE · no retained process activity"},
-		{name: "unknown retained alert", snapshot: MetricsSnapshot{ProcessAlerts: []ProcessAlert{{Status: "active"}}}, want: "UNKNOWN · process sample unavailable"},
+		{name: "fresh empty", snapshot: MetricsSnapshot{ProcessStale: &fresh}, want: "无进程活动"},
+		{name: "fresh alert only", snapshot: MetricsSnapshot{ProcessStale: &fresh, ProcessAlerts: []ProcessAlert{{Status: "active"}}}, want: "无进程行 · 上方有活动警报"},
+		{name: "stale empty", snapshot: MetricsSnapshot{ProcessStale: &stale}, want: "过期 · 无保留的进程活动"},
+		{name: "stale measured zero", snapshot: MetricsSnapshot{ProcessStale: &stale}, want: "过期 · 无保留的进程活动"},
+		{name: "unknown retained alert", snapshot: MetricsSnapshot{ProcessAlerts: []ProcessAlert{{Status: "active"}}}, want: "未知 · 进程采样不可用"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -937,7 +937,7 @@ func TestBuildCardsDistinguishesEmptyProcessSampleStates(t *testing.T) {
 			if !strings.Contains(rendered, tt.want) {
 				t.Fatalf("process state should render %q, got %q", tt.want, rendered)
 			}
-			if strings.Contains(rendered, "Collecting") {
+			if strings.Contains(rendered, "正在采集") {
 				t.Fatalf("known or retained process state should not look like initial collection, got %q", rendered)
 			}
 		})
@@ -1044,7 +1044,7 @@ func TestRenderHeaderUsesFastMetricSpecFallbacks(t *testing.T) {
 	header, _ := renderHeader(m, "", 0, 120, true)
 	plain := stripANSI(header)
 	wantRAM := "RAM " + humanBytes(ram)
-	wantDisk := "Disk " + humanBytes(diskSize)
+	wantDisk := "磁盘 " + humanBytes(diskSize)
 	if !strings.Contains(plain, wantRAM) || !strings.Contains(plain, wantDisk) {
 		t.Fatalf("renderHeader() should label fast metric specs %q and %q, got %q", wantRAM, wantDisk, plain)
 	}
@@ -1094,7 +1094,7 @@ func TestRenderHeaderHidesOSAndUptimeOnNarrowWidth(t *testing.T) {
 	if strings.Contains(plain, "macOS 15.0") {
 		t.Fatalf("renderHeader() narrow width should hide os version, got %q", plain)
 	}
-	if strings.Contains(plain, "up 10d 3h") {
+	if strings.Contains(plain, "已运行") {
 		t.Fatalf("renderHeader() narrow width should hide uptime, got %q", plain)
 	}
 }
@@ -1113,7 +1113,7 @@ func TestRenderHeaderKeepsLabeledSpecsOnCompactWidth(t *testing.T) {
 
 	header, _ := renderHeader(m, "", 0, 80, true)
 	plain := stripANSI(header)
-	if !strings.Contains(plain, "RAM 48G") || !strings.Contains(plain, "Disk 926GB") {
+	if !strings.Contains(plain, "RAM 48G") || !strings.Contains(plain, "磁盘 926GB") {
 		t.Fatalf("renderHeader() compact width should keep labeled specs, got %q", plain)
 	}
 	if strings.Contains(plain, "48G/926GB") {
@@ -1148,7 +1148,7 @@ func TestRenderHeaderDropsLowPriorityInfoToStaySingleLine(t *testing.T) {
 	if strings.Contains(plain, "macOS 26.3") {
 		t.Fatalf("renderHeader() should drop os version when width is tight, got %q", plain)
 	}
-	if strings.Contains(plain, "up 9d 13h") {
+	if strings.Contains(plain, "已运行") {
 		t.Fatalf("renderHeader() should drop uptime when width is tight, got %q", plain)
 	}
 }
@@ -1182,10 +1182,10 @@ func TestRenderCPUCardKeepsOnlyTwoHotCores(t *testing.T) {
 	if len(card.lines) != 4 {
 		t.Fatalf("renderCPUCard() lines = %d, want 4", len(card.lines))
 	}
-	if strings.Count(plain, "Core") != 2 {
+	if !strings.Contains(plain, "核2") || !strings.Contains(plain, "核3") {
 		t.Fatalf("renderCPUCard() should render two core rows, got %q", plain)
 	}
-	if !strings.Contains(plain, "Core2") || !strings.Contains(plain, "Core3") {
+	if strings.Contains(plain, "核4") || strings.Contains(plain, "核1") {
 		t.Fatalf("renderCPUCard() should keep the two hottest cores, got %q", plain)
 	}
 }
@@ -1197,21 +1197,31 @@ func TestRenderCPUCardHonoursCoreCount(t *testing.T) {
 		LogicalCPU: 4,
 	}
 
+	countCoreRows := func(s string) int {
+		n := 0
+		for _, line := range strings.Split(s, "\n") {
+			if strings.HasPrefix(line, "核") && !strings.HasPrefix(line, "核心") {
+				n++
+			}
+		}
+		return n
+	}
+
 	// cpuCores = 0 means "all": every core gets a row.
 	all := stripANSI(strings.Join(renderCPUCard(cpu, 0).lines, "\n"))
-	if got := strings.Count(all, "Core"); got != 4 {
+	if got := countCoreRows(all); got != 4 {
 		t.Fatalf("cpuCores=0 should render all 4 cores, got %d rows: %q", got, all)
 	}
 
 	// A custom count lists exactly that many of the hottest cores.
 	three := stripANSI(strings.Join(renderCPUCard(cpu, 3).lines, "\n"))
-	if got := strings.Count(three, "Core"); got != 3 {
+	if got := countCoreRows(three); got != 3 {
 		t.Fatalf("cpuCores=3 should render 3 cores, got %d rows: %q", got, three)
 	}
 
 	// A count larger than the core total is clamped, not padded.
 	many := stripANSI(strings.Join(renderCPUCard(cpu, 99).lines, "\n"))
-	if got := strings.Count(many, "Core"); got != 4 {
+	if got := countCoreRows(many); got != 4 {
 		t.Fatalf("cpuCores=99 should clamp to 4 cores, got %d rows: %q", got, many)
 	}
 }
@@ -1266,7 +1276,7 @@ func TestViewShrinksCPUCardToFitHeight(t *testing.T) {
 	if got := lipgloss.Height(short.View()); got > 20 {
 		t.Fatalf("frame overflows a 20-line window: %d lines", got)
 	}
-	if strings.Count(stripANSI(short.View()), "Core") > 8 {
+	if strings.Count(stripANSI(short.View()), "核") > 10 {
 		t.Error("short window should have stepped the core count down")
 	}
 }
@@ -1429,10 +1439,10 @@ func TestRenderMemoryCardUsesCollectedAvailableMemory(t *testing.T) {
 	}, 60)
 
 	plain := stripANSI(strings.Join(card.lines, "\n"))
-	if !strings.Contains(plain, "Free") || !strings.Contains(plain, "56.2%") {
+	if !strings.Contains(plain, "空闲") || !strings.Contains(plain, "56.2%") {
 		t.Fatalf("renderMemoryCard() should derive free percent from Available, got %q", plain)
 	}
-	if !strings.Contains(plain, "Avail  9.0 GB") {
+	if !strings.Contains(plain, "可用   9.0 GB") {
 		t.Fatalf("renderMemoryCard() should render collected Available memory, got %q", plain)
 	}
 }
@@ -1450,7 +1460,7 @@ func TestRenderMemoryCardCombinesCacheAndAvailable(t *testing.T) {
 	if len(card.lines) != 4 {
 		t.Fatalf("renderMemoryCard() lines = %d, want 4", len(card.lines))
 	}
-	if !strings.Contains(plain, "Cache  2.0 GB · Avail 9.0 GB") {
+	if !strings.Contains(plain, "缓存   2.0 GB · 可用 9.0 GB") {
 		t.Fatalf("renderMemoryCard() should combine cache and available memory, got %q", plain)
 	}
 }
@@ -1541,7 +1551,7 @@ func TestStatusFitsShortNarrowTerminal(t *testing.T) {
 				if got := lipgloss.Width(view); got > width {
 					t.Errorf("%dx%d width=%d", width, height, got)
 				}
-				for _, title := range []string{"CPU", "Memory", "Disk", "Power", "Processes", "Network"} {
+				for _, title := range []string{"CPU", "内存", "磁盘", "电源", "进程", "网络"} {
 					if !strings.Contains(stripANSI(view), title) {
 						t.Errorf("missing card %s", title)
 					}
@@ -1557,10 +1567,10 @@ func TestBatteryCardUnknownCapacityPreservesCycles(t *testing.T) {
 		capacity, cycles int
 		want             string
 	}{
-		{"capacity unavailable", 0, 100, "100 cycles"},
-		{"known healthy capacity", 98, 100, "Healthy"},
-		{"known worn capacity", 20, 50, "Service Soon"},
-		{"known cycle warning", 0, 950, "Service Soon"},
+		{"capacity unavailable", 0, 100, "100 次循环"},
+		{"known healthy capacity", 98, 100, "健康"},
+		{"known worn capacity", 20, 50, "尽快检修"},
+		{"known cycle warning", 0, 950, "尽快检修"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			card := renderBatteryCard([]BatteryStatus{{Percent: 50, Capacity: tc.capacity, CycleCount: tc.cycles, Status: "Discharging"}}, true)
@@ -1568,7 +1578,7 @@ func TestBatteryCardUnknownCapacityPreservesCycles(t *testing.T) {
 			if !strings.Contains(rendered, tc.want) {
 				t.Fatalf("missing %q in %q", tc.want, rendered)
 			}
-			if tc.capacity == 0 && strings.Contains(rendered, "Healthy") {
+			if tc.capacity == 0 && strings.Contains(rendered, "健康") {
 				t.Fatalf("unknown capacity rendered healthy: %q", rendered)
 			}
 			if strings.Contains(rendered, "·  ·") || strings.Contains(rendered, "· ·") {
@@ -1581,7 +1591,7 @@ func TestBatteryCardUnknownCapacityPreservesCycles(t *testing.T) {
 func TestBatteryCardUnknownCapacityKeepsSystemCondition(t *testing.T) {
 	card := renderBatteryCard([]BatteryStatus{{Percent: 50, CycleCount: 100, Health: "Service Recommended", Status: "Discharging"}}, true)
 	rendered := strings.Join(card.lines, "\n")
-	if !strings.Contains(rendered, "Service Recommended") || !strings.Contains(rendered, "100 cycles") || strings.Contains(rendered, "Healthy") {
+	if !strings.Contains(rendered, "建议检修") || !strings.Contains(rendered, "100 次循环") || strings.Contains(rendered, "健康") {
 		t.Fatalf("independent system condition or cycles lost: %q", rendered)
 	}
 }

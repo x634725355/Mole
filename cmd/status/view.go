@@ -148,10 +148,10 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 	}
 	compactHeader := termWidth <= 80
 
-	title := titleStyle.Render("Status")
+	title := titleStyle.Render("状态")
 
 	scoreStyle := getScoreStyle(m.HealthScore)
-	scoreText := subtleStyle.Render("Health ") + scoreStyle.Render(fmt.Sprintf("● %d", m.HealthScore))
+	scoreText := subtleStyle.Render("健康 ") + scoreStyle.Render(fmt.Sprintf("● %d", m.HealthScore))
 	if errMsg == "" {
 		diagnosis := statusDiagnosisLine(m)
 		scoreText += " " + subtleStyle.Render(diagnosis)
@@ -160,7 +160,7 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 	// Hardware info for a single line.
 	identityParts := []string{}
 	if m.Hardware.Model != "" {
-		identityParts = append(identityParts, primaryStyle.Render(m.Hardware.Model))
+		identityParts = append(identityParts, primaryStyle.Render(localizeHardwarePlaceholder(m.Hardware.Model)))
 	}
 	if m.Hardware.CPUModel != "" {
 		identityParts = append(identityParts, m.Hardware.CPUModel)
@@ -172,9 +172,9 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 		specParts = append(specParts, "RAM "+humanBytes(m.Memory.Total))
 	}
 	if m.Hardware.DiskSize != "" {
-		specParts = append(specParts, "Disk "+m.Hardware.DiskSize)
+		specParts = append(specParts, "磁盘 "+localizeHardwarePlaceholder(m.Hardware.DiskSize))
 	} else if disk, ok := rootDisk(m.Disks); ok && disk.Total > 0 {
-		specParts = append(specParts, "Disk "+humanBytes(disk.Total))
+		specParts = append(specParts, "磁盘 "+humanBytes(disk.Total))
 	}
 	refreshParts := []string{}
 	if m.Hardware.RefreshRate != "" {
@@ -185,7 +185,7 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 		optionalInfoParts = append(optionalInfoParts, m.Hardware.OSVersion)
 	}
 	if !compactHeader && m.Uptime != "" {
-		uptimeText := "up " + m.Uptime
+		uptimeText := "已运行 " + localizeUptime(m.Uptime)
 		switch uptimeSeverity(m.UptimeSeconds) {
 		case "danger":
 			uptimeText = dangerStyle.Render(uptimeText + " ↻")
@@ -258,9 +258,9 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 
 	if errMsg != "" {
 		if mole == "" {
-			return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", dangerStyle.Render("ERROR: "+errMsg)), ""
+			return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", dangerStyle.Render("错误: "+errMsg)), ""
 		}
-		return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", mole, dangerStyle.Render("ERROR: "+errMsg)), ""
+		return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", mole, dangerStyle.Render("错误: "+errMsg)), ""
 	}
 	if mole == "" {
 		return headerLine, ""
@@ -288,18 +288,18 @@ func renderProcessAlertBar(alerts []ProcessAlert, processStale *bool, processCol
 	}
 
 	focus := active[0]
-	prefix := "ALERT"
+	prefix := "警报"
 	historical := !processSnapshotFresh(processStale)
 	if historical {
-		prefix = "LAST ALERT"
+		prefix = "上次警报"
 		available := max(width-2, 0)
 		if width > 0 && lipgloss.Width(prefix) > available {
-			prefix = "OLD"
+			prefix = "旧"
 		}
 	}
 
 	detail := fmt.Sprintf(
-		"%s at %.1f%% for %s (threshold %.1f%%)",
+		"%s 以 %.1f%% 持续 %s（阈值 %.1f%%）",
 		formatProcessLabel(ProcessInfo{PID: focus.PID, Name: focus.Name}),
 		focus.CPU,
 		focus.Window,
@@ -307,7 +307,7 @@ func renderProcessAlertBar(alerts []ProcessAlert, processStale *bool, processCol
 	)
 	text := prefix + " " + detail
 	if len(active) > 1 {
-		text += fmt.Sprintf(" · +%d more", len(active)-1)
+		text += fmt.Sprintf(" · 另有 %d 项", len(active)-1)
 	}
 	if historical {
 		freshnessWidth := -1
@@ -334,14 +334,14 @@ func processFreshnessLabel(stale *bool, collectedAt *time.Time, maxWidth int) st
 	if processSnapshotFresh(stale) {
 		return ""
 	}
-	base := "STALE"
+	base := "过期"
 	if stale == nil {
-		base = "UNKNOWN"
+		base = "未知"
 	}
 	if maxWidth >= 0 && lipgloss.Width(base) > maxWidth {
 		return ""
 	}
-	if base == "UNKNOWN" || collectedAt == nil || collectedAt.IsZero() {
+	if base == "未知" || collectedAt == nil || collectedAt.IsZero() {
 		return base
 	}
 	label := base + " " + collectedAt.Format(time.RFC3339)
@@ -366,10 +366,10 @@ func renderCPUCard(cpu CPUStatus, cpuCores int) cardData {
 	usageBar := progressBar(cpu.Usage)
 	headerText := fmt.Sprintf("%5.1f%%", cpu.Usage)
 
-	lines = append(lines, fmt.Sprintf("Total  %s  %s", usageBar, headerText))
+	lines = append(lines, fmt.Sprintf("%s %s  %s", padMetricLabel("合计", 6), usageBar, headerText))
 
 	if cpu.PerCoreEstimated {
-		lines = append(lines, subtleStyle.Render("Per-core data unavailable, using averaged load"))
+		lines = append(lines, subtleStyle.Render("无法读取各核数据，改用平均负载"))
 	} else if len(cpu.PerCore) > 0 {
 		type coreUsage struct {
 			idx int
@@ -389,7 +389,7 @@ func renderCPUCard(cpu CPUStatus, cpuCores int) cardData {
 		}
 		for i := range maxCores {
 			c := cores[i]
-			lines = append(lines, fmt.Sprintf("Core%-2d %s  %5.1f%%", c.idx+1, progressBar(c.val), c.val))
+			lines = append(lines, fmt.Sprintf("%s %s  %5.1f%%", padMetricLabel(fmt.Sprintf("核%d", c.idx+1), 6), progressBar(c.val), c.val))
 		}
 	}
 
@@ -407,9 +407,9 @@ func formatCPUCoresLine(cpu CPUStatus) string {
 	case cpu.LogicalCPU <= 0:
 		return ""
 	case cpu.CoreCount > 0 && cpu.CoreCount != cpu.LogicalCPU:
-		return fmt.Sprintf("%-6s %d cores, %d threads", "Count", cpu.CoreCount, cpu.LogicalCPU)
+		return fmt.Sprintf("%s %d 核，%d 线程", padMetricLabel("核心", 6), cpu.CoreCount, cpu.LogicalCPU)
 	default:
-		return fmt.Sprintf("%-6s %d cores", "Count", cpu.LogicalCPU)
+		return fmt.Sprintf("%s %d 核", padMetricLabel("核心", 6), cpu.LogicalCPU)
 	}
 }
 
@@ -419,14 +419,14 @@ func renderMemoryCard(mem MemoryStatus, cardWidth int) cardData {
 
 	var lines []string
 	// Line 1: Used
-	lines = append(lines, fmt.Sprintf("Used   %s  %5.1f%%", progressBar(mem.UsedPercent), mem.UsedPercent))
+	lines = append(lines, fmt.Sprintf("%s %s  %5.1f%%", padMetricLabel("已用", 6), progressBar(mem.UsedPercent), mem.UsedPercent))
 
 	// Line 2: Free
 	var freePercent float64
 	if mem.Total > 0 {
 		freePercent = (float64(mem.Available) / float64(mem.Total)) * 100.0
 	}
-	lines = append(lines, fmt.Sprintf("Free   %s  %5.1f%%", progressBar(freePercent), freePercent))
+	lines = append(lines, fmt.Sprintf("%s %s  %5.1f%%", padMetricLabel("空闲", 6), progressBar(freePercent), freePercent))
 
 	if hasSwap {
 		// Layout with Swap:
@@ -436,7 +436,7 @@ func renderMemoryCard(mem MemoryStatus, cardWidth int) cardData {
 		if mem.SwapTotal > 0 {
 			swapPercent = (float64(mem.SwapUsed) / float64(mem.SwapTotal)) * 100.0
 		}
-		swapLine := fmt.Sprintf("Swap   %s  %5.1f%%", progressBar(swapPercent), swapPercent)
+		swapLine := fmt.Sprintf("%s %s  %5.1f%%", padMetricLabel("交换", 6), progressBar(swapPercent), swapPercent)
 		swapText := fmt.Sprintf("%s/%s", humanBytesCompact(mem.SwapUsed), humanBytesCompact(mem.SwapTotal))
 		swapLineWithText := swapLine + " " + swapText
 		if cardWidth > 0 && lipgloss.Width(swapLineWithText) <= cardWidth {
@@ -447,23 +447,23 @@ func renderMemoryCard(mem MemoryStatus, cardWidth int) cardData {
 			lines = append(lines, swapLine)
 		}
 
-		lines = append(lines, formatMemoryDetailLine("Total", humanBytes(mem.Used)+" / "+humanBytes(mem.Total), mem.Available, cardWidth))
+		lines = append(lines, formatMemoryDetailLine("合计", humanBytes(mem.Used)+" / "+humanBytes(mem.Total), mem.Available, cardWidth))
 	} else {
 		// Layout without Swap:
 		// 3. Total
 		// 4. Cache + Avail
-		lines = append(lines, fmt.Sprintf("Total  %s / %s", humanBytes(mem.Used), humanBytes(mem.Total)))
+		lines = append(lines, fmt.Sprintf("%s %s / %s", padMetricLabel("合计", 6), humanBytes(mem.Used), humanBytes(mem.Total)))
 
 		if mem.Cached > 0 {
-			lines = append(lines, formatMemoryDetailLine("Cache", humanBytes(mem.Cached), mem.Available, cardWidth))
+			lines = append(lines, formatMemoryDetailLine("缓存", humanBytes(mem.Cached), mem.Available, cardWidth))
 		} else {
-			lines = append(lines, fmt.Sprintf("Avail  %s", humanBytes(mem.Available)))
+			lines = append(lines, fmt.Sprintf("%s %s", padMetricLabel("可用", 6), humanBytes(mem.Available)))
 		}
 	}
 	// Memory pressure status.
 	if mem.Pressure != "" {
 		pressureStyle := okStyle
-		pressureText := "Status " + mem.Pressure
+		pressureText := "状态 " + localizeMemoryPressure(mem.Pressure)
 		switch mem.Pressure {
 		case "warn":
 			pressureStyle = warnStyle
@@ -472,21 +472,39 @@ func renderMemoryCard(mem MemoryStatus, cardWidth int) cardData {
 		}
 		lines = append(lines, pressureStyle.Render(pressureText))
 	}
-	return cardData{icon: iconMemory, title: "Memory", lines: lines}
+	return cardData{icon: iconMemory, title: "内存", lines: lines}
 }
 
 func formatMemoryDetailLine(label string, value string, available uint64, cardWidth int) string {
-	line := fmt.Sprintf("%-6s %s · Avail %s", label, value, humanBytes(available))
+	line := fmt.Sprintf("%s %s · 可用 %s", padMetricLabel(label, 6), value, humanBytes(available))
 	if cardWidth <= 0 || lipgloss.Width(line) <= cardWidth {
 		return line
 	}
-	return fmt.Sprintf("%-6s %s · Avail %s", label, value, humanBytesCompact(available))
+	return fmt.Sprintf("%s %s · 可用 %s", padMetricLabel(label, 6), value, humanBytesCompact(available))
+}
+
+func localizeMemoryPressure(pressure string) string {
+	switch pressure {
+	case "warn":
+		return "警告"
+	case "critical":
+		return "严重"
+	}
+	return pressure
+}
+
+func padMetricLabel(label string, width int) string {
+	pad := width - ansi.StringWidth(label)
+	if pad < 0 {
+		pad = 0
+	}
+	return label + strings.Repeat(" ", pad)
 }
 
 func renderDiskCard(disks []DiskStatus, io DiskIOStatus) cardData {
 	var lines []string
 	if len(disks) == 0 {
-		lines = append(lines, subtleStyle.Render("Collecting..."))
+		lines = append(lines, subtleStyle.Render("正在采集..."))
 	} else {
 		internal, external := splitDisks(disks)
 		addGroup := func(prefix string, list []DiskStatus) {
@@ -498,10 +516,10 @@ func renderDiskCard(disks []DiskStatus, io DiskIOStatus) cardData {
 				lines = append(lines, formatDiskLine(label, d))
 			}
 		}
-		addGroup("INTR", internal)
-		addGroup("EXTR", external)
+		addGroup("内置", internal)
+		addGroup("外置", external)
 		if len(lines) == 0 {
-			lines = append(lines, subtleStyle.Render("No disks detected"))
+			lines = append(lines, subtleStyle.Render("未检测到磁盘"))
 		} else if len(disks) == 1 {
 			lines = append(lines, formatDiskMetaLine(disks[0]))
 		}
@@ -510,7 +528,7 @@ func renderDiskCard(disks []DiskStatus, io DiskIOStatus) cardData {
 		}
 	}
 	lines = append(lines, formatDiskIOLine(io))
-	return cardData{icon: iconDisk, title: "Disk", lines: lines}
+	return cardData{icon: iconDisk, title: "磁盘", lines: lines}
 }
 
 func splitDisks(disks []DiskStatus) (internal, external []DiskStatus) {
@@ -533,7 +551,7 @@ func diskLabel(prefix string, index int, total int) string {
 
 func formatDiskLine(label string, d DiskStatus) string {
 	if label == "" {
-		label = "DISK"
+		label = "磁盘"
 	}
 	bar := progressBar(d.UsedPercent)
 	used := humanBytesShort(d.Used)
@@ -541,7 +559,7 @@ func formatDiskLine(label string, d DiskStatus) string {
 	if d.Total > d.Used {
 		free = d.Total - d.Used
 	}
-	return fmt.Sprintf("%-6s %s  %s used, %s free", label, bar, used, humanBytesShort(free))
+	return fmt.Sprintf("%s %s  已用 %s，可用 %s", padMetricLabel(label, 6), bar, used, humanBytesShort(free))
 }
 
 func formatDiskMetaLine(d DiskStatus) string {
@@ -549,7 +567,7 @@ func formatDiskMetaLine(d DiskStatus) string {
 	if d.Fstype != "" {
 		parts = append(parts, strings.ToUpper(d.Fstype))
 	}
-	return fmt.Sprintf("Total  %s", strings.Join(parts, " · "))
+	return fmt.Sprintf("%s %s", padMetricLabel("合计", 6), strings.Join(parts, " · "))
 }
 
 // formatDiskSMARTLine returns "" unless a disk is actually failing.
@@ -570,21 +588,21 @@ func formatDiskSMARTLine(disks []DiskStatus) string {
 				continue
 			}
 			if len(disks) == 1 {
-				failingLabels = append(failingLabels, dangerStyle.Render("Failing"))
+				failingLabels = append(failingLabels, dangerStyle.Render("故障"))
 				continue
 			}
 			failingLabels = append(failingLabels,
-				diskLabel(prefix, index, len(list))+" "+dangerStyle.Render("FAIL"))
+				diskLabel(prefix, index, len(list))+" "+dangerStyle.Render("故障"))
 		}
 	}
-	collectFailing("INTR", internal)
-	collectFailing("EXTR", external)
+	collectFailing("内置", internal)
+	collectFailing("外置", external)
 	if len(failingLabels) == 0 {
 		return ""
 	}
 
-	failingLabels = append(failingLabels, dangerStyle.Render("Back up now"))
-	return fmt.Sprintf("%-*s %s", metricLabelWidth, "SMART", strings.Join(failingLabels, " · "))
+	failingLabels = append(failingLabels, dangerStyle.Render("请立即备份"))
+	return fmt.Sprintf("%s %s", padMetricLabel("SMART", metricLabelWidth), strings.Join(failingLabels, " · "))
 }
 
 func formatDiskIOLine(io DiskIOStatus) string {
@@ -594,7 +612,7 @@ func formatDiskIOLine(io DiskIOStatus) string {
 		ioBar(io.WriteRate),
 		formatRateCompact(io.WriteRate),
 	)
-	return fmt.Sprintf("%-*s %s", metricLabelWidth, "I/O", text)
+	return fmt.Sprintf("%s %s", padMetricLabel("I/O", metricLabelWidth), text)
 }
 
 func ioBar(rate float64) string {
@@ -633,9 +651,9 @@ func renderProcessCard(procs []ProcessInfo, cardWidth int) cardData {
 		lines = append(lines, strings.TrimRight(line, " "))
 	}
 	if len(lines) == 0 {
-		lines = append(lines, subtleStyle.Render("Collecting..."))
+		lines = append(lines, subtleStyle.Render("正在采集..."))
 	}
-	return cardData{icon: iconProcs, title: "Processes", lines: lines}
+	return cardData{icon: iconProcs, title: "进程", lines: lines}
 }
 
 func processBar(percent float64, cardWidth int) string {
@@ -665,9 +683,9 @@ func buildCards(m MetricsSnapshot, width int, cpuCores int, batteryProbed bool) 
 	switch {
 	case processSnapshotFresh(m.ProcessStale):
 		if !hasRenderedProcessData {
-			message := "No process activity"
+			message := "无进程活动"
 			if hasActiveProcessAlert {
-				message = "No process rows · active alert above"
+				message = "无进程行 · 上方有活动警报"
 			}
 			processCard.lines = []string{subtleStyle.Render(message)}
 		}
@@ -680,13 +698,13 @@ func buildCards(m MetricsSnapshot, width int, cpuCores int, batteryProbed bool) 
 		if hasRenderedProcessData {
 			processCard.lines = append([]string{warnStyle.Render(freshness)}, processCard.lines...)
 		} else {
-			processCard.lines = []string{warnStyle.Render(freshness + " · no retained process activity")}
+			processCard.lines = []string{warnStyle.Render(freshness + " · 无保留的进程活动")}
 		}
 	default:
 		if hasRenderedProcessData {
-			processCard.lines = append([]string{warnStyle.Render("UNKNOWN")}, processCard.lines...)
+			processCard.lines = append([]string{warnStyle.Render("未知")}, processCard.lines...)
 		} else if hasActiveProcessAlert || m.ProcessCollectedAt != nil {
-			processCard.lines = []string{warnStyle.Render("UNKNOWN · process sample unavailable")}
+			processCard.lines = []string{warnStyle.Render("未知 · 进程采样不可用")}
 		}
 	}
 	cards := []cardData{
@@ -718,7 +736,7 @@ func renderNetworkCard(netStats []NetworkStatus, history NetworkHistory, proxy P
 	}
 
 	if len(netStats) == 0 {
-		lines = append(lines, subtleStyle.Render("Collecting..."))
+		lines = append(lines, subtleStyle.Render("正在采集..."))
 	} else {
 		// Calculate dynamic width
 		// Layout: "Down   " (7) + graph + "  " (2) + rate (approx 10-12)
@@ -729,15 +747,15 @@ func renderNetworkCard(netStats []NetworkStatus, history NetworkHistory, proxy P
 		// sparkline graphs
 		rxSparkline := sparkline(history.RxHistory, totalRx, graphWidth)
 		txSparkline := sparkline(history.TxHistory, totalTx, graphWidth)
-		lines = append(lines, fmt.Sprintf("Down   %s  %s", rxSparkline, formatRate(totalRx)))
-		lines = append(lines, fmt.Sprintf("Up     %s  %s", txSparkline, formatRate(totalTx)))
+		lines = append(lines, fmt.Sprintf("%s %s  %s", padMetricLabel("下载", 6), rxSparkline, formatRate(totalRx)))
+		lines = append(lines, fmt.Sprintf("%s %s  %s", padMetricLabel("上传", 6), txSparkline, formatRate(totalTx)))
 		// Show proxy and IP on one line.
 		var infoParts []string
 		if proxy.Enabled {
 			if proxy.IsTunnel {
-				infoParts = append(infoParts, "Tunnel")
+				infoParts = append(infoParts, "隧道")
 			} else {
-				infoParts = append(infoParts, "Proxy "+proxy.Type)
+				infoParts = append(infoParts, "代理 "+proxy.Type)
 			}
 		}
 		if primaryIP != "" {
@@ -747,7 +765,7 @@ func renderNetworkCard(netStats []NetworkStatus, history NetworkHistory, proxy P
 			lines = append(lines, strings.Join(infoParts, " · "))
 		}
 	}
-	return cardData{icon: iconNetwork, title: "Network", lines: lines}
+	return cardData{icon: iconNetwork, title: "网络", lines: lines}
 }
 
 // 8 levels: ▁▂▃▄▅▆▇█
@@ -806,12 +824,12 @@ func renderBatteryCard(batts []BatteryStatus, probed bool) cardData {
 		// shape with placeholders instead, so the real values replace them
 		// without the layout jumping.
 		lines = append(lines,
-			fmt.Sprintf("Level  %s  %6s", batteryProgressBar(0), placeholderValue),
-			fmt.Sprintf("Health %s  %6s", batteryProgressBar(0), placeholderValue),
+			fmt.Sprintf("%s %s  %6s", padMetricLabel("电量", 6), batteryProgressBar(0), placeholderValue),
+			fmt.Sprintf("%s %s  %6s", padMetricLabel("健康", 6), batteryProgressBar(0), placeholderValue),
 			subtleStyle.Render(placeholderValue),
 		)
 	} else if len(batts) == 0 {
-		lines = append(lines, subtleStyle.Render("No battery"))
+		lines = append(lines, subtleStyle.Render("无电池"))
 	} else {
 		b := batts[0]
 		statusLower := strings.ToLower(b.Status)
@@ -819,7 +837,7 @@ func renderBatteryCard(batts []BatteryStatus, probed bool) cardData {
 		if b.Percent < 20 && statusLower != "charging" && statusLower != "charged" {
 			percentText = dangerStyle.Render(percentText)
 		}
-		lines = append(lines, fmt.Sprintf("Level  %s  %s", batteryProgressBar(b.Percent), percentText))
+		lines = append(lines, fmt.Sprintf("%s %s  %s", padMetricLabel("电量", 6), batteryProgressBar(b.Percent), percentText))
 
 		// Add capacity line if available.
 		if b.Capacity > 0 {
@@ -829,7 +847,7 @@ func renderBatteryCard(batts []BatteryStatus, probed bool) cardData {
 			} else if b.Capacity < 85 {
 				capacityText = warnStyle.Render(capacityText)
 			}
-			lines = append(lines, fmt.Sprintf("Health %s  %s", batteryProgressBar(float64(b.Capacity)), capacityText))
+			lines = append(lines, fmt.Sprintf("%s %s  %s", padMetricLabel("健康", 6), batteryProgressBar(float64(b.Capacity)), capacityText))
 		}
 
 		statusStyle := subtleStyle
@@ -848,6 +866,7 @@ func renderBatteryCard(batts []BatteryStatus, probed bool) cardData {
 		// Battery health assessment label.
 		if b.CycleCount > 0 || b.Capacity > 0 {
 			label, severity := batteryHealthLabel(b.CycleCount, b.Capacity)
+			label = localizeBatteryHealthLabel(label)
 			switch severity {
 			case "danger":
 				healthParts = append(healthParts, dangerStyle.Render(label))
@@ -858,11 +877,11 @@ func renderBatteryCard(batts []BatteryStatus, probed bool) cardData {
 			}
 		}
 		if len(healthParts) == 0 && b.Health != "" {
-			healthParts = append(healthParts, b.Health)
+			healthParts = append(healthParts, localizeBatteryCondition(b.Health))
 		}
 
 		if b.CycleCount > 0 {
-			cycleText := fmt.Sprintf("%d cycles", b.CycleCount)
+			cycleText := fmt.Sprintf("%d 次循环", b.CycleCount)
 			if b.CycleCount > batteryCycleDanger {
 				cycleText = dangerStyle.Render(cycleText)
 			} else if b.CycleCount > batteryCycleWarn {
@@ -875,7 +894,7 @@ func renderBatteryCard(batts []BatteryStatus, probed bool) cardData {
 		lines = append(lines, strings.Join(summaryParts, " · "))
 	}
 
-	return cardData{icon: iconBattery, title: "Power", lines: lines}
+	return cardData{icon: iconBattery, title: "电源", lines: lines}
 }
 
 func isPoweredByAC(statusLower string) bool {
@@ -888,18 +907,20 @@ func isPoweredByAC(statusLower string) bool {
 func formatBatteryStatus(status string) string {
 	status = strings.TrimSpace(status)
 	if status == "" {
-		return "Unknown"
+		return "未知"
 	}
 	lower := strings.ToLower(status)
 	switch lower {
 	case "ac":
 		return "AC"
 	case "charged":
-		return "Charged"
+		return "已充满"
 	case "charging":
-		return "Charging"
+		return "充电中"
 	case "discharging":
-		return "Discharging"
+		return "放电中"
+	case "unknown":
+		return "未知"
 	}
 	return strings.ToUpper(status[:1]) + strings.ToLower(status[1:])
 }

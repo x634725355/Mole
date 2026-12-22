@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 # Mole Quick Installer for Windows
 # One-liner install: iwr -useb https://raw.githubusercontent.com/tw93/Mole/windows/quick-install.ps1 | iex
 
@@ -10,6 +10,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+
+# Switch the console to UTF-8 before any localized output.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 # 1.30.0 installed into %LOCALAPPDATA%\Mole, which is also the Mole for Windows
 # app's data folder. Keep updating such a source install in place; new
@@ -165,34 +174,34 @@ function Get-PowerShellCommand {
         return "powershell.exe"
     }
 
-    throw "PowerShell executable not found"
+    throw "未找到 PowerShell 可执行文件"
 }
 
 # Main installation
 try {
     Write-Host ""
-    Write-Host "  $($Colors.Cyan)Mole Quick Installer$($Colors.NC)"
-    Write-Host "  $($Colors.Yellow)Installing Mole from the windows branch...$($Colors.NC)"
+    Write-Host "  $($Colors.Cyan)Mole 快速安装程序$($Colors.NC)"
+    Write-Host "  $($Colors.Yellow)正在从 windows 分支安装 Mole...$($Colors.NC)"
     Write-Host ""
 
     # Check prerequisites
-    Write-Step "Checking prerequisites..."
+    Write-Step "正在检查前置条件..."
 
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Write-ErrorMsg "Git is not installed. Please install Git first:"
+        Write-ErrorMsg "未安装 Git。请先安装 Git:"
         Write-Host "    https://git-scm.com/download/win"
         exit 1
     }
 
-    Write-Success "Git found"
+    Write-Success "已找到 Git"
 
     if (Test-Path $InstallDir) {
         if (Test-SourceInstall -Path $InstallDir) {
-            Write-Step "Existing source install found, refreshing..."
+            Write-Step "发现现有源码安装，正在刷新..."
 
             $fetchResult = Invoke-GitCommand -WorkingDirectory $InstallDir -Arguments @("fetch", "--quiet", "--tags", "origin", "windows")
             if ($fetchResult.ExitCode -ne 0) {
-                Write-ErrorMsg "Failed to fetch latest source"
+                Write-ErrorMsg "拉取最新源码失败"
                 if ($fetchResult.Text) {
                     Write-Host "    $($fetchResult.Text)"
                 }
@@ -201,7 +210,7 @@ try {
 
             $pullResult = Invoke-GitCommand -WorkingDirectory $InstallDir -Arguments @("pull", "--ff-only", "origin", "windows")
             if ($pullResult.ExitCode -ne 0) {
-                Write-ErrorMsg "Failed to fast-forward source install"
+                Write-ErrorMsg "快进更新源码安装失败"
                 if ($pullResult.Text) {
                     Write-Host "    $($pullResult.Text)"
                 }
@@ -209,17 +218,17 @@ try {
             }
         }
         else {
-            Write-ErrorMsg "Install directory already exists and is not a source install: $InstallDir"
-            Write-Host "    Remove it first or reinstall with the latest quick installer."
+            Write-ErrorMsg "安装目录已存在且不是源码安装: $InstallDir"
+            Write-Host "    请先移除它，或使用最新的快速安装脚本重新安装。"
             exit 1
         }
     }
     else {
-        Write-Step "Cloning Mole source..."
+        Write-Step "正在克隆 Mole 源码..."
 
         $cloneResult = Invoke-GitCommand -Arguments @("clone", "--quiet", "--single-branch", "--branch", "windows", "https://github.com/tw93/Mole.git", $InstallDir)
         if ($cloneResult.ExitCode -ne 0) {
-            Write-ErrorMsg "Failed to clone source installer"
+            Write-ErrorMsg "克隆源码安装失败"
             if ($cloneResult.Text) {
                 Write-Host "    $($cloneResult.Text)"
             }
@@ -227,26 +236,26 @@ try {
         }
 
         if (-not (Test-Path (Join-Path $InstallDir "install.ps1"))) {
-            Write-ErrorMsg "Failed to clone source installer"
+            Write-ErrorMsg "克隆源码安装失败"
             exit 1
         }
 
-        Write-Success "Cloned source to $InstallDir"
+        Write-Success "已将源码克隆到 $InstallDir"
     }
 
     # Run installer
-    Write-Step "Running installer..."
+    Write-Step "正在运行安装脚本..."
     Write-Host ""
 
     $powerShellCommand = Get-PowerShellCommand
     & $powerShellCommand -NoLogo -NoProfile -ExecutionPolicy Bypass -File (Join-Path $InstallDir "install.ps1") -InstallDir $InstallDir -AddToPath
     if ($LASTEXITCODE -ne 0) {
-        throw "Installer exited with code $LASTEXITCODE"
+        throw "安装脚本退出码为 $LASTEXITCODE"
     }
 
     # install.ps1 already printed the result, location and next commands.
 
 } catch {
-    Write-ErrorMsg "Installation failed: $_"
+    Write-ErrorMsg "安装失败: $_"
     exit 1
 }

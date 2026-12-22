@@ -1,4 +1,4 @@
-# Mole - History Command
+﻿# Mole - History Command
 # Review recent cleanup, purge, optimize and uninstall activity.
 
 #Requires -Version 5.1
@@ -19,6 +19,15 @@ param(
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
+
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $libDir = Join-Path (Split-Path -Parent $scriptDir) "lib"
 . "$libDir\core\base.ps1"
@@ -26,14 +35,14 @@ $libDir = Join-Path (Split-Path -Parent $scriptDir) "lib"
 . "$libDir\core\history.ps1"
 
 function Show-HistoryHelp {
-    Write-Host "Usage: mo history [OPTIONS]"
+    Write-Host "用法: mo history [选项]"
     Write-Host ""
-    Write-Host "Review recent Mole cleanup and removal activity."
+    Write-Host "查看最近的 Mole 清理与删除活动。"
     Write-Host ""
-    Write-Host "Options:"
-    Write-Host "  --json           Output history as JSON"
-    Write-Host "  --limit N        Show the most recent N entries, 1-200"
-    Write-Host "  -h, --help       Show this help message"
+    Write-Host "选项:"
+    Write-Host "  --json           以 JSON 输出历史记录"
+    Write-Host "  --limit N        显示最近 N 条记录，范围 1-200"
+    Write-Host "  -h, --help       显示此帮助信息"
 }
 
 if ($ShowHelp) {
@@ -46,7 +55,7 @@ $limitValue = $script:MoleHistoryDefaultLimit
 if ($null -ne $Limit) {
     $raw = if ($Limit -is [bool] -or $Limit -is [switch]) {
         if ($extra.Count -eq 0) {
-            Write-Host "Missing value for --limit"
+            Write-Host "--limit 缺少参数值"
             exit 2
         }
         $first = $extra[0]
@@ -56,13 +65,13 @@ if ($null -ne $Limit) {
     else { [string]$Limit }
     $limitValue = ConvertTo-MoleHistoryLimit $raw
     if ($null -eq $limitValue) {
-        Write-Host "Invalid value for --limit: $raw"
+        Write-Host "无效的 --limit 取值: $raw"
         exit 2
     }
 }
 if ($extra.Count -gt 0) {
-    Write-Host "Unexpected argument for mo history: $($extra[0])"
-    Write-Host "Run 'mo history --help' for usage."
+    Write-Host "mo history 收到意外参数: $($extra[0])"
+    Write-Host "运行 'mo history --help' 查看用法。"
     exit 2
 }
 

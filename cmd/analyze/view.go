@@ -24,13 +24,13 @@ func (m model) View() string {
 	if m.inOverviewMode() {
 		freeLabel := ""
 		if m.diskFree > 0 {
-			freeLabel = fmt.Sprintf("  %s(%s free)%s", colorGray, humanizeBytes(m.diskFree), colorReset)
+			freeLabel = fmt.Sprintf("  %s(%s 可用)%s", colorGray, humanizeBytes(m.diskFree), colorReset)
 		}
-		fmt.Fprintf(&b, "%sAnalyze Disk%s%s\n", colorPurpleBold, colorReset, freeLabel)
+		fmt.Fprintf(&b, "%s分析磁盘%s%s\n", colorPurpleBold, colorReset, freeLabel)
 		if m.overviewScanning {
 			if allOverviewEntriesPending(m.entries) {
-				fmt.Fprintf(&b, "%sSelect a location to explore:%s  ", colorGray, colorReset)
-				fmt.Fprintf(&b, "%s%s%s%s Analyzing disk usage...\n\n",
+				fmt.Fprintf(&b, "%s选择要浏览的位置:%s  ", colorGray, colorReset)
+				fmt.Fprintf(&b, "%s%s%s%s 正在分析磁盘占用...\n\n",
 					colorCyan, colorBold, spinnerFrames[m.spinner], colorReset)
 			} else {
 				m.writeOverviewStatus(&b)
@@ -39,7 +39,7 @@ func (m model) View() string {
 			if hasPendingOverviewEntries(m.entries) {
 				m.writeOverviewStatus(&b)
 			} else {
-				fmt.Fprintf(&b, "%sSelect a location to explore:%s\n\n", colorGray, colorReset)
+				fmt.Fprintf(&b, "%s选择要浏览的位置:%s\n\n", colorGray, colorReset)
 			}
 		}
 	} else {
@@ -51,15 +51,15 @@ func (m model) View() string {
 		if m.width > 0 {
 			suffixWidth := 0
 			if totalLabel != "" {
-				suffixWidth = displayWidth("  |  Total: ") + displayWidth(totalLabel)
+				suffixWidth = displayWidth("  |  合计: ") + displayWidth(totalLabel)
 			}
-			if avail := m.width - displayWidth("Analyze Disk  ") - suffixWidth; avail >= 12 {
+			if avail := m.width - displayWidth("分析磁盘  ") - suffixWidth; avail >= 12 {
 				shownPath = truncateMiddle(shownPath, avail)
 			}
 		}
-		fmt.Fprintf(&b, "%sAnalyze Disk%s  %s%s%s", colorPurpleBold, colorReset, colorGray, shownPath, colorReset)
+		fmt.Fprintf(&b, "%s分析磁盘%s  %s%s%s", colorPurpleBold, colorReset, colorGray, shownPath, colorReset)
 		if totalLabel != "" {
-			fmt.Fprintf(&b, "  %s|%s  Total: %s", colorGray, colorReset, totalLabel)
+			fmt.Fprintf(&b, "  %s|%s  合计: %s", colorGray, colorReset, totalLabel)
 		}
 		fmt.Fprintf(&b, "\n\n")
 	}
@@ -79,13 +79,13 @@ func (m model) View() string {
 		// "0 items removed" there reads as a stalled delete; say what is happening
 		// instead, and show the tally only once it means something.
 		if count > 0 {
-			fmt.Fprintf(&b, "%s%s%s%s Moving to Recycle Bin: %s%s items%s moved, please wait...\n",
+			fmt.Fprintf(&b, "%s%s%s%s 正在移到回收站: 已移动 %s%s 项%s，请稍候...\n",
 				colorCyan, colorBold,
 				spinnerFrames[m.spinner],
 				colorReset,
 				colorYellow, formatNumber(count), colorReset)
 		} else {
-			fmt.Fprintf(&b, "%s%s%s%s Moving to Recycle Bin, please wait...\n",
+			fmt.Fprintf(&b, "%s%s%s%s 正在移到回收站，请稍候...\n",
 				colorCyan, colorBold,
 				spinnerFrames[m.spinner],
 				colorReset)
@@ -111,7 +111,7 @@ func (m model) View() string {
 			progressPrefix = fmt.Sprintf(" %s%.0f%%%s", colorCyan, percent, colorReset)
 		}
 
-		statusLine := fmt.Sprintf("%s%s%s%s Scanning%s: %s%s files%s, %s%s dirs%s, %s%s%s",
+		statusLine := fmt.Sprintf("%s%s%s%s 正在扫描%s: %s%s 个文件%s, %s%s 个目录%s, %s%s%s",
 			colorCyan, colorBold,
 			spinnerFrames[m.spinner],
 			colorReset,
@@ -150,7 +150,7 @@ func (m model) View() string {
 			return b.String()
 		}
 		if showingCachedView {
-			fmt.Fprintf(&b, "%sShowing cached results while refreshing...%s\n\n", colorGray, colorReset)
+			fmt.Fprintf(&b, "%s正在刷新，同时显示缓存结果...%s\n\n", colorGray, colorReset)
 		} else {
 			fmt.Fprintln(&b)
 		}
@@ -162,15 +162,15 @@ func (m model) View() string {
 			if m.largeFiltering {
 				cursor = "▌"
 			}
-			fmt.Fprintf(&b, "  %sFilter:%s %s%s  %s(%d matches)%s\n\n",
+			fmt.Fprintf(&b, "  %s筛选:%s %s%s  %s(%d 项匹配)%s\n\n",
 				colorCyan, colorReset, m.largeFilter, cursor,
 				colorGray, len(m.largeFiles), colorReset)
 		}
 		if len(m.largeFiles) == 0 {
 			if m.largeFilter != "" {
-				fmt.Fprintf(&b, "  No matches for %q\n", m.largeFilter)
+				fmt.Fprintf(&b, "  没有匹配 %q 的项\n", m.largeFilter)
 			} else {
-				fmt.Fprintln(&b, "  No large files found")
+				fmt.Fprintln(&b, "  未找到大文件")
 			}
 		} else {
 			viewport := m.listViewport(true)
@@ -217,7 +217,7 @@ func (m model) View() string {
 			if m.entryFiltering {
 				cursor = "▌"
 			}
-			fmt.Fprintf(&b, "  %sFilter:%s %s%s  %s(%d matches)%s\n\n",
+			fmt.Fprintf(&b, "  %s筛选:%s %s%s  %s(%d 项匹配)%s\n\n",
 				colorCyan, colorReset, m.entryFilter, cursor,
 				colorGray, len(m.entries), colorReset)
 		}
@@ -225,9 +225,9 @@ func (m model) View() string {
 			if m.scanState == scanUnavailable && !m.inOverviewMode() {
 				fmt.Fprintf(&b, "  %s\n", m.status)
 			} else if !m.inOverviewMode() && m.entryFilter != "" {
-				fmt.Fprintf(&b, "  No matches for %q\n", m.entryFilter)
+				fmt.Fprintf(&b, "  没有匹配 %q 的项\n", m.entryFilter)
 			} else {
-				fmt.Fprintln(&b, "  Empty directory")
+				fmt.Fprintln(&b, "  空目录")
 			}
 		} else {
 			if m.inOverviewMode() {
@@ -260,7 +260,7 @@ func (m model) View() string {
 					// animated spinner keeps the row visibly alive, and the
 					// string is exactly 10 display columns, flush with the
 					// right-aligned sizes (a static placeholder read as stuck).
-					sizeText := fmt.Sprintf("%s scanning", spinnerFrames[m.spinner])
+					sizeText := fmt.Sprintf("%s 正在扫描", spinnerFrames[m.spinner])
 					sizeColor := colorCyan
 					if sizeVal >= 0 {
 						sizeText = sizeColumn(measuredSizeLabel(sizeVal, entry.State))
@@ -350,7 +350,7 @@ func (m model) View() string {
 					sizeColor := sizeColorForPercent(percent)
 					size := sizeColumn(measuredSizeLabel(entry.Size, entry.State))
 					if entry.Size < 0 {
-						size = fmt.Sprintf("%s %s", spinnerFrames[m.spinner], "scanning")
+						size = fmt.Sprintf("%s %s", spinnerFrames[m.spinner], "正在扫描")
 						sizeColor = colorCyan
 					}
 
@@ -427,12 +427,12 @@ func (m model) View() string {
 		}
 
 		if deleteCount > 1 {
-			fmt.Fprintf(&b, "%sMove to Recycle Bin:%s %d items, %s  %sPress Enter to confirm  |  ESC cancel%s\n",
+			fmt.Fprintf(&b, "%s移到回收站:%s %d 项，%s  %s按 Enter 确认  |  ESC 取消%s\n",
 				colorRed, colorReset,
 				deleteCount, measuredSizeLabel(totalDeleteSize, deleteState),
 				colorGray, colorReset)
 		} else {
-			fmt.Fprintf(&b, "%sMove to Recycle Bin:%s %s, %s  %sPress Enter to confirm  |  ESC cancel%s\n",
+			fmt.Fprintf(&b, "%s移到回收站:%s %s，%s  %s按 Enter 确认  |  ESC 取消%s\n",
 				colorRed, colorReset,
 				m.deleteTarget.Name, measuredSizeLabel(m.deleteTarget.Size, m.deleteTarget.State),
 				colorGray, colorReset)
@@ -442,7 +442,7 @@ func (m model) View() string {
 }
 
 func (m model) writeOverviewStatus(b *strings.Builder) {
-	const prompt = "Select a location to explore:"
+	const prompt = "选择要浏览的位置:"
 	status := m.status
 	inlineWidth := displayWidth(prompt) + 2 + displayWidth(spinnerFrames[m.spinner]) + 1 + displayWidth(status)
 	if m.width > 0 && inlineWidth > m.width {
@@ -547,110 +547,110 @@ func (m model) footerLine() string {
 			return fitFooterHints(m.width, []footerHint{
 				{"↑↓←→", 0},
 				{"Enter", 5},
-				{"R Refresh", 4},
-				{"O Open", 3},
-				{"P Preview", 2},
-				{"F File", 1},
-				{"Esc Back", 0},
-				{"Q/Ctrl+C Quit", 0},
+				{"R 刷新", 4},
+				{"O 打开", 3},
+				{"P 预览", 2},
+				{"F 文件", 1},
+				{"Esc 返回", 0},
+				{"Q/Ctrl+C 退出", 0},
 			})
 		}
 		return fitFooterHints(m.width, []footerHint{
 			{"↑↓→", 0},
 			{"Enter", 5},
-			{"R Refresh", 4},
-			{"O Open", 3},
-			{"P Preview", 2},
-			{"F File", 1},
-			{"Esc/Q Quit", 0},
+			{"R 刷新", 4},
+			{"O 打开", 3},
+			{"P 预览", 2},
+			{"F 文件", 1},
+			{"Esc/Q 退出", 0},
 		})
 	}
 	if m.showLargeFiles {
 		if m.largeFiltering {
 			return fitFooterHints(m.width, []footerHint{
-				{"Type to filter", 2},
-				{"Enter Apply", 0},
-				{"Esc Clear", 0},
-				{"Ctrl+C Quit", 1},
+				{"输入以筛选", 2},
+				{"Enter 应用", 0},
+				{"Esc 清除", 0},
+				{"Ctrl+C 退出", 1},
 			})
 		}
 		if m.largeFilter != "" {
 			return fitFooterHints(m.width, []footerHint{
 				{"↑↓←", 0},
-				{"Space Select", 0},
-				{"/ Edit", 4},
-				{"Esc Clear filter", 0},
-				{"O Open", 3},
-				{"P Preview", 2},
-				{"F File", 1},
-				{"Del Recycle", 0},
-				{"Q Quit", 0},
+				{"Space 选择", 0},
+				{"/ 编辑", 4},
+				{"Esc 清除筛选", 0},
+				{"O 打开", 3},
+				{"P 预览", 2},
+				{"F 文件", 1},
+				{"Del 回收站", 0},
+				{"Q 退出", 0},
 			})
 		}
-		delLabel := "Del Recycle"
-		escLabel := "Esc Back"
+		delLabel := "Del 回收站"
+		escLabel := "Esc 返回"
 		if selectCount := len(m.largeMultiSelected); selectCount > 0 {
-			delLabel = fmt.Sprintf("Del Recycle %d", selectCount)
-			escLabel = "Esc Clear"
+			delLabel = fmt.Sprintf("Del 回收站 %d", selectCount)
+			escLabel = "Esc 清除"
 		}
 		return fitFooterHints(m.width, []footerHint{
 			{"↑↓←", 0},
-			{"Space Select", 0},
-			{"/ Filter", 5},
-			{"R Refresh", 4},
-			{"O Open", 3},
-			{"P Preview", 2},
-			{"F File", 1},
+			{"Space 选择", 0},
+			{"/ 筛选", 5},
+			{"R 刷新", 4},
+			{"O 打开", 3},
+			{"P 预览", 2},
+			{"F 文件", 1},
 			{delLabel, 0},
 			{escLabel, 0},
-			{"Q/Ctrl+C Quit", 0},
+			{"Q/Ctrl+C 退出", 0},
 		})
 	}
 	if m.entryFiltering {
 		return fitFooterHints(m.width, []footerHint{
-			{"Type to filter", 2},
-			{"Enter Apply", 0},
-			{"Esc Clear", 0},
-			{"Ctrl+C Quit", 1},
+			{"输入以筛选", 2},
+			{"Enter 应用", 0},
+			{"Esc 清除", 0},
+			{"Ctrl+C 退出", 1},
 		})
 	}
 	if m.entryFilter != "" {
 		return fitFooterHints(m.width, []footerHint{
 			{"↑↓←→", 0},
 			{"Enter", 4},
-			{"Space Select", 0},
-			{"/ Edit", 5},
-			{"Esc Clear filter", 0},
-			{"O Open", 3},
-			{"P Preview", 2},
-			{"F File", 1},
-			{"Del Recycle", 0},
-			{"Q Quit", 0},
+			{"Space 选择", 0},
+			{"/ 编辑", 5},
+			{"Esc 清除筛选", 0},
+			{"O 打开", 3},
+			{"P 预览", 2},
+			{"F 文件", 1},
+			{"Del 回收站", 0},
+			{"Q 退出", 0},
 		})
 	}
-	delLabel := "Del Recycle"
-	escLabel := "Esc Back"
+	delLabel := "Del 回收站"
+	escLabel := "Esc 返回"
 	if selectCount := len(m.multiSelected); selectCount > 0 {
-		delLabel = fmt.Sprintf("Del Recycle %d", selectCount)
-		escLabel = "Esc Clear"
+		delLabel = fmt.Sprintf("Del 回收站 %d", selectCount)
+		escLabel = "Esc 清除"
 	}
 	hints := []footerHint{
 		{"↑↓←→", 0},
-		{"Space Select", 0},
+		{"Space 选择", 0},
 		{"Enter", 5},
-		{"/ Filter", 6},
-		{"R Refresh", 4},
-		{"O Open", 3},
-		{"P Preview", 2},
-		{"F File", 1},
+		{"/ 筛选", 6},
+		{"R 刷新", 4},
+		{"O 打开", 3},
+		{"P 预览", 2},
+		{"F 文件", 1},
 		{delLabel, 0},
 	}
 	if largeFileCount := len(m.largeFiles); largeFileCount > 0 {
-		hints = append(hints, footerHint{fmt.Sprintf("T Top %d", largeFileCount), 0})
+		hints = append(hints, footerHint{fmt.Sprintf("T 大文件 %d", largeFileCount), 0})
 	}
 	hints = append(hints,
 		footerHint{escLabel, 0},
-		footerHint{"Q/Ctrl+C Quit", 0},
+		footerHint{"Q/Ctrl+C 退出", 0},
 	)
 	return fitFooterHints(m.width, hints)
 }

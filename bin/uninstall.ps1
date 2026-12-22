@@ -1,4 +1,4 @@
-# Mole - Uninstall Command
+﻿# Mole - Uninstall Command
 # Interactive application uninstaller for Windows
 
 #Requires -Version 5.1
@@ -21,6 +21,15 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 # Script location
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -57,22 +66,22 @@ $script:SizeOutlierKB = 10485760
 function Show-UninstallHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo uninstall$esc[0m - Interactive application uninstaller"
+    Write-Host "$esc[1;35mmo uninstall$esc[0m - 交互式应用卸载工具"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo uninstall [options]"
+    Write-Host "$esc[33m用法:$esc[0m mo uninstall [选项]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  --dry-run    Show what would be uninstalled, change nothing"
-    Write-Host "  --rescan     Force rescan of installed applications"
-    Write-Host "  --list       List installed applications and exit (JSON when piped)"
-    Write-Host "  --debug      Enable debug logging"
-    Write-Host "  --help       Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  --dry-run    显示将要卸载的内容，不做任何更改"
+    Write-Host "  --rescan     强制重新扫描已安装应用"
+    Write-Host "  --list       列出已安装应用后退出（通过管道输出时为 JSON）"
+    Write-Host "  --debug      启用调试日志"
+    Write-Host "  --help       显示此帮助信息"
     Write-Host ""
-    Write-Host "$esc[33mFeatures:$esc[0m"
-    Write-Host "  - Scans installed programs from registry and Windows Apps"
-    Write-Host "  - Shows program size, largest first"
-    Write-Host "  - Interactive selection with arrow keys"
-    Write-Host "  - Cleans leftover files after uninstall"
+    Write-Host "$esc[33m功能:$esc[0m"
+    Write-Host "  - 从注册表和 Windows 应用扫描已安装程序"
+    Write-Host "  - 显示程序大小，按从大到小排序"
+    Write-Host "  - 使用方向键交互式选择"
+    Write-Host "  - 卸载后清理残留文件"
     Write-Host ""
 }
 
@@ -985,7 +994,7 @@ function Get-InstalledApplications {
     }
 
     # --list output may be redirected: Write-Host and progress would reach it.
-    if (-not $Quiet) { Write-Info "Scanning installed applications..." }
+    if (-not $Quiet) { Write-Info "正在扫描已安装应用..." }
 
     $apps = New-Object 'System.Collections.Generic.List[object]'
 
@@ -1003,7 +1012,7 @@ function Get-InstalledApplications {
     foreach ($path in $registryPaths) {
         $count++
         if (-not $Quiet) {
-            Write-Progress -Activity "Scanning applications" -Status "Registry path $count of $total" -PercentComplete (($count / $total) * 50)
+            Write-Progress -Activity "正在扫描应用" -Status "注册表路径 $count / $total" -PercentComplete (($count / $total) * 50)
         }
 
         try {
@@ -1035,7 +1044,7 @@ function Get-InstalledApplications {
 
     # UWP / Store Apps
     if (-not $Quiet) {
-        Write-Progress -Activity "Scanning applications" -Status "Scanning Windows Apps" -PercentComplete 75
+        Write-Progress -Activity "正在扫描应用" -Status "正在扫描 Windows 应用" -PercentComplete 75
     }
 
     try {
@@ -1086,7 +1095,7 @@ function Get-InstalledApplications {
         Write-Debug "Could not enumerate UWP apps: $_"
     }
 
-    if (-not $Quiet) { Write-Progress -Activity "Scanning applications" -Completed }
+    if (-not $Quiet) { Write-Progress -Activity "正在扫描应用" -Completed }
 
     # Sort by size (largest first)
     $apps = $apps | Sort-Object -Property SizeKB -Descending
@@ -1130,7 +1139,7 @@ function Show-AppSelectionMenu {
     param([array]$Apps)
 
     if ($Apps.Count -eq 0) {
-        Write-MoleWarning "No applications found to uninstall"
+        Write-MoleWarning "未找到可卸载的应用"
         return @()
     }
 
@@ -1151,14 +1160,14 @@ function Show-AppSelectionMenu {
 
             # Header
             Write-Host ""
-            Write-Host "$esc[1;35mSelect Applications to Uninstall$esc[0m"
+            Write-Host "$esc[1;35m选择要卸载的应用$esc[0m"
             Write-Host ""
-            Write-Host "$esc[90mUse: $($script:Icons.NavUp)$($script:Icons.NavDown) navigate | Space select | Enter confirm | Q quit | / search$esc[0m"
+            Write-Host "$esc[90m操作: $($script:Icons.NavUp)$($script:Icons.NavDown) 移动 | Space 选择 | Enter 确认 | Q 退出 | / 搜索$esc[0m"
             Write-Host ""
 
             # Search indicator
             if ($searchTerm) {
-                Write-Host "$esc[33mSearch:$esc[0m $searchTerm ($($filteredApps.Count) matches)"
+                Write-Host "$esc[33m搜索:$esc[0m $searchTerm（$($filteredApps.Count) 个匹配）"
                 Write-Host ""
             }
 
@@ -1201,14 +1210,14 @@ function Show-AppSelectionMenu {
                     }
                 }
                 $totalSizeHuman = Format-ByteSize -Bytes ($totalSize * 1024)
-                $noun = if ($selectedCount -eq 1) { 'app' } else { 'apps' }
-                Write-Host "$esc[33mSelected:$esc[0m $selectedCount $noun ($totalSizeHuman)"
+                $noun = '个应用'
+                Write-Host "$esc[33m已选择:$esc[0m $selectedCount $noun（$totalSizeHuman）"
             }
 
             # Page indicator
             $totalPages = [Math]::Max(1, [Math]::Ceiling($filteredApps.Count / $pageSize))
             $currentPage = [Math]::Floor($pageStart / $pageSize) + 1
-            Write-Host "$esc[90mPage $currentPage of $totalPages$esc[0m"
+            Write-Host "$esc[90m第 $currentPage / $totalPages 页$esc[0m"
 
             # Handle input
             $key = Read-MenuKey
@@ -1266,7 +1275,7 @@ function Show-AppSelectionMenu {
                 'Oem2' {  # Forward slash
                     # Search mode
                     Write-Host ""
-                    Write-Host "Search: " -NoNewline
+                    Write-Host "搜索: " -NoNewline
                     try { [Console]::CursorVisible = $true } catch { }
                     $searchTerm = Read-Host
                     try { [Console]::CursorVisible = $false } catch { }
@@ -1351,7 +1360,7 @@ function Show-UninstallList {
         return
     }
     if ($apps.Count -eq 0) {
-        Write-Host "No applications found."
+        Write-Host "未找到任何应用。"
         return
     }
     Write-Host ""
@@ -1359,7 +1368,7 @@ function Show-UninstallList {
         Write-Host ("  " + (Format-SizeListEntry -Name $app.Name -Size (Get-AppDisplaySize $app)))
     }
     Write-Host ""
-    Write-Host "$($apps.Count) application(s)"
+    Write-Host "共 $($apps.Count) 个应用"
     Write-Host ""
 }
 
@@ -1409,7 +1418,7 @@ function Show-UninstallChargeLimitNote {
         $setsLimit = $name -eq 'Lenovo Vantage Service' -and $publisher -match '^Lenovo(?:\s|$)'
     }
     if ($setsLimit) {
-        Write-Host '    The charge limit stays after uninstall. Change it in this app first if needed.'
+        Write-Host '    卸载后充电上限仍会保留。如有需要，请先在此应用中修改。'
     }
 }
 
@@ -1450,29 +1459,29 @@ function Uninstall-SelectedApps {
     # only reports it in dry-run mode.
     if ($script:MoleDryRunMode) {
         Write-Host ""
-        Write-Host "$esc[1;35mUninstall preview$esc[0m - no changes made"
+        Write-Host "$esc[1;35m卸载预览$esc[0m - 未做任何更改"
         Write-Host ""
         $previewCount = 0
         foreach ($app in $Apps) {
             if ($app.Source -eq "WindowsStore" -and -not (Test-MoleStoreRemovalAllowed -PackageFullName ([string](Get-MoleProperty $app 'PackageFullName')))) { continue }
             $previewCount++
             Write-Host "$esc[34m$($script:Icons.Arrow)$esc[0m $($app.Name)"
-            Write-Host "  $esc[90mWould uninstall with $(Get-UninstallMethodDescription -App $app)$esc[0m"
+            Write-Host "  $esc[90m将使用以下命令卸载: $(Get-UninstallMethodDescription -App $app)$esc[0m"
             Show-UninstallChargeLimitNote -App $app
             $folder = [string](Get-MoleProperty $app 'InstallLocation')
             # A Steam game's folder stays with Steam in a real run, so the preview lists none.
             $steamHandOff = $app.Source -ne "WindowsStore" -and (Test-MoleSteamHandOff -Launch (Get-UninstallLaunch -App $app))
             if ($app.Source -ne "WindowsStore" -and -not $steamHandOff -and (Test-MoleLeftoverOwnership -Path $folder -App $app -Preview)) {
                 $guard = { param($candidate) Test-MoleLeftoverOwnership -Path $candidate -App $app -Preview }
-                $null = Remove-SafeItem -Path $folder -Description "Leftover files to Recycle Bin" -Recurse -Recycle -Guard $guard
+                $null = Remove-SafeItem -Path $folder -Description "移到回收站的残留文件" -Recurse -Recycle -Guard $guard
             }
         }
-        Show-SummaryBlock -Heading 'Dry run complete - no changes made' -Details @("Would uninstall: $previewCount")
+        Show-SummaryBlock -Heading '预览完成 - 未做任何更改' -Details @("将卸载: $previewCount")
         return
     }
 
     Write-Host ""
-    Write-Host "$esc[1;35mUninstalling Applications$esc[0m"
+    Write-Host "$esc[1;35m正在卸载应用$esc[0m"
     Write-Host ""
 
     $successCount = 0
@@ -1483,11 +1492,11 @@ function Uninstall-SelectedApps {
     foreach ($app in $Apps) {
         if ($app.Source -eq "WindowsStore" -and -not (Test-MoleStoreRemovalAllowed -PackageFullName ([string](Get-MoleProperty $app 'PackageFullName')))) {
             Write-MoleOperation -Action "SKIPPED" -Path $app.Name -Detail (Get-UninstallOperationDetail -App $app -Outcome "current Store package not eligible")
-            Write-Host "$esc[33m$($script:Icons.Arrow)$esc[0m Kept: $($app.Name) $esc[33m(current Store package not eligible)$esc[0m"
+            Write-Host "$esc[33m$($script:Icons.Arrow)$esc[0m 已保留: $($app.Name) $esc[33m（当前商店包不符合卸载条件）$esc[0m"
             $remainingCount++
             continue
         }
-        Write-Host "$esc[34m$($script:Icons.Arrow)$esc[0m Uninstalling: $($app.Name)" -NoNewline
+        Write-Host "$esc[34m$($script:Icons.Arrow)$esc[0m 正在卸载: $($app.Name)" -NoNewline
 
         $launch = $null
         try {
@@ -1506,7 +1515,7 @@ function Uninstall-SelectedApps {
             $launch = Get-UninstallLaunch -App $app
             if (-not $launch) {
                 Write-MoleOperation -Action "FAILED" -Path $app.Name -Detail (Get-UninstallOperationDetail -App $app -Outcome "no runnable uninstaller")
-                Write-Host " $esc[31m(no runnable uninstaller found)$esc[0m"
+                Write-Host " $esc[31m（未找到可运行的卸载程序）$esc[0m"
                 $failCount++
                 continue
             }
@@ -1514,7 +1523,7 @@ function Uninstall-SelectedApps {
             # registry as it is once Windows Installer is free (an upgrade it was
             # running may have replaced this entry).
             if ((Get-MoleProperty $launch 'Kind') -eq 'msi' -and (Test-MoleInstallerBusy)) {
-                Write-Host -NoNewline " $esc[90m(waiting for another installation)$esc[0m"
+                Write-Host -NoNewline " $esc[90m（正在等待另一个安装完成）$esc[0m"
                 Wait-MoleInstallerIdle
             }
             # An uninstaller an earlier row ran may already have removed this
@@ -1523,19 +1532,19 @@ function Uninstall-SelectedApps {
             if (Test-UninstallEntryGone -KeyPath ([string](Get-MoleProperty $app 'RegistryKey'))) {
                 if ($ranUninstaller) {
                     Write-MoleOperation -Action "UNINSTALLED" -Path $app.Name -Detail (Get-UninstallOperationDetail -App $app -Outcome "already removed, not run" -Launch $launch)
-                    Write-Host " $esc[32m$($script:Icons.Success)$esc[0m $esc[90m(already removed)$esc[0m"
+                    Write-Host " $esc[32m$($script:Icons.Success)$esc[0m $esc[90m（已被移除）$esc[0m"
                     $successCount++
                 }
                 else {
                     Write-MoleOperation -Action "SKIPPED" -Path $app.Name -Detail (Get-UninstallOperationDetail -App $app -Outcome "no longer registered, not run" -Launch $launch)
-                    Write-Host " $esc[33m(no longer registered, not run)$esc[0m"
+                    Write-Host " $esc[33m（已不在注册表中，未运行卸载程序）$esc[0m"
                     $remainingCount++
                 }
                 continue
             }
             if (-not (Test-UninstallLaunchCurrent -App $app -Launch $launch)) {
                 Write-MoleOperation -Action "FAILED" -Path $app.Name -Detail (Get-UninstallOperationDetail -App $app -Outcome "uninstall command changed since review, not run" -Launch $launch)
-                Write-Host " $esc[31m(uninstall command changed since review, not run)$esc[0m"
+                Write-Host " $esc[31m（卸载命令在确认后发生变化，未运行）$esc[0m"
                 $failCount++
                 continue
             }
@@ -1551,19 +1560,21 @@ function Uninstall-SelectedApps {
                 $null = Wait-MoleSteamRemoval -KeyPath ([string](Get-MoleProperty $app 'RegistryKey'))
                 $outcome = 'removed by Steam'
                 $pendingOutcome = 'still installed, Steam did not remove it within ten minutes'
+                $pendingLabel = '仍处于已安装状态，Steam 在十分钟内未将其移除'
             }
             else {
                 $process = Invoke-MoleUninstallProcess @startArgs
                 $exitCode = Get-MoleProperty $process 'ExitCode'
                 $outcome = "exit code $exitCode"
                 $pendingOutcome = "still installed, exit code $exitCode"
+                $pendingLabel = "仍处于已安装状态，退出码 $exitCode"
             }
 
             # A cancelled, failed or still-running uninstall leaves its entry behind, and
             # then the install folder is still the app's: nothing is removed.
             if (-not (Test-UninstallEntryGone -KeyPath ([string](Get-MoleProperty $app 'RegistryKey')))) {
                 Write-MoleOperation -Action "FAILED" -Path $app.Name -Detail (Get-UninstallOperationDetail -App $app -Outcome $pendingOutcome -Launch $launch)
-                Write-Host " $esc[33m($pendingOutcome)$esc[0m"
+                Write-Host " $esc[33m($pendingLabel)$esc[0m"
                 $remainingCount++
                 continue
             }
@@ -1577,9 +1588,9 @@ function Uninstall-SelectedApps {
             # to recycle (Mole for Windows drops the folder for Steam games too).
             $folder = [string](Get-MoleProperty $app 'InstallLocation')
             if (-not $steamHandOff -and (Test-MoleLeftoverOwnership -Path $folder -App $app)) {
-                Write-Host "  $esc[90mMoving leftover files to Recycle Bin...$esc[0m"
+                Write-Host "  $esc[90m正在将残留文件移到回收站...$esc[0m"
                 $guard = { param($candidate) Test-MoleLeftoverOwnership -Path $candidate -App $app }
-                $null = Remove-SafeItem -Path $folder -Description "Leftover files to Recycle Bin" -Recurse -Recycle -Guard $guard
+                $null = Remove-SafeItem -Path $folder -Description "移到回收站的残留文件" -Recurse -Recycle -Guard $guard
             }
         }
         catch [TimeoutException] {
@@ -1597,11 +1608,11 @@ function Uninstall-SelectedApps {
         }
     }
 
-    $details = @("Successfully uninstalled: $successCount")
-    if ($remainingCount -gt 0) { $details += "Still installed: $remainingCount" }
-    if ($failCount -gt 0) { $details += "Failed: $failCount" }
+    $details = @("已成功卸载: $successCount")
+    if ($remainingCount -gt 0) { $details += "仍处于已安装状态: $remainingCount" }
+    if ($failCount -gt 0) { $details += "失败: $failCount" }
     $script:MoleUninstallIncomplete = ($remainingCount -gt 0 -or $failCount -gt 0)
-    $heading = if ($script:MoleUninstallIncomplete) { 'Uninstall incomplete' } else { 'Uninstall complete' }
+    $heading = if ($script:MoleUninstallIncomplete) { '卸载未完成' } else { '卸载完成' }
     Show-SummaryBlock -Heading $heading -Details $details
 
     # Clear cache
@@ -1642,7 +1653,7 @@ function Main {
     # --list shows. JSON output stays one array, without the summary.
     if ($script:MoleDryRunMode -and -not (Test-MoleInteractiveOutput)) {
         Show-UninstallList -ForceRescan:$Rescan
-        if (-not (Test-UninstallListAsJson)) { Show-SummaryBlock -Heading 'Dry run complete - no changes made' }
+        if (-not (Test-UninstallListAsJson)) { Show-SummaryBlock -Heading '预览完成 - 未做任何更改' }
         return
     }
 
@@ -1653,17 +1664,17 @@ function Main {
     $apps = @(Get-InstalledApplications -ForceRescan:$Rescan)
 
     if ($apps.Count -eq 0) {
-        Write-MoleWarning "No applications found"
+        Write-MoleWarning "未找到任何应用"
         return
     }
 
-    Write-Info "Found $($apps.Count) applications"
+    Write-Info "找到 $($apps.Count) 个应用"
 
     # Show selection menu
     $selected = @(Show-AppSelectionMenu -Apps $apps)
 
     if ($selected.Count -eq 0) {
-        Write-Info "No applications selected"
+        Write-Info "未选择任何应用"
         return
     }
 
@@ -1672,26 +1683,26 @@ function Main {
     Clear-MoleScreen
     Write-Host ""
     if ($script:MoleDryRunMode) {
-        Write-Host "$esc[33mDry run: the following applications would be uninstalled:$esc[0m"
+        Write-Host "$esc[33m预览：以下应用将被卸载:$esc[0m"
     }
     else {
-        Write-Host "$esc[33mThe following applications will be uninstalled:$esc[0m"
+        Write-Host "$esc[33m以下应用将被卸载:$esc[0m"
     }
     Write-Host ""
 
     foreach ($app in $selected) {
-        Write-Host "  $($script:Icons.List) $($app.Name) ($($app.SizeHuman))"
+        Write-Host "  $($script:Icons.List) $($app.Name)（$($app.SizeHuman)）"
         Show-UninstallChargeLimitNote -App $app
     }
 
     Write-Host ""
-    $confirm = Read-Host "Continue? (y/N)"
+    $confirm = Read-Host "继续？(y/N)"
 
     if ($confirm -eq 'y' -or $confirm -eq 'Y') {
         Uninstall-SelectedApps -Apps $selected
     }
     else {
-        Write-Info "Cancelled"
+        Write-Info "已取消"
     }
 }
 

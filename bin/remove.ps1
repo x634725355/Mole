@@ -1,4 +1,4 @@
-# Mole - Remove Command
+﻿# Mole - Remove Command
 # Removes Mole from the current installation directory.
 
 #Requires -Version 5.1
@@ -13,6 +13,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
+
 $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 $windowsDir = Split-Path -Parent $scriptDir
 $installScript = Join-Path $windowsDir "install.ps1"
@@ -20,19 +29,19 @@ $installScript = Join-Path $windowsDir "install.ps1"
 function Show-RemoveHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo remove$esc[0m - Remove Mole from this system"
+    Write-Host "$esc[1;35mmo remove$esc[0m - 从这台电脑上移除 Mole"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo remove [options]"
+    Write-Host "$esc[33m用法:$esc[0m mo remove [选项]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  --dry-run    Show what would be removed, change nothing"
-    Write-Host "  --help       Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  --dry-run    预览将要移除的内容，不做任何更改"
+    Write-Host "  --help       显示此帮助信息"
     Write-Host ""
-    Write-Host "$esc[33mBehavior:$esc[0m"
-    Write-Host "  - Removes the current Mole installation directory"
-    Write-Host "  - Removes PATH entries created for this install"
-    Write-Host "  - Prompts before deleting Mole config files"
-    Write-Host "  - Removes the Mole cache folder after a successful uninstall"
+    Write-Host "$esc[33m行为:$esc[0m"
+    Write-Host "  - 移除当前的 Mole 安装目录"
+    Write-Host "  - 移除为此安装创建的 PATH 条目"
+    Write-Host "  - 删除 Mole 配置文件前会先确认"
+    Write-Host "  - 卸载成功后会移除 Mole 缓存文件夹"
     Write-Host ""
 }
 
@@ -64,13 +73,13 @@ function Get-PackageManagerRemoveCommand {
 
 $removeCommand = Get-PackageManagerRemoveCommand -InstallDir $windowsDir
 if ($removeCommand) {
-    Write-Host "This copy of Mole is managed by a package manager." -ForegroundColor Yellow
-    Write-Host "Remove it with: $removeCommand" -ForegroundColor Yellow
+    Write-Host "此 Mole 副本由包管理器管理。" -ForegroundColor Yellow
+    Write-Host "请使用以下命令移除: $removeCommand" -ForegroundColor Yellow
     exit 1
 }
 
 if (-not (Test-Path $installScript)) {
-    Write-Host "Installer not found at: $installScript" -ForegroundColor Red
+    Write-Host "未找到安装脚本: $installScript" -ForegroundColor Red
     exit 1
 }
 
@@ -78,15 +87,15 @@ $isDryRun = $DryRun -or ($env:MOLE_DRY_RUN -eq '1')
 if ($isDryRun) {
     # An installer without -DryRun would ignore the switch and uninstall for real.
     if (-not (Get-Command -Name $installScript -CommandType ExternalScript).Parameters.ContainsKey('DryRun')) {
-        Write-Host "The installer at $installScript cannot preview removal; nothing was changed" -ForegroundColor Red
+        Write-Host "$installScript 无法预览移除操作；未做任何更改" -ForegroundColor Red
         exit 1
     }
 }
 else {
     # Removing Mole is not undoable, so it is never a side effect of a typo.
-    $answer = "$(Read-Host "Remove Mole from ${windowsDir}? (y/N)")".Trim()
+    $answer = "$(Read-Host "确认从 ${windowsDir} 移除 Mole？(y/N)")".Trim()
     if ($answer -ne "y" -and $answer -ne "Y") {
-        Write-Host "Cancelled"
+        Write-Host "已取消"
         exit 0
     }
 }

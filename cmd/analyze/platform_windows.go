@@ -125,7 +125,7 @@ func fixedDrives() []driveInfo {
 		if err != nil || windows.GetDriveType(rootPtr) != windows.DRIVE_FIXED {
 			continue
 		}
-		label := "Local Disk"
+		label := "本地磁盘"
 		var labelBuf [windows.MAX_PATH + 1]uint16
 		if err := windows.GetVolumeInformation(rootPtr, &labelBuf[0], uint32(len(labelBuf)), nil, nil, nil, nil, 0); err == nil {
 			if name := windows.UTF16ToString(labelBuf[:]); name != "" {
@@ -283,7 +283,7 @@ func recycleBinItemCount(volume *uint16) (int64, bool) {
 // and after is how the outcome tells that apart.
 func moveToRecycleBinNative(absPath string) (recycleOutcome, error) {
 	if unsafe.Sizeof(uintptr(0)) != 8 {
-		return recycledVerified, errors.New("moving to the Recycle Bin is supported only on 64-bit Windows")
+		return recycledVerified, errors.New("只有 64 位 Windows 才支持移到回收站")
 	}
 	volume, err := requireRecycleBinVolume(absPath)
 	if err != nil {
@@ -308,10 +308,10 @@ func moveToRecycleBinNative(absPath string) (recycleOutcome, error) {
 		ret, _, _ := procSHFileOperationW.Call(uintptr(unsafe.Pointer(&op)))
 		runtime.KeepAlive(from)
 		if ret != 0 {
-			return fmt.Errorf("failed to move to Recycle Bin: shell error 0x%x", ret)
+			return fmt.Errorf("移到回收站失败: shell 错误 0x%x", ret)
 		}
 		if op.fAnyOperationsAborted != 0 {
-			return errors.New("move to Recycle Bin was cancelled")
+			return errors.New("移到回收站已取消")
 		}
 		return nil
 	})
@@ -319,7 +319,7 @@ func moveToRecycleBinNative(absPath string) (recycleOutcome, error) {
 		return recycledVerified, err
 	}
 	if _, statErr := os.Lstat(absPath); statErr == nil {
-		return recycledVerified, fmt.Errorf("failed to move to Recycle Bin: %s is still in place", absPath)
+		return recycledVerified, fmt.Errorf("移到回收站失败: %s 仍在原位置", absPath)
 	}
 	after, afterKnown := recycleBinItemCount(&volume[0])
 	switch {
@@ -341,10 +341,10 @@ func requireRecycleBinVolume(absPath string) ([]uint16, error) {
 	}
 	volume := make([]uint16, windows.MAX_PATH+1)
 	if err := windows.GetVolumePathName(pathPtr, &volume[0], uint32(len(volume))); err != nil {
-		return nil, fmt.Errorf("cannot resolve the volume of %s: %w", absPath, err)
+		return nil, fmt.Errorf("无法解析 %s 所在卷: %w", absPath, err)
 	}
 	if windows.GetDriveType(&volume[0]) != windows.DRIVE_FIXED {
-		return nil, fmt.Errorf("the Recycle Bin is not available for %s", absPath)
+		return nil, fmt.Errorf("%s 所在位置没有回收站", absPath)
 	}
 	return volume, nil
 }

@@ -51,10 +51,10 @@ func recycleIdentityChain(path string) (map[string]recycleIdentity, error) {
 	for current := filepath.Clean(path); ; current = filepath.Dir(current) {
 		id, err := readRecycleIdentity(current)
 		if err != nil {
-			return nil, fmt.Errorf("cannot inspect %s: %w", current, err)
+			return nil, fmt.Errorf("无法检查 %s: %w", current, err)
 		}
 		if current != filepath.Clean(path) && id.attributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-			return nil, fmt.Errorf("cannot recycle through a linked ancestor: %s", current)
+			return nil, fmt.Errorf("无法通过链接的上级目录回收: %s", current)
 		}
 		chain[current] = id
 		if parent := filepath.Dir(current); parent == current {
@@ -73,14 +73,14 @@ func checkRecycleTree(path string) error {
 			return walkErr
 		}
 		if err := ctx.Err(); err != nil {
-			return fmt.Errorf("recycle review incomplete: %w", err)
+			return fmt.Errorf("回收检查未完成: %w", err)
 		}
 		count++
 		if count > recycleReviewMaxEntries {
-			return fmt.Errorf("recycle review incomplete: too many entries")
+			return fmt.Errorf("回收检查未完成: 项目过多")
 		}
 		if isProtectedPath(current) {
-			return fmt.Errorf("protected path cannot be deleted: %s", current)
+			return fmt.Errorf("受保护路径不能删除: %s", current)
 		}
 		// WalkDir does not follow directory links. Explicitly stop at every reparse
 		// directory too, including non-name-surrogate providers we cannot classify.
@@ -89,7 +89,7 @@ func checkRecycleTree(path string) error {
 			return err
 		}
 		if id.attributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 && entry.IsDir() {
-			return fmt.Errorf("cannot inspect reparse directory: %s", current)
+			return fmt.Errorf("无法检查重解析目录: %s", current)
 		}
 		return nil
 	})
@@ -112,11 +112,11 @@ func prepareRecycleTarget(path string) (func() error, error) {
 			return err
 		}
 		if len(current) != len(chain) {
-			return fmt.Errorf("recycle target changed: %s", path)
+			return fmt.Errorf("回收目标已变化: %s", path)
 		}
 		for name, id := range chain {
 			if current[name] != id {
-				return fmt.Errorf("recycle target changed: %s", name)
+				return fmt.Errorf("回收目标已变化: %s", name)
 			}
 		}
 		return nil

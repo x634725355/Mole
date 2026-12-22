@@ -15,7 +15,7 @@ Describe 'Terminal presentation' {
         Mock Update-Spinner {}
         Mock Stop-Spinner {}
         Write-Progress -Activity 'Scanning apps' -Status 'Registry' -PercentComplete 50
-        Should -Invoke Update-Spinner -Times 1 -Exactly -ParameterFilter { $Message -eq 'Scanning apps, Registry' }
+        Should -Invoke Update-Spinner -Times 1 -Exactly -ParameterFilter { $Message -eq 'Scanning apps，Registry' }
         Write-Progress -Activity 'Scanning apps' -Completed
         Should -Invoke Stop-Spinner -Times 1 -Exactly
     }

@@ -115,7 +115,7 @@ func TestBatteryHealthPercent(t *testing.T) {
 
 func TestRenderBatteryCardWithoutBatteryAfterProbe(t *testing.T) {
 	card := renderBatteryCard(nil, true)
-	if got := stripANSI(strings.Join(card.lines, "\n")); got != "No battery" {
+	if got := stripANSI(strings.Join(card.lines, "\n")); got != "无电池" {
 		t.Fatalf("desktop Power card = %q, want main's No battery line", got)
 	}
 }
@@ -236,7 +236,7 @@ func TestCollectProxyLabelsRoutedTunnelAsTunnel(t *testing.T) {
 		t.Fatalf("routed tunnel = %+v, want a tunnel reading", got)
 	}
 	card := stripANSI(strings.Join(renderNetworkCard([]NetworkStatus{{Name: "x"}}, NetworkHistory{}, got, 40).lines, "\n"))
-	if !strings.Contains(card, "Tunnel") || strings.Contains(card, "Proxy") {
+	if !strings.Contains(card, "隧道") || strings.Contains(card, "代理") {
 		t.Fatalf("a tunnel must read as Tunnel, never Proxy: %q", card)
 	}
 }
@@ -267,10 +267,10 @@ func TestCollectorMarksCachedProcessesStaleOnFastSnapshot(t *testing.T) {
 }
 
 func TestFormatCPUCoresLine(t *testing.T) {
-	if got := formatCPUCoresLine(CPUStatus{CoreCount: 8, LogicalCPU: 16}); got != "Count  8 cores, 16 threads" {
+	if got := formatCPUCoresLine(CPUStatus{CoreCount: 8, LogicalCPU: 16}); got != "核心   8 核，16 线程" {
 		t.Errorf("SMT line = %q", got)
 	}
-	if got := formatCPUCoresLine(CPUStatus{CoreCount: 4, LogicalCPU: 4}); got != "Count  4 cores" {
+	if got := formatCPUCoresLine(CPUStatus{CoreCount: 4, LogicalCPU: 4}); got != "核心   4 核" {
 		t.Errorf("no-SMT line = %q", got)
 	}
 	if got := formatCPUCoresLine(CPUStatus{}); got != "" {
@@ -306,7 +306,7 @@ func TestBatteryHealthUsesEveryPresentPack(t *testing.T) {
 			}
 			card := renderBatteryCard([]BatteryStatus{{Percent: 50, Capacity: batteryHealthPercent(design, full), CycleCount: cycles, Status: "Discharging"}}, true)
 			rendered := strings.Join(card.lines, "\n")
-			if strings.Contains(rendered, "Healthy") || !strings.Contains(rendered, "230 cycles") {
+			if strings.Contains(rendered, "健康") || !strings.Contains(rendered, "230 次循环") {
 				t.Fatalf("unknown aggregate capacity lost its meaning: %q", rendered)
 			}
 		}

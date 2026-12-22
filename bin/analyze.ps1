@@ -1,4 +1,4 @@
-# Mole - Analyze Command
+﻿# Mole - Analyze Command
 # Disk space analyzer wrapper
 
 #Requires -Version 5.1
@@ -18,6 +18,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
+
 # Script location
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $windowsDir = Split-Path -Parent $scriptDir
@@ -28,27 +37,27 @@ $defaultBinPath = Join-Path $windowsDir "bin\analyze.exe"
 function Show-AnalyzeHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo analyze$esc[0m - Interactive disk space analyzer"
+    Write-Host "$esc[1;35mmo analyze$esc[0m - 交互式磁盘空间分析工具"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo analyze [options] [path]"
+    Write-Host "$esc[33m用法:$esc[0m mo analyze [选项] [路径]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  [path]     Path to analyze (default: overview of folders and drives)"
-    Write-Host "  --json     Output the analysis as JSON instead of the interactive TUI"
-    Write-Host "  --help     Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  [路径]     要分析的路径（默认显示文件夹与磁盘概览）"
+    Write-Host "  --json     以 JSON 输出分析结果，而不是打开交互界面"
+    Write-Host "  --help     显示此帮助信息"
     Write-Host ""
-    Write-Host "$esc[33mKeybindings:$esc[0m"
-    Write-Host "  Up/Down          Navigate entries"
-    Write-Host "  Enter/Right      Open folder"
-    Write-Host "  Left/Backspace   Go back"
-    Write-Host "  Space            Select"
-    Write-Host "  Delete           Move selected to the Recycle Bin"
-    Write-Host "  T                Top large files"
-    Write-Host "  /                Filter"
-    Write-Host "  O / F / P        Open, show in Explorer, preview"
-    Write-Host "  R                Refresh"
-    Write-Host "  Esc              Back"
-    Write-Host "  Q                Quit"
+    Write-Host "$esc[33m按键:$esc[0m"
+    Write-Host "  Up/Down          上下移动条目"
+    Write-Host "  Enter/Right      打开文件夹"
+    Write-Host "  Left/Backspace   返回上一级"
+    Write-Host "  Space            选择"
+    Write-Host "  Delete           将所选项移到回收站"
+    Write-Host "  T                查看最大文件"
+    Write-Host "  /                筛选"
+    Write-Host "  O / F / P        打开、在资源管理器中显示、预览"
+    Write-Host "  R                刷新"
+    Write-Host "  Esc              返回"
+    Write-Host "  Q                退出"
     Write-Host ""
 }
 
@@ -59,8 +68,8 @@ if ($ShowHelp) {
 
 $binPath = Ensure-TuiBinary -Name "analyze" -WindowsDir $windowsDir -DestinationPath $defaultBinPath -SourcePath "./cmd/analyze/"
 if (-not $binPath) {
-    Write-TuiBinaryStatus "Could not download the verified analyze tool for this version from GitHub Releases." -Color Red
-    Write-TuiBinaryStatus "Check the network and run 'mo analyze' again. With Go installed, Mole builds it locally instead." -Color Yellow
+    Write-TuiBinaryStatus "无法从 GitHub Releases 下载此版本已验证的 analyze 工具。" -Color Red
+    Write-TuiBinaryStatus "请检查网络后重新运行 'mo analyze'。若已安装 Go，Mole 会在本地构建它。" -Color Yellow
     exit 1
 }
 

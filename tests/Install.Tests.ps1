@@ -1,4 +1,4 @@
-# Mole Windows - installer uninstall tests
+﻿# Mole Windows - installer uninstall tests
 # %LOCALAPPDATA%\Mole is also the Mole for Windows app's data folder, so
 # removing the CLI must never take that app's files with it.
 
@@ -304,7 +304,7 @@ Describe "install.ps1 -Uninstall" {
         Mock Remove-FromUserPath {}
         Mock Remove-StartMenuShortcut { $true }
         Mock Write-Info {}
-        $expectedCommand = "Close other Mole sessions, then run in PowerShell: & '" + (Join-Path $own 'mole.ps1').Replace("'", "''") + "' remove"
+        $expectedCommand = "请关闭其他 Mole 会话，然后在 PowerShell 中运行: & '" + (Join-Path $own 'mole.ps1').Replace("'", "''") + "' remove"
         $handle = [IO.File]::Open($exe, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
         try {
             Uninstall-Mole | Should -BeFalse
@@ -454,7 +454,7 @@ Describe "install.ps1 -Uninstall" {
             function Get-PreviewRemovals {
                 param([string[]]$Lines)
                 return @(foreach ($line in $Lines) {
-                        if ($line -match '^(?:On y, w|W)ould remove(?: directory| cache| config)?: (.+)$') { $Matches[1] }
+                        if ($line -match '^(?:若确认，)?将移除(?:目录|缓存|配置目录)?: (.+)$') { $Matches[1] }
                     })
             }
         }
@@ -507,8 +507,8 @@ Describe "install.ps1 -Uninstall" {
             Should -Invoke Remove-FromUserPath -Times 0 -Exactly -ParameterFilter { -not $DryRun }
             Should -Invoke Remove-StartMenuShortcut -Times 1 -Exactly -ParameterFilter { $DryRun }
             Should -Invoke Remove-StartMenuShortcut -Times 0 -Exactly -ParameterFilter { -not $DryRun }
-            $global:MolePreviewLines | Should -Contain "Would ask: Remove config files? (y/N)"
-            $global:MolePreviewLines | Should -Contain "Dry run complete - no changes made"
+            $global:MolePreviewLines | Should -Contain "将询问: 是否移除配置文件？(y/N)"
+            $global:MolePreviewLines | Should -Contain "预览完成 - 未做任何更改"
         }
 
         It "Names every path the real run then removes from a <Layout> folder" -ForEach @(
@@ -537,26 +537,26 @@ Describe "install.ps1 -Uninstall" {
                 Test-Path -LiteralPath $path | Should -BeFalse -Because "the preview said $path would be removed"
             }
             foreach ($line in $preview) {
-                if ($line -match '^Would keep \d+ item\(s\) Mole did not install: (.+)$') {
+                if ($line -match '^将保留 \d+ 个非 Mole 安装的项目: (.+)$') {
                     foreach ($name in ($Matches[1] -split ', ')) {
                         Test-Path -LiteralPath (Join-Path $InstallDir $name) | Should -BeTrue -Because "the preview said $name would be kept"
                     }
                 }
-                if ($line -match '^On y, would keep: (.+)$') {
+                if ($line -match '^若确认，将保留: (.+)$') {
                     foreach ($name in ($Matches[1] -split ', ')) {
                         Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".config\mole\$name") | Should -BeTrue -Because "the preview said $name would be kept"
                     }
                 }
             }
             if ($Layout -eq "shared") {
-                $keptLine = @($preview | Where-Object { $_ -like "Would keep * item(s) Mole did not install: *" })
+                $keptLine = @($preview | Where-Object { $_ -like "将保留 * 个非 Mole 安装的项目: *" })
                 $keptLine.Count | Should -Be 1
                 $keptNames = @(($keptLine[0] -split ": ", 2)[1] -split ", ")
                 $keptNames.Count | Should -Be 3
                 foreach ($name in @(".git", "bin", "notes.txt")) { $keptNames | Should -Contain $name }
             }
             else {
-                $preview | Should -Contain "Would remove directory: $InstallDir"
+                $preview | Should -Contain "将移除目录: $InstallDir"
             }
         }
 
@@ -574,8 +574,8 @@ Describe "install.ps1 -Uninstall" {
             Uninstall-Mole -DryRun | Should -BeFalse
 
             ((Get-FixtureState -Roots $roots) -join "`n") | Should -BeExactly ($before -join "`n")
-            $global:MolePreviewLines | Should -Contain "DRY RUN MODE - No changes will be made"
-            $global:MolePreviewLines | Should -Contain "$appData is not a Mole install (no mole.ps1); nothing was removed"
+            $global:MolePreviewLines | Should -Contain "预览模式 - 不会做任何更改"
+            $global:MolePreviewLines | Should -Contain "$appData 不是 Mole 安装（缺少 mole.ps1）；未移除任何内容"
             Should -Invoke Remove-FromUserPath -Times 0 -Exactly
             Should -Invoke Read-Host -Times 0 -Exactly
         }
@@ -621,9 +621,9 @@ Describe "User PATH removal preview" {
         [Environment]::GetEnvironmentVariable("PATH", "User") | Should -BeExactly $before
         Should -Invoke Write-Success -Times 0 -Exactly
         Should -Invoke Write-MoleError -Times 0 -Exactly
-        Should -Invoke Write-MoleDryRun -Times 0 -Exactly -ParameterFilter { $Message -eq "Would remove from PATH: $absent" }
+        Should -Invoke Write-MoleDryRun -Times 0 -Exactly -ParameterFilter { $Message -eq "将从 PATH 移除: $absent" }
         if ($entry) {
-            Should -Invoke Write-MoleDryRun -Times 1 -Exactly -ParameterFilter { $Message -eq "Would remove from PATH: $entry" }
+            Should -Invoke Write-MoleDryRun -Times 1 -Exactly -ParameterFilter { $Message -eq "将从 PATH 移除: $entry" }
         }
     }
 }
@@ -684,6 +684,6 @@ Describe "Start menu shortcut removal" {
         Remove-ShortcutUnderTest -InstallDir $install -ProgramsPath $programs -DryRun | Should -BeTrue
 
         Test-Path -LiteralPath $shortcut | Should -BeTrue
-        Should -Invoke Write-MoleDryRun -Times 1 -Exactly -ParameterFilter { $Message -eq "Would remove shortcut: $shortcut" }
+        Should -Invoke Write-MoleDryRun -Times 1 -Exactly -ParameterFilter { $Message -eq "将移除快捷方式: $shortcut" }
     }
 }

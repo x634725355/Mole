@@ -1,4 +1,4 @@
-# Mole - History Module
+﻿# Mole - History Module
 # Reads the operation log that Write-MoleOperation appends, for mo history.
 
 #Requires -Version 5.1
@@ -109,32 +109,37 @@ function Format-MoleHistoryActions {
     foreach ($name in @("removed", "recycled", "uninstalled", "skipped", "failed", "other")) {
         if ($Actions[$name] -gt 0) { $parts += "$name $($Actions[$name])" }
     }
-    if ($parts.Count -eq 0) { return "no file actions" }
+    if ($parts.Count -eq 0) { return "无文件操作" }
+    $labels = @{ removed = "已移除"; recycled = "已回收"; uninstalled = "已卸载"; skipped = "已跳过"; failed = "失败"; other = "其他" }
+    $parts = @($parts | ForEach-Object {
+            $name = ($_ -split ' ', 2)[0]
+            "$($labels[$name]) $(($_ -split ' ', 2)[1])"
+        })
     return $parts -join ", "
 }
 
 function Show-MoleHistoryText {
     param($History, [int]$Limit, [string]$LogPath)
 
-    Write-Host "Mole History"
+    Write-Host "Mole 历史记录"
     Write-Host ""
-    Write-Host "Recent sessions"
+    Write-Host "最近会话"
     $sessions = @(Select-MoleHistoryNewest -Items $History.Sessions -Limit $Limit)
-    if ($sessions.Count -eq 0) { Write-Host "  No operation history yet." }
+    if ($sessions.Count -eq 0) { Write-Host "  暂无操作历史。" }
     foreach ($session in $sessions) {
         Write-Host ("  {0,-10} {1}, {2}" -f $session.command, $session.started_at, (Format-MoleHistoryActions $session.actions))
     }
     Write-Host ""
-    Write-Host "Recent operations"
+    Write-Host "最近操作"
     $operations = @(Select-MoleHistoryNewest -Items $History.Operations -Limit $Limit)
-    if ($operations.Count -eq 0) { Write-Host "  No operations recorded yet." }
+    if ($operations.Count -eq 0) { Write-Host "  暂无操作记录。" }
     foreach ($operation in $operations) {
         $detail = if ($operation.detail) { " ($($operation.detail))" } else { "" }
         Write-Host ("  {0} {1,-11} {2}{3}" -f $operation.timestamp, $operation.action, $operation.path, $detail)
     }
     Write-Host ""
-    Write-Host "Log"
-    Write-Host "  operations: $LogPath"
+    Write-Host "日志"
+    Write-Host "  操作日志: $LogPath"
     Write-Host ""
 }
 

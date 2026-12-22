@@ -1,4 +1,4 @@
-# Real file mutations below are restricted to Pester's temporary TestDrive.
+﻿# Real file mutations below are restricted to Pester's temporary TestDrive.
 BeforeAll {
     $script:RepoRoot = Split-Path -Parent $PSScriptRoot
     . "$script:RepoRoot\lib\core\base.ps1"
@@ -535,7 +535,7 @@ Describe 'Owner cache cleanup whitelist' {
         Mock Add-DryRunListEntries {}
         Set-DryRunMode -Enabled $true
         Clear-NpmCache
-        Should -Invoke Add-DryRunListEntries -Times 1 -ParameterFilter { $Description -eq 'Bun cache' -and $Paths -contains $script:OwnerCache }
+        Should -Invoke Add-DryRunListEntries -Times 1 -ParameterFilter { $Description -eq 'Bun 缓存' -and $Paths -contains $script:OwnerCache }
         Should -Invoke Invoke-MoleOwnerProcess -Times 0 -ParameterFilter { $Name -eq 'bun' -and $Arguments -contains 'rm' }
     }
 

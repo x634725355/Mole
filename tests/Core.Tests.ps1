@@ -1,4 +1,4 @@
-# Mole Windows - Core Module Tests
+﻿# Mole Windows - Core Module Tests
 # Pester tests for lib/core functionality
 
 BeforeAll {
@@ -141,8 +141,8 @@ Describe "Base Module" {
         }
 
         It "Should return Unknown for invalid or missing drive" {
-            Get-FreeSpace -Drive "" | Should -Be "Unknown"
-            Get-FreeSpace -Drive "Z:" | Should -Be "Unknown"
+            Get-FreeSpace -Drive "" | Should -Be "未知"
+            Get-FreeSpace -Drive "Z:" | Should -Be "未知"
         }
     }
 }
@@ -934,7 +934,11 @@ Describe "Logging Module" {
             try {
                 $env:USERPROFILE = $profileDir
                 $env:MOLE_DEBUG = "1"
-                & powershell -NoProfile -ExecutionPolicy Bypass -Command $psCommand | Out-Null
+                $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($psCommand))
+                $errFile = Join-Path $TestDrive "debug-child.err"
+                $outFile = Join-Path $TestDrive "debug-child.out"
+                $child = Start-Process -FilePath powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encoded) -NoNewWindow -Wait -PassThru -RedirectStandardError $errFile -RedirectStandardOutput $outFile
+                $child.ExitCode | Should -Be 0
             }
             finally {
                 $env:USERPROFILE = $originalProfile
@@ -1109,7 +1113,7 @@ Describe "Prebuilt TUI download verification" {
         Mock Write-TuiBinaryStatus { }
         Mock Invoke-WebRequest -ParameterFilter { $OutFile } { throw "connection reset" }
         Restore-PrebuiltTuiBinary -Name "status" -WindowsDir $TestDrive -DestinationPath $script:Dest -Version "9.9.9" | Should -Be "unavailable"
-        Should -Invoke Write-TuiBinaryStatus -Times 1 -Exactly -ParameterFilter { "$Message" -like "*prebuilt status tool: connection reset*" }
+        Should -Invoke Write-TuiBinaryStatus -Times 1 -Exactly -ParameterFilter { "$Message" -like "*预构建的 status 工具: connection reset*" }
         Test-Path "$($script:Dest).download" | Should -BeFalse
     }
 

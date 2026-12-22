@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 # Mole - Windows System Maintenance Toolkit
 # Main CLI entry point
 
@@ -7,6 +7,15 @@ param()
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 function Set-MoleArguments {
     param(
@@ -77,12 +86,12 @@ $script:MOLE_VER = Get-MoleVersionString -RootDir $script:MOLE_ROOT
 function Show-Version {
     $info = Get-MoleVersion
     $windows = Get-WindowsVersion
-    Write-Host "Mole version $($info.Version)"
-    Write-Host "Windows: $($windows.Name) $($windows.Version)"
-    Write-Host "Architecture: $(Get-NativeArchitecture)"
+    Write-Host "Mole 版本 $($info.Version)"
+    Write-Host "系统: $($windows.Name) $($windows.Version)"
+    Write-Host "架构: $(Get-NativeArchitecture)"
     Write-Host "PowerShell: $($info.PowerShell)"
-    Write-Host "Disk Free: $(Get-FreeSpace)"
-    Write-Host "Install: $(Get-MoleInstallDescription -RootDir $script:MOLE_ROOT)"
+    Write-Host "可用磁盘: $(Get-FreeSpace)"
+    Write-Host "安装方式: $(Get-MoleInstallDescription -RootDir $script:MOLE_ROOT)"
 }
 
 # The machine's own architecture. An x64 process on ARM64 Windows (mo.exe
@@ -185,35 +194,35 @@ function Show-MainHelp {
     }
 
     Show-Banner
-    Write-Host "${blue}COMMANDS${nc}"
-    Write-HelpRow "mo" "Main menu"
-    Write-HelpRow "mo clean" "Free up disk space"
-    Write-HelpRow "mo uninstall" "Remove apps completely"
-    Write-HelpRow "mo optimize" "Refresh caches and services"
-    Write-HelpRow "mo analyze" "Explore disk usage"
-    Write-HelpRow "mo status" "Monitor system health"
-    Write-HelpRow "mo purge" "Remove old project artifacts"
-    Write-HelpRow "mo installer" "Find and remove installer files"
-    Write-HelpRow "mo history" "Review cleanup activity"
-    Write-HelpRow "mo update" "Update to latest version"
-    Write-HelpRow "mo remove" "Remove Mole from system"
-    Write-HelpRow "mo --help" "Show help"
-    Write-HelpRow "mo --version" "Show version"
+    Write-Host "${blue}命令${nc}"
+    Write-HelpRow "mo" "主菜单"
+    Write-HelpRow "mo clean" "释放磁盘空间"
+    Write-HelpRow "mo uninstall" "彻底移除应用"
+    Write-HelpRow "mo optimize" "刷新缓存与服务"
+    Write-HelpRow "mo analyze" "浏览磁盘占用"
+    Write-HelpRow "mo status" "查看系统健康"
+    Write-HelpRow "mo purge" "清理旧的项目构建产物"
+    Write-HelpRow "mo installer" "查找并删除安装包文件"
+    Write-HelpRow "mo history" "查看清理记录"
+    Write-HelpRow "mo update" "更新到最新版本"
+    Write-HelpRow "mo remove" "从系统中移除 Mole"
+    Write-HelpRow "mo --help" "显示帮助"
+    Write-HelpRow "mo --version" "显示版本"
     Write-Host ""
-    Write-HelpRow "mo clean --dry-run" "Preview cleanup"
-    Write-HelpRow "mo clean --whitelist" "Manage protected paths"
-    Write-HelpRow "mo clean --system" "Include system cleanup (run as administrator)"
-    Write-HelpRow "mo optimize --dry-run" "Preview optimization"
-    Write-HelpRow "mo uninstall --dry-run" "Preview app uninstall"
-    Write-HelpRow "mo purge --dry-run" "Preview project purge"
-    Write-HelpRow "mo installer --dry-run" "Preview installer cleanup"
-    Write-HelpRow "mo remove --dry-run" "Preview Mole removal"
-    Write-HelpRow "mo purge --paths" "Configure scan directories"
-    Write-HelpRow "mo history --json" "Export cleanup history"
-    Write-HelpRow "mo analyze D:\" "Analyze another drive"
+    Write-HelpRow "mo clean --dry-run" "预览清理"
+    Write-HelpRow "mo clean --whitelist" "管理受保护路径"
+    Write-HelpRow "mo clean --system" "包含系统清理（以管理员身份运行）"
+    Write-HelpRow "mo optimize --dry-run" "预览优化"
+    Write-HelpRow "mo uninstall --dry-run" "预览应用卸载"
+    Write-HelpRow "mo purge --dry-run" "预览项目构建产物清理"
+    Write-HelpRow "mo installer --dry-run" "预览安装包清理"
+    Write-HelpRow "mo remove --dry-run" "预览 Mole 移除"
+    Write-HelpRow "mo purge --paths" "配置扫描目录"
+    Write-HelpRow "mo history --json" "导出清理记录"
+    Write-HelpRow "mo analyze D:\" "分析其他磁盘"
     Write-Host ""
-    Write-Host "${blue}OPTIONS${nc}"
-    Write-HelpRow "--debug" "Show detailed operation logs"
+    Write-Host "${blue}选项${nc}"
+    Write-HelpRow "--debug" "显示详细操作日志"
     Write-Host ""
 }
 
@@ -227,17 +236,17 @@ function Show-MainHelp {
 function Show-MainMenu {
     param($UpdateContext = $null)
     $items = @(
-        @{ Command = "clean"; Label = "Clean        Free up disk space" },
-        @{ Command = "uninstall"; Label = "Uninstall    Remove apps completely" },
-        @{ Command = "optimize"; Label = "Optimize     Refresh caches and services" },
-        @{ Command = "analyze"; Label = "Analyze      Explore disk usage" },
-        @{ Command = "status"; Label = "Status       Monitor system health" }
+        @{ Command = "clean"; Label = "清理         释放磁盘空间" },
+        @{ Command = "uninstall"; Label = "卸载         彻底移除应用" },
+        @{ Command = "optimize"; Label = "优化         刷新缓存与服务" },
+        @{ Command = "analyze"; Label = "分析         浏览磁盘占用" },
+        @{ Command = "status"; Label = "状态         查看系统健康" }
     )
     $cyan = $script:Colors.Cyan
     $gray = $script:Colors.Gray
     $nc = $script:Colors.NC
     $esc = [char]27
-    $controls = "${gray}$([char]0x2191)$([char]0x2193)  |  Enter  |  M More  |  V Version  |  Q Quit${nc}"
+    $controls = "${gray}$([char]0x2191)$([char]0x2193)  |  Enter  |  M 更多  |  V 版本  |  Q 退出${nc}"
     $selected = 0
 
     Write-Host -NoNewline "$esc[?25l"
@@ -330,9 +339,9 @@ function Invoke-MoleCommand {
 
     if (-not (Test-Path $scriptPath)) {
         $script:MoleExitCode = 2
-        Write-MoleError "Unknown command: $CommandName"
+        Write-MoleError "未知命令: $CommandName"
         Write-Host ""
-        Write-Host "Run 'mo --help' for available commands"
+        Write-Host "运行 'mo --help' 查看可用命令"
         return
     }
 
@@ -365,15 +374,15 @@ function Invoke-MoleCommand {
                 # its value (--interval 1s), as the command declares it.
                 $paramName = Resolve-CommandParameterName -Parameters $declared -Flag $Matches[1]
                 if (-not $paramName) {
-                    Write-MoleError "Unknown option for mo ${CommandName}: $cleanArg"
-                    Write-Host "Run 'mo $CommandName --help' to see its options"
+                    Write-MoleError "mo ${CommandName} 的未知选项: $cleanArg"
+                    Write-Host "运行 'mo $CommandName --help' 查看其选项"
                     $script:MoleExitCode = 2
                     return
                 }
                 $takesValue = $declared[$paramName].ParameterType -ne [System.Management.Automation.SwitchParameter]
                 $next = $index + 1
                 if ($takesValue -and $next -lt $argList.Count -and $argList[$next] -eq '--') {
-                    Write-MoleError "Missing value for mo $CommandName option: $cleanArg"
+                    Write-MoleError "mo $CommandName 选项缺少参数值: $cleanArg"
                     $script:MoleExitCode = 2
                     return
                 }
@@ -389,8 +398,8 @@ function Invoke-MoleCommand {
                 # It's a named parameter with value (e.g., --name=value)
                 $paramName = Resolve-CommandParameterName -Parameters $declared -Flag $Matches[1]
                 if (-not $paramName) {
-                    Write-MoleError "Unknown option for mo ${CommandName}: $cleanArg"
-                    Write-Host "Run 'mo $CommandName --help' to see its options"
+                    Write-MoleError "mo ${CommandName} 的未知选项: $cleanArg"
+                    Write-Host "运行 'mo $CommandName --help' 查看其选项"
                     $script:MoleExitCode = 2
                     return
                 }
@@ -505,10 +514,10 @@ function Main {
         }
         else {
             $script:MoleExitCode = 2
-            Write-MoleError "Unknown command: $effectiveCommand"
+            Write-MoleError "未知命令: $effectiveCommand"
             Write-Host ""
-            Write-Host "Available commands: $($validCommands -join ', ')"
-            Write-Host "Run 'mo --help' for more information"
+            Write-Host "可用命令: $($validCommands -join ', ')"
+            Write-Host "运行 'mo --help' 查看更多信息"
         }
         return
     }
@@ -538,7 +547,7 @@ try {
 }
 catch {
     Write-Host ""
-    Write-MoleError "An error occurred: $_"
+    Write-MoleError "发生错误: $_"
     Write-Host ""
     exit 1
 }

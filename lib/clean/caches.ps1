@@ -1,4 +1,4 @@
-# Mole - Cache Cleanup Module
+﻿# Mole - Cache Cleanup Module
 # Cleans Windows and application caches
 
 #Requires -Version 5.1
@@ -25,7 +25,7 @@ function Clear-BrowserCaches {
         Clean browser cache directories
     #>
     
-    Start-Section "Browser caches"
+    Start-Section "浏览器缓存"
     
     # Preview channels run as the stable browser's image, so a running stable
     # browser also keeps their caches. The channel rows, 360 Chrome and Quark
@@ -50,11 +50,11 @@ function Clear-BrowserCaches {
         $lock = Join-Path $root 'lockfile'
         foreach ($profile in @(Get-MoleCacheProfiles $root)) {
             foreach ($leaf in $browser.ProfileCaches) {
-                Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "$($browser.Name) $leaf" -Processes $browser.Processes -LockPath $lock
+                Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "$($browser.Name) 缓存 $leaf" -Processes $browser.Processes -LockPath $lock
             }
         }
         foreach ($leaf in $browser.RootCaches) {
-            Clear-MoleAppCache -Path (Join-Path $root $leaf) -Description "$($browser.Name) $leaf" -Processes $browser.Processes -LockPath $lock
+            Clear-MoleAppCache -Path (Join-Path $root $leaf) -Description "$($browser.Name) 缓存 $leaf" -Processes $browser.Processes -LockPath $lock
         }
     }
 
@@ -62,11 +62,11 @@ function Clear-BrowserCaches {
     foreach ($profile in @(Get-MoleCacheProfiles "$env:LOCALAPPDATA\Mozilla\Firefox\Profiles")) {
         foreach ($leaf in @('cache2', 'startupCache')) {
             $lock = "$env:APPDATA\Mozilla\Firefox\Profiles\$($profile.Name)\parent.lock"
-            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description 'Firefox cache' -Processes @('firefox') -LockPath $lock
+            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description 'Firefox 缓存' -Processes @('firefox') -LockPath $lock
         }
     }
     foreach ($profile in @(Get-MoleCacheProfiles "$env:APPDATA\Mozilla\Firefox\Profiles")) {
-        Clear-MoleAppCache -Path (Join-Path $profile.FullName 'shader-cache') -Description 'Firefox cache' -Processes @('firefox') -LockPath (Join-Path $profile.FullName 'parent.lock')
+        Clear-MoleAppCache -Path (Join-Path $profile.FullName 'shader-cache') -Description 'Firefox 缓存' -Processes @('firefox') -LockPath (Join-Path $profile.FullName 'parent.lock')
     }
 
     # Keep Opera's legacy root layout and its newer Default/profile layout.
@@ -74,7 +74,7 @@ function Clear-BrowserCaches {
         $profiles = @($root) + @(Get-MoleCacheProfiles $root | ForEach-Object { $_.FullName })
         foreach ($profile in $profiles) {
             foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache')) {
-                Clear-MoleAppCache -Path (Join-Path $profile $leaf) -Description 'Opera cache' -Processes @('opera') -LockPath (Join-Path $root 'lockfile')
+                Clear-MoleAppCache -Path (Join-Path $profile $leaf) -Description 'Opera 缓存' -Processes @('opera') -LockPath (Join-Path $root 'lockfile')
             }
         }
     }
@@ -103,14 +103,14 @@ function Clear-FeishuProfileCaches {
             foreach ($user in @(Get-MoleCacheProfiles $usersRoot)) {
                 foreach ($profile in @(Get-MoleCacheProfiles $user.FullName | Where-Object { $_.Name -like 'profile_*' })) {
                     foreach ($leaf in $leaves) {
-                        Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "$($app.Name) cache" -Processes $app.Processes
+                        Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description "$($app.Name) 缓存" -Processes $app.Processes
                     }
                 }
                 $partitionsRoot = Join-Path $user.FullName 'PartitionsV2'
                 if (Test-Path -LiteralPath $partitionsRoot -PathType Container) {
                     foreach ($partition in @(Get-MoleCacheProfiles $partitionsRoot)) {
                         foreach ($leaf in $leaves) {
-                            Clear-MoleAppCache -Path (Join-Path $partition.FullName $leaf) -Description "$($app.Name) cache" -Processes $app.Processes
+                            Clear-MoleAppCache -Path (Join-Path $partition.FullName $leaf) -Description "$($app.Name) 缓存" -Processes $app.Processes
                         }
                     }
                 }
@@ -125,7 +125,7 @@ function Clear-AppCaches {
         Clean common application caches
     #>
     
-    Start-Section "Application caches"
+    Start-Section "应用缓存"
     
     # Spotify Data and Storage may hold offline music; neither is an automatic target.
 
@@ -137,13 +137,13 @@ function Clear-AppCaches {
     )
     foreach ($path in $discordCachePaths) {
         if (Test-Path $path) {
-            Clear-MoleAppCache -Path $path -Description "Discord cache" -Processes @('discord')
+            Clear-MoleAppCache -Path $path -Description "Discord 缓存" -Processes @('discord')
         }
     }
     
     # Vesktop 1.6.8 Windows profile: keep settings and persistent session stores.
     foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache')) {
-        Clear-MoleAppCache -Path "$env:APPDATA\vesktop\sessionData\$leaf" -Description "Vesktop cache" -Processes @('vesktop')
+        Clear-MoleAppCache -Path "$env:APPDATA\vesktop\sessionData\$leaf" -Description "Vesktop 缓存" -Processes @('vesktop')
     }
 
     # Slack
@@ -154,7 +154,7 @@ function Clear-AppCaches {
     )
     foreach ($path in $slackCachePaths) {
         if (Test-Path $path) {
-            Clear-MoleAppCache -Path $path -Description "Slack cache" -Processes @('slack')
+            Clear-MoleAppCache -Path $path -Description "Slack 缓存" -Processes @('slack')
         }
     }
     
@@ -165,7 +165,7 @@ function Clear-AppCaches {
     )
     foreach ($path in $teamsCachePaths) {
         if (Test-Path $path) {
-            Clear-MoleAppCache -Path $path -Description "Teams cache" -Processes @('Teams')
+            Clear-MoleAppCache -Path $path -Description "Teams 缓存" -Processes @('Teams')
         }
     }
     
@@ -173,13 +173,13 @@ function Clear-AppCaches {
     $teamsRoot = "$env:LOCALAPPDATA\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams\EBWebView"
     foreach ($profile in @(Get-MoleCacheProfiles $teamsRoot)) {
         foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache')) {
-            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description 'Teams cache' -Processes @('ms-teams') -LockPath (Join-Path $teamsRoot 'lockfile')
+            Clear-MoleAppCache -Path (Join-Path $profile.FullName $leaf) -Description 'Teams 缓存' -Processes @('ms-teams') -LockPath (Join-Path $teamsRoot 'lockfile')
         }
     }
 
     foreach ($app in @('Cursor', 'Windsurf', 'Obsidian', 'Notion', 'Kiro', 'CodeBuddy')) {
         foreach ($leaf in @('Cache', 'Code Cache', 'GPUCache')) {
-            Clear-MoleAppCache -Path "$env:APPDATA\$app\$leaf" -Description "$app cache" -Processes @($app)
+            Clear-MoleAppCache -Path "$env:APPDATA\$app\$leaf" -Description "$app 缓存" -Processes @($app)
         }
     }
 
@@ -203,7 +203,7 @@ function Clear-AppCaches {
     )
     foreach ($app in $electron) {
         foreach ($leaf in $app.Leaves) {
-            Clear-MoleAppCache -Path (Join-Path $app.Root $leaf) -Description "$($app.Name) cache" -Processes $app.Processes
+            Clear-MoleAppCache -Path (Join-Path $app.Root $leaf) -Description "$($app.Name) 缓存" -Processes $app.Processes
         }
     }
 
@@ -218,7 +218,7 @@ function Clear-AppCaches {
                       Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
     foreach ($partition in $t3Partitions) {
         foreach ($leaf in @('Cache', 'Code Cache')) {
-            Clear-MoleAppCache -Path (Join-Path $partition.FullName $leaf) -Description 'T3 Code preview cache' -Processes @('T3 Code (Beta)')
+            Clear-MoleAppCache -Path (Join-Path $partition.FullName $leaf) -Description 'T3 Code 预览缓存' -Processes @('T3 Code (Beta)')
         }
     }
 
@@ -230,7 +230,7 @@ function Clear-AppCaches {
         @{ Name = 'Docker Desktop'; Path = "$env:LOCALAPPDATA\Docker\log" }
         @{ Name = 'WPS Office'; Path = "$env:APPDATA\Kingsoft\office6\log" }
     )) {
-        Remove-OldFiles -Path $log.Path -DaysOld 7 -Description "$($log.Name) logs"
+        Remove-OldFiles -Path $log.Path -DaysOld 7 -Description "$($log.Name) 日志"
     }
 
     # VS Code caches are cleaned in Clear-EditorCaches (lib/clean/dev.ps1)
@@ -254,7 +254,7 @@ function Clear-GPUShaderCaches {
         its shaders again on its next launch, so mo clean runs this only with --gpu-shaders.
     #>
     
-    Start-Section "GPU shader caches"
+    Start-Section "GPU 着色器缓存"
     
     # NVIDIA shader caches
     $nvidiaCachePaths = @(
@@ -265,7 +265,7 @@ function Clear-GPUShaderCaches {
     )
     foreach ($path in $nvidiaCachePaths) {
         if (Test-Path $path) {
-            Clear-DirectoryContents -Path $path -Description "NVIDIA shader cache"
+            Clear-DirectoryContents -Path $path -Description "NVIDIA 着色器缓存"
         }
     }
     
@@ -277,7 +277,7 @@ function Clear-GPUShaderCaches {
     )
     foreach ($path in $amdCachePaths) {
         if (Test-Path $path) {
-            Clear-DirectoryContents -Path $path -Description "AMD shader cache"
+            Clear-DirectoryContents -Path $path -Description "AMD 着色器缓存"
         }
     }
     
@@ -288,26 +288,26 @@ function Clear-GPUShaderCaches {
     )
     foreach ($path in $intelCachePaths) {
         if (Test-Path $path) {
-            Clear-DirectoryContents -Path $path -Description "Intel shader cache"
+            Clear-DirectoryContents -Path $path -Description "Intel 着色器缓存"
         }
     }
     
     # DirectX shader cache (system-wide)
     $dxCachePath = "$env:LOCALAPPDATA\D3DSCache"
     if (Test-Path $dxCachePath) {
-        Clear-DirectoryContents -Path $dxCachePath -Description "DirectX shader cache"
+        Clear-DirectoryContents -Path $dxCachePath -Description "DirectX 着色器缓存"
     }
     
     # DirectX pipeline cache
     $dxPipelinePath = "$env:LOCALAPPDATA\Microsoft\DirectX Shader Cache"
     if (Test-Path $dxPipelinePath) {
-        Clear-DirectoryContents -Path $dxPipelinePath -Description "DirectX pipeline cache"
+        Clear-DirectoryContents -Path $dxPipelinePath -Description "DirectX 管线缓存"
     }
     
     # Vulkan pipeline cache (common location)
     $vulkanCachePath = "$env:LOCALAPPDATA\VulkanCache"
     if (Test-Path $vulkanCachePath) {
-        Clear-DirectoryContents -Path $vulkanCachePath -Description "Vulkan pipeline cache"
+        Clear-DirectoryContents -Path $vulkanCachePath -Description "Vulkan 管线缓存"
     }
     
     Stop-Section

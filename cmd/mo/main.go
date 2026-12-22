@@ -52,7 +52,7 @@ func scriptPath() (string, error) {
 	}
 	script := filepath.Join(filepath.Dir(exe), "mole.ps1")
 	if _, err := os.Stat(script); err != nil {
-		return "", fmt.Errorf("mole.ps1 not found next to %s", exe)
+		return "", fmt.Errorf("在 %s 旁边找不到 mole.ps1", exe)
 	}
 	return script, nil
 }
@@ -96,7 +96,7 @@ func runPowerShell(candidates []string, args []string, stdin io.Reader, stdout, 
 		}
 		failures = append(failures, err.Error())
 	}
-	return 1, fmt.Errorf("could not start PowerShell:\n  %s", strings.Join(failures, "\n  "))
+	return 1, fmt.Errorf("无法启动 PowerShell:\n  %s", strings.Join(failures, "\n  "))
 }
 
 // commandLine builds `& 'script' 'arg' ...; exit $LASTEXITCODE` with every

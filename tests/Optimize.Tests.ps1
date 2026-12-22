@@ -1,4 +1,4 @@
-# Mole Windows - optimize step tests
+﻿# Mole Windows - optimize step tests
 # Main is lifted out of bin/optimize.ps1 and run with every side effect mocked,
 # so no real repair, reset or prompt runs on the test machine.
 
@@ -215,7 +215,7 @@ Describe "mo optimize steps" {
         Mock Get-Partition { [pscustomobject]@{ DiskNumber = @{C=0;D=1}[$DriveLetter] } }
         Mock Get-Disk { [pscustomobject]@{ Number=$Number; HealthStatus='Healthy' } } -ParameterFilter { $null -ne $Number }
         $output = Main 6>&1 | Out-String
-        $output | Should -Match 'Would retrim D:'
+        $output | Should -Match '将重新 TRIM 磁盘 D:'
         Should -Invoke Optimize-Volume -Times 0 -Exactly
     }
 
@@ -260,14 +260,14 @@ Describe "mo optimize steps" {
         Mock Get-Disk { [pscustomobject]@{ Number=$Number; HealthStatus='Healthy' } } -ParameterFilter { $null -ne $Number }
         Mock Optimize-Volume { throw 'retrim refused' } -ParameterFilter { $ReTrim }
         $output = Main 6>&1 | Out-String
-        $output | Should -Match 'Retrim of drive D: failed'
+        $output | Should -Match '重新 TRIM 磁盘 D: 失败'
         Should -Invoke Write-MoleOperation -Times 1 -Exactly -ParameterFilter { $Action -eq 'FAILED' -and $Path -eq 'D:' }
     }
 
     It 'Unknown disk health does not invent a critical failure' {
         Mock Get-PhysicalDisk { [pscustomobject]@{ DeviceId=0; FriendlyName='RAID'; HealthStatus='Unknown' } }
         $output = Test-DiskHealth 6>&1 | Out-String
-        $output | Should -Match 'health unknown'
+        $output | Should -Match '健康状况未知'
         $output | Should -Not -Match 'critical|back up'
         $script:IssuesFound | Should -Be 0
     }
@@ -292,7 +292,7 @@ Describe "mo optimize steps" {
         Should -Invoke Clear-DnsClientCache -Times 1 -Exactly
         Should -Invoke Optimize-Volume -Times 1 -Exactly
         Should -Invoke netsh -ParameterFilter { $args -contains "arpcache" } -Times 1 -Exactly
-        $output | Should -Match "Optimizations applied: \S*3"
+        $output | Should -Match "已应用优化: \S*3"
 
         # Each state change leaves one operations.log row.
         Should -Invoke Write-MoleOperation -Times 3 -Exactly
@@ -311,10 +311,10 @@ Describe "mo optimize steps" {
         Should -Invoke netsh -Times 0 -Exactly
         Should -Invoke Clear-DnsClientCache -Times 0 -Exactly
         Should -Invoke Optimize-Volume -Times 0 -Exactly
-        $output | Should -Match "Would optimize"
-        $output | Should -Match "Would flush DNS cache"
-        $output | Should -Match "Would clear ARP cache"
-        $output | Should -Match "Would apply \S*3\S* optimizations"
+        $output | Should -Match "将优化"
+        $output | Should -Match "将刷新 DNS 缓存"
+        $output | Should -Match "将清除 ARP 缓存"
+        $output | Should -Match "将应用 \S*3\S* 项优化"
         Should -Invoke Write-MoleOperation -Times 0 -Exactly
         $output | Should -Not -Match "Winsock|TCP/IP|Font Cache|Icon Cache|Search Index|Store Cache|wsreset"
     }
@@ -327,8 +327,8 @@ Describe "mo optimize steps" {
 
         $output = Main 6>&1 | Out-String
 
-        $output | Should -Match "Would apply \S*1\S* optimization\b"
-        $output | Should -Not -Match "Would apply \S*1\S* optimizations"
+        $output | Should -Match "将应用 \S*1\S* 项优化"
+        $output | Should -Not -Match "将应用 \S*1\S* 项优化项"
     }
 
     It "No longer defines the removed repair functions" {
@@ -348,7 +348,7 @@ Describe 'Startup registration counts are not failures' {
         Mock Test-Path { $true } -ParameterFilter { $Path -eq 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' }
         Mock Get-ItemProperty { $script:StartupFixture }
         $output = Get-StartupPrograms 6>&1 | Out-String
-        $output | Should -Match "$Count startup programs"
+        $output | Should -Match "$Count 个启动项"
         $output | Should -Not -Match 'high|moderate|Consider disabling'
         $script:IssuesFound | Should -Be 0
     }
@@ -365,8 +365,8 @@ Describe "Native optimization outcomes" {
         Mock netsh { $global:LASTEXITCODE = 5 }
         $output = Optimize-Network 6>&1 | Out-String
         $script:OptimizationsApplied | Should -Be 0
-        $output | Should -Not -Match 'ARP cache cleared'
-        $output | Should -Match 'ARP cache clear failed'
+        $output | Should -Not -Match 'ARP 缓存已清除'
+        $output | Should -Match '清除 ARP 缓存失败'
         Should -Invoke Write-MoleOperation -Times 1 -Exactly -ParameterFilter { $Action -eq 'FAILED' -and $Path -eq 'ARP cache' -and $Detail -like '*code 5' }
     }
     It "Counts a successful native ARP operation" {
@@ -386,9 +386,9 @@ Describe "System image and file checks" {
     }
 
     It "Reads the image verdict as '<State>' and only suggests the repair" -ForEach @(
-        @{ State = "Healthy"; Line = "System image is healthy"; Issues = 0 }
-        @{ State = "Repairable"; Line = "System image can be repaired"; Issues = 1 }
-        @{ State = "NonRepairable"; Line = "cannot be repaired by Windows"; Issues = 1 }
+        @{ State = "Healthy"; Line = "系统映像健康"; Issues = 0 }
+        @{ State = "Repairable"; Line = "系统映像可以修复"; Issues = 1 }
+        @{ State = "NonRepairable"; Line = "Windows 无法修复系统映像"; Issues = 1 }
     ) {
         Mock Repair-WindowsImage { [pscustomobject]@{ ImageHealthState = $State } }
 
@@ -398,13 +398,13 @@ Describe "System image and file checks" {
         $script:IssuesFound | Should -Be $Issues
         Should -Invoke Repair-WindowsImage -ParameterFilter { $CheckHealth -and -not $RestoreHealth } -Times 1 -Exactly
         Should -Invoke Repair-WindowsImage -ParameterFilter { $RestoreHealth } -Times 0 -Exactly
-        if ($State -eq "Repairable") { $output | Should -Match "(?s)RestoreHealth.*30 minutes" }
+        if ($State -eq "Repairable") { $output | Should -Match "(?s)RestoreHealth.*30 分钟" }
     }
 
     It "Says it could not check when DISM fails, without counting an issue" {
         Mock Repair-WindowsImage { throw "DISM unavailable" }
         $output = Test-SystemImage 6>&1 | Out-String
-        $output | Should -Match "Could not check the system image"
+        $output | Should -Match "无法检查系统映像"
         $script:IssuesFound | Should -Be 0
     }
 
@@ -427,9 +427,9 @@ Describe "System image and file checks" {
     }
 
     It "Reports '<Expect>' for sfc output '<Text>'" -ForEach @(
-        @{ Text = "Windows Resource Protection did not find any integrity violations."; Expect = "No integrity violations found"; Action = "OPTIMIZED" }
-        @{ Text = "Windows Resource Protection found corrupt files and successfully repaired them."; Expect = "Corrupt files were repaired"; Action = "OPTIMIZED" }
-        @{ Text = "Der Windows-Ressourcenschutz hat keine Integritaetsverletzungen gefunden."; Expect = "Scan finished; details are in"; Action = "FAILED" }
+        @{ Text = "Windows Resource Protection did not find any integrity violations."; Expect = "未发现完整性冲突"; Action = "OPTIMIZED" }
+        @{ Text = "Windows Resource Protection found corrupt files and successfully repaired them."; Expect = "已修复损坏的文件"; Action = "OPTIMIZED" }
+        @{ Text = "Der Windows-Ressourcenschutz hat keine Integritaetsverletzungen gefunden."; Expect = "扫描完成；详细信息见"; Action = "FAILED" }
     ) {
         $savedTemp = $env:TEMP
         try {
@@ -439,12 +439,12 @@ Describe "System image and file checks" {
                 [System.IO.File]::WriteAllBytes($RedirectStandardOutput, [System.Text.Encoding]::Unicode.GetBytes($script:SfcFixtureText))
                 [pscustomobject]@{ ExitCode = 0 }
             }
-            Mock Remove-Item { [IO.File]::Delete($LiteralPath) }
+            Mock Remove-Item { param($LiteralPath) if ($LiteralPath -and [IO.File]::Exists($LiteralPath)) { [IO.File]::Delete($LiteralPath) } }
             Mock Get-CbsLogLength { $null }
             $script:ExpectedSfcAction = $Action
             $output = Test-SystemFiles 6>&1 | Out-String
             $output | Should -Match ([regex]::Escape($Expect))
-            $output | Should -Not -Match "Scan completed"
+            $output | Should -Not -Match "No integrity violations found"
             Should -Invoke Write-MoleOperation -Times 1 -Exactly -ParameterFilter { $Action -eq $script:ExpectedSfcAction -and $Path -eq "System files" -and $Detail -like "sfc /scannow exit code 0: *" }
         }
         finally { $env:TEMP = $savedTemp }
@@ -510,7 +510,7 @@ Describe 'SFC verdict from CBS.log (#1915)' {
             [pscustomobject]@{ ExitCode = 0 }
         }
         $output = Test-SystemFiles 6>&1 | Out-String
-        $output | Should -Match 'No integrity violations found'
+        $output | Should -Match '未发现完整性冲突'
         Should -Invoke Read-SfcCbsVerdict -Times 1 -Exactly -ParameterFilter { $StartLength -eq 42 }
         Should -Invoke Write-MoleOperation -Times 1 -Exactly -ParameterFilter { $Action -eq 'OPTIMIZED' -and $Detail -eq 'sfc /scannow exit code 0: no integrity violations' }
     }
@@ -591,7 +591,7 @@ Describe 'SFC scratch ownership and outcome' {
             [pscustomobject]@{ ExitCode = 5 }
         }
         $output = Test-SystemFiles 6>&1 | Out-String
-        $output | Should -Match 'did not complete \(exit code 5\)'
+        $output | Should -Match '未完成（退出码 5）'
         $output | Should -Not -Match 'Corrupt files were repaired'
         $script:IssuesFixed | Should -Be 0
         Should -Invoke Write-MoleOperation -Exactly -Times 1 -ParameterFilter { $Action -eq 'FAILED' -and $Detail -like '*exit code 5:*' }
@@ -625,8 +625,8 @@ Describe 'Bounded local Windows Update inspection' {
         $script:UpdateJob.State = 'Running'
         Mock Wait-Job { $null }
         $output = Test-WindowsUpdate 6>&1 | Out-String
-        $output | Should -Match 'Could not check Windows Update status'
-        $output | Should -Not -Match 'up to date|No pending updates'
+        $output | Should -Match '无法检查 Windows 更新状态'
+        $output | Should -Not -Match 'up to date|本地更新目录中没有待安装的更新'
         $script:IssuesFound | Should -Be 0
         Should -Invoke Wait-Job -Exactly -Times 1 -ParameterFilter { $Timeout -eq 5 }
         Should -Invoke Receive-Job -Exactly -Times 0
@@ -635,10 +635,10 @@ Describe 'Bounded local Windows Update inspection' {
         Should -Invoke Stop-Spinner -Exactly -Times 1
     }
     It 'Reports <Expected> only after a complete result' -ForEach @(
-        @{ Total = 0; Important = 0; Expected = 'No pending updates in the local catalog'; Issues = 0 },
-        @{ Total = 1; Important = 0; Expected = '1 optional update available'; Issues = 0 },
-        @{ Total = 2; Important = 1; Expected = '1 important update available'; Issues = 1 },
-        @{ Total = 3; Important = 2; Expected = '2 important updates available'; Issues = 1 }
+        @{ Total = 0; Important = 0; Expected = '本地更新目录中没有待安装的更新'; Issues = 0 },
+        @{ Total = 1; Important = 0; Expected = '有 1 个可选更新可用'; Issues = 0 },
+        @{ Total = 2; Important = 1; Expected = '有 1 个重要更新可用'; Issues = 1 },
+        @{ Total = 3; Important = 2; Expected = '有 2 个重要更新可用'; Issues = 1 }
     ) {
         $script:UpdateResult = [pscustomobject]@{ Total = $Total; Important = $Important }
         $output = Test-WindowsUpdate 6>&1 | Out-String
@@ -651,7 +651,7 @@ Describe 'Bounded local Windows Update inspection' {
         if ($_ -eq 'Failed') { $script:UpdateJob.State = 'Failed' }
         else { Mock Receive-Job { } }
         $output = Test-WindowsUpdate 6>&1 | Out-String
-        $output | Should -Match 'Could not check Windows Update status'
+        $output | Should -Match '无法检查 Windows 更新状态'
         $script:IssuesFound | Should -Be 0
         Should -Invoke Remove-Job -Exactly -Times 1
     }
@@ -672,13 +672,13 @@ Describe 'Bounded local Windows Update inspection' {
         $output = Test-WindowsUpdate 6>&1 | Out-String
         $script:UpdateSearcher.Online | Should -BeFalse
         $script:UpdateSearcher.Criteria | Should -Be 'IsInstalled=0'
-        $output | Should -Match '1 important update available'
+        $output | Should -Match '有 1 个重要更新可用'
         $script:IssuesFound | Should -Be 1
     }
     It 'Clears the spinner before writing the result on its line' {
         Mock Stop-Spinner { Write-Host 'SPINNER-STOPPED' }
         $output = Test-WindowsUpdate 6>&1 | Out-String
-        $output | Should -Match 'SPINNER-STOPPED[\s\S]*No pending updates'
+        $output | Should -Match 'SPINNER-STOPPED[\s\S]*本地更新目录中没有待安装的更新'
         Should -Invoke Stop-Spinner -Exactly -Times 1
     }
 }

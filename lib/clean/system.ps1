@@ -1,4 +1,4 @@
-# Mole - System Cleanup Module
+﻿# Mole - System Cleanup Module
 # Cleans Windows system files that require administrator access
 
 #Requires -Version 5.1
@@ -40,7 +40,7 @@ function Clear-WindowsLogs {
 
     foreach ($path in $logPaths) {
         if (Test-Path $path) {
-            Remove-OldFiles -Path $path -DaysOld $DaysOld -Description "$(Split-Path -Leaf $path) logs"
+            Remove-OldFiles -Path $path -DaysOld $DaysOld -Description "$(Split-Path -Leaf $path) 日志"
         }
     }
 }
@@ -56,7 +56,7 @@ function Clear-InstallerCache {
     #>
 
     if ($env:TEMP) {
-        Remove-OldFiles -Path $env:TEMP -DaysOld 30 -Filter "MSI*.LOG" -Description "Old MSI logs"
+        Remove-OldFiles -Path $env:TEMP -DaysOld 30 -Filter "MSI*.LOG" -Description "旧 MSI 日志"
     }
 }
 
@@ -70,10 +70,10 @@ function Invoke-SystemCleanup {
         Run all system-level cleanup tasks (requires admin for full effect)
     #>
 
-    Start-Section "System cleanup"
+    Start-Section "系统清理"
 
     if (-not (Test-IsAdmin)) {
-        Write-MoleWarning "Running without admin - some cleanup tasks will be skipped"
+        Write-MoleWarning "当前未以管理员身份运行，部分清理任务将被跳过"
     }
 
     # Windows logs
@@ -136,7 +136,7 @@ function Clear-NvidiaDriverInstallers {
         $versionPath = $version
         if (-not (Test-MoleOldErrorReport -Path $versionPath -Cutoff $cutoff -MaxEntries 50000 -Seconds 10)) { continue }
         $guard = { (Test-MolePathSnapshot $snapshot) -and -not (Test-MoleNvidiaInstallerRunning -Root $root) -and (Test-MoleOldErrorReport -Path $versionPath -Cutoff $cutoff -MaxEntries 50000 -Seconds 10) }
-        Remove-SafeItems -Paths @($versionPath) -Description 'NVIDIA driver installers' -CanRemove $guard
+        Remove-SafeItems -Paths @($versionPath) -Description 'NVIDIA 驱动安装包' -CanRemove $guard
     }
 }
 
@@ -244,7 +244,7 @@ function Clear-NvidiaOtaArtifacts {
                     (Test-MolePathSnapshot $containerSnapshot) -and -not (Test-MoleNvidiaOtaActive -Root $root) -and
                     (Test-MoleOldErrorReport -Path $taskPath -Cutoff $cutoff -MaxEntries 50000 -Seconds 10)
                 }
-                Remove-SafeItems -Paths @($taskPath) -Description 'NVIDIA App update packages' -CanRemove $guard
+                Remove-SafeItems -Paths @($taskPath) -Description 'NVIDIA App 更新包' -CanRemove $guard
             }
         }
     }
@@ -363,7 +363,7 @@ function Clear-DeliveryOptimizationFiles {
     if (Test-MoleDeliveryOptimizationProtected -Root $root) { return }
     $bytes = 0L
     foreach ($file in $clearable) { $bytes += [long]$file.FileSizeInCache }
-    $description = 'Delivery Optimization files'
+    $description = '传递优化文件'
     if (Test-DryRunMode) {
         Add-DryRunListEntries -Description $description -Paths @($root)
         $script:TotalSizeCleaned += [Math]::Floor($bytes / 1024)

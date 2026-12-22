@@ -1,4 +1,4 @@
-# Installer refresh, literal launcher arguments, and package-manager routing.
+﻿# Installer refresh, literal launcher arguments, and package-manager routing.
 BeforeAll {
     $script:RepoRoot = Split-Path -Parent $PSScriptRoot
     $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $script:RepoRoot 'install.ps1'), [ref]$null, [ref]$null)
@@ -30,7 +30,7 @@ Describe 'Source native tool refresh' {
         Mock Get-Command { $null } -ParameterFilter { $Name -eq 'go' }
         Mock Get-TuiFallbackReleaseVersions { @('1.34.0', '1.33.0') }
         Mock Restore-PrebuiltTuiBinary { 'mismatch' }
-        { Ensure-OptionalTuiTools -RootDir $script:Root 6>$null } | Should -Throw '*analyze tool did not match its published checksum*'
+        { Ensure-OptionalTuiTools -RootDir $script:Root 6>$null } | Should -Throw '*analyze 工具与发布的校验和不匹配*'
         Should -Invoke Restore-PrebuiltTuiBinary -Times 1 -Exactly
         Should -Invoke Build-TuiBinary -Times 0
     }
@@ -70,7 +70,7 @@ Describe 'Source native tool refresh' {
     }
     It 'Keeps old tools and fails when a current source build fails' {
         Mock Build-TuiBinary { $false }
-        { Ensure-OptionalTuiTools -RootDir $script:Root 6>$null } | Should -Throw '*refresh*'
+        { Ensure-OptionalTuiTools -RootDir $script:Root 6>$null } | Should -Throw '*无法从当前源码刷新*'
         (Get-Content -LiteralPath (Join-Path $script:Root 'bin\analyze.exe') -Raw).Trim() | Should -Be 'old'
     }
     It 'Does not claim a successful refresh when Go is unavailable' {

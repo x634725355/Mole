@@ -1,4 +1,4 @@
-# Mole - Optimize Command
+﻿# Mole - Optimize Command
 # System optimization and health checks for Windows
 
 #Requires -Version 5.1
@@ -16,6 +16,15 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 # Script location
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -42,23 +51,23 @@ $script:IssuesFixed = 0
 function Show-OptimizeHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo optimize$esc[0m - System optimization and maintenance"
+    Write-Host "$esc[1;35mmo optimize$esc[0m - 系统优化与维护"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo optimize [options]"
+    Write-Host "$esc[33m用法:$esc[0m mo optimize [选项]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  --dry-run    Preview changes without applying"
-    Write-Host "  --debug      Enable debug logging"
-    Write-Host "  --help       Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  --dry-run    预览更改，不实际应用"
+    Write-Host "  --debug      启用调试日志"
+    Write-Host "  --help       显示此帮助信息"
     Write-Host ""
-    Write-Host "$esc[33mWhat it does:$esc[0m"
-    Write-Host "  - Disk optimization (TRIM/Defrag)"
-    Write-Host "  - DNS and ARP cache flush"
-    Write-Host "  - Startup, disk health and Windows Update checks"
+    Write-Host "$esc[33m功能:$esc[0m"
+    Write-Host "  - 磁盘优化（TRIM/碎片整理）"
+    Write-Host "  - 刷新 DNS 与 ARP 缓存"
+    Write-Host "  - 检查启动项、磁盘健康与 Windows 更新"
     Write-Host ""
-    Write-Host "$esc[33mExamples:$esc[0m"
-    Write-Host "  mo optimize            # Run all optimizations"
-    Write-Host "  mo optimize --dry-run  # Preview what would happen"
+    Write-Host "$esc[33m示例:$esc[0m"
+    Write-Host "  mo optimize            # 运行全部优化"
+    Write-Host "  mo optimize --dry-run  # 预览将要执行的操作"
     Write-Host ""
 }
 
@@ -132,10 +141,10 @@ function Show-SystemHealth {
 
     $esc = [char]27
 
-    Write-Host "$esc[34m$($script:Icons.Admin)$esc[0m System  " -NoNewline
+    Write-Host "$esc[34m$($script:Icons.Admin)$esc[0m 系统  " -NoNewline
     Write-Host "$($Health.MemoryUsedGB)/$($Health.MemoryTotalGB)GB RAM | " -NoNewline
-    Write-Host "$($Health.DiskUsedGB)/$($Health.DiskTotalGB)GB Disk | " -NoNewline
-    Write-Host "Uptime $($Health.UptimeDays)d"
+    Write-Host "$($Health.DiskUsedGB)/$($Health.DiskTotalGB)GB 磁盘 | " -NoNewline
+    Write-Host "已运行 $($Health.UptimeDays) 天"
 }
 
 # ============================================================================
@@ -144,12 +153,12 @@ function Show-SystemHealth {
 
 function Get-SystemDriveLetter {
     if (-not $env:SystemDrive) {
-        throw "SystemDrive environment variable is not set."
+        throw "未设置 SystemDrive 环境变量。"
     }
 
     $match = [regex]::Match($env:SystemDrive, '^[A-Za-z]')
     if (-not $match.Success) {
-        throw "Could not determine the system drive letter from '$env:SystemDrive'."
+        throw "无法从 '$env:SystemDrive' 获取系统盘符。"
     }
 
     return $match.Value.ToUpperInvariant()
@@ -230,58 +239,58 @@ function Optimize-DiskDrive {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) Disk Optimization$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) 磁盘优化$esc[0m"
 
     if (-not (Test-IsAdmin)) {
-        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Requires administrator privileges"
+        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 需要管理员权限"
         return
     }
 
     if (-not (Test-MoleDiskPowerReady)) {
-        Write-Host "  $esc[90mDisk optimization skipped: external power could not be confirmed$esc[0m"
+        Write-Host "  $esc[90m已跳过磁盘优化：无法确认外接电源状态$esc[0m"
         return
     }
 
     if ($script:DryRun) {
-        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m Would optimize $env:SystemDrive"
+        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m 将优化 $env:SystemDrive"
         $script:OptimizationsApplied++
         foreach ($letter in @(Get-MoleExtraTrimVolumes -SystemDriveLetter (Get-SystemDriveLetter))) {
-            Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m Would retrim ${letter}:"
+            Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m 将重新 TRIM 磁盘 ${letter}:"
         }
         return
     }
 
     if (-not (Get-Command Optimize-Volume -ErrorAction SilentlyContinue)) {
-        Write-Host "  $esc[90mDisk optimization skipped: Optimize-Volume is not available on this system$esc[0m"
+        Write-Host "  $esc[90m已跳过磁盘优化：系统上没有 Optimize-Volume$esc[0m"
         return
     }
 
     try {
         $systemDriveLetter = Get-SystemDriveLetter
         if (-not (Test-SystemDriveOptimizable -DriveLetter $systemDriveLetter)) {
-            Write-Host "  $esc[90mDisk optimization skipped: Windows could not resolve drive ${systemDriveLetter} to an optimizable volume$esc[0m"
+            Write-Host "  $esc[90m已跳过磁盘优化：Windows 无法将磁盘 ${systemDriveLetter} 解析为可优化卷$esc[0m"
             return
         }
 
-        Write-Host "  Running Windows default optimization on drive ${systemDriveLetter}:..."
-        Start-Spinner "Optimizing drive..."
+        Write-Host "  正在对磁盘 ${systemDriveLetter}: 运行 Windows 默认优化..."
+        Start-Spinner "正在优化磁盘..."
         try { $null = Optimize-Volume -DriveLetter $systemDriveLetter -ErrorAction Stop } finally { Stop-Spinner }
         Write-MoleOperation -Action "OPTIMIZED" -Path "${systemDriveLetter}:" -Detail "Optimize-Volume"
-        Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m Drive optimization completed"
+        Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m 磁盘优化完成"
         $script:OptimizationsApplied++
         Invoke-MoleExtraRetrim -SystemDriveLetter $systemDriveLetter
     }
     catch {
         $message = $_.Exception.Message
         if ($message -match 'MSFT_Volume' -or $message -match 'DriveLetter') {
-            Write-Host "  $esc[90mDisk optimization skipped: Windows could not resolve drive ${systemDriveLetter} to an optimizable volume$esc[0m"
+            Write-Host "  $esc[90m已跳过磁盘优化：Windows 无法将磁盘 ${systemDriveLetter} 解析为可优化卷$esc[0m"
             return
         }
 
         # $systemDriveLetter is unset when resolving it was what failed.
-        $volumeLabel = if ($env:SystemDrive) { $env:SystemDrive } else { "system drive" }
+        $volumeLabel = if ($env:SystemDrive) { $env:SystemDrive } else { "系统盘" }
         Write-MoleOperation -Action "FAILED" -Path $volumeLabel -Detail "Optimize-Volume: $message"
-        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m Disk optimization failed: $message"
+        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 磁盘优化失败: $message"
     }
 }
 
@@ -290,14 +299,14 @@ function Invoke-MoleExtraRetrim {
     $esc = [char]27
     foreach ($letter in @(Get-MoleExtraTrimVolumes -SystemDriveLetter $SystemDriveLetter)) {
         try {
-            Start-Spinner "Retrimming drive ${letter}:..."
+            Start-Spinner "正在重新 TRIM 磁盘 ${letter}:..."
             try { $null = Optimize-Volume -DriveLetter $letter -ReTrim -ErrorAction Stop } finally { Stop-Spinner }
             Write-MoleOperation -Action "OPTIMIZED" -Path "${letter}:" -Detail "Optimize-Volume -ReTrim"
-            Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m Retrimmed drive ${letter}:"
+            Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m 已重新 TRIM 磁盘 ${letter}:"
         }
         catch {
             Write-MoleOperation -Action "FAILED" -Path "${letter}:" -Detail "Optimize-Volume -ReTrim: $($_.Exception.Message)"
-            Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m Retrim of drive ${letter}: failed: $($_.Exception.Message)"
+            Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 重新 TRIM 磁盘 ${letter}: 失败: $($_.Exception.Message)"
         }
     }
 }
@@ -311,10 +320,10 @@ function Clear-DnsCache {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) DNS Cache$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) DNS 缓存$esc[0m"
 
     if ($script:DryRun) {
-        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m Would flush DNS cache"
+        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m 将刷新 DNS 缓存"
         $script:OptimizationsApplied++
         return
     }
@@ -322,12 +331,12 @@ function Clear-DnsCache {
     try {
         Clear-DnsClientCache -ErrorAction Stop
         Write-MoleOperation -Action "OPTIMIZED" -Path "DNS client cache" -Detail "Clear-DnsClientCache"
-        Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m DNS cache flushed"
+        Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m DNS 缓存已刷新"
         $script:OptimizationsApplied++
     }
     catch {
         Write-MoleOperation -Action "FAILED" -Path "DNS client cache" -Detail "Clear-DnsClientCache: $($_.Exception.Message)"
-        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m Could not flush DNS cache: $_"
+        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 无法刷新 DNS 缓存: $_"
     }
 }
 
@@ -340,15 +349,15 @@ function Optimize-Network {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) Network Optimization$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) 网络优化$esc[0m"
 
     if (-not (Test-IsAdmin)) {
-        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Requires administrator privileges"
+        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 需要管理员权限"
         return
     }
 
     if ($script:DryRun) {
-        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m Would clear ARP cache"
+        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m 将清除 ARP 缓存"
         $script:OptimizationsApplied++
         return
     }
@@ -358,12 +367,12 @@ function Optimize-Network {
         $null = netsh interface ip delete arpcache 2>&1
         if ($LASTEXITCODE -ne 0) { throw "netsh exited with code $LASTEXITCODE" }
         Write-MoleOperation -Action "OPTIMIZED" -Path "ARP cache" -Detail "netsh interface ip delete arpcache"
-        Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m ARP cache cleared"
+        Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m ARP 缓存已清除"
         $script:OptimizationsApplied++
     }
     catch {
         Write-MoleOperation -Action "FAILED" -Path "ARP cache" -Detail "netsh interface ip delete arpcache: $($_.Exception.Message)"
-        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m ARP cache clear failed"
+        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 清除 ARP 缓存失败"
     }
 }
 
@@ -376,7 +385,7 @@ function Get-StartupPrograms {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) Startup Programs$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) 启动项$esc[0m"
 
     $startupPaths = @(
         "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
@@ -405,8 +414,7 @@ function Get-StartupPrograms {
 
     # Registered entries may be disabled in StartupApproved. Count them without
     # inferring a health issue or recommending changes from quantity alone.
-    $noun = if ($startupCount -eq 1) { 'program' } else { 'programs' }
-    Write-Host "  $esc[90m$startupCount startup $noun$esc[0m"
+    Write-Host "  $esc[90m$startupCount 个启动项$esc[0m"
 }
 
 function Test-SystemFiles {
@@ -418,19 +426,19 @@ function Test-SystemFiles {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) System File Verification$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) 系统文件校验$esc[0m"
 
     if (-not (Test-IsAdmin)) {
-        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Requires administrator privileges"
+        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 需要管理员权限"
         return
     }
 
     if ($script:DryRun) {
-        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m Would run System File Checker"
+        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m 将运行系统文件检查器"
         return
     }
 
-    Write-Host "  Running System File Checker (this may take several minutes)..."
+    Write-Host "  正在运行系统文件检查器（可能需要几分钟）..."
 
     $outputPath = $null
     try {
@@ -454,32 +462,32 @@ function Test-SystemFiles {
         $action = if ($completed) { "OPTIMIZED" } else { "FAILED" }
         Write-MoleOperation -Action $action -Path "System files" -Detail "sfc /scannow exit code ${sfcExit}: $verdict"
         if ($sfcExit -ne 0) {
-            Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m System File Checker did not complete (exit code $sfcExit)"
+            Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 系统文件检查器未完成（退出码 $sfcExit）"
             return
         }
 
         switch ($verdict) {
             "no integrity violations" {
-                Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m No integrity violations found"
+                Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m 未发现完整性冲突"
             }
             "repaired corrupt files" {
-                Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m Corrupt files were repaired"
+                Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m 已修复损坏的文件"
                 $script:IssuesFixed++
             }
             "found corrupt files it could not repair" {
-                Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m Found corrupt files that could not be repaired"
-                Write-Host "  $esc[90mRun 'DISM /Online /Cleanup-Image /RestoreHealth' then retry SFC$esc[0m"
+                Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 发现无法修复的损坏文件"
+                Write-Host "  $esc[90m请运行 'DISM /Online /Cleanup-Image /RestoreHealth' 后重试 SFC$esc[0m"
                 $script:IssuesFound++
             }
             default {
                 # An unread result is never shown as clean.
-                Write-Host "  $esc[90m$($script:Icons.Empty)$esc[0m Scan finished; details are in $env:WINDIR\Logs\CBS\CBS.log"
+                Write-Host "  $esc[90m$($script:Icons.Empty)$esc[0m 扫描完成；详细信息见 $env:WINDIR\Logs\CBS\CBS.log"
             }
         }
     }
     catch {
         Write-MoleOperation -Action "FAILED" -Path "System files" -Detail "sfc /scannow: $($_.Exception.Message)"
-        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m System File Checker failed: $_"
+        Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m 系统文件检查器失败: $_"
     }
     finally {
         if ($outputPath) { Remove-Item -LiteralPath $outputPath -Force -ErrorAction SilentlyContinue }
@@ -578,15 +586,15 @@ function Test-SystemImage {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) System Image$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) 系统映像$esc[0m"
 
     if (-not (Test-IsAdmin)) {
-        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Requires administrator privileges"
+        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 需要管理员权限"
         return
     }
 
     if ($script:DryRun) {
-        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m Would check the system image"
+        Write-Host "  $esc[33m$($script:Icons.DryRun)$esc[0m 将检查系统映像"
         return
     }
 
@@ -594,25 +602,25 @@ function Test-SystemImage {
         $state = [string](Repair-WindowsImage -Online -CheckHealth -ErrorAction Stop).ImageHealthState
     }
     catch {
-        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Could not check the system image"
+        Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 无法检查系统映像"
         return
     }
 
     switch ($state) {
         "Healthy" {
-            Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m System image is healthy"
+            Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m 系统映像健康"
         }
         "Repairable" {
-            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m System image can be repaired"
-            Write-Host "  $esc[90mRun 'DISM /Online /Cleanup-Image /RestoreHealth' as administrator; it downloads from Windows Update and can take up to 30 minutes$esc[0m"
+            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 系统映像可以修复"
+            Write-Host "  $esc[90m请以管理员身份运行 'DISM /Online /Cleanup-Image /RestoreHealth'；它会从 Windows 更新下载内容，最长可能需要 30 分钟$esc[0m"
             $script:IssuesFound++
         }
         "NonRepairable" {
-            Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m System image cannot be repaired by Windows"
+            Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m Windows 无法修复系统映像"
             $script:IssuesFound++
         }
         default {
-            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Could not check the system image"
+            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 无法检查系统映像"
         }
     }
 }
@@ -626,10 +634,10 @@ function Test-DiskHealth {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) Disk Health$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) 磁盘健康$esc[0m"
 
     try {
-        Start-Spinner "Checking disk health..."
+        Start-Spinner "正在检查磁盘健康..."
         try { $disks = @(Get-PhysicalDisk -ErrorAction Stop) }
         catch { $disks = @() }
         finally { Stop-Spinner }
@@ -644,7 +652,7 @@ function Test-DiskHealth {
         # Independent target evidence remains useful when the display inventory fails.
         if ($disks.Count -eq 0) {
             $disks = $targetDisks
-            if ($disks.Count -eq 0) { Write-Host "  $esc[90mCould not check disk health$esc[0m" }
+            if ($disks.Count -eq 0) { Write-Host "  $esc[90m无法检查磁盘健康$esc[0m" }
         }
         $targetProblem = $false
         foreach ($disk in $disks) {
@@ -652,19 +660,19 @@ function Test-DiskHealth {
             $name = $disk.FriendlyName
 
             if ($status -eq "Healthy") {
-                Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m $name - Healthy"
+                Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m $name - 健康"
             }
             elseif ($status -eq "Warning") {
-                Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m $name - Warning"
-                Write-Host "  $esc[90mDisk may have issues, consider backing up data$esc[0m"
+                Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m $name - 警告"
+                Write-Host "  $esc[90m磁盘可能存在问题，建议备份数据$esc[0m"
                 $script:IssuesFound++
             }
             elseif ($status -eq "Unhealthy") {
-                Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m $name - $status"
-                Write-Host "  $esc[31mDisk has critical issues, back up data immediately!$esc[0m"
+                Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m $name - 不健康"
+                Write-Host "  $esc[31m磁盘存在严重问题，请立即备份数据！$esc[0m"
                 $script:IssuesFound++
             }
-            else { Write-Host "  $esc[90m$name - health unknown$esc[0m" }
+            else { Write-Host "  $esc[90m$name - 健康状况未知$esc[0m" }
         }
         $healthTargets = $disks
         if ($targetDisks.Count -gt 0) { $healthTargets = $targetDisks }
@@ -674,7 +682,7 @@ function Test-DiskHealth {
         return (-not $targetProblem)
     }
     catch {
-        Write-Host "  $esc[90mCould not check disk health$esc[0m"
+        Write-Host "  $esc[90m无法检查磁盘健康$esc[0m"
         return $true
     }
 }
@@ -688,10 +696,10 @@ function Test-WindowsUpdate {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[34m$($script:Icons.Arrow) Windows Update$esc[0m"
+    Write-Host "$esc[34m$($script:Icons.Arrow) Windows 更新$esc[0m"
 
     $job = $null
-    Start-Spinner "Checking for updates..."
+    Start-Spinner "正在检查更新..."
     try {
         # Query the local catalog in a disposable process: COM can stall even
         # without network access, and must not hold the maintenance command open.
@@ -717,21 +725,21 @@ function Test-WindowsUpdate {
             throw 'Windows Update query returned an incomplete result'
         }
         if ($result[0].Important -gt 0) {
-            $noun = if ($result[0].Important -eq 1) { 'update' } else { 'updates' }
-            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m $($result[0].Important) important $noun available"
-            Write-Host "  $esc[90mRun Windows Update to install$esc[0m"
+            $noun = '个'
+            Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 有 $($result[0].Important) 个重要更新可用"
+            Write-Host "  $esc[90m请运行 Windows 更新进行安装$esc[0m"
             $script:IssuesFound++
         }
         elseif ($result[0].Total -gt 0) {
-            $noun = if ($result[0].Total -eq 1) { 'update' } else { 'updates' }
-            Write-Host "  $esc[90m$($script:Icons.List)$esc[0m $($result[0].Total) optional $noun available"
+            $noun = '个'
+            Write-Host "  $esc[90m$($script:Icons.List)$esc[0m 有 $($result[0].Total) 个可选更新可用"
         }
         else {
-            Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m No pending updates in the local catalog"
+            Write-Host "  $esc[32m$($script:Icons.Success)$esc[0m 本地更新目录中没有待安装的更新"
         }
     }
     catch {
-        Write-Host "  $esc[90mCould not check Windows Update status$esc[0m"
+        Write-Host "  $esc[90m无法检查 Windows 更新状态$esc[0m"
     }
     finally {
         if ($null -ne $job) {
@@ -746,16 +754,16 @@ function Test-WindowsUpdate {
 # ============================================================================
 
 function Show-OptimizeSummary {
-    $heading = if ($script:DryRun) { 'Dry run complete - no changes made' } else { 'Optimization complete' }
+    $heading = if ($script:DryRun) { '预览完成 - 未做任何更改' } else { '优化完成' }
     $details = @()
     if ($script:DryRun) {
-        $noun = if ($script:OptimizationsApplied -eq 1) { 'optimization' } else { 'optimizations' }
-        $details += "Would apply $($script:OptimizationsApplied) $noun"
+        $noun = '项优化'
+        $details += "将应用 $($script:OptimizationsApplied) $noun"
     }
     else {
-        $details += "Optimizations applied: $($script:OptimizationsApplied)"
-        if ($script:IssuesFixed -gt 0) { $details += "Issues fixed: $($script:IssuesFixed)" }
-        if ($script:IssuesFound -gt 0) { $details += "Issues found: $($script:IssuesFound)" }
+        $details += "已应用优化: $($script:OptimizationsApplied)"
+        if ($script:IssuesFixed -gt 0) { $details += "已修复问题: $($script:IssuesFixed)" }
+        if ($script:IssuesFound -gt 0) { $details += "发现问题: $($script:IssuesFound)" }
     }
     Show-SummaryBlock -Heading $heading -Details $details
 }
@@ -785,23 +793,23 @@ function Main {
 
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mOptimize and Maintain$esc[0m"
+    Write-Host "$esc[1;35m优化与维护$esc[0m"
     Write-Host ""
 
     if ($script:DryRun) {
-        Write-Host "$esc[33m$($script:Icons.DryRun) DRY RUN MODE$esc[0m - No changes will be made"
+        Write-Host "$esc[33m$($script:Icons.DryRun) 预览模式$esc[0m - 不会做任何更改"
         Write-Host ""
     }
 
     # Show system health
-    Start-Spinner "Checking system health..."
+    Start-Spinner "正在检查系统健康..."
     try { $health = Get-SystemHealth } finally { Stop-Spinner }
     Show-SystemHealth -Health $health
 
     # Read health before the write-heavy operation, including in preview mode.
     $diskAllowsOptimization = Test-DiskHealth
     if ($diskAllowsOptimization) { Optimize-DiskDrive }
-    else { Write-Host "  Disk optimization skipped: the target disk reports a problem" }
+    else { Write-Host "  已跳过磁盘优化：目标磁盘报告了问题" }
 
     # Run optimizations
     Clear-DnsCache
@@ -815,7 +823,7 @@ function Main {
     # System file check is slow, ask first
     if (-not $script:DryRun -and (Test-IsAdmin)) {
         Write-Host ""
-        $runSfc = Read-Host "Run System File Checker? This may take several minutes (y/N)"
+        $runSfc = Read-Host "运行系统文件检查器？可能需要几分钟 (y/N)"
         if ($runSfc -eq 'y' -or $runSfc -eq 'Y') {
             Test-SystemFiles
         }

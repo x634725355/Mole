@@ -1,4 +1,4 @@
-# Mole - Update Command
+﻿# Mole - Update Command
 # Updates a source-channel installation from the windows branch.
 
 #Requires -Version 5.1
@@ -12,6 +12,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
+
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $windowsDir = Split-Path -Parent $scriptDir
 $installScript = Join-Path $windowsDir "install.ps1"
@@ -20,20 +29,19 @@ $gitDir = Join-Path $windowsDir ".git"
 function Show-UpdateHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo update$esc[0m - Update the Windows source channel"
+    Write-Host "$esc[1;35mmo update$esc[0m - 更新 Windows 源码安装"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo update"
+    Write-Host "$esc[33m用法:$esc[0m mo update"
     Write-Host ""
-    Write-Host "$esc[33mBehavior:$esc[0m"
-    Write-Host "  - Pulls the latest commit from origin/windows"
-    Write-Host "  - Re-runs the local installer in-place when the source changed"
-    Write-Host "    or the last refresh did not finish"
-    Write-Host "  - Rebuilds analyze/status if Go is available"
+    Write-Host "$esc[33m行为:$esc[0m"
+    Write-Host "  - 从 origin/windows 拉取最新提交"
+    Write-Host "  - 源码有变化或上次刷新未完成时，就地重新运行本地安装脚本"
+    Write-Host "  - 若安装了 Go，则重新构建 analyze/status 工具"
     Write-Host ""
-    Write-Host "$esc[33mNotes:$esc[0m"
-    Write-Host "  - Works only for git-based source installs"
-    Write-Host "  - Legacy copied installs should be reinstalled with quick-install"
-    Write-Host "  - Use --debug to include full git output on failures"
+    Write-Host "$esc[33m说明:$esc[0m"
+    Write-Host "  - 仅适用于基于 git 的源码安装"
+    Write-Host "  - 旧的复制安装请使用 quick-install 重新安装"
+    Write-Host "  - 使用 --debug 可在失败时查看完整 git 输出"
     Write-Host ""
 }
 
@@ -159,20 +167,20 @@ function Write-GitFailure {
         $Result
     )
 
-    Write-Host "$Message (git exit $($Result.ExitCode))." -ForegroundColor Red
+    Write-Host "$Message（git 退出码 $($Result.ExitCode)）。" -ForegroundColor Red
     $text = Mask-GitText -Text $Result.Text
     if (-not $text) {
         return
     }
 
     if ($DebugMode) {
-        Write-Host "Git output:" -ForegroundColor Yellow
+        Write-Host "Git 输出:" -ForegroundColor Yellow
         Write-IndentedText -Text $text
     }
     else {
         $firstLine = ($text -split "`r?`n" | Select-Object -First 1)
         Write-Host "    $firstLine"
-        Write-Host "    Re-run with 'mo update --debug' for full git output." -ForegroundColor Yellow
+        Write-Host "    重新运行 'mo update --debug' 可查看完整 git 输出。" -ForegroundColor Yellow
     }
 }
 
@@ -218,7 +226,7 @@ if ($DebugMode) {
 }
 
 if (-not (Test-Path $installScript)) {
-    Write-Host "Installer not found at: $installScript" -ForegroundColor Red
+    Write-Host "未找到安装脚本: $installScript" -ForegroundColor Red
     exit 1
 }
 
@@ -226,31 +234,31 @@ if (-not (Test-Path $gitDir)) {
     # Package-manager installs update through that manager, never through git.
     $upgradeCommand = Get-PackageManagerUpgradeCommand -InstallDir $windowsDir
     if ($upgradeCommand) {
-        Write-Host "This copy of Mole is managed by a package manager." -ForegroundColor Yellow
-        Write-Host "Update it with: $upgradeCommand" -ForegroundColor Yellow
+        Write-Host "此 Mole 副本由包管理器管理。" -ForegroundColor Yellow
+        Write-Host "请使用以下命令更新: $upgradeCommand" -ForegroundColor Yellow
         exit 1
     }
-    Write-Host "This copy is not a git-based source install, so 'mo update' cannot update it in place." -ForegroundColor Red
-    Write-Host "To replace it, remove or rename $windowsDir, then run:" -ForegroundColor Yellow
+    Write-Host "此副本不是基于 git 的源码安装，'mo update' 无法就地更新它。" -ForegroundColor Red
+    Write-Host "如需替换，请移除或重命名 $windowsDir，然后运行:" -ForegroundColor Yellow
     Write-Host "  irm https://raw.githubusercontent.com/tw93/Mole/windows/quick-install.ps1 | iex" -ForegroundColor Yellow
-    Write-Host "A release ZIP also works: run its install.ps1 with a new -InstallDir and -AddToPath." -ForegroundColor Yellow
+    Write-Host "也可以使用发布版 ZIP：用新的 -InstallDir 和 -AddToPath 运行其中的 install.ps1。" -ForegroundColor Yellow
     exit 1
 }
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    Write-Host "Git is not installed. Install Git to use 'mo update'." -ForegroundColor Red
+    Write-Host "未安装 Git。请先安装 Git 再使用 'mo update'。" -ForegroundColor Red
     exit 1
 }
 
 $dirtyStatus = Invoke-GitCommand -WorkingDirectory $windowsDir -Arguments @("status", "--porcelain", "--untracked-files=no")
 if ($dirtyStatus.ExitCode -ne 0) {
-    Write-GitFailure -Message "Failed to inspect git status" -Result $dirtyStatus
+    Write-GitFailure -Message "检查 git 状态失败" -Result $dirtyStatus
     exit 1
 }
 
 if ($dirtyStatus.Text) {
-    Write-Host "Local tracked changes detected in the installation directory." -ForegroundColor Red
-    Write-Host "Commit or discard them before running 'mo update'." -ForegroundColor Yellow
+    Write-Host "安装目录中检测到本地已跟踪文件的更改。" -ForegroundColor Red
+    Write-Host "请先提交或撤销这些更改，再运行 'mo update'。" -ForegroundColor Yellow
     exit 1
 }
 
@@ -258,10 +266,10 @@ $remoteResult = Invoke-GitCommand -WorkingDirectory $windowsDir -Arguments @("re
 $remote = $remoteResult.Text
 if ($remoteResult.ExitCode -ne 0 -or -not $remote) {
     if ($remoteResult.ExitCode -ne 0) {
-        Write-GitFailure -Message "Failed to inspect git remote 'origin'" -Result $remoteResult
+        Write-GitFailure -Message "检查 git 远端 'origin' 失败" -Result $remoteResult
     }
     else {
-        Write-Host "Git remote 'origin' is not configured for this install." -ForegroundColor Red
+        Write-Host "此安装未配置 git 远端 'origin'。" -ForegroundColor Red
     }
     exit 1
 }
@@ -275,7 +283,7 @@ if ($branchResult.ExitCode -ne 0 -or -not $branch) {
 $beforeResult = Invoke-GitCommand -WorkingDirectory $windowsDir -Arguments @("rev-parse", "--short", "HEAD")
 $before = $beforeResult.Text
 if ($beforeResult.ExitCode -ne 0 -or -not $before) {
-    Write-Host "Failed to read current revision." -ForegroundColor Red
+    Write-Host "无法读取当前版本修订。" -ForegroundColor Red
     exit 1
 }
 
@@ -287,18 +295,18 @@ function Get-InstalledVersionText {
 }
 $beforeVersion = Get-InstalledVersionText
 
-Write-Host "Updating source from $(Mask-GitText -Text $remote) ($branch)..." -ForegroundColor Cyan
+Write-Host "正在从 $(Mask-GitText -Text $remote) ($branch) 更新源码..." -ForegroundColor Cyan
 
 $pullResult = Invoke-GitCommand -WorkingDirectory $windowsDir -Arguments @("pull", "--ff-only", "--tags", "origin", $branch)
 if ($pullResult.ExitCode -ne 0) {
-    Write-GitFailure -Message "Failed to update source" -Result $pullResult
+    Write-GitFailure -Message "更新源码失败" -Result $pullResult
     exit 1
 }
 
 $afterResult = Invoke-GitCommand -WorkingDirectory $windowsDir -Arguments @("rev-parse", "--short", "HEAD")
 $after = $afterResult.Text
 if ($afterResult.ExitCode -ne 0 -or -not $after) {
-    Write-Host "Updated source, but failed to read the new revision." -ForegroundColor Red
+    Write-Host "源码已更新，但无法读取新的修订。" -ForegroundColor Red
     exit 1
 }
 
@@ -328,13 +336,13 @@ if ($after -eq $before) {
     }
     $launchersPresent = (Test-Path -LiteralPath (Join-Path $windowsDir "mole.cmd") -PathType Leaf) -and
         (Test-Path -LiteralPath (Join-Path $windowsDir "mo.cmd") -PathType Leaf)
-    Write-Host "Already up to date at $after." -ForegroundColor Green
+    Write-Host "已是最新版本 $after。" -ForegroundColor Green
     if ($refreshedAt -eq $after -and $launchersPresent) {
         exit 0
     }
 }
 else {
-    Write-Host "Updated source: $before -> $after" -ForegroundColor Green
+    Write-Host "源码已更新: $before -> $after" -ForegroundColor Green
 }
 
 $installParams = @{
@@ -345,7 +353,7 @@ if (Test-InstallDirOnUserPath -Path $windowsDir) {
     $installParams.AddToPath = $true
 }
 
-Write-Host "Refreshing local installation..." -ForegroundColor Cyan
+Write-Host "正在刷新本地安装..." -ForegroundColor Cyan
 # Drop the old marker first, so a refresh that dies midway is retried.
 Remove-Item -LiteralPath $refreshMarker -Force -ErrorAction SilentlyContinue
 $global:LASTEXITCODE = 0

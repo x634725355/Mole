@@ -1,4 +1,4 @@
-# Mole Windows - Command Tests
+﻿# Mole Windows - Command Tests
 # Pester tests for bin/ command scripts
 
 BeforeAll {
@@ -39,6 +39,8 @@ Describe "Clean Command" {
             $start.CreateNoWindow = $true
             $start.RedirectStandardOutput = $true
             $start.RedirectStandardError = $true
+            $start.StandardOutputEncoding = [Text.Encoding]::UTF8
+            $start.StandardErrorEncoding = [Text.Encoding]::UTF8
             $start.EnvironmentVariables['USERPROFILE'] = $profile
             $start.EnvironmentVariables['LOCALAPPDATA'] = (Join-Path $profile 'AppData\Local')
             $start.EnvironmentVariables['APPDATA'] = (Join-Path $profile 'AppData\Roaming')
@@ -50,7 +52,7 @@ Describe "Clean Command" {
                 $process.WaitForExit(60000) | Should -BeTrue
                 $process.ExitCode | Should -Be 0
                 $output = $stdout.Result
-                $output | Should -Match 'Dry run complete - no changes made'
+                $output | Should -Match '预览完成 - 未做任何更改'
                 $output | Should -Not -Match $script:VisualDefaultsErrorPattern
                 $stderr.Result | Should -BeNullOrEmpty
                 Get-Content -LiteralPath $canary | Should -Be 'preview canary'
@@ -91,7 +93,7 @@ Describe "Optimize Command" {
             $source = Get-Content "$script:BinDir\optimize.ps1" -Raw
             $source | Should -Match "function Test-SystemDriveOptimizable"
             $source | Should -Match "Get-Volume -DriveLetter"
-            $source | Should -Match "Disk optimization skipped:"
+            $source | Should -Match "已跳过磁盘优化"
         }
     }
 }
@@ -114,10 +116,15 @@ Describe "Purge Command" {
 Describe "Installer Command" {
     Context "Help Display" {
         It "Shows help that names the scope and the Recycle Bin" {
-            $result = & powershell -ExecutionPolicy Bypass -File "$script:BinDir\installer.ps1" -ShowHelp 2>&1
+            $savedEncoding = [Console]::OutputEncoding
+            try {
+                [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+                $result = & powershell -ExecutionPolicy Bypass -File "$script:BinDir\installer.ps1" -ShowHelp 2>&1
+            }
+            finally { [Console]::OutputEncoding = $savedEncoding }
             $LASTEXITCODE | Should -Be 0
             $result -join "`n" | Should -Match "\.msi"
-            $result -join "`n" | Should -Match "Recycle Bin"
+            $result -join "`n" | Should -Match "回收站"
         }
     }
 }
@@ -132,7 +139,7 @@ Describe "Analyze Command" {
         
         It "Should mention keybindings in help" {
             $result = & powershell -ExecutionPolicy Bypass -File "$script:BinDir\analyze.ps1" -ShowHelp 2>&1
-            $result -join "`n" | Should -Match "Navigate|Enter|Quit"
+            $result -join "`n" | Should -Match "移动|Enter|退出"
         }
     }
 }
@@ -147,7 +154,7 @@ Describe "Status Command" {
         
         It "Should mention system metrics in help" {
             $result = & powershell -ExecutionPolicy Bypass -File "$script:BinDir\status.ps1" -ShowHelp 2>&1
-            $result -join "`n" | Should -Match "CPU|Memory|Disk|health"
+            $result -join "`n" | Should -Match "CPU|内存|磁盘|健康"
         }
     }
 }
@@ -162,7 +169,7 @@ Describe "Update Command" {
 
         It "Should explain the source channel" {
             $result = & powershell -ExecutionPolicy Bypass -File "$script:BinDir\update.ps1" -ShowHelp 2>&1
-            $result -join "`n" | Should -Match "source|origin/windows|git"
+            $result -join "`n" | Should -Match "源码|origin/windows|git"
         }
     }
 
@@ -555,7 +562,7 @@ Describe "Remove Command" {
 
         It "Should mention uninstall behavior" {
             $result = & powershell -ExecutionPolicy Bypass -File "$script:BinDir\remove.ps1" -ShowHelp 2>&1
-            $result -join "`n" | Should -Match "Remove Mole|PATH|config"
+            $result -join "`n" | Should -Match "移除 Mole|PATH|配置"
         }
 
         It "Should mention dry-run in help" {
@@ -594,6 +601,8 @@ Describe "Main Entry Point" {
             $start.CreateNoWindow = $true
             $start.RedirectStandardOutput = $true
             $start.RedirectStandardError = $true
+            $start.StandardOutputEncoding = [Text.Encoding]::UTF8
+            $start.StandardErrorEncoding = [Text.Encoding]::UTF8
             $process = [Diagnostics.Process]::Start($start)
             try {
                 $deadline = (Get-Date).AddSeconds(15)
@@ -604,13 +613,13 @@ Describe "Main Entry Point" {
                     if ($line.IsCompleted) {
                         if ($null -eq $line.Result) { break }
                         $output += $line.Result + "`n"
-                        if ($output -match 'Q Quit') { break }
+                        if ($output -match 'Q 退出') { break }
                         $line = $process.StandardOutput.ReadLineAsync()
                     }
                     else { Start-Sleep -Milliseconds 20 }
                 } while ((Get-Date) -lt $deadline)
-                $output | Should -Match 'Q Quit'
-                $output | Should -Match 'Free up disk space'
+                $output | Should -Match 'Q 退出'
+                $output | Should -Match '释放磁盘空间'
                 $output | Should -Not -Match $script:VisualDefaultsErrorPattern
             }
             finally {
@@ -647,8 +656,8 @@ Describe "Installer Script" {
         It "Should reject protected root install and uninstall paths" {
             $source = Get-Content $script:InstallScript -Raw
             $source | Should -Match "function Test-ProtectedInstallRoot"
-            $source | Should -Match "Refusing to use protected install directory"
-            $source | Should -Match "Refusing to remove protected install directory"
+            $source | Should -Match "拒绝使用受保护的安装目录"
+            $source | Should -Match "拒绝移除受保护的安装目录"
             $source | Should -Match '\$env:USERPROFILE'
         }
     }
@@ -657,8 +666,8 @@ Describe "Installer Script" {
         It "Should downgrade TUI setup errors to warnings" {
             $source = Get-Content $script:InstallScript -Raw
             $source | Should -Match "Ensure-TuiBinary"
-            $source | Should -Match "Skipping .*non-fatal setup error"
-            $source | Should -Match "Could not prepare .*Install Go, or run"
+            $source | Should -Match "由于非致命设置错误跳过"
+            $source | Should -Match "无法准备 .*请安装 Go"
         }
     }
 }

@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 # Mole Windows Installer
 # Installs Mole Windows support to the system and adds to PATH
 
@@ -18,6 +18,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+
+# Switch the console to UTF-8 before any localized output.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 $script:InstallDirGiven = $PSBoundParameters.ContainsKey("InstallDir")
 
 # ============================================================================
@@ -93,31 +102,31 @@ $script:Colors = @{
 function Write-Info {
     param([string]$Message)
     $c = $script:Colors
-    Write-Host "  $($c.Blue)INFO$($c.NC)  $Message"
+    Write-Host "  $($c.Blue)信息$($c.NC)  $Message"
 }
 
 function Write-Success {
     param([string]$Message)
     $c = $script:Colors
-    Write-Host "  $($c.Green)OK$($c.NC)    $Message"
+    Write-Host "  $($c.Green)完成$($c.NC)    $Message"
 }
 
 function Write-MoleWarning {
     param([string]$Message)
     $c = $script:Colors
-    Write-Host "  $($c.Yellow)WARN$($c.NC)  $Message"
+    Write-Host "  $($c.Yellow)警告$($c.NC)  $Message"
 }
 
 function Write-MoleError {
     param([string]$Message)
     $c = $script:Colors
-    Write-Host "  $($c.Red)ERROR$($c.NC) $Message"
+    Write-Host "  $($c.Red)错误$($c.NC) $Message"
 }
 
 function Write-MoleDryRun {
     param([string]$Message)
     $c = $script:Colors
-    Write-Host "  $($c.Yellow)DRY$($c.NC)   $Message"
+    Write-Host "  $($c.Yellow)预览$($c.NC)   $Message"
 }
 
 function Get-NormalizedPath {
@@ -227,7 +236,7 @@ function Show-Banner {
     $c = $script:Colors
     Write-Host ""
     Write-Host "  $($c.Cyan)Mole CLI for Windows$($c.NC)"
-    Write-Host "  $($c.Gray)Deep clean and optimize your PC. https://mole.fit/windows$($c.NC)"
+    Write-Host "  $($c.Gray)深度清理并优化你的电脑。https://mole.fit/windows$($c.NC)"
     Write-Host ""
 }
 
@@ -235,42 +244,42 @@ function Show-InstallerHelp {
     Show-Banner
 
     $c = $script:Colors
-    Write-Host "  $($c.Green)USAGE:$($c.NC)"
+    Write-Host "  $($c.Green)用法:$($c.NC)"
     Write-Host ""
     Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1 [options]"
     Write-Host ""
-    Write-Host "  $($c.Green)OPTIONS:$($c.NC)"
+    Write-Host "  $($c.Green)选项:$($c.NC)"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-InstallDir <path>$($c.NC)   Installation directory"
-    Write-Host "                         Default: $env:LOCALAPPDATA\Programs\mole-cli"
+    Write-Host "    $($c.Cyan)-InstallDir <路径>$($c.NC)   安装目录"
+    Write-Host "                         默认: $env:LOCALAPPDATA\Programs\mole-cli"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-AddToPath$($c.NC)           Add Mole to user PATH"
+    Write-Host "    $($c.Cyan)-AddToPath$($c.NC)           将 Mole 加入用户 PATH"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-CreateShortcut$($c.NC)      Create Start Menu shortcut"
+    Write-Host "    $($c.Cyan)-CreateShortcut$($c.NC)      创建开始菜单快捷方式"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-Uninstall$($c.NC)           Remove Mole from system"
+    Write-Host "    $($c.Cyan)-Uninstall$($c.NC)           从系统中移除 Mole"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-DryRun$($c.NC)              With -Uninstall, show what would be removed"
+    Write-Host "    $($c.Cyan)-DryRun$($c.NC)              配合 -Uninstall 预览将要移除的内容"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-Force$($c.NC)               Overwrite existing installation"
+    Write-Host "    $($c.Cyan)-Force$($c.NC)               覆盖现有安装"
     Write-Host ""
-    Write-Host "    $($c.Cyan)-ShowHelp$($c.NC)            Show this help message"
+    Write-Host "    $($c.Cyan)-ShowHelp$($c.NC)            显示此帮助信息"
     Write-Host ""
-    Write-Host "  $($c.Green)EXAMPLES:$($c.NC)"
+    Write-Host "  $($c.Green)示例:$($c.NC)"
     Write-Host ""
-    Write-Host "    $($c.Gray)# Install with defaults$($c.NC)"
+    Write-Host "    $($c.Gray)# 使用默认配置安装$($c.NC)"
     Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1"
     Write-Host ""
-    Write-Host "    $($c.Gray)# Install and add to PATH$($c.NC)"
+    Write-Host "    $($c.Gray)# 安装并加入 PATH$($c.NC)"
     Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1 -AddToPath"
     Write-Host ""
-    Write-Host "    $($c.Gray)# Custom install location$($c.NC)"
+    Write-Host "    $($c.Gray)# 自定义安装位置$($c.NC)"
     Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1 -InstallDir C:\Tools\Mole -AddToPath"
     Write-Host ""
-    Write-Host "    $($c.Gray)# Full installation$($c.NC)"
+    Write-Host "    $($c.Gray)# 完整安装$($c.NC)"
     Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1 -AddToPath -CreateShortcut"
     Write-Host ""
-    Write-Host "    $($c.Gray)# Uninstall$($c.NC)"
+    Write-Host "    $($c.Gray)# 卸载$($c.NC)"
     Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall"
     Write-Host ""
 }
@@ -287,7 +296,7 @@ function Add-ToUserPath {
     $currentPath = [Environment]::GetEnvironmentVariable("PATH", "User")
 
     if ($currentPath -split ";" | Where-Object { $_ -eq $Directory }) {
-        Write-Info "Already in PATH: $Directory"
+        Write-Info "已在 PATH 中: $Directory"
         return $true
     }
 
@@ -295,14 +304,14 @@ function Add-ToUserPath {
 
     try {
         [Environment]::SetEnvironmentVariable("PATH", $newPath, "User")
-        Write-Success "Added to PATH: $Directory"
+        Write-Success "已加入 PATH: $Directory"
 
         # Update current session
         $env:PATH = "$env:PATH;$Directory"
         return $true
     }
     catch {
-        Write-MoleError "Failed to update PATH: $_"
+        Write-MoleError "更新 PATH 失败: $_"
         return $false
     }
 }
@@ -326,17 +335,17 @@ function Remove-FromUserPath {
     $newPath = $paths -join ";"
 
     if ($DryRun) {
-        Write-MoleDryRun "Would remove from PATH: $Directory"
+        Write-MoleDryRun "将从 PATH 移除: $Directory"
         return $true
     }
 
     try {
         [Environment]::SetEnvironmentVariable("PATH", $newPath, "User")
-        Write-Success "Removed from PATH: $Directory"
+        Write-Success "已从 PATH 移除: $Directory"
         return $true
     }
     catch {
-        Write-MoleError "Failed to update PATH: $_"
+        Write-MoleError "更新 PATH 失败: $_"
         return $false
     }
 }
@@ -403,11 +412,11 @@ function New-StartMenuShortcut {
         $shortcut.WorkingDirectory = Split-Path -Parent $TargetPath
         $shortcut.Save()
 
-        Write-Success "Created shortcut: $shortcutPath"
+        Write-Success "已创建快捷方式: $shortcutPath"
         return $true
     }
     catch {
-        Write-MoleError "Failed to create shortcut: $_"
+        Write-MoleError "创建快捷方式失败: $_"
         return $false
     }
 }
@@ -442,15 +451,15 @@ function Remove-StartMenuShortcut {
             continue
         }
         if ($DryRun) {
-            Write-MoleDryRun "Would remove shortcut: $shortcutPath"
+            Write-MoleDryRun "将移除快捷方式: $shortcutPath"
             continue
         }
         try {
             Remove-Item -LiteralPath $shortcutPath -Force
-            Write-Success "Removed shortcut: $shortcutPath"
+            Write-Success "已移除快捷方式: $shortcutPath"
         }
         catch {
-            Write-MoleError "Failed to remove shortcut: $_"
+            Write-MoleError "移除快捷方式失败: $_"
             return $false
         }
     }
@@ -464,7 +473,7 @@ function Remove-StartMenuShortcut {
 function Ensure-OptionalTuiTools {
     param([string]$RootDir)
 
-    Write-Info "Ensuring optional TUI tools..."
+    Write-Info "正在准备可选的 TUI 工具..."
 
     $tools = @(
         @{ Name = "analyze"; Output = "bin\analyze.exe"; Source = "./cmd/analyze/" },
@@ -483,31 +492,31 @@ function Ensure-OptionalTuiTools {
             $binPath = Ensure-TuiBinary -Name $tool.Name -WindowsDir $RootDir -DestinationPath $destination -SourcePath $tool.Source -Version $version -Refresh:$refreshSourceTools -ChecksumFailure ([ref]$checksumFailure)
         }
         catch {
-            Write-MoleWarning "Skipping $($tool.Name).exe after a non-fatal setup error: $_"
+            Write-MoleWarning "由于非致命设置错误跳过 $($tool.Name).exe: $_"
             $binPath = $null
         }
         if ($checksumFailure) { throw $checksumFailure }
         if ($binPath) {
-            Write-Success "Ready: $($tool.Name).exe"
+            Write-Success "已就绪: $($tool.Name).exe"
         }
         else {
-            Write-MoleWarning "Could not prepare $($tool.Name).exe. Install Go, or run mo update later to fetch the release build."
+            Write-MoleWarning "无法准备 $($tool.Name).exe。请安装 Go，或稍后运行 mo update 获取发布构建。"
             # Only a tool that stays at an older build is a failed refresh; with
             # nothing installed yet, the command fetches the release on first use.
             if ($hadExisting) { $failedTools += $tool.Name }
         }
     }
     if ($refreshSourceTools -and $failedTools.Count -gt 0) {
-        throw "Could not refresh $($failedTools -join ', ') from this source. Install Go and rerun this installer. Existing tools were kept."
+        throw "无法从当前源码刷新 $($failedTools -join ', ')。请安装 Go 后重新运行此安装脚本。现有工具已保留。"
     }
 }
 
 function Install-Mole {
-    Write-Info "Installing Mole v$script:VERSION..."
+    Write-Info "正在安装 Mole v$script:VERSION..."
     Write-Host ""
 
     if (Test-ProtectedInstallRoot -Path $InstallDir) {
-        Write-MoleError "Refusing to use protected install directory: $InstallDir"
+        Write-MoleError "拒绝使用受保护的安装目录: $InstallDir"
         return $false
     }
 
@@ -516,15 +525,15 @@ function Install-Mole {
     if (-not $inPlaceInstall -and (Test-Path -LiteralPath $InstallDir) -and
         @(Get-ChildItem -LiteralPath $InstallDir -Force -ErrorAction Stop).Count -gt 0 -and
         -not (Test-MoleInstallDir -Path $InstallDir)) {
-        Write-MoleError "Refusing to merge into a directory not owned by this install: $InstallDir"
+        Write-MoleError "拒绝合并到不属于此安装的目录: $InstallDir"
         return $false
     }
 
     # Check if already installed
     if ((Test-Path $InstallDir) -and -not $Force -and -not $inPlaceInstall) {
-        Write-MoleError "Mole is already installed at: $InstallDir"
+        Write-MoleError "Mole 已安装在: $InstallDir"
         Write-Host ""
-        Write-Host "  Use -Force to overwrite or -Uninstall to remove first"
+        Write-Host "  使用 -Force 覆盖，或先使用 -Uninstall 移除"
         Write-Host ""
         return $false
     }
@@ -536,20 +545,20 @@ function Install-Mole {
     if (-not (Test-Path $InstallDir)) {
         try {
             New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-            Write-Success "Created directory: $InstallDir"
+            Write-Success "已创建目录: $InstallDir"
         }
         catch {
-            Write-MoleError "Failed to create directory: $_"
+            Write-MoleError "创建目录失败: $_"
             return $false
         }
     }
 
     if ($inPlaceInstall) {
-        Write-Info "Using in-place source installation in: $InstallDir"
+        Write-Info "将就地使用源码安装: $InstallDir"
     }
     else {
         # Copy files
-        Write-Info "Copying files..."
+        Write-Info "正在复制文件..."
 
         $filesToCopy = @(
             # VERSION travels with the install: without it every command falls
@@ -572,10 +581,10 @@ function Install-Mole {
             if (Test-Path $src) {
                 try {
                     Copy-MoleInstallEntry -Source $src -Destination $dst
-                    Write-Success "Copied: $item"
+                    Write-Success "已复制: $item"
                 }
                 catch {
-                    Write-MoleError "Failed to copy $item`: $_"
+                    Write-MoleError "复制 $item 失败: $_"
                     return $false
                 }
             }
@@ -613,13 +622,13 @@ $batchHostSetup
     $batchPath = Join-Path $InstallDir "mole.cmd"
     Assert-InstallPhysicalPath -Path $batchPath
     Set-Content -LiteralPath $batchPath -Value $batchContent -Encoding ASCII
-    Write-Success "Created launcher: mole.cmd"
+    Write-Success "已创建启动器: mole.cmd"
     
     # Also create 'mo' alias
     $moPath = Join-Path $InstallDir "mo.cmd"
     Assert-InstallPhysicalPath -Path $moPath
     Set-Content -LiteralPath $moPath -Value $batchContent -Encoding ASCII
-    Write-Success "Created launcher: mo.cmd (short alias)"
+    Write-Success "已创建启动器: mo.cmd（短别名）"
 
     # Add to PATH if requested
     if ($AddToPath) {
@@ -633,30 +642,30 @@ $batchHostSetup
     if ($CreateShortcut) {
         Write-Host ""
         $targetPath = Join-Path $InstallDir "mole.ps1"
-        if (-not (New-StartMenuShortcut -TargetPath $targetPath -ShortcutName $script:ShortcutName -Description "Windows System Maintenance Toolkit")) {
+        if (-not (New-StartMenuShortcut -TargetPath $targetPath -ShortcutName $script:ShortcutName -Description "Windows 系统维护工具")) {
             return $false
         }
     }
 
     Write-Host ""
-    Write-Success "Mole installed successfully!"
+    Write-Success "Mole 安装成功！"
     Write-Host ""
-    Write-Host "  Location: $InstallDir"
+    Write-Host "  安装位置: $InstallDir"
     Write-Host ""
 
     if ($AddToPath) {
-        Write-Host "  Run 'mo' or 'mole' from any terminal to start"
+        Write-Host "  在任意终端运行 'mo' 或 'mole' 即可启动"
     }
     else {
-        Write-Host "  Run the following to start:"
+        Write-Host "  运行以下命令启动:"
         Write-Host "    & `"$InstallDir\mole.ps1`""
         Write-Host ""
-        Write-Host "  Or add to PATH with:"
+        Write-Host "  或将其加入 PATH:"
         Write-Host "    powershell -ExecutionPolicy Bypass -File .\install.ps1 -AddToPath"
     }
 
     Write-Host ""
-    Write-Host "  Run 'mo update' to pull the latest source from the windows branch"
+    Write-Host "  运行 'mo update' 可从 windows 分支拉取最新源码"
     Write-Host ""
     return $true
 }
@@ -762,6 +771,7 @@ function Get-MoleInstallNestedFiles {
         "cmd\status\battery_windows_test.go"
         "cmd\status\collection.go"
         "cmd\status\diagnosis.go"
+        "cmd\status\display_zh.go"
         "cmd\status\main.go"
         "cmd\status\main_test.go"
         "cmd\status\metrics.go"
@@ -941,8 +951,8 @@ function Remove-MoleConfigEntry {
 function Uninstall-Mole {
     param([switch]$DryRun)
 
-    if ($DryRun) { Write-MoleDryRun "DRY RUN MODE - No changes will be made" }
-    else { Write-Info "Uninstalling Mole..." }
+    if ($DryRun) { Write-MoleDryRun "预览模式 - 不会做任何更改" }
+    else { Write-Info "正在卸载 Mole..." }
     Write-Host ""
 
     # Without -InstallDir, remove the install this script belongs to. There is
@@ -951,17 +961,17 @@ function Uninstall-Mole {
     $installPath = if ($script:InstallDirGiven) { $InstallDir } else { $script:SourceDir }
 
     if (-not (Test-Path -LiteralPath $installPath)) {
-        Write-MoleWarning "Mole is not installed at $installPath"
+        Write-MoleWarning "Mole 未安装在 $installPath"
         return $true
     }
 
     if (Test-ProtectedInstallRoot -Path $installPath) {
-        Write-MoleError "Refusing to remove protected install directory: $installPath"
+        Write-MoleError "拒绝移除受保护的安装目录: $installPath"
         return $false
     }
 
     if (-not (Test-MoleInstallDir -Path $installPath)) {
-        Write-MoleError "$installPath is not a Mole install (no mole.ps1); nothing was removed"
+        Write-MoleError "$installPath 不是 Mole 安装（缺少 mole.ps1）；未移除任何内容"
         return $false
     }
 
@@ -977,10 +987,10 @@ function Uninstall-Mole {
             $handle.Dispose()
         }
         catch {
-            Write-MoleError "Cannot remove mo.exe while it is inaccessible or a Mole command runs through it, this one included: $nativeLauncher"
+            Write-MoleError "当 mo.exe 无法访问或有 Mole 命令（包括当前命令）正在通过它运行时，无法移除: $nativeLauncher"
             $removeScript = [regex]::Replace((Join-Path $installPath 'mole.ps1'), "['\u2018\u2019\u201A\u201B]", '$&$&')
             $removeCommand = if ($DryRun) { 'remove --dry-run' } else { 'remove' }
-            Write-Info "Close other Mole sessions, then run in PowerShell: & '$removeScript' $removeCommand"
+            Write-Info "请关闭其他 Mole 会话，然后在 PowerShell 中运行: & '$removeScript' $removeCommand"
             return $false
         }
     }
@@ -1008,7 +1018,7 @@ function Uninstall-Mole {
                 Remove-MoleNestedFiles -InstallPath $installPath -Root $entry.Name -Planned $planned
             }
             catch {
-                Write-MoleError "Failed to remove $($entry.FullName): $_"
+                Write-MoleError "移除 $($entry.FullName) 失败: $_"
                 return $false
             }
             if ($DryRun) {
@@ -1027,20 +1037,20 @@ function Uninstall-Mole {
             else { Remove-Item -LiteralPath $entry.FullName -Force -ErrorAction Stop }
         }
         catch {
-            Write-MoleError "Failed to remove $($entry.FullName): $_"
+            Write-MoleError "移除 $($entry.FullName) 失败: $_"
             return $false
         }
     }
 
     if ($kept.Count -eq 0) {
-        if ($DryRun) { Write-MoleDryRun "Would remove directory: $installPath" }
+        if ($DryRun) { Write-MoleDryRun "将移除目录: $installPath" }
         else {
             try {
                 Remove-Item -LiteralPath $installPath -Force -ErrorAction Stop
-                Write-Success "Removed directory: $installPath"
+                Write-Success "已移除目录: $installPath"
             }
             catch {
-                Write-MoleError "Failed to remove directory: $_"
+                Write-MoleError "移除目录失败: $_"
                 return $false
             }
         }
@@ -1050,14 +1060,14 @@ function Uninstall-Mole {
         # outermost path of each removal.
         foreach ($path in $planned) {
             if ($planned -notcontains $path.Substring(0, $path.LastIndexOf('\'))) {
-                Write-MoleDryRun "Would remove: $path"
+                Write-MoleDryRun "将移除: $path"
             }
         }
-        Write-MoleWarning "Would keep $($kept.Count) item(s) Mole did not install: $($kept -join ', ')"
+        Write-MoleWarning "将保留 $($kept.Count) 个非 Mole 安装的项目: $($kept -join ', ')"
     }
     else {
-        Write-Success "Removed Mole from: $installPath"
-        Write-MoleWarning "Kept $($kept.Count) item(s) Mole did not install: $($kept -join ', ')"
+        Write-Success "已从以下位置移除 Mole: $installPath"
+        Write-MoleWarning "已保留 $($kept.Count) 个非 Mole 安装的项目: $($kept -join ', ')"
     }
 
     # The cache folder is Mole-owned and rebuildable, like the macOS CLI's
@@ -1071,19 +1081,19 @@ function Uninstall-Mole {
                 $cacheRoot = Get-Item -LiteralPath $cachePath -Force -ErrorAction Stop
                 if ($cacheRoot.PSIsContainer -and
                     -not ($cacheRoot.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
-                    if ($DryRun) { Write-MoleDryRun "Would remove cache: $cachePath" }
+                    if ($DryRun) { Write-MoleDryRun "将移除缓存: $cachePath" }
                     else {
                         Remove-MoleConfigEntry -Item $cacheRoot
                         if (Get-Command Write-MoleOperation -ErrorAction SilentlyContinue) {
                             Write-MoleOperation -Action "REMOVED" -Path $cachePath -Detail "cache"
                         }
-                        Write-Success "Removed cache: $cachePath"
+                        Write-Success "已移除缓存: $cachePath"
                     }
                 }
             }
             catch {
-                if ($DryRun) { Write-MoleWarning "Would keep cache: $cachePath ($($_.Exception.Message))" }
-                else { Write-MoleWarning "Kept cache: $cachePath ($($_.Exception.Message))" }
+                if ($DryRun) { Write-MoleWarning "将保留缓存: $cachePath（$($_.Exception.Message)）" }
+                else { Write-MoleWarning "已保留缓存: $cachePath（$($_.Exception.Message)）" }
             }
         }
     }
@@ -1091,13 +1101,13 @@ function Uninstall-Mole {
     # Remove config directory if different from install
     $configDir = Join-Path $env:USERPROFILE ".config\mole"
     if (Test-Path -LiteralPath $configDir) {
-        Write-Info "Found config directory: $configDir"
+        Write-Info "发现配置目录: $configDir"
         if ($DryRun) {
-            Write-MoleDryRun "Would ask: Remove config files? (y/N)"
+            Write-MoleDryRun "将询问: 是否移除配置文件？(y/N)"
             $response = "y"
         }
         else {
-            $response = Read-Host "  Remove config files? (y/N)"
+            $response = Read-Host "  是否移除配置文件？(y/N)"
         }
         if ($response -eq "y" -or $response -eq "Y") {
             # operations.log is the record of what Mole removed; support reads it after
@@ -1110,31 +1120,31 @@ function Uninstall-Mole {
                 foreach ($item in @(Get-ChildItem -LiteralPath $configDir -Force -ErrorAction Stop)) {
                     Assert-InstallPhysicalPath -Path $configDir
                     if ($item.Name -like 'operations.log*') { $kept += $item.Name; continue }
-                    if ($DryRun) { Write-MoleDryRun "On y, would remove: $($item.FullName)" }
+                    if ($DryRun) { Write-MoleDryRun "若确认，将移除: $($item.FullName)" }
                     else { Remove-MoleConfigEntry -Item $item }
                 }
                 if ($kept.Count -eq 0) {
-                    if ($DryRun) { Write-MoleDryRun "On y, would remove config: $configDir" }
+                    if ($DryRun) { Write-MoleDryRun "若确认，将移除配置目录: $configDir" }
                     else {
                         Remove-Item -LiteralPath $configDir -Force -ErrorAction Stop
-                        Write-Success "Removed config: $configDir"
+                        Write-Success "已移除配置目录: $configDir"
                     }
                 }
-                elseif ($DryRun) { Write-MoleDryRun "On y, would keep: $($kept -join ', ')" }
+                elseif ($DryRun) { Write-MoleDryRun "若确认，将保留: $($kept -join ', ')" }
                 else {
-                    Write-Success "Removed config: $configDir (kept $($kept -join ', '))"
+                    Write-Success "已移除配置目录: $configDir（保留 $($kept -join ', ')）"
                 }
             }
             catch {
-                if ($DryRun) { Write-MoleWarning "On y, would fail to remove config: $_" }
-                else { Write-MoleWarning "Failed to remove config: $_" }
+                if ($DryRun) { Write-MoleWarning "若确认，移除配置目录会失败: $_" }
+                else { Write-MoleWarning "移除配置目录失败: $_" }
             }
         }
     }
 
     Write-Host ""
-    if ($DryRun) { Write-Success "Dry run complete - no changes made" }
-    else { Write-Success "Mole uninstalled successfully!" }
+    if ($DryRun) { Write-Success "预览完成 - 未做任何更改" }
+    else { Write-Success "Mole 卸载成功！" }
     Write-Host ""
     return $true
 }
@@ -1155,7 +1165,7 @@ function Main {
         $ok = Uninstall-Mole -DryRun:$DryRun
     }
     elseif ($DryRun) {
-        Write-MoleError "-DryRun works only with -Uninstall; nothing was installed"
+        Write-MoleError "-DryRun 只能与 -Uninstall 一起使用；未安装任何内容"
         $ok = $false
     }
     else {
@@ -1173,7 +1183,7 @@ try {
 }
 catch {
     Write-Host ""
-    Write-Host "  $($script:Colors.Red)ERROR$($script:Colors.NC) Installation failed: $_"
+    Write-Host "  $($script:Colors.Red)错误$($script:Colors.NC) 安装失败: $_"
     Write-Host ""
     exit 1
 }

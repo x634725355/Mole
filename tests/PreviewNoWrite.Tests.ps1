@@ -1,4 +1,4 @@
-# Previews and --version must run where Mole cannot write its own state.
+﻿# Previews and --version must run where Mole cannot write its own state.
 # Writes are denied with an ACL on the fixture profile: either the profile root
 # (first run, no .config or .cache yet) or the existing Mole directories.
 BeforeAll {
@@ -48,9 +48,9 @@ BeforeAll {
 Describe 'Preview without writable state' {
     BeforeDiscovery {
         $script:Cases = foreach ($state in 'first', 'existing') {
-            @{ State = $state; Name = '--version'; Arguments = @('--version'); Expect = 'Mole version' }
-            @{ State = $state; Name = 'clean --dry-run'; Arguments = @('clean', '--dry-run'); Expect = 'Dry run complete' }
-            @{ State = $state; Name = 'optimize --dry-run'; Arguments = @('optimize', '--dry-run'); Expect = 'Dry run complete' }
+            @{ State = $state; Name = '--version'; Arguments = @('--version'); Expect = 'Mole 版本' }
+            @{ State = $state; Name = 'clean --dry-run'; Arguments = @('clean', '--dry-run'); Expect = '预览完成' }
+            @{ State = $state; Name = 'optimize --dry-run'; Arguments = @('optimize', '--dry-run'); Expect = '预览完成' }
             @{ State = $state; Name = 'uninstall --list'; Arguments = @('uninstall', '--list'); Expect = '' }
         }
     }
@@ -60,7 +60,7 @@ Describe 'Preview without writable state' {
         $run.ExitCode | Should -Be 0
         $run.Output | Should -Match $Expect
         $run.Output | Should -Not -Match 'denied|error occurred'
-        $run.Output | Should -Not -Match 'Detailed file list'
+        $run.Output | Should -Not -Match '详细文件列表'
         # Nothing lands in the checkout (a stray Microsoft folder failed the install inventory test).
         if (-not $before) { Test-Path -LiteralPath (Join-Path $script:Root 'Microsoft') | Should -BeFalse }
     }
@@ -73,9 +73,9 @@ Describe 'Preview without writable state' {
         $script:ExportListFile = 'fixture-list.txt'
         $stats = @{ TotalSizeKB = 4; FilesCleaned = 2; TotalItems = 1; OwnerCleanups = 0 }
         $script:ExportListWritten = $true
-        (Show-CleanupSummary -Stats $stats -IsDryRun $true | Out-String) | Should -Match 'Detailed file list: fixture-list.txt'
+        (Show-CleanupSummary -Stats $stats -IsDryRun $true | Out-String) | Should -Match '详细文件列表: fixture-list.txt'
         $script:ExportListWritten = $false
-        (Show-CleanupSummary -Stats $stats -IsDryRun $true | Out-String) | Should -Not -Match 'Detailed file list'
+        (Show-CleanupSummary -Stats $stats -IsDryRun $true | Out-String) | Should -Not -Match '详细文件列表'
     }
 }
 
@@ -120,7 +120,7 @@ Describe 'Real clean without write access' {
     It 'Reads a denied write through the exception PowerShell wraps it in' {
         $denied = [System.UnauthorizedAccessException]::new('Access to the path is denied.')
         $wrapped = [System.Management.Automation.MethodInvocationException]::new('Exception calling Delete', $denied)
-        Get-CleanWriteRefusal -Exception $wrapped | Should -Be 'Access is denied'
+        Get-CleanWriteRefusal -Exception $wrapped | Should -Be '拒绝访问'
     }
 
     It 'Carries on when only one checked folder refuses' {

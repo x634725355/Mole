@@ -1,4 +1,4 @@
-# Mole - User Cleanup Module
+﻿# Mole - User Cleanup Module
 # Cleans user-level temporary files and caches
 
 #Requires -Version 5.1
@@ -29,7 +29,7 @@ function Clear-UserTempFiles {
     # User temp directory
     $userTemp = $env:TEMP
     if ($userTemp -and (Test-Path -LiteralPath $userTemp -PathType Container)) {
-        Remove-OldFiles -Path $userTemp -DaysOld $DaysOld -Description "User temp files"
+        Remove-OldFiles -Path $userTemp -DaysOld $DaysOld -Description "用户临时文件"
     }
     
 }
@@ -94,7 +94,7 @@ function Clear-ErrorReports {
             $reportPath = $report.FullName
             if (-not (Test-MoleOldErrorReport -Path $reportPath -Cutoff $cutoff)) { continue }
             $guard = { (Test-MolePathSnapshot $snapshot) -and (Test-MoleOldErrorReport -Path $reportPath -Cutoff $cutoff) }
-            Remove-SafeItems -Paths @($reportPath) -Description 'Error reports' -CanRemove $guard
+            Remove-SafeItems -Paths @($reportPath) -Description '错误报告' -CanRemove $guard
         }
     }
 }
@@ -132,7 +132,7 @@ function Clear-SquirrelTemp {
         $entryPath = $entry
         if (-not (Test-MoleOldErrorReport -Path $entryPath -Cutoff $cutoff -MaxEntries 50000 -Seconds 10)) { continue }
         $guard = { (Test-MolePathSnapshot $snapshot) -and (Test-MoleSquirrelIdle) -and (Test-MoleOldErrorReport -Path $entryPath -Cutoff $cutoff -MaxEntries 50000 -Seconds 10) }
-        Remove-SafeItems -Paths @($entryPath) -Description 'Squirrel installer temp' -CanRemove $guard
+        Remove-SafeItems -Paths @($entryPath) -Description 'Squirrel 安装程序临时文件' -CanRemove $guard
     }
 }
 
@@ -168,7 +168,7 @@ function Clear-ElectronUpdaterCaches {
         if ($isLink -or [IO.Path]::GetFileName($updater) -eq '-updater') { continue }
         if (-not [IO.File]::Exists((Join-Path $updater 'installer.exe')) -and -not [IO.Directory]::Exists((Join-Path $updater 'pending'))) { continue }
         if (Test-MoleElectronUpdaterDownloading -Root $updater) { continue }
-        Remove-SafeItems -Paths @($updater) -Description 'Electron updater cache' -CanRemove { -not (Test-MoleElectronUpdaterDownloading -Root $updater) }
+        Remove-SafeItems -Paths @($updater) -Description 'Electron 更新器缓存' -CanRemove { -not (Test-MoleElectronUpdaterDownloading -Root $updater) }
     }
 }
 
@@ -198,7 +198,7 @@ function Clear-UserLogs {
                 continue
             }
         }
-        Remove-OldFiles -Path $parent -DaysOld $DaysOld -Filter $filter -Description "Old log files"
+        Remove-OldFiles -Path $parent -DaysOld $DaysOld -Filter $filter -Description "旧日志文件"
     }
 }
 
@@ -216,7 +216,7 @@ function Invoke-UserCleanup {
         [int]$LogDaysOld = 7
     )
     
-    Start-Section "User essentials"
+    Start-Section "用户常用清理"
     
     # Always clean these
     Clear-UserTempFiles -DaysOld $TempDaysOld

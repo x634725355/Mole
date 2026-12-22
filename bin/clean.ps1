@@ -1,4 +1,4 @@
-# Mole - Clean Command
+﻿# Mole - Clean Command
 # Deep cleanup for Windows with dry-run support and whitelist
 
 #Requires -Version 5.1
@@ -28,6 +28,15 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 # Script location
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -63,24 +72,24 @@ $script:ExportListWritten = $false
 function Show-CleanHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo clean$esc[0m - Deep cleanup for Windows"
+    Write-Host "$esc[1;35mmo clean$esc[0m - Windows 深度清理"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo clean [options]"
+    Write-Host "$esc[33m用法:$esc[0m mo clean [选项]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  --dry-run      Preview changes without deleting (recommended first run)"
-    Write-Host "  --system       Include system-level cleanup (requires admin)"
-    Write-Host "  --game-media   Clean old game replays, screenshots, recordings (>90d)"
-    Write-Host "  --gpu-shaders  Clean GPU shader caches (games recompile them on next launch)"
-    Write-Host "  --whitelist    Manage protected paths"
-    Write-Host "  --debug        Enable debug logging"
-    Write-Host "  --help         Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  --dry-run      预览更改，不实际删除（建议首次运行使用）"
+    Write-Host "  --system       包含系统级清理（需要管理员权限）"
+    Write-Host "  --game-media   清理超过 90 天的旧游戏回放、截图与录制"
+    Write-Host "  --gpu-shaders  清理 GPU 着色器缓存（游戏下次启动时会重新编译）"
+    Write-Host "  --whitelist    管理受保护路径"
+    Write-Host "  --debug        启用调试日志"
+    Write-Host "  --help         显示此帮助信息"
     Write-Host ""
-    Write-Host "$esc[33mExamples:$esc[0m"
-    Write-Host "  mo clean --dry-run     # Preview what would be cleaned"
-    Write-Host "  mo clean               # Run standard cleanup"
-    Write-Host "  mo clean --game-media  # Include old game media cleanup"
-    Write-Host "  mo clean --system      # Include system cleanup (as admin)"
+    Write-Host "$esc[33m示例:$esc[0m"
+    Write-Host "  mo clean --dry-run     # 预览将要清理的内容"
+    Write-Host "  mo clean               # 运行标准清理"
+    Write-Host "  mo clean --game-media  # 同时清理旧游戏媒体"
+    Write-Host "  mo clean --system      # 同时进行系统清理（以管理员身份）"
     Write-Host ""
 }
 
@@ -100,25 +109,25 @@ function Edit-Whitelist {
     # Create default whitelist if doesn't exist
     if (-not (Test-Path $whitelistPath)) {
         $defaultContent = @"
-# Mole Whitelist - Paths listed here will never be cleaned
-# Use full paths or patterns with wildcards (*)
+# Mole 白名单 - 此处列出的路径永远不会被清理
+# 可使用完整路径或带通配符 (*) 的模式
 #
-# Examples:
+# 示例:
 # C:\Users\YourName\Documents\ImportantProject
 # C:\Users\*\AppData\Local\MyApp
 # $env:LOCALAPPDATA\CriticalApp
 #
-# Add your protected paths below:
+# 在下方添加你要保护的路径:
 
 "@
         Set-Content -Path $whitelistPath -Value $defaultContent
     }
 
     # Open in default editor
-    Write-Info "Opening whitelist file: $whitelistPath"
+    Write-Info "正在打开白名单文件: $whitelistPath"
     Start-Process notepad.exe -ArgumentList $whitelistPath -Wait
 
-    Write-Success "Whitelist saved"
+    Write-Success "白名单已保存"
 }
 
 # ============================================================================
@@ -133,26 +142,26 @@ function Show-CleanupSummary {
 
     $green = Get-MoleColor -Name Green
     $nc = Get-MoleColor -Name NC
-    $heading = if ($IsDryRun) { 'Dry run complete - no changes made' } else { 'Cleanup complete' }
+    $heading = if ($IsDryRun) { '预览完成 - 未做任何更改' } else { '清理完成' }
     $details = @()
     if ($Stats.TotalSizeKB -gt 0) {
         $size = Format-ByteSize -Bytes ($Stats.TotalSizeKB * 1024)
         if ($IsDryRun) {
-            $details += "Potential space: ${green}${size}${nc} | Items: $($Stats.FilesCleaned)"
+            $details += "可释放空间: ${green}${size}${nc} | 项目数: $($Stats.FilesCleaned)"
         }
         else {
-            $details += "Removed: ${green}${size}${nc} | Items: $($Stats.FilesCleaned)"
+            $details += "已释放空间: ${green}${size}${nc} | 项目数: $($Stats.FilesCleaned)"
         }
     }
     elseif ($Stats.ContainsKey('OwnerCleanups') -and $Stats.OwnerCleanups -gt 0) {
-        $details += $(if ($IsDryRun) { 'Tool caches are listed for review.' } else { 'Tool cache cleanup completed.' })
+        $details += $(if ($IsDryRun) { '已列出可检查的工具缓存。' } else { '工具缓存清理完成。' })
     }
     else {
-        $details += $(if ($IsDryRun) { 'No significant reclaimable space detected.' } else { 'System was already clean; no additional space freed.' })
+        $details += $(if ($IsDryRun) { '未检测到明显可回收的空间。' } else { '系统已经很干净，没有可额外释放的空间。' })
     }
-    $details += "Free space: $(Get-FreeSpace)"
+    $details += "可用空间: $(Get-FreeSpace)"
     if ($IsDryRun -and $script:ExportListWritten -and ($Stats.TotalSizeKB -gt 0 -or ($Stats.ContainsKey('OwnerCleanups') -and $Stats.OwnerCleanups -gt 0))) {
-        $details += "Detailed file list: $($script:ExportListFile)"
+        $details += "详细文件列表: $($script:ExportListFile)"
     }
     Show-SummaryBlock -Heading $heading -Details $details
 }
@@ -167,9 +176,9 @@ function Show-CleanupSummary {
 function Get-CleanWriteRefusal {
     param([System.Exception]$Exception)
     while ($Exception) {
-        if ($Exception -is [System.UnauthorizedAccessException]) { return 'Access is denied' }
+        if ($Exception -is [System.UnauthorizedAccessException]) { return '拒绝访问' }
         # ERROR_WRITE_PROTECT
-        if ($Exception.HResult -eq -2147024877) { return 'The media is write protected' }
+        if ($Exception.HResult -eq -2147024877) { return '介质受写保护' }
         $Exception = $Exception.InnerException
     }
     return ''
@@ -209,9 +218,9 @@ function Test-CleanCanWrite {
         }
     }
     if (-not $refusedFolder) { return $true }
-    [Console]::Error.WriteLine("mo clean cannot remove files from this shell: writing to $refusedFolder was refused ($refusedReason).")
-    $advice = if ($refusedReason -eq 'Access is denied') { ' If this shell runs in a sandbox, run mo clean in your own terminal.' } else { '' }
-    [Console]::Error.WriteLine("Nothing was removed.$advice")
+    [Console]::Error.WriteLine("mo clean 无法在此 shell 中移除文件：写入 $refusedFolder 被拒绝（$refusedReason）。")
+    $advice = if ($refusedReason -eq '拒绝访问') { ' 如果此 shell 运行在沙箱中，请在普通终端里运行 mo clean。' } else { '' }
+    [Console]::Error.WriteLine("未移除任何文件。$advice")
     return $false
 }
 
@@ -228,21 +237,21 @@ function Start-Cleanup {
     # Clear screen
     Clear-MoleScreen
     Write-Host ""
-    Write-Host "$esc[1;35mClean Your Windows$esc[0m"
+    Write-Host "$esc[1;35m清理你的 Windows$esc[0m"
     Write-Host ""
 
     # Show mode
     if ($IsDryRun) {
-        Write-Host "$esc[33mDry Run Mode$esc[0m - Preview only, no deletions"
+        Write-Host "$esc[33m预览模式$esc[0m - 仅预览，不删除任何文件"
         Write-Host ""
 
         # Prepare export file
         $header = @"
-# Mole Cleanup Preview - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+# Mole 清理预览 - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 #
-# How to protect files:
-# 1. Copy any path below to $($script:Config.WhitelistFile)
-# 2. Run: mo clean --whitelist
+# 如何保护文件:
+# 1. 将下方任意路径复制到 $($script:Config.WhitelistFile)
+# 2. 运行: mo clean --whitelist
 #
 
 "@
@@ -260,27 +269,27 @@ function Start-Cleanup {
         }
     }
     else {
-        Write-Host "$esc[90m$($script:Icons.Solid) Use --dry-run to preview, --whitelist to manage protected paths$esc[0m"
+        Write-Host "$esc[90m$($script:Icons.Solid) 使用 --dry-run 预览，使用 --whitelist 管理受保护路径$esc[0m"
         Write-Host ""
     }
 
     # System cleanup confirmation
     if ($IncludeSystem -and -not $IsDryRun) {
         if (-not (Test-IsAdmin)) {
-            Write-MoleWarning "System cleanup requires administrator privileges"
-            Write-Host "  Run PowerShell as Administrator for full cleanup"
+            Write-MoleWarning "系统清理需要管理员权限"
+            Write-Host "  请以管理员身份运行 PowerShell 以进行完整清理"
             Write-Host ""
             $IncludeSystem = $false
         }
         else {
-            Write-Host "$esc[32m$($script:Icons.Success)$esc[0m Running with Administrator privileges"
+            Write-Host "$esc[32m$($script:Icons.Success)$esc[0m 正在以管理员权限运行"
             Write-Host ""
         }
     }
 
     # Show system info
     $winVer = Get-WindowsVersion
-    Write-Host "$esc[34m$($script:Icons.Admin)$esc[0m $($winVer.Name) | Free space: $(Get-FreeSpace)"
+    Write-Host "$esc[34m$($script:Icons.Admin)$esc[0m $($winVer.Name) | 可用空间: $(Get-FreeSpace)"
 
     # Reset stats
     Reset-CleanupStats
@@ -320,7 +329,7 @@ function Start-Cleanup {
         }
     }
     catch {
-        Write-MoleError "Cleanup error: $_"
+        Write-MoleError "清理出错: $_"
     }
     finally {
         $script:CurrentSection.Active = $false

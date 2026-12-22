@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
     $script:SavedDryRun = $env:MOLE_DRY_RUN
     $script:ProjectRoot = Split-Path -Parent $PSScriptRoot
     . (Join-Path $script:ProjectRoot 'lib\core\update_check.ps1')
@@ -50,14 +50,14 @@ Describe 'Automatic update notices' {
     }
 
     It 'Uses the channel-specific update action for <Method>' -ForEach @(
-        @{ Method = 'Source'; Action = 'run mo update' },
-        @{ Method = 'winget'; Action = 'run winget upgrade tw93.MoleCLI' },
-        @{ Method = 'Scoop'; Action = 'run scoop update mole' },
-        @{ Method = 'Chocolatey'; Action = 'run choco upgrade mole' },
-        @{ Method = 'Portable'; Action = 'download https://github.com/tw93/Mole/releases/tag/V1.10.0-windows' }
+        @{ Method = 'Source'; Action = '请运行 mo update' },
+        @{ Method = 'winget'; Action = '请运行 winget upgrade tw93.MoleCLI' },
+        @{ Method = 'Scoop'; Action = '请运行 scoop update mole' },
+        @{ Method = 'Chocolatey'; Action = '请运行 choco upgrade mole' },
+        @{ Method = 'Portable'; Action = '请下载 https://github.com/tw93/Mole/releases/tag/V1.10.0-windows' }
     ) {
         $script:Context.Method = $Method
-        Get-MoleUpdateNotice -Context $script:Context | Should -Be "Update 1.10.0 available, $Action"
+        Get-MoleUpdateNotice -Context $script:Context | Should -Be "发现新版本 1.10.0，$Action"
     }
 
     It 'Never advertises an equal, older, prerelease or invalid version <Latest>' -ForEach @(
@@ -215,7 +215,7 @@ Describe 'Release highlights after mo update' {
         Mock Write-Host { }
         Show-MoleReleaseHighlights -Version '1.41.0'
         Should -Invoke Invoke-RestMethod -Exactly 1 -ParameterFilter { $Uri -eq 'https://api.github.com/repos/tw93/Mole/releases/tags/V1.41.0-windows' -and $TimeoutSec -eq 3 }
-        Should -Invoke Write-Host -Exactly 1 -ParameterFilter { "$Object" -eq "What's new in 1.41.0" }
+        Should -Invoke Write-Host -Exactly 1 -ParameterFilter { "$Object" -eq "1.41.0 的更新内容" }
         Should -Invoke Write-Host -Exactly 4 -ParameterFilter { "$Object" -like ('  ' + [char]0x2022 + ' *') }
         Should -Invoke Write-Host -Exactly 1 -ParameterFilter { "$Object" -eq '  https://github.com/tw93/Mole/releases/tag/V1.41.0-windows' }
     }

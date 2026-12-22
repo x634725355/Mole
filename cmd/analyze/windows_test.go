@@ -275,11 +275,11 @@ func TestOverviewEntriesUseProfileFoldersAndFixedDrives(t *testing.T) {
 			t.Errorf("overview row %q should start pending: %+v", entry.Name, entry)
 		}
 	}
-	if names["Home"] != home || names["User AppData"] != filepath.Join(home, "AppData") {
-		t.Fatalf("Home/AppData rows = %q / %q", names["Home"], names["User AppData"])
+	if names["主目录"] != home || names["用户 AppData"] != filepath.Join(home, "AppData") {
+		t.Fatalf("主目录/AppData 行 = %q / %q", names["主目录"], names["用户 AppData"])
 	}
-	if names["Old Downloads (90d+)"] != filepath.Join(home, "Downloads") {
-		t.Fatalf("Old Downloads row = %q", names["Old Downloads (90d+)"])
+	if names["旧下载（90 天以上）"] != filepath.Join(home, "Downloads") {
+		t.Fatalf("旧下载行 = %q", names["旧下载（90 天以上）"])
 	}
 	foundDrive := false
 	for name, path := range names {

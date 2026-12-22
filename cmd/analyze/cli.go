@@ -9,19 +9,19 @@ import (
 	"path/filepath"
 )
 
-const usageText = `Usage: mo analyze [OPTIONS] [PATH]
+const usageText = `用法: mo analyze [选项] [路径]
 
-Explore disk usage. Without PATH, shows an overview of your folders and drives.
+浏览磁盘占用。不指定路径时显示文件夹与磁盘概览。
 
-Options:
-  --json          Output the analysis as JSON instead of the interactive TUI
-  -h, --help      Show this help message
+选项:
+  --json          以 JSON 输出分析结果，而不是打开交互界面
+  -h, --help      显示此帮助信息
 
-Examples:
-  mo analyze                 Folders and drives overview
-  mo analyze ~\Downloads     Scan one directory
-  mo analyze D:\             Scan a whole drive
-  mo analyze --json D:\      Machine-readable output
+示例:
+  mo analyze                 文件夹与磁盘概览
+  mo analyze ~\Downloads     扫描单个目录
+  mo analyze D:\             扫描整个磁盘
+  mo analyze --json D:\      输出机器可读结果
 `
 
 // cliOptions is what one invocation asked for. path is the legacy -path flag;
@@ -41,8 +41,8 @@ func parseArgs(args []string, stdout, stderr io.Writer) (cliOptions, int, bool) 
 	flags := flag.NewFlagSet("mo analyze", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.Usage = func() {}
-	pathFlag := flags.String("path", "", "Path to analyze")
-	jsonFlag := flags.Bool("json", false, "output analysis as JSON instead of TUI")
+	pathFlag := flags.String("path", "", "要分析的路径")
+	jsonFlag := flags.Bool("json", false, "以 JSON 输出分析结果，而不是打开交互界面")
 
 	err := flags.Parse(args)
 	switch {
@@ -51,7 +51,7 @@ func parseArgs(args []string, stdout, stderr io.Writer) (cliOptions, int, bool) 
 		return cliOptions{}, 0, false
 	case err != nil:
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'mo analyze --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, "请运行 'mo analyze --help' 查看用法")
 		return cliOptions{}, 1, false
 	}
 	return cliOptions{path: *pathFlag, jsonMode: *jsonFlag, args: flags.Args()}, 0, true
@@ -70,10 +70,10 @@ func resolveScanTarget(envPath string, args []string) (string, bool, error) {
 
 	abs, err := filepath.Abs(target)
 	if err != nil {
-		return "", false, fmt.Errorf("cannot resolve %q: %v", target, err)
+		return "", false, fmt.Errorf("无法解析 %q: %v", target, err)
 	}
 	if _, err := os.Stat(abs); err != nil {
-		return "", false, fmt.Errorf("path does not exist: %s", abs)
+		return "", false, fmt.Errorf("路径不存在: %s", abs)
 	}
 	return abs, false, nil
 }

@@ -37,7 +37,7 @@ func main() {
 
 	p := tea.NewProgram(newModel(target, isOverview), tea.WithAltScreen())
 	if _, err := p.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "analyzer error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "分析工具错误: %v\n", err)
 		os.Exit(1)
 	}
 }

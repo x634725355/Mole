@@ -1,4 +1,4 @@
-# Mole - TUI binary helper
+﻿# Mole - TUI binary helper
 # Resolves, downloads, or builds analyze/status executables on Windows.
 
 #Requires -Version 5.1
@@ -147,7 +147,7 @@ function Restore-PrebuiltTuiBinary {
         New-Item -ItemType Directory -Path $binDir -Force | Out-Null
     }
 
-    Write-TuiBinaryStatus "Downloading prebuilt $Name tool..." -Color Cyan
+    Write-TuiBinaryStatus "正在下载预构建的 $Name 工具..." -Color Cyan
 
     $downloadPath = "$DestinationPath.download"
     try {
@@ -163,7 +163,7 @@ function Restore-PrebuiltTuiBinary {
     catch {
         # The release and its checksum answered, so this is a real failure;
         # say what it was instead of only suggesting Go (#1744).
-        Write-TuiBinaryStatus "  Could not fetch the prebuilt $Name tool: $($_.Exception.Message)" -Color Yellow
+        Write-TuiBinaryStatus "  无法获取预构建的 $Name 工具: $($_.Exception.Message)" -Color Yellow
         if (Test-Path $downloadPath) {
             Remove-Item $downloadPath -Force -ErrorAction SilentlyContinue
         }
@@ -184,7 +184,7 @@ function Build-TuiBinary {
         New-Item -ItemType Directory -Path $binDir -Force | Out-Null
     }
 
-    Write-TuiBinaryStatus "Building $Name tool..." -Color Cyan
+    Write-TuiBinaryStatus "正在构建 $Name 工具..." -Color Cyan
 
     $stdoutPath = [System.IO.Path]::GetTempFileName()
     $stderrPath = [System.IO.Path]::GetTempFileName()
@@ -203,14 +203,14 @@ function Build-TuiBinary {
         }
         if ($process.ExitCode -ne 0) {
             $details = @([string](Get-Content -LiteralPath $stdoutPath -Raw), [string](Get-Content -LiteralPath $stderrPath -Raw)) -join [Environment]::NewLine
-            Write-TuiBinaryStatus "Failed to build $Name tool (exit $($process.ExitCode)): $($details.Trim())" -Color Red
+            Write-TuiBinaryStatus "构建 $Name 工具失败（退出码 $($process.ExitCode)）: $($details.Trim())" -Color Red
             return $false
         }
         Move-Item -LiteralPath $buildPath -Destination $DestinationPath -Force -ErrorAction Stop
         return $true
     }
     catch {
-        Write-TuiBinaryStatus "Failed to build $Name tool: $_" -Color Red
+        Write-TuiBinaryStatus "构建 $Name 工具失败: $_" -Color Red
         return $false
     }
     finally {
@@ -327,7 +327,7 @@ function Ensure-TuiBinary {
         $Version = Get-MoleVersionFromScriptFile -WindowsDir $WindowsDir
     }
 
-    $mismatchMessage = "The downloaded $Name tool did not match its published checksum and was deleted. Run 'mo update' and try again, or report it at https://github.com/tw93/Mole/issues."
+    $mismatchMessage = "下载的 $Name 工具与发布的校验和不匹配，已将其删除。请运行 'mo update' 后重试，或者到 https://github.com/tw93/Mole/issues 反馈。"
     $restoreResult = "unavailable"
     $restoreTried = $false
     $sourceInstall = Test-Path -LiteralPath (Join-Path $WindowsDir ".git")
@@ -338,7 +338,7 @@ function Ensure-TuiBinary {
         }
     }
     catch {
-        Write-TuiBinaryStatus "Failed to restore prebuilt $Name tool: $_" -Color Yellow
+        Write-TuiBinaryStatus "恢复预构建的 $Name 工具失败: $_" -Color Yellow
     }
     if ($restoreResult -eq "ok") {
         return $DestinationPath
@@ -358,7 +358,7 @@ function Ensure-TuiBinary {
             }
         }
         catch {
-            Write-TuiBinaryStatus "Failed to prepare $Name tool: $_" -Color Yellow
+            Write-TuiBinaryStatus "准备 $Name 工具失败: $_" -Color Yellow
         }
     }
 
@@ -375,10 +375,10 @@ function Ensure-TuiBinary {
                 $fallbackResult = Restore-PrebuiltTuiBinary -Name $Name -WindowsDir $WindowsDir -DestinationPath $DestinationPath -Version $fallbackVersion
                 if ($fallbackResult -eq "ok") {
                     if (Get-Command go -ErrorAction SilentlyContinue) {
-                        Write-TuiBinaryStatus "Building $Name failed, so the v$fallbackVersion release build is used." -Color Yellow
+                        Write-TuiBinaryStatus "构建 $Name 失败，改用 v$fallbackVersion 发布构建。" -Color Yellow
                     }
                     else {
-                        Write-TuiBinaryStatus "Using the v$fallbackVersion release build of $Name." -Color Gray
+                        Write-TuiBinaryStatus "正在使用 $Name 的 v$fallbackVersion 发布构建。" -Color Gray
                     }
                     return $DestinationPath
                 }
@@ -390,7 +390,7 @@ function Ensure-TuiBinary {
             }
         }
         catch {
-            Write-TuiBinaryStatus "Failed to restore prebuilt $Name tool: $_" -Color Yellow
+            Write-TuiBinaryStatus "恢复预构建的 $Name 工具失败: $_" -Color Yellow
         }
     }
 

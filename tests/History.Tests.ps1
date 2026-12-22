@@ -1,4 +1,4 @@
-# Mole Windows - History Tests
+﻿# Mole Windows - History Tests
 # mo history reads the operation log Write-MoleOperation appends.
 
 BeforeAll {
@@ -182,7 +182,7 @@ Describe "mo history command" {
     It "Prints sessions and operations as text" {
         $result = Invoke-History @()
         $result.ExitCode | Should -Be 0
-        $result.Output | Should -Match "clean\s+2026-10-15 10:00:00, removed 2"
+        $result.Output | Should -Match "clean\s+2026-10-15 10:00:00, 已移除 2"
         $result.Output | Should -Match "removed\s+C:\\Temp\\two \(2\.0KB\)"
     }
 

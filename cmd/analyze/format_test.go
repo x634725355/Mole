@@ -388,16 +388,16 @@ func TestFormatUnusedTime(t *testing.T) {
 		{"zero time", -1, ""},            // Special case: will use time.Time{}
 		{"recent file", 30, ""},          // < 90 days returns empty
 		{"just under threshold", 89, ""}, // Boundary: 89 days still empty
-		{"at 90 days", 90, ">3mo"},       // Boundary: exactly 90 days
-		{"4 months", 120, ">4mo"},
-		{"6 months", 180, ">6mo"},
-		{"11 months", 330, ">11mo"},
-		{"just under 1 year", 364, ">12mo"},
-		{"exactly 1 year", 365, ">1yr"},
-		{"18 months", 548, ">1yr"}, // Between 1 and 2 years
-		{"just under 2 years", 729, ">1yr"},
-		{"exactly 2 years", 730, ">2yr"},
-		{"3 years", 1095, ">3yr"},
+		{"at 90 days", 90, ">3 个月"},      // Boundary: exactly 90 days
+		{"4 months", 120, ">4 个月"},
+		{"6 months", 180, ">6 个月"},
+		{"11 months", 330, ">11 个月"},
+		{"just under 1 year", 364, ">12 个月"},
+		{"exactly 1 year", 365, ">1 年"},
+		{"18 months", 548, ">1 年"}, // Between 1 and 2 years
+		{"just under 2 years", 729, ">1 年"},
+		{"exactly 2 years", 730, ">2 年"},
+		{"3 years", 1095, ">3 年"},
 	}
 
 	tracked := lastAccessTracked

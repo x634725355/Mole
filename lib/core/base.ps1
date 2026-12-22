@@ -1,4 +1,4 @@
-# Mole - Base Definitions and Utilities
+﻿# Mole - Base Definitions and Utilities
 # Core definitions, constants, and basic utility functions used by all modules
 
 #Requires -Version 5.1
@@ -316,9 +316,9 @@ function Get-FreeSpace {
         }
     }
     catch {
-        Write-Debug "Get-FreeSpace failed for '$Drive': $_"
+        Write-Debug "Get-FreeSpace 获取 '$Drive' 失败: $_"
     }
-    return "Unknown"
+    return "未知"
 }
 
 function Get-WindowsVersion {

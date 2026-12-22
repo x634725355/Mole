@@ -1,4 +1,4 @@
-# Mole Windows - command router tests
+﻿# Mole Windows - command router tests
 # mole.ps1 turns --flags into parameters of bin\<command>.ps1. A flag the
 # command does not declare must be refused, never passed on: a script without
 # [CmdletBinding()] ignores unknown parameters, and `mo remove --help` used to
@@ -185,14 +185,14 @@ Describe "mo --help and --version" {
     It "Shows the logo with the Windows website and the macOS command layout" {
         $output = (& powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$($script:Mole)' '--help'" 2>&1 | Out-String)
         $output | Should -Match "https://mole\.fit/windows"
-        $output | Should -Match "COMMANDS"
+        $output | Should -Match "命令"
         $output | Should -Match "mo uninstall --dry-run"
     }
 
     It "Routes the analyse spelling to analyze from the installed File entrypoint" {
         $output = & { $ErrorActionPreference = "Continue"; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script:Mole analyse --help 2>&1 | Out-String }
         $LASTEXITCODE | Should -Be 0
-        $output | Should -Match 'Interactive disk space analyzer'
+        $output | Should -Match '交互式磁盘空间分析工具'
     }
 
     It "Returns failure for an unknown command from the installed File entrypoint" {
@@ -203,20 +203,20 @@ Describe "mo --help and --version" {
     It "Rejects bare -- before --help from the CLI entrypoint" {
         $output = (& powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$($script:Mole)' '--' '--help'; exit `$LASTEXITCODE" 2>&1 | Out-String)
         $LASTEXITCODE | Should -Be 2 -Because $output
-        $output | Should -Match "Unknown command: --"
+        $output | Should -Match "未知命令: --"
     }
 
     It "Shows help when --help precedes -- from the CLI entrypoint" {
         $output = (& powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$($script:Mole)' '--help' '--' '--version'; exit `$LASTEXITCODE" 2>&1 | Out-String)
         $LASTEXITCODE | Should -Be 0 -Because $output
-        $output | Should -Match "COMMANDS"
+        $output | Should -Match "命令"
     }
 
     It "Reports the version, platform and install method" {
         $output = (& powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$($script:Mole)' '--version'" 2>&1 | Out-String)
-        $output | Should -Match "Mole version \d+\.\d+\.\d+"
-        $output | Should -Match "Architecture: "
-        $output | Should -Match "Install: (Source|Portable|winget|Scoop|Chocolatey)"
+        $output | Should -Match "Mole 版本 \d+\.\d+\.\d+"
+        $output | Should -Match "架构: "
+        $output | Should -Match "安装方式: (Source|Portable|winget|Scoop|Chocolatey)"
     }
 }
 
@@ -231,7 +231,7 @@ Describe "mo remove" {
 
     It "Removes nothing when the answer is not y" {
         $output = ("n" | & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Fake "bin\remove.ps1") 2>&1 | Out-String)
-        $output | Should -Match "Cancelled"
+        $output | Should -Match "已取消"
         Test-Path (Join-Path $script:Fake "uninstall-called.txt") | Should -BeFalse
     }
 
@@ -288,7 +288,7 @@ Describe "mo remove" {
         }
         finally { $env:MOLE_DRY_RUN = $saved }
         $code | Should -Be 1
-        $output | Should -Match "cannot preview removal; nothing was changed"
+        $output | Should -Match "无法预览移除操作；未做任何更改"
         Test-Path (Join-Path $script:Fake "uninstall-called.txt") | Should -BeFalse
     }
 
@@ -296,7 +296,7 @@ Describe "mo remove" {
         $target = Join-Path $TestDrive "dry-run-install-target"
         $output = ('' | & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:WindowsDir "install.ps1") -InstallDir $target -DryRun 2>&1 | Out-String)
         $LASTEXITCODE | Should -Be 1
-        $output | Should -Match "-DryRun works only with -Uninstall"
+        $output | Should -Match "-DryRun 只能与 -Uninstall 一起使用"
         Test-Path -LiteralPath $target | Should -BeFalse
     }
 
@@ -399,8 +399,8 @@ Describe "Debug through installed launcher call shapes" {
                 $output = & { $ErrorActionPreference = "Continue"; & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $command 2>&1 | Out-String }
             }
             $LASTEXITCODE | Should -Be 0
-            $output | Should -Match 'Debug logging enabled'
-            $output | Should -Match 'Debug session log saved'
+            $output | Should -Match '已启用调试日志'
+            $output | Should -Match '调试会话日志已保存'
             $log = Join-Path $profile ".config\mole\mole_debug_session.log"
             Test-Path -LiteralPath $log | Should -BeTrue
             [System.IO.File]::ReadAllText($log) | Should -Match 'Command: mo clean .*--debug'
@@ -422,7 +422,7 @@ Describe "Analyze debug routing" {
             $mole = Join-Path $script:WindowsDir 'mole.ps1'
             $output = & { $ErrorActionPreference = "Continue"; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $mole analyze --help --debug 2>&1 | Out-String }
             $LASTEXITCODE | Should -Be 0
-            $output | Should -Match 'Interactive disk space analyzer'
+            $output | Should -Match '交互式磁盘空间分析工具'
             $log = Join-Path $profile '.config\mole\mole_debug_session.log'
             [System.IO.File]::ReadAllText($log) | Should -Match 'Command: mo analyze .*--debug'
         }
@@ -577,9 +577,9 @@ Describe "Machine-readable output through installed launcher call shapes" {
         $pathAfter | Should -BeExactly $pathBefore -Because "a preview must not write the user PATH"
 
         $result.ExitCode | Should -Be 0
-        $result.Text | Should -Match "Dry run complete - no changes made"
-        $result.Text | Should -Match ("(?m)Would remove directory: .*" + [regex]::Escape($name) + "\s*$")
-        $result.Text | Should -Match "Would ask: Remove config files\?"
+        $result.Text | Should -Match "预览完成 - 未做任何更改"
+        $result.Text | Should -Match ("(?m)将移除目录: .*" + [regex]::Escape($name) + "\s*$")
+        $result.Text | Should -Match "将询问: 是否移除配置文件？"
         $result.Text | Should -Not -Match "Remove Mole from"
         ((& $snapshot) -join "`n") | Should -BeExactly ($before -join "`n")
         Test-Path -LiteralPath (Join-Path $profile ".config\mole\operations.log") | Should -BeFalse

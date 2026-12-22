@@ -1,4 +1,4 @@
-# Mole - Purge Command
+﻿# Mole - Purge Command
 # Aggressive cleanup of project build artifacts
 
 #Requires -Version 5.1
@@ -19,6 +19,15 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# Switch the console to UTF-8 before any localized output or TUI binary runs.
+try {
+    $moleUtf8 = New-Object System.Text.UTF8Encoding $false
+    [Console]::OutputEncoding = $moleUtf8
+    [Console]::InputEncoding = $moleUtf8
+    $OutputEncoding = $moleUtf8
+}
+catch { }
 
 # Script location
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -84,32 +93,32 @@ $script:ArtifactsHeldAtScan = 0
 function Show-PurgeHelp {
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mmo purge$esc[0m - Clean project build artifacts"
+    Write-Host "$esc[1;35mmo purge$esc[0m - 清理项目构建产物"
     Write-Host ""
-    Write-Host "$esc[33mUsage:$esc[0m mo purge [options]"
+    Write-Host "$esc[33m用法:$esc[0m mo purge [选项]"
     Write-Host ""
-    Write-Host "$esc[33mOptions:$esc[0m"
-    Write-Host "  --dry-run    Show what would be removed, change nothing"
-    Write-Host "  --paths      Edit custom scan directories"
-    Write-Host "  --debug      Enable debug logging"
-    Write-Host "  --help       Show this help message"
+    Write-Host "$esc[33m选项:$esc[0m"
+    Write-Host "  --dry-run    显示将要移除的内容，不做任何更改"
+    Write-Host "  --paths      编辑自定义扫描目录"
+    Write-Host "  --debug      启用调试日志"
+    Write-Host "  --help       显示此帮助信息"
     Write-Host ""
-    Write-Host "$esc[33mDefault Search Paths:$esc[0m"
+    Write-Host "$esc[33m默认搜索路径:$esc[0m"
     $uncovered = @(Get-UncoveredDefaultSearchPaths)
     foreach ($path in $script:DefaultSearchPaths) {
         if ($uncovered -contains $path) {
-            Write-Host "  $esc[32m+$esc[0m $path$esc[90m, not in your config$esc[0m"
+            Write-Host "  $esc[32m+$esc[0m $path$esc[90m（不在你的配置中）$esc[0m"
         }
         elseif (Test-Path $path) {
             Write-Host "  $esc[32m+$esc[0m $path"
         }
         else {
-            Write-Host "  $esc[90m-$esc[0m $path (not found)"
+            Write-Host "  $esc[90m-$esc[0m $path（未找到）"
         }
     }
     Write-Host ""
-    Write-Host "$esc[33mArtifacts Cleaned:$esc[0m"
-    Write-Host "  node_modules, vendor, venv, target, build, dist, __pycache__, etc."
+    Write-Host "$esc[33m清理的产物:$esc[0m"
+    Write-Host "  node_modules、vendor、venv、target、build、dist、__pycache__ 等。"
     Write-Host ""
 }
 
@@ -132,7 +141,7 @@ function Get-SearchPaths {
             $configLines = @(Get-Content -LiteralPath $script:ConfigFile -ErrorAction Stop)
         }
         catch {
-            throw "Cannot read your purge paths: $($script:ConfigFile). Check its permissions, then run mo purge again"
+            throw "无法读取 purge 路径配置: $($script:ConfigFile)。请检查其权限后重新运行 mo purge"
         }
         $customPaths = $configLines |
                        Where-Object { $_ -and -not $_.StartsWith('#') } |
@@ -215,15 +224,15 @@ function Edit-SearchPaths {
 
     if (-not (Test-Path $script:ConfigFile)) {
         $defaultContent = @"
-# Mole Purge - Custom Search Paths
-# Add directories to scan for project artifacts (one per line)
-# Lines starting with # are ignored
+# Mole Purge - 自定义搜索路径
+# 添加要扫描项目产物的目录（每行一个）
+# 以 # 开头的行会被忽略
 #
-# Examples:
+# 示例:
 # D:\MyProjects
 # E:\Work\Code
 #
-# Default paths (used if this file is empty):
+# 默认路径（此文件为空时使用）:
 # $env:USERPROFILE\Documents
 # $env:USERPROFILE\Projects
 # $env:USERPROFILE\Code
@@ -232,10 +241,10 @@ function Edit-SearchPaths {
         Set-Content -Path $script:ConfigFile -Value $defaultContent
     }
 
-    Write-Info "Opening paths configuration: $($script:ConfigFile)"
+    Write-Info "正在打开路径配置: $($script:ConfigFile)"
     Start-Process notepad.exe -ArgumentList $script:ConfigFile -Wait
 
-    Write-Success "Configuration saved"
+    Write-Success "配置已保存"
 }
 
 # ============================================================================
@@ -559,12 +568,12 @@ function Find-Projects {
     $totalPaths = @($SearchPaths).Count
     $processes = Get-PurgeProcessSnapshot
     if (-not $processes.Known) {
-        Write-Host "  $([char]27)[33m$($script:Icons.Warning)$([char]27)[0m Could not read the process list, so nothing can be offered. Try mo purge again."
+        Write-Host "  $([char]27)[33m$($script:Icons.Warning)$([char]27)[0m 无法读取进程列表，因此无法列出可清理项。请重试 mo purge。"
     }
     foreach ($searchPath in $SearchPaths) {
         $pathCount++
-        Write-Progress -Activity "Scanning for projects" `
-            -Status "Searching: $searchPath" `
+        Write-Progress -Activity "正在扫描项目" `
+            -Status "正在搜索: $searchPath" `
             -PercentComplete (($pathCount / $totalPaths) * 100)
         foreach ($project in Get-PurgeProjectDirectories -Root $searchPath) {
             if ($seen.ContainsKey($project.Path)) { continue }
@@ -583,7 +592,7 @@ function Find-Projects {
             })
         }
     }
-    Write-Progress -Activity "Scanning for projects" -Completed
+    Write-Progress -Activity "正在扫描项目" -Completed
     return $projects | Sort-Object -Property TotalSizeKB -Descending
 }
 
@@ -666,7 +675,7 @@ function Show-ProjectSelectionMenu {
 
     $projectCount = if ($null -eq $Projects) { 0 } else { @($Projects).Count }
     if ($projectCount -eq 0) {
-        Write-MoleWarning "No projects with cleanable artifacts found"
+        Write-MoleWarning "未找到包含可清理产物的项目"
         return @()
     }
 
@@ -684,9 +693,9 @@ function Show-ProjectSelectionMenu {
 
             # Header
             Write-Host ""
-            Write-Host "$esc[1;35mSelect Projects to Clean$esc[0m"
+            Write-Host "$esc[1;35m选择要清理的项目$esc[0m"
             Write-Host ""
-            Write-Host "$esc[90mUse: $($script:Icons.NavUp)$($script:Icons.NavDown) navigate | Space select | A select all | Enter confirm | Q quit$esc[0m"
+            Write-Host "$esc[90m操作: $($script:Icons.NavUp)$($script:Icons.NavDown) 移动 | Space 选择 | A 全选 | Enter 确认 | Q 退出$esc[0m"
             Write-Host ""
 
             # Display projects
@@ -704,7 +713,7 @@ function Show-ProjectSelectionMenu {
                 }
 
                 $artifactCount = if ($null -eq $project.Artifacts) { 0 } else { @($project.Artifacts).Count }
-                $entry = Format-SizeListEntry -Name $project.DisplayPath -Size $project.TotalSizeHuman -Suffix " ($artifactCount $(if ($artifactCount -eq 1) { 'item' } else { 'items' }))" -NameWidth 60 -KeepEnd
+                $entry = Format-SizeListEntry -Name $project.DisplayPath -Size $project.TotalSizeHuman -Suffix "（$artifactCount 项）" -NameWidth 60 -KeepEnd
                 Write-Host "  $checkbox $entry" -NoNewline
 
                 if ($isCurrent) {
@@ -724,14 +733,14 @@ function Show-ProjectSelectionMenu {
                     $totalSize += $Projects[$idx].TotalSizeKB
                 }
                 $totalSizeHuman = Format-ByteSize -Bytes ($totalSize * 1024)
-                $noun = if ($selectedCount -eq 1) { 'project' } else { 'projects' }
-                Write-Host "$esc[33mSelected:$esc[0m $selectedCount $noun ($totalSizeHuman)"
+                $noun = '个项目'
+                Write-Host "$esc[33m已选择:$esc[0m $selectedCount $noun（$totalSizeHuman）"
             }
 
             # Page indicator
             $totalPages = [Math]::Ceiling($projectCount / $pageSize)
             $currentPage = [Math]::Floor($pageStart / $pageSize) + 1
-            Write-Host "$esc[90mPage $currentPage of $totalPages | Total: $projectCount $(if ($projectCount -eq 1) { 'project' } else { 'projects' })$esc[0m"
+            Write-Host "$esc[90m第 $currentPage / $totalPages 页 | 共: $projectCount 个项目$esc[0m"
 
             # Handle input
             $key = [Console]::ReadKey($true)
@@ -814,7 +823,7 @@ function Remove-ProjectArtifacts {
     $esc = [char]27
 
     Write-Host ""
-    Write-Host "$esc[1;35mCleaning Project Artifacts$esc[0m"
+    Write-Host "$esc[1;35m正在清理项目产物$esc[0m"
     Write-Host ""
 
     foreach ($project in $Projects) {
@@ -847,12 +856,12 @@ function Remove-ProjectArtifacts {
                     if (-not $script:MoleDryRunMode) {
                         Write-MoleOperation -Action "SKIPPED" -Path $artifact.Path -Detail $state.Hold
                     }
-                    $reason = if ($state.Hold -eq 'in use') { 'in use; stop what has it open, then run mo purge again' }
-                    else { 'could not check what has it open; run mo purge again' }
-                    Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m Skipped $($artifact.Name) ($reason)"
+                    $reason = if ($state.Hold -eq 'in use') { '正在使用；请关闭占用它的程序后重新运行 mo purge' }
+                    else { '无法检查占用情况；请重新运行 mo purge' }
+                    Write-Host "  $esc[33m$($script:Icons.Warning)$esc[0m 已跳过 $($artifact.Name)（$reason）"
                 }
                 else {
-                    Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m $($artifact.Name) - removal failed"
+                    Write-Host "  $esc[31m$($script:Icons.Error)$esc[0m $($artifact.Name) - 移除失败"
                 }
             }
         }
@@ -864,16 +873,16 @@ function Remove-ProjectArtifacts {
 # ============================================================================
 
 function Show-PurgeSummary {
-    $heading = if ($script:MoleDryRunMode) { 'Dry run complete - no changes made' } else { 'Purge complete' }
+    $heading = if ($script:MoleDryRunMode) { '预览完成 - 未做任何更改' } else { '清理完成' }
     $details = @()
     if ($script:TotalSizeCleaned -gt 0) {
         $size = Format-ByteSize -Bytes ($script:TotalSizeCleaned * 1024)
-        $label = if ($script:MoleDryRunMode) { 'Potential space' } else { 'Tracked cleanup' }
-        $details += "${label}: $(Get-MoleColor -Name Green)$size$(Get-MoleColor -Name NC) | Items: $($script:ItemsCleaned)"
+        $label = if ($script:MoleDryRunMode) { '可释放空间' } else { '已释放空间' }
+        $details += "${label}: $(Get-MoleColor -Name Green)$size$(Get-MoleColor -Name NC) | 项目数: $($script:ItemsCleaned)"
     }
-    elseif ($script:ItemsHeld -gt 0) { $details += "Skipped $($script:ItemsHeld) in use or unchecked." }
-    else { $details += 'No artifacts to clean.' }
-    $details += "Free space: $(Get-FreeSpace)"
+    elseif ($script:ItemsHeld -gt 0) { $details += "已跳过 $($script:ItemsHeld) 个正在使用或无法检查的项目。" }
+    else { $details += '没有需要清理的产物。' }
+    $details += "可用空间: $(Get-FreeSpace)"
     Show-SummaryBlock -Heading $heading -Details $details
 }
 
@@ -910,7 +919,7 @@ function Main {
 
     $esc = [char]27
     Write-Host ""
-    Write-Host "$esc[1;35mPurge Project Artifacts$esc[0m"
+    Write-Host "$esc[1;35m清理项目构建产物$esc[0m"
     Write-Host ""
 
     # Get search paths
@@ -923,25 +932,25 @@ function Main {
     }
 
     if ($null -eq $searchPaths -or $searchPaths.Count -eq 0) {
-        Write-MoleWarning "No valid search paths found"
-        Write-Host "Run 'mo purge --paths' to configure search directories"
+        Write-MoleWarning "未找到有效的搜索路径"
+        Write-Host "运行 'mo purge --paths' 配置扫描目录"
         return
     }
 
-    Write-Info "Searching in $($searchPaths.Count) directories..."
+    Write-Info "正在搜索 $($searchPaths.Count) 个目录..."
 
     # Find projects
     $projects = @(Find-Projects -SearchPaths $searchPaths)
 
     if ($script:ArtifactsHeldAtScan -gt 0) {
         Write-Host ""
-        Write-Host "$esc[33m$($script:Icons.Warning)$esc[0m Skipped $($script:ArtifactsHeldAtScan) in use or unchecked; stop what has them open, then run mo purge again"
+        Write-Host "$esc[33m$($script:Icons.Warning)$esc[0m 已跳过 $($script:ArtifactsHeldAtScan) 个正在使用或无法检查的项目；请关闭占用它们的程序后重新运行 mo purge"
     }
 
     if ($null -eq $projects -or $projects.Count -eq 0) {
         if ($script:ArtifactsHeldAtScan -eq 0) {
             Write-Host ""
-            Write-Host "$esc[32m$($script:Icons.Success)$esc[0m No cleanable artifacts found"
+            Write-Host "$esc[32m$($script:Icons.Success)$esc[0m 未找到可清理的产物"
         }
         Write-Host ""
         return
@@ -952,7 +961,7 @@ function Main {
     $totalSizeHuman = Format-ByteSize -Bytes ($totalSize * 1024)
 
     Write-Host ""
-    Write-Host "Found $esc[33m$($projects.Count)$esc[0m projects with $esc[33m$totalSizeHuman$esc[0m of artifacts"
+    Write-Host "找到 $esc[33m$($projects.Count)$esc[0m 个项目，共有 $esc[33m$totalSizeHuman$esc[0m 的产物"
     Write-Host ""
 
     # Project selection. Without a console to pick from, a preview covers every
@@ -965,7 +974,7 @@ function Main {
     }
 
     if ($null -eq $selected -or $selected.Count -eq 0) {
-        Write-Info "No projects selected"
+        Write-Info "未选择任何项目"
         return
     }
 
@@ -976,11 +985,11 @@ function Main {
     if ($null -eq $selectedSize) { $selectedSize = 0 }
     $selectedSizeHuman = Format-ByteSize -Bytes ($selectedSize * 1024)
 
-    Write-Host "$esc[33mThe following will be cleaned ($selectedSizeHuman):$esc[0m"
+    Write-Host "$esc[33m以下项目将被清理（共 $selectedSizeHuman）:$esc[0m"
     Write-Host ""
 
     foreach ($project in $selected) {
-        Write-Host "  $($script:Icons.List) $($project.DisplayPath) ($($project.TotalSizeHuman))"
+        Write-Host "  $($script:Icons.List) $($project.DisplayPath)（$($project.TotalSizeHuman)）"
         foreach ($artifact in $project.Artifacts) {
             Write-Host "      $esc[90m$($artifact.Name) - $($artifact.SizeHuman)$esc[0m"
         }
@@ -993,14 +1002,14 @@ function Main {
         Show-PurgeSummary
         return
     }
-    $confirm = Read-Host "Continue? (y/N)"
+    $confirm = Read-Host "继续？(y/N)"
 
     if ($confirm -eq 'y' -or $confirm -eq 'Y') {
         Remove-ProjectArtifacts -Projects $selected
         Show-PurgeSummary
     }
     else {
-        Write-Info "Cancelled"
+        Write-Info "已取消"
     }
 }
 

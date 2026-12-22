@@ -136,7 +136,7 @@ func TestFailedScanDropsPreviousListing(t *testing.T) {
 				len(got.entries)+len(got.entriesAll)+len(got.largeFiles)+len(got.largeFilesAll) != 0 {
 				t.Error("failed listing retained rows, totals or cache")
 			}
-			if !strings.Contains(got.View(), "Scan failed") {
+			if !strings.Contains(got.View(), "扫描失败") {
 				t.Error("failed scan was not explained")
 			}
 			next, _ = got.Update(tea.KeyMsg{Type: tea.KeyDelete})

@@ -75,12 +75,12 @@ func TestBackspaceGoesBackAndDeleteKeyConfirms(t *testing.T) {
 		t.Fatalf("Delete: deleteConfirm=%v target=%v, want a prompt for %q", got.deleteConfirm, got.deleteTarget, file)
 	}
 	view := stripANSI(got.View())
-	if !strings.Contains(view, "Move to Recycle Bin: file.bin, 10 B  Press Enter to confirm  |  ESC cancel") {
+	if !strings.Contains(view, "移到回收站: file.bin，10 B  按 Enter 确认  |  ESC 取消") {
 		t.Fatalf("expected the macOS confirmation line, got:\n%s", view)
 	}
 
 	updated, _ = got.updateKey(tea.KeyMsg{Type: tea.KeyEsc})
-	if got := updated.(model); got.deleteConfirm || got.status != "Cancelled" {
+	if got := updated.(model); got.deleteConfirm || got.status != "已取消" {
 		t.Fatalf("Esc in confirmation: deleteConfirm=%v status=%q", got.deleteConfirm, got.status)
 	}
 }
@@ -98,7 +98,7 @@ func TestDeleteKeysIgnoredWhileScanning(t *testing.T) {
 	if got.deleteConfirm {
 		t.Fatal("Delete opened a confirmation while scanning")
 	}
-	if got.status != "Move to Recycle Bin is available after the scan finishes" {
+	if got.status != "扫描完成后才能移到回收站" {
 		t.Fatalf("status = %q", got.status)
 	}
 }
@@ -123,7 +123,7 @@ func TestDirectoryFooterMatchesMacOSWithWindowsDeleteKey(t *testing.T) {
 		totalSize:  1024,
 	}
 
-	want := "↑↓←→ | Space Select | Enter | / Filter | R Refresh | O Open | P Preview | F File | Del Recycle | T Top 1 | Esc Back | Q/Ctrl+C Quit"
+	want := "↑↓←→ | Space 选择 | Enter | / 筛选 | R 刷新 | O 打开 | P 预览 | F 文件 | Del 回收站 | T 大文件 1 | Esc 返回 | Q/Ctrl+C 退出"
 	if !strings.Contains(stripANSI(m.View()), want) {
 		t.Fatalf("expected footer %q, got:\n%s", want, stripANSI(m.View()))
 	}
@@ -139,9 +139,9 @@ func TestOverviewFooterAndHeader(t *testing.T) {
 	}
 	view := stripANSI(m.View())
 	for _, want := range []string{
-		"Analyze Disk  (5.0 GB free)",
-		"Select a location to explore:",
-		"↑↓→ | Enter | R Refresh | O Open | P Preview | F File | Esc/Q Quit",
+		"分析磁盘  (5.0 GB 可用)",
+		"选择要浏览的位置:",
+		"↑↓→ | Enter | R 刷新 | O 打开 | P 预览 | F 文件 | Esc/Q 退出",
 	} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("expected %q in overview, got:\n%s", want, view)
@@ -149,7 +149,7 @@ func TestOverviewFooterAndHeader(t *testing.T) {
 	}
 
 	m.diskFree = 0
-	if strings.Contains(m.View(), "free)") {
+	if strings.Contains(m.View(), "可用)") {
 		t.Fatalf("expected no free-space label when unknown, got:\n%s", m.View())
 	}
 }
@@ -166,7 +166,7 @@ func TestOverviewPendingSizeUsesScanningSpinner(t *testing.T) {
 	}
 
 	view := m.View()
-	if !strings.Contains(view, fmt.Sprintf("%s scanning", spinnerFrames[0])) {
+	if !strings.Contains(view, fmt.Sprintf("%s 正在扫描", spinnerFrames[0])) {
 		t.Fatalf("expected animated scanning placeholder for pending row, got:\n%s", view)
 	}
 	for _, icon := range []string{"📁", "📄"} {
@@ -188,7 +188,7 @@ func TestViewKeepsCachedEntriesWhileRefreshing(t *testing.T) {
 	}
 
 	view := m.View()
-	if !strings.Contains(view, "warmed-child") || !strings.Contains(view, "Showing cached results while refreshing") {
+	if !strings.Contains(view, "warmed-child") || !strings.Contains(view, "正在刷新，同时显示缓存结果") {
 		t.Fatalf("expected cached rows and the refreshing hint, got:\n%s", view)
 	}
 }
@@ -207,7 +207,7 @@ func TestViewBlanksToScanOnlyWithoutWarmCache(t *testing.T) {
 	if strings.Contains(view, "stale-parent-row") {
 		t.Fatalf("expected scan-only view to hide stale entries, got:\n%s", view)
 	}
-	if !strings.Contains(view, "Scanning") {
+	if !strings.Contains(view, "正在扫描") {
 		t.Fatalf("expected scan-only view to show scanning progress, got:\n%s", view)
 	}
 }
@@ -275,14 +275,14 @@ func TestSizeColumnKeepsUnitsAlignedForPartialRows(t *testing.T) {
 	partial := sizeColumn(measuredSizeLabel(37*1024*1024*1024, scanPartial))
 	unknown := sizeColumn(measuredSizeLabel(0, scanUnavailable))
 	for _, col := range []string{complete, partial, unknown} {
-		if len(col) != 10 {
-			t.Fatalf("size column %q is %d columns, want 10", col, len(col))
+		if displayWidth(col) != 10 {
+			t.Fatalf("size column %q is %d columns, want 10", col, displayWidth(col))
 		}
 	}
 	if strings.Index(complete, "GB") != strings.Index(partial, "GB") {
 		t.Fatalf("units drift between %q and %q", complete, partial)
 	}
-	if partial[9] != '+' || complete[9] != ' ' || unknown[9] != ' ' {
+	if !strings.HasSuffix(partial, "+") || strings.HasSuffix(complete, "+") || strings.HasSuffix(unknown, "+") {
 		t.Fatalf("partial marker not in its own last column: %q %q %q", complete, partial, unknown)
 	}
 }
@@ -292,15 +292,15 @@ func TestDeleteViewHidesZeroTally(t *testing.T) {
 	m := model{deleting: true, deleteCount: &counter}
 
 	view := m.View()
-	if strings.Contains(view, "0 items") {
+	if strings.Contains(view, "0 项") {
 		t.Fatalf("expected no zero tally while nothing has completed, got:\n%s", view)
 	}
-	if !strings.Contains(view, "Moving to Recycle Bin") {
+	if !strings.Contains(view, "正在移到回收站") {
 		t.Fatalf("expected a progress line while deleting, got:\n%s", view)
 	}
 
 	atomic.StoreInt64(&counter, 2)
-	if view = m.View(); !strings.Contains(view, "2") || !strings.Contains(view, "items") {
+	if view = m.View(); !strings.Contains(view, "2") || !strings.Contains(view, "项") {
 		t.Fatalf("expected the tally once paths completed, got:\n%s", view)
 	}
 }
@@ -327,7 +327,7 @@ func TestLargeFilesViewLayout(t *testing.T) {
 		}
 	}
 	m.width = 120
-	if !strings.Contains(stripANSI(m.View()), "↑↓← | Space Select | / Filter | R Refresh | O Open | P Preview | F File | Del Recycle | Esc Back | Q/Ctrl+C Quit") {
+	if !strings.Contains(stripANSI(m.View()), "↑↓← | Space 选择 | / 筛选 | R 刷新 | O 打开 | P 预览 | F 文件 | Del 回收站 | Esc 返回 | Q/Ctrl+C 退出") {
 		t.Fatalf("unexpected wide large-file footer:\n%s", stripANSI(m.View()))
 	}
 }
@@ -430,7 +430,7 @@ func TestNavigationEnterAndBackRestoresSelection(t *testing.T) {
 	if got.path != child || got.scanning || cmd != nil {
 		t.Fatalf("Right into a cached child: path=%q scanning=%v cmd=%v", got.path, got.scanning, cmd)
 	}
-	if got.status != "Cached view for "+displayPath(child) {
+	if got.status != displayPath(child)+" 的缓存视图" {
 		t.Fatalf("status = %q", got.status)
 	}
 
@@ -466,7 +466,7 @@ func TestTopFilesToggleAndFilter(t *testing.T) {
 	if len(got.largeFiles) != 1 || got.largeFiles[0].Name != "beta.vhdx" {
 		t.Fatalf("filter result = %+v", got.largeFiles)
 	}
-	if got.status != `Filter "beta", 1 matches` {
+	if got.status != `筛选 "beta"，1 项匹配` {
 		t.Fatalf("status = %q", got.status)
 	}
 }
@@ -519,7 +519,7 @@ func TestDeleteProgressPartialFailureRemovesSucceededPathsAndRefreshes(t *testin
 	if len(got.entries) != 1 || got.entries[0].Path != failed || got.totalSize != 20 {
 		t.Fatalf("entries=%+v total=%d, want only the failed path and 20", got.entries, got.totalSize)
 	}
-	if !strings.Contains(got.status, "Removed 1 items, some failed") {
+	if !strings.Contains(got.status, "已将 1 项移到回收站，部分失败") {
 		t.Fatalf("status = %q", got.status)
 	}
 	if !got.cache[parent].NeedsRefresh {
@@ -577,14 +577,14 @@ func TestDeleteCompletionDoesNotPromiseRecycling(t *testing.T) {
 				updated, _ := m.Update(msg)
 				status := updated.(model).status
 				if partial && !withPath {
-					if !strings.HasPrefix(status, "Failed to move to Recycle Bin:") {
+					if !strings.HasPrefix(status, "移到回收站失败:") {
 						t.Fatalf("failed operation status = %q", status)
 					}
 					return
 				}
-				want := "Removed 1 items"
+				want := "已将 1 项移到回收站"
 				if partial {
-					want += ", some failed: access denied"
+					want += "，部分失败: access denied"
 				}
 				if status != want {
 					t.Fatalf("completion = %q, want %q", status, want)
@@ -671,7 +671,7 @@ func TestRefreshInsideDownloadsInvalidatesOverviewCacheAndHistory(t *testing.T) 
 			Path:       overviewPath,
 			IsOverview: true,
 			Entries: []dirEntry{
-				{Name: "Old Downloads (90d+)", Path: downloads, Size: 4096, IsDir: true},
+				{Name: "旧下载（90 天以上）", Path: downloads, Size: 4096, IsDir: true},
 				{Name: "Documents", Path: docs, Size: 8192, IsDir: true},
 			},
 		}},
@@ -722,11 +722,11 @@ func TestRecycleFailureVisibleInListing(t *testing.T) {
 					lines[i] = ansi.Truncate(line, width, "")
 				}
 				view = strings.Join(lines[max(0, len(lines)-m.height):], "\n")
-				if !strings.Contains(view, "Analyze Disk") || !strings.Contains(rowContaining(view, "item-39"), "▶") {
+				if !strings.Contains(view, "分析磁盘") || !strings.Contains(rowContaining(view, "item-39"), "▶") {
 					t.Fatalf("notice displaced the header or selected row:\n%s", view)
 				}
 				compact := func(s string) string { return strings.Join(strings.Fields(s), "") }
-				if !strings.Contains(compact(view), compact("Failed to move to Recycle Bin: "+reason)) {
+				if !strings.Contains(compact(view), compact("移到回收站失败: "+reason)) {
 					t.Fatalf("missing refusal:\n%s", view)
 				}
 			}
@@ -756,7 +756,7 @@ func TestPartialRecycleNoticeSurvivesRescan(t *testing.T) {
 		t.Fatal("expected a rescan")
 	}
 	defer got.liveScanCancel()
-	if !strings.Contains(got.View(), "some failed: access denied") {
+	if !strings.Contains(got.View(), "部分失败: access denied") {
 		t.Errorf("missing partial result during rescan:\n%s", got.View())
 	}
 	next, _ = next.Update(liveScanStartMsg{
@@ -767,7 +767,7 @@ func TestPartialRecycleNoticeSurvivesRescan(t *testing.T) {
 		result: scanResult{Entries: []dirEntry{kept}, TotalSize: 1},
 	})
 	if view := stripANSI(next.View()); next.(model).scanning || !strings.Contains(view, "kept") ||
-		!strings.Contains(view, "Removed 1 items, some failed: access denied") {
+		!strings.Contains(view, "已将 1 项移到回收站，部分失败: access denied") {
 		t.Fatalf("missing partial result after rescan:\n%s", view)
 	}
 	next, _ = next.Update(tea.KeyMsg{Type: tea.KeyBackspace})
