@@ -386,7 +386,7 @@ EOF
                     return 1
                 }
             else
-                [[ "$output" == *"Free space: 204.80GB"* ]] || {
+                [[ "$output" == *"可用空间: 204.80GB"* ]] || {
                     echo "$output"
                     return 1
                 }
@@ -403,7 +403,7 @@ EOF
                 echo "$output"
                 return 1
             }
-            [[ "$output" == *"Free space: Unknown"* ]] || {
+            [[ "$output" == *"可用空间: 未知"* ]] || {
                 echo "$output"
                 return 1
             }
@@ -419,7 +419,7 @@ EOF
                 echo "$output"
                 return 1
             }
-            [[ "$output" == *"Free space: Unknown"* ]] || {
+            [[ "$output" == *"可用空间: 未知"* ]] || {
                 echo "$output"
                 return 1
             }

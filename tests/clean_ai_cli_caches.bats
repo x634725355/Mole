@@ -888,8 +888,8 @@ clean_dev_ai_agents
 EOF
 
     assert_run_success
-    assert_output_contains "SAFE_CLEAN:Claude Desktop bundled Claude Code old version|$claude_support/claude-code/2.1.140"
-    assert_output_contains "SAFE_CLEAN:Claude Desktop bundled Claude Code VM old version|$claude_support/claude-code-vm/2.1.140"
+    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code 旧版本|$claude_support/claude-code/2.1.140"
+    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code VM old version|$claude_support/claude-code-vm/2.1.140"
     assert_output_not_contains "$claude_support/claude-code/2.1.142"
     assert_output_not_contains "$claude_support/claude-code-vm/2.1.142"
     assert_output_not_contains "$claude_support/claude-code/2.1.150"
@@ -916,8 +916,8 @@ clean_dev_ai_agents
 EOF
 
     assert_run_success
-    assert_output_contains "SAFE_CLEAN:Claude Desktop bundled Claude Code old version|$claude_support/claude-code/2.1.142"
-    assert_output_contains "SAFE_CLEAN:Claude Desktop bundled Claude Code VM old version|$claude_support/claude-code-vm/2.1.142"
+    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code 旧版本|$claude_support/claude-code/2.1.142"
+    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code VM old version|$claude_support/claude-code-vm/2.1.142"
     assert_output_not_contains "$claude_support/claude-code/2.1.140"
     assert_output_not_contains "$claude_support/claude-code-vm/2.1.140"
     assert_output_not_contains "$claude_support/claude-code/2.1.150"
@@ -940,7 +940,7 @@ clean_dev_ai_agents
 EOF
 
     assert_run_success
-    assert_output_not_contains "Claude Desktop bundled Claude Code"
+    assert_output_not_contains "Claude Desktop 捆绑的 Claude Code"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -962,7 +962,7 @@ EOF
 
     assert_run_success
     # The keep reason is debug-only; the default summary stays silent.
-    assert_output_contains "DEBUG:Claude Desktop bundled Claude Code"
+    assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
     assert_output_not_contains "skipped ("
     assert_output_not_contains "SAFE_CLEAN:"
@@ -1253,7 +1253,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "Claude Code old version · stopped (retention changed)"
+    assert_output_contains "Claude Code old version · 已停止（保留规则已变化）"
 }
 
 @test "versioned agent cleanup rechecks the active symlink after retention planning" {
@@ -1289,7 +1289,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "Claude Code old version · stopped (active version changed)"
+    assert_output_contains "Claude Code old version · 已停止（当前版本已变化）"
 }
 
 @test "Claude Desktop bundled cleanup rechecks activity after sizing" {
@@ -1355,7 +1355,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "stopped (active version changed)"
+    assert_output_contains "已停止（当前版本已变化）"
 }
 
 @test "Claude Desktop bundled cleanup rechecks the SDK after retention planning" {
@@ -1391,7 +1391,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "stopped (active version changed)"
+    assert_output_contains "已停止（当前版本已变化）"
 }
 
 @test "Claude Desktop bundled cleanup rechecks compiled-model policy after sizing" {
@@ -1419,7 +1419,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "stopped (retention changed)"
+    assert_output_contains "已停止（保留规则已变化）"
 }
 
 @test "clean_dev_ai_agents skips Claude Desktop bundled versions when sdk version is path-like" {
@@ -1441,7 +1441,7 @@ EOF
 
     assert_run_success
     # The keep reason is debug-only; the default summary stays silent.
-    assert_output_contains "DEBUG:Claude Desktop bundled Claude Code"
+    assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
     assert_output_not_contains "skipped ("
     assert_output_not_contains "SAFE_CLEAN:"
@@ -1466,7 +1466,7 @@ EOF
 
     assert_run_success
     # The keep reason is debug-only; the default summary stays silent.
-    assert_output_contains "DEBUG:Claude Desktop bundled Claude Code"
+    assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
     assert_output_not_contains "skipped ("
     assert_output_not_contains "SAFE_CLEAN:"
@@ -1489,7 +1489,7 @@ EOF
 
     assert_run_success
     # The keep reason is debug-only; the default summary stays silent.
-    assert_output_contains "DEBUG:Claude Desktop bundled Claude Code"
+    assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
     assert_output_not_contains "skipped ("
     assert_output_not_contains "SAFE_CLEAN:"
@@ -1514,7 +1514,7 @@ clean_dev_ai_agents
 EOF
 
     assert_run_success
-    assert_output_not_contains "Claude Desktop bundled Claude Code · skipped"
+    assert_output_not_contains "Claude Desktop 捆绑的 Claude Code · skipped"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -1871,7 +1871,7 @@ clean_codex_daemon_releases
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Codex 守护进程旧版本 · skipped (open-file check unavailable)"* ]] || return 1
+    [[ "$output" == *"Codex 守护进程旧版本 · 已跳过（无法检查打开的文件）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED:"* ]]
 }
 
@@ -2015,7 +2015,7 @@ clean_agent_browser_old_chrome
 EOF
 
     assert_run_success
-    assert_output_contains "agent-browser 旧 Chrome · stopped (retention changed)"
+    assert_output_contains "agent-browser 旧 Chrome · 已停止（保留规则已变化）"
     assert_output_not_contains "DEFERRED_AS_ACTIVE"
     assert_output_not_contains "REMOVED"
 }
@@ -2065,7 +2065,7 @@ EOF
 
     assert_run_success
     assert_output_contains "AGENT_BROWSER_UNKNOWN_KEPT"
-    assert_output_contains "agent-browser 旧 Chrome · stopped (process state unknown)"
+    assert_output_contains "agent-browser 旧 Chrome · 已停止（进程状态未知）"
 }
 
 @test "versioned agent pins the exact active directory or file with trailing newlines" {

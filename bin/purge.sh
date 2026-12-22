@@ -5,6 +5,21 @@
 
 set -euo pipefail
 
+# Bash 3.2 cannot parse the UTF-8 source below under a legacy locale such as
+# ja_JP.eucJP. Switch to UTF-8 before those lines are read.
+if [[ -n "${LC_ALL:-}" ]]; then
+    _mole_parse_locale="$LC_ALL"
+elif [[ -n "${LC_CTYPE:-}" ]]; then
+    _mole_parse_locale="$LC_CTYPE"
+else
+    _mole_parse_locale="${LANG:-}"
+fi
+case "$_mole_parse_locale" in
+    "" | C | POSIX | *UTF-8* | *utf-8* | *utf8* | *UTF8*) ;;
+    *) export LC_ALL=en_US.UTF-8 ;;
+esac
+unset _mole_parse_locale
+
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then

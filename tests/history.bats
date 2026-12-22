@@ -152,14 +152,14 @@ assert b"\n\\\n" in b and b"a\\b\\\\c\n" in b, "backslash must stay literal"
     [[ "$output" == *'/tmp/evil\x1b[31mRED\rend'* ]] || return 1
     [[ "$output" == *'2026-05-24T10:00:03+0000\x1b[2J'* ]] || return 1
     [[ "$output" == *'perm\x1b]0;title\x07'* ]] || return 1
-    [[ "$output" == *'1 items, \x1b[2J6KB'* ]] || return 1
+    [[ "$output" == *'1 项，\x1b[2J6KB'* ]] || return 1
     [[ "$output" == *'cl\x1b[31mean'* ]] || return 1
     [[ "$output" == *'/tmp/Old App.app'* ]] || return 1
     # Only the colored heading may carry an escape byte.
     printf '%s\n' "$output" | python3 -c '
 import sys
 lines = sys.stdin.buffer.read().split(b"\n")
-bad = [l for l in lines if b"\x1b" in l and b"Mole History" not in l]
+bad = [l for l in lines if b"\x1b" in l and "Mole 历史".encode() not in l]
 assert not bad, bad
 assert not any(b"\r" in l or b"\x07" in l for l in lines), lines
 '
@@ -181,11 +181,11 @@ assert any(s["size"] == "\x1b[2J6KB" for s in data["sessions"]), data["sessions"
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Mole History"* ]] || return 1
+    [[ "$output" == *"Mole 历史"* ]] || return 1
     [[ "$output" == *"purge"* ]] || return 1
-    [[ "$output" == *"1 items, 10KB"* ]] || return 1
+    [[ "$output" == *"1 项，10KB"* ]] || return 1
     [[ "$output" == *"clean"* ]] || return 1
-    [[ "$output" == *"removed 1, trashed 1, skipped 1, failed 1"* ]] || return 1
+    [[ "$output" == *"已删除 1, 已移到废纸篓 1, 已跳过 1, 失败 1"* ]] || return 1
     [[ "$output" == *"/tmp/Old App.app"* ]]
 }
 
@@ -223,7 +223,7 @@ EOF
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history
     [[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"2 optimize tasks failed"* ]] || return 1
+    [[ "$output" == *"2 项优化任务失败"* ]] || return 1
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history --json
     [[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
@@ -507,8 +507,8 @@ PYTEST
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history
     [ "$status" -eq 0 ]
-    [[ "$output" == *"No operation history yet"* ]] || return 1
-    [[ "$output" == *"No deletion audit entries yet"* ]]
+    [[ "$output" == *"还没有操作历史。"* ]] || return 1
+    [[ "$output" == *"还没有删除审计记录。"* ]]
 }
 
 @test "mo history tolerates malformed session summaries" {
@@ -520,8 +520,8 @@ EOF
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history
     [ "$status" -eq 0 ]
-    [[ "$output" == *"clean      2026-05-24 10:00:00, 0 items, 0B"* ]] || return 1
-    [[ "$output" == *"removed 1, ended malformed summary"* ]] || return 1
+    [[ "$output" == *"clean      2026-05-24 10:00:00，0 项，0B"* ]] || return 1
+    [[ "$output" == *"已删除 1，结束于 malformed summary"* ]] || return 1
     [[ "$output" != *"malformed summary items"* ]]
 }
 
@@ -661,7 +661,7 @@ assert sum(s["actions"]["failed"] for s in sessions) == 1, sessions
 '
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history
     [[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"legacy run attribution uncertain"* ]] || return 1
+    [[ "$output" == *"旧版运行归属不确定"* ]] || return 1
 }
 
 @test "ending a session with logging disabled releases its operation ownership" {
@@ -1172,7 +1172,7 @@ PY
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history
     [ "$status" -eq 0 ]
-    [[ "$output" == *"No operation history yet"* ]] || return 1
+    [[ "$output" == *"还没有操作历史。"* ]] || return 1
     [ ! -e "$HOME/Library/Logs/mole/operations.log" ]
     [ ! -e "$HOME/Library/Logs/mole/mole.log" ]
 }
@@ -1189,39 +1189,39 @@ echo sourced
 '
     [ "$status" -eq 0 ]
     [[ "$output" == *"sourced"* ]] || return 1
-    [[ "$output" != *"Mole History"* ]]
+    [[ "$output" != *"Mole 历史"* ]]
 }
 
 @test "mo history early dispatch keeps global debug flag behavior" {
     run env HOME="$HOME" "$PROJECT_ROOT/mole" --debug history --limit 0001
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Mole History"* ]] || return 1
-    [[ "$output" != *"Unknown option"* ]] || return 1
+    [[ "$output" == *"Mole 历史"* ]] || return 1
+    [[ "$output" != *"未知选项"* ]] || return 1
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history --debug --limit 0001
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Mole History"* ]] || return 1
-    [[ "$output" != *"Unknown option"* ]]
+    [[ "$output" == *"Mole 历史"* ]] || return 1
+    [[ "$output" != *"未知选项"* ]]
 }
 
 @test "mo history rejects unknown options" {
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history --bad-option
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Unknown option for mo history"* ]]
+    [[ "$output" == *"mo history 的未知选项"* ]]
 }
 
 @test "mo history rejects invalid limit values" {
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history --limit nope
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Invalid value for --limit"* ]] || return 1
+    [[ "$output" == *"--limit 的取值无效"* ]] || return 1
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history --limit 500
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Invalid value for --limit"* ]] || return 1
+    [[ "$output" == *"--limit 的取值无效"* ]] || return 1
 
     run env HOME="$HOME" "$PROJECT_ROOT/mole" history --limit 999999999999999999999999
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Invalid value for --limit"* ]] || return 1
+    [[ "$output" == *"--limit 的取值无效"* ]] || return 1
     [[ "$output" != *"value too great for base"* ]]
 }
 
@@ -1274,8 +1274,8 @@ assert sessions[0]["actions"]["removed"] == 1, sessions[0]
 
     run "$PROJECT_ROOT/mole" history
     [ "$status" -eq 0 ]
-    [[ "$output" == *'start\x1b[2J, 1 items, 4KB'* ]] || return 1
-    [[ "$output" == *'ended end\rhidden'* ]] || return 1
+    [[ "$output" == *'start\x1b[2J，1 项，4KB'* ]] || return 1
+    [[ "$output" == *'结束于 end\rhidden'* ]] || return 1
     [[ "$output" == *'ok\x07alert'*'/tmp/archive'* ]] || return 1
 
     run "$PROJECT_ROOT/mole" history --json

@@ -32,7 +32,7 @@ execute_optimization cache_refresh
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to remove 1 Finder cache target(s)"* ]] || return 1
+	[[ "$output" == *"无法移除 1 个访达缓存目标"* ]] || return 1
 }
 
 @test "cache refresh reports failed rebuild commands" {
@@ -49,7 +49,7 @@ execute_optimization cache_refresh
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to rebuild 2 Finder cache service(s)"* ]] || return 1
+	[[ "$output" == *"无法重建 2 个访达缓存服务"* ]] || return 1
 	[[ "$output" != *"已刷新快速查看缩略图"* ]] || return 1
 }
 
@@ -70,7 +70,7 @@ execute_optimization saved_state_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to remove 1 old saved state(s)"* ]] || return 1
+	[[ "$output" == *"无法移除 1 个旧的保存状态"* ]] || return 1
 	[[ "$output" != *"应用保存状态已优化"* ]] || return 1
 }
 
@@ -91,7 +91,7 @@ execute_optimization shared_file_list_repair
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to repair 1 corrupted shared file list(s)"* ]] || return 1
+	[[ "$output" == *"无法修复 1 个损坏的共享文件列表"* ]] || return 1
 }
 
 @test "shared file list repair inspects and removes corrupted .sfl4 files" {
@@ -115,7 +115,7 @@ execute_optimization shared_file_list_repair
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Repaired 1 corrupted shared file list(s)"* ]] || return 1
+	[[ "$output" == *"已修复 1 个损坏的共享文件列表"* ]] || return 1
 }
 
 @test "shared file list repair keeps unreadable files without deleting them" {
@@ -194,9 +194,9 @@ execute_optimization shared_file_list_repair
 [[ "$(optimize_outcome_count failed)" == "1" ]] || exit 1
 EOF
 		[ "$status" -eq 0 ] || { echo "dry=$dry: $output"; return 1; }
-		[[ "$output" == *"Failed to repair 1 corrupted shared file list(s)"* ]] || { echo "dry=$dry: $output"; return 1; }
+		[[ "$output" == *"无法修复 1 个损坏的共享文件列表"* ]] || { echo "dry=$dry: $output"; return 1; }
 		[[ "$output" == *"LOG:optimize SKIPPED"*"protected shared file list"* ]] || { echo "dry=$dry: $output"; return 1; }
-		[[ "$output" != *"all healthy"* ]] || { echo "dry=$dry: $output"; return 1; }
+		[[ "$output" != *"共享文件列表均正常"* ]] || { echo "dry=$dry: $output"; return 1; }
 	done
 }
 
@@ -262,9 +262,9 @@ execute_optimization shared_file_list_repair
 grep -Fq "plutil lint failed" "$HOME/Library/Logs/mole/operations.log" || exit 1
 EOF
 		[ "$status" -eq 0 ] || { echo "dry=$dry: $output"; return 1; }
-		[[ "$output" == *"Failed to validate 1 shared file list(s)"* ]] || { echo "dry=$dry: $output"; return 1; }
+		[[ "$output" == *"无法验证 1 个共享文件列表"* ]] || { echo "dry=$dry: $output"; return 1; }
 		[[ "$output" != *"共享文件列表均正常"* ]] || { echo "dry=$dry: $output"; return 1; }
-		[[ "$output" != *"Repaired"* ]] || { echo "dry=$dry: $output"; return 1; }
+		[[ "$output" != *"已修复"* ]] || { echo "dry=$dry: $output"; return 1; }
 	done
 }
 
@@ -321,7 +321,7 @@ execute_optimization coreduet_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"busy or locked"* ]] || return 1
+	[[ "$output" == *"数据库忙碌或已锁定"* ]] || return 1
 	[[ "$output" == *"SQL_ATTEMPT"* ]]
 }
 
@@ -353,6 +353,6 @@ execute_optimization coreduet_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"sqlite3 not available"* ]] || return 1
+	[[ "$output" == *"sqlite3 不可用"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
 }

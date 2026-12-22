@@ -1492,21 +1492,21 @@ mole_review_row() {
     printf '%s\n' "${line}${tail}"
 }
 
-# "a", "a and b", "a, b and c", then "a, b, c and 2 more".
+# "a", "a 和 b", "a、b 和 c", then "a、b、c 以及另外 2 项".
 mole_join_names() {
     local count=$#
     [[ $count -gt 0 ]] || return 0
     if [[ $count -gt 4 ]]; then
-        printf '%s, %s, %s and %s more' "$1" "$2" "$3" "$((count - 3))"
+        printf '%s、%s、%s 以及另外 %s 项' "$1" "$2" "$3" "$((count - 3))"
         return 0
     fi
     local out="$1"
     shift
     while [[ $# -gt 1 ]]; do
-        out+=", $1"
+        out+="、$1"
         shift
     done
-    [[ $# -eq 1 ]] && out+=" and $1"
+    [[ $# -eq 1 ]] && out+=" 和 $1"
     printf '%s' "$out"
 }
 

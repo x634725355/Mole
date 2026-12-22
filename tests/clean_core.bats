@@ -1103,7 +1103,7 @@ EOF
     set_mock_sudo_uncached
     run_clean_dry_run
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Dry Run Mode"* ]] || return 1
+    [[ "$output" == *"预览模式"* ]] || return 1
     [[ "$output" == *"sudo -v && mo clean --dry-run"* ]] || return 1
     [[ "$output" != *"system preview included"* ]]
 }
@@ -1116,7 +1116,7 @@ EOF
         "$PROJECT_ROOT/mole" clean
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Dry Run Mode"* ]] || return 1
+    [[ "$output" == *"预览模式"* ]] || return 1
     [[ -f "$HOME/.Trash/env-dry-run-sentinel" ]]
 }
 
@@ -1519,10 +1519,10 @@ perform_cleanup
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Free space: 75.16GB"* ]] || return 1
-    [[ "$output" == *"Removed:"* ]] || return 1
+    [[ "$output" == *"可用空间: 75.16GB"* ]] || return 1
+    [[ "$output" == *"已释放空间:"* ]] || return 1
     [[ "$output" == *"1.02GB"* ]] || return 1
-    [[ "$output" == *"Free space: 76.19GB (+1.02GB)"* ]] || return 1
+    [[ "$output" == *"可用空间: 76.19GB (+1.02GB)"* ]] || return 1
     [[ "$output" != *"Space freed:"* ]] || return 1
     [ "$(cat "$HOME/df.count")" = "2" ]
 }

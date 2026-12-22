@@ -916,7 +916,7 @@ EOF
     code=$(grep -vE '^[[:space:]]*#' "$clean_source")
     local start_line first_section_line
     start_line=$(grep -n 'start_project_cache_prefetch$' <<< "$code" | head -1 | cut -d: -f1)
-    first_section_line=$(grep -n 'start_section "System"' <<< "$code" | head -1 | cut -d: -f1)
+    first_section_line=$(grep -n 'start_section "系统"' <<< "$code" | head -1 | cut -d: -f1)
     [[ -n "$start_line" && -n "$first_section_line" ]] || return 1
     [ "$start_line" -lt "$first_section_line" ] || return 1
     [ "$(grep -c 'stop_project_cache_prefetch' <<< "$code")" -ge 2 ] || return 1

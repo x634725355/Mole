@@ -1637,7 +1637,7 @@ active_line="${ICON_ARROW} ○ $captured_option"
     printf 'selector missing compact Steam label: %s\n' "$captured_option" >&2
     exit 1
 }
-[[ "$captured_option" != *"N/A (Steam-managed)"* ]] || {
+[[ "$captured_option" != *"Steam 管理"* ]] || {
     printf 'selector still used the 19-column Steam label: %s\n' "$captured_option" >&2
     exit 1
 }

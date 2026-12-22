@@ -4010,7 +4010,7 @@ SCRIPT
 
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; safe_find_delete '$link_dir' '*.tmp' 7 'f' 2>&1"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"symlink"* ]] || return 1
+    [[ "$output" == *"符号链接"* ]] || return 1
 
     rm -rf "$link_dir" "$real_dir"
 }

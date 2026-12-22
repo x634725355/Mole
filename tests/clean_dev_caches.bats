@@ -217,7 +217,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI 缓存 · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · 已跳过（白名单）"* ]] || return 1
     [ ! -e "$trace" ] || return 1
 }
 
@@ -242,7 +242,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI 缓存 · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · 已跳过（白名单）"* ]] || return 1
     [ ! -e "$trace" ] || return 1
 }
 
@@ -1340,7 +1340,7 @@ clean_conda_metadata_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"conda 索引/压缩包/日志缓存 · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"conda 索引/压缩包/日志缓存 · 已跳过（白名单）"* ]] || return 1
     [[ "$output" != *"conda called"* ]]
 }
 
@@ -1906,7 +1906,7 @@ for OWNER_STATE in 0 1 2; do
     uv_left=kept bun_left=kept
     [[ -e "$HOME/.cache/uv/wheels-v5/w.whl" ]] || uv_left=removed
     [[ -e "$HOME/.bun/install/cache/pkg/b.tgz" ]] || bun_left=removed
-    unknown=$(printf '%s\n' "$out" | grep -c 'stopped (process state unknown)' || true)
+    unknown=$(printf '%s\n' "$out" | grep -c '已停止（进程状态未知）' || true)
     echo "STATE=$OWNER_STATE UV=$uv_left BUN=$bun_left UNKNOWN=$unknown"
 done
 EOF
@@ -2107,7 +2107,7 @@ log_operation() { echo "OPLOG:$2|$3|$4"; }
 clean_dev_docker
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker 构建缓存和悬空镜像 · skipped (whitelist)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · 已跳过（白名单）"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"OPLOG:SKIPPED|$test_home/Library/Containers/com.docker.docker/Data|whitelist"* ]] || { echo "$output"; return 1; }
     [[ "$(cat "$test_home/docker.calls")" != *"prune"* ]] || { cat "$test_home/docker.calls"; return 1; }
 }
@@ -2570,7 +2570,7 @@ clean_codex_runtimes
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Codex runtimes · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"Codex runtimes · 已跳过（白名单）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]]
 }
 
@@ -2592,7 +2592,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Codex runtimes · manual review"* ]] || return 1
-    [[ "$output" == *"Codex runtimes · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"Codex runtimes · 已跳过（白名单）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]]
 }
 
@@ -2831,7 +2831,7 @@ printf 'CANCEL=%s\n' "$MOLE_CLEAN_CANCEL_STATUS"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"skipped (open-file check unavailable)"* ]] || return 1
+    [[ "$output" == *"已跳过（无法检查打开的文件）"* ]] || return 1
     [[ "$output" == *"CANCEL=0"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]] || return 1
 
@@ -3153,7 +3153,7 @@ EOF
         /bin/mv "$cache_root-original" "$cache_root"
     fi
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary 缓存 · stopped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"PyInstaller binary 缓存 · 已停止（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN="* ]]
 }
 
@@ -3435,7 +3435,7 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust dependency cache · stopped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Rust dependency cache · 已停止（进程状态未知）"* ]] || return 1
     [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ "$output" != *"DELETE=Rust crate sources"* ]] || return 1
     [[ "$output" != *"DELETE=Cargo git cache"* ]] || return 1
@@ -4678,7 +4678,7 @@ nuget_process_state() { return "$OWNER_STATE"; }
 for OWNER_STATE in 0 1 2; do
     seed
     out=$(clean_nuget_http_cache 2>&1) || { echo "RC:$OWNER_STATE:$?"; exit 1; }
-    unknown=$(printf '%s\n' "$out" | grep -c 'stopped (process state unknown)' || true)
+    unknown=$(printf '%s\n' "$out" | grep -c '已停止（进程状态未知）' || true)
     echo "STATE=$OWNER_STATE$(report) UNKNOWN=$unknown"
 done
 # A linked NuGet folder is never followed.
@@ -4787,7 +4787,7 @@ arduino_process_state() { return "$OWNER_STATE"; }
 for OWNER_STATE in 0 1 2; do
     seed
     out=$(clean_arduino_staging_cache 2>&1) || { echo "RC:$OWNER_STATE:$?"; exit 1; }
-    unknown=$(printf '%s\n' "$out" | grep -c 'stopped (process state unknown)' || true)
+    unknown=$(printf '%s\n' "$out" | grep -c '已停止（进程状态未知）' || true)
     echo "STATE=$OWNER_STATE$(report) UNKNOWN=$unknown"
 done
 # Linked staging, Arduino15, or packages/libraries folders are never followed.
@@ -6501,7 +6501,7 @@ for DRY_RUN in false true; do
             if [[ "$DRY_RUN" == true ]]; then
                 [[ "$out" == *"micromamba 索引/压缩包缓存 · would skip (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
             else
-                [[ "$out" == *"micromamba 索引/压缩包缓存 · skipped (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
+                [[ "$out" == *"micromamba 索引/压缩包缓存 · 已跳过（白名单）"* ]] || { echo "ROW:$out"; exit 1; }
             fi
         fi
         if [[ "$PROBE_MODE" == signal ]]; then
@@ -6614,7 +6614,7 @@ EOF
     block=$(printf '%s\n' "$output" | sed -n '/^== running$/,/^owner=/p')
     [[ "$block" == *"DEFER:micromamba"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== unknown$/,/^owner=/p')
-    [[ "$block" == *"micromamba 索引/压缩包缓存 · stopped (process state unknown)"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"micromamba 索引/压缩包缓存 · 已停止（进程状态未知）"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== started$/,/^owner=/p')
     [[ "$block" == *"owner=0"* && "$block" != *"micromamba 索引/压缩包缓存"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== idle$/,/^owner=/p')

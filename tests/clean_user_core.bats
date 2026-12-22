@@ -100,10 +100,10 @@ clean_trash
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"SPINNER:Emptying trash... 100/250"* ]] || return 1
-    [[ "$output" == *"SPINNER:Emptying trash... 200/250"* ]] || return 1
-    [[ "$output" != *"SPINNER:Emptying trash... 250/250"* ]] || return 1
-    [[ "$output" == *"Trash · emptied, 250 items"* ]] || return 1
+    [[ "$output" == *"SPINNER:正在清空废纸篓... 100/250"* ]] || return 1
+    [[ "$output" == *"SPINNER:正在清空废纸篓... 200/250"* ]] || return 1
+    [[ "$output" != *"SPINNER:正在清空废纸篓... 250/250"* ]] || return 1
+    [[ "$output" == *"废纸篓 · 已清空，250 项"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -132,7 +132,7 @@ command rm -f "$trace_file"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"open-file check unavailable"* ]] || return 1
+    [[ "$output" == *"无法检查打开的文件"* ]] || return 1
     [[ "$output" == *"TRACE=visibility,"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_CLEAN"* ]]
 }
@@ -208,7 +208,7 @@ command rm -f "$trace_file"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"open-file check unavailable"* ]] || return 1
+    [[ "$output" == *"无法检查打开的文件"* ]] || return 1
     [[ "$output" == *"TRACE=visibility,"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_CLEAN"* ]]
 }
@@ -391,8 +391,8 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/mise"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/ordinary-app"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/mise"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/ordinary-app"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -1303,7 +1303,7 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Trash · emptied, 2 items"* ]] || return 1
+    [[ "$output" == *"废纸篓 · 已清空，2 项"* ]] || return 1
     [[ "$output" != *"osascript called"* ]]
 }
 
@@ -1334,7 +1334,7 @@ clean_trash
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Trash · removed 1 item, 1 未能移除"* ]] || return 1
+    [[ "$output" == *"废纸篓 · 已移除 1 项, 1 项无法移除"* ]] || return 1
     [[ -e "$HOME/.Trash/two.tmp" ]] || return 1
     [[ ! -e "$HOME/.Trash/one.tmp" ]]
 }
@@ -1362,7 +1362,7 @@ clean_trash
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Trash · emptied, 3 items"* ]] || return 1
+    [[ "$output" == *"废纸篓 · 已清空，3 项"* ]] || return 1
     [[ ! -e "$HOME/.Trash/com.sogou.inputmethod.sogou.plist" ]] || return 1
     [[ ! -e "$HOME/.Trash/com.tencent.inputmethod.QQInput.plist" ]] || return 1
     [[ ! -d "$HOME/.Trash/Input Methods" ]]
@@ -1395,7 +1395,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Trash · would empty, 3 items"* ]]
+    [[ "$output" == *"废纸篓 · 将清空，3 项"* ]]
 }
 
 @test "clean_trash previews and removes dangling symlinks without leaving them behind" {
@@ -1427,7 +1427,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Trash · would empty, 2 items"* ]] || {
+    [[ "$output" == *"废纸篓 · 将清空，2 项"* ]] || {
         echo "$output"
         return 1
     }
@@ -1464,7 +1464,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Trash · emptied, 2 items"* ]] || {
+    [[ "$output" == *"废纸篓 · 已清空，2 项"* ]] || {
         echo "$output"
         return 1
     }
@@ -1538,7 +1538,7 @@ EOF
     }
     [[ "$output" == *"RC=124 CANCEL=124"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_RECORD"* ]] || return 1
-    [[ "$output" != *"would empty"* ]] || return 1
+    [[ "$output" != *"将清空"* ]] || return 1
     local validate_calls
     validate_calls=$(grep -c '^VALIDATE:' <<< "$output" || true)
     [ "$validate_calls" -eq 1 ]
@@ -1587,7 +1587,7 @@ for scenario in 124:0 1:0 130:1 143:1; do
     DRY_RUN=true
     rc=0
     clean_trash > "$HOME/dry.out" || rc=$?
-    rows=$(grep -c 'would empty, 2 items' "$HOME/dry.out" || true)
+    rows=$(grep -c '将清空，2 项' "$HOME/dry.out" || true)
     printf 'SCENARIO=%s RC=%s CANCEL=%s PARTIAL=%s ROWS=%s RECORDED=[%s]\n' \
         "$scenario" "$rc" "$MOLE_CLEAN_CANCEL_STATUS" "$MOLE_CLEAN_SIZING_TIMEOUTS" "$rows" \
         "$(sort "$HOME/recorded" | tr '\n' ',')"
@@ -1645,7 +1645,7 @@ EOF
     rm -rf "$case_home" # SAFE: test fixture under the temporary HOME
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"PROBE_RC=1"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Trash · would empty, 2 items"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"废纸篓 · 将清空，2 项"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
 }
 
@@ -4067,7 +4067,7 @@ EOF
                 if [[ "$output" == *"SINK:"*"$sink"* ]]; then
                     failures+="$case_name cleaned while pgrep could not tell"$'\n'
                 fi
-                if [[ "$output" != *"$display_name · stopped (process state unknown)"* ]]; then
+                if [[ "$output" != *"$display_name · 已停止（进程状态未知）"* ]]; then
                     failures+="$case_name did not report the unknown process state"$'\n'
                 fi
             fi
@@ -5749,7 +5749,7 @@ EOF
 
     chmod 700 "$trash_home/.Trash"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [ "$(printf '%s\n' "$output" | grep -c 'Trash · skipped, grant Full Disk Access')" -eq 2 ] || return 1
+    [ "$(printf '%s\n' "$output" | grep -c '废纸篓 · 已跳过，请为终端授予完全磁盘访问权限')" -eq 2 ] || return 1
     [[ "$output" != *"REMOVE:"* ]] || return 1
     [ -e "$trash_home/.Trash/kept.tmp" ]
 }
@@ -5976,8 +5976,8 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"模拟器数据 · 2.15GB · 2 simulators"* ]] || { echo "$plain"; return 1; }
-    [[ "$plain" == *"pnpm 存储 · 2.15GB · v3, v10 and v11 stores"* ]] || { echo "$plain"; return 1; }
+    [[ "$plain" == *"模拟器数据 · 2.15GB · 2 个模拟器"* ]] || { echo "$plain"; return 1; }
+    [[ "$plain" == *"pnpm 存储 · 2.15GB · v3、v10 和 v11 个存储"* ]] || { echo "$plain"; return 1; }
 }
 
 @test "clean_trash preview shows loading while it measures and stops it before the row" {
@@ -6000,7 +6000,7 @@ clean_trash
 echo "SPINNING_AFTER=$spinning"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SPIN:正在测量废纸篓..."*"Trash · would empty, 1 item"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"SPIN:正在测量废纸篓..."*"废纸篓 · 将清空，1 项"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"SPINNING_AFTER=false"* ]] || { echo "$output"; return 1; }
 }
 

@@ -169,7 +169,7 @@ EOF
     [ "$status" -eq 0 ]
     # Xcode cache and build products are positive controls proving the cleanup
     # body ran; diagnostics and downloaded documentation must stay review-only.
-    [[ "$output" == *"Xcode cache"* ]] || return 1
+    [[ "$output" == *"Xcode 缓存"* ]] || return 1
     [[ "$output" == *"Xcode 构建产物"* ]] || return 1
     [[ "$output" != *"iOS device logs"* ]] || return 1
     [[ "$output" != *"watchOS device logs"* ]] || return 1
@@ -1544,7 +1544,7 @@ clean_notion_service_worker_caches
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Notion Service Worker · stopped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Notion Service Worker · 已停止（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER"* ]]
 }
@@ -1620,7 +1620,7 @@ EOF
                 [[ "$output" != *"CLEAN:"* ]] || return 1
                 ;;
             unknown)
-                [[ "$output" == *"富途更新下载 · stopped (process state unknown)"* ]] || return 1
+                [[ "$output" == *"富途更新下载 · 已停止（进程状态未知）"* ]] || return 1
                 [[ "$output" != *"CLEAN:"* ]] || return 1
                 ;;
             symlink)
@@ -1738,7 +1738,7 @@ clean_feishu_service_worker_caches
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Feishu/Lark Service Worker · stopped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Feishu/Lark Service Worker · 已停止（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER"* ]]
 }
@@ -4252,7 +4252,7 @@ EOF
                 [[ -f "$support/Cache/Cache_Data/f_0001" && -f "$support/Code Cache/js/bytecode" ]] || { echo "$state: cache removed while running"; return 1; }
                 ;;
             unknown)
-                [[ "$output" == *"Obsidian 网页缓存 · stopped (process state unknown)"* ]] || { echo "$state: $output"; return 1; }
+                [[ "$output" == *"Obsidian 网页缓存 · 已停止（进程状态未知）"* ]] || { echo "$state: $output"; return 1; }
                 [[ "$output" == *"DEFERRED:none"* ]] || { echo "$state: $output"; return 1; }
                 [[ -f "$support/Cache/Cache_Data/f_0001" && -f "$support/Code Cache/js/bytecode" ]] || { echo "$state: cache removed on unknown state"; return 1; }
                 ;;
@@ -4361,7 +4361,7 @@ EOF
                 [[ -f "$sw/CacheStorage/origin-1/cache-1/payload" ]] || { echo "$state: CacheStorage removed while active"; return 1; }
                 ;;
             unknown)
-                [[ "$output" == *"Obsidian Service Worker · stopped (process state unknown)"* ]] || { echo "$state: $output"; return 1; }
+                [[ "$output" == *"Obsidian Service Worker · 已停止（进程状态未知）"* ]] || { echo "$state: $output"; return 1; }
                 [[ "$output" == *"DEFERRED:none"* ]] || { echo "$state: $output"; return 1; }
                 [[ -f "$sw/CacheStorage/origin-1/cache-1/payload" ]] || { echo "$state: CacheStorage removed on unknown state"; return 1; }
                 ;;

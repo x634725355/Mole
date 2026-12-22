@@ -313,7 +313,7 @@ clean_xcode_derived_data
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"projects"* ]] || return 1
+    [[ "$output" != *"个项目"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER"* ]]
 }
 

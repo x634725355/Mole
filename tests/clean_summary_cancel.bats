@@ -375,7 +375,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local hint="⊙ Disk still 93% full, run mo analyze to see the biggest folders"
-    [[ "$output" == *"Free space: "*$'\n'"======"*$'\n\n'"$hint"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"可用空间: "*$'\n'"======"*$'\n\n'"$hint"* ]] || { echo "$output"; return 1; }
     [[ "$(grep -cF 'mo analyze' <<< "$output")" -eq 1 ]] || { echo "$output"; return 1; }
 }
 
@@ -495,7 +495,7 @@ EOF
     [[ "$output" == *"清理完成"* ]] || return 1
     [[ "$plain_output" == *"Removed: 10.74GB+ · 42 items"* ]] || return 1
     [[ "$output" == *"RECORDED=1/2"* ]] || return 1
-    [[ "$output" == *"Free space:"* ]] || return 1
+    [[ "$output" == *"可用空间:"* ]] || return 1
     [[ "$output" != *"size-check budget"* && "$output" != *"removal budget"* ]] || return 1
     [[ "$output" != *"MOLE_TIMEOUT_DISK_VERIFY_SEC"* && "$output" != *"Run clean again"* ]] || return 1
     [[ "$output" != *"Categories:"* && "$output" != *"4K movie"* ]] || return 1
