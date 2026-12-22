@@ -787,8 +787,8 @@ EOF
     }
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"Personal data to remove, press D to choose:"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *", including personal data"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$plain" == *"选择要移除的个人数据, press D to choose:"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"，含个人数据"* ]] || { printf '%s\n' "$output"; return 1; }
     # The App Group container is never preselected; it stays in the kept list.
     [[ "$output" == *"Personal data kept:"*"Group Containers/group.com.example.demo"* ]] || {
         printf '%s\n' "$output"
@@ -806,8 +806,8 @@ EOF
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
     local confirmed="${plain##*Files to be removed:}"
-    [[ "$plain" == *"Personal data to remove, press D to choose:"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$confirmed" != *"Personal data to remove"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$plain" == *"选择要移除的个人数据, press D to choose:"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$confirmed" != *"选择要移除的个人数据"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$confirmed" != *"including personal data"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$confirmed" == *"Personal data kept, press D to choose:"*"Application Support/Demo"* ]] || {
         printf '%s\n' "$output"
@@ -1078,7 +1078,7 @@ EOF
     local header_line app_line note_line
     header_line=$(printf '%s\n' "$output" | grep -n 'Files to be removed' | head -1 | cut -d: -f1)
     app_line=$(printf '%s\n' "$output" | grep -n ' Managed .*0B' | head -1 | cut -d: -f1)
-    note_line=$(printf '%s\n' "$output" | grep -n 'Shared leftovers kept (some paths unreadable)' | head -1 | cut -d: -f1)
+    note_line=$(printf '%s\n' "$output" | grep -n 'Shared leftovers kept (部分路径无法读取)' | head -1 | cut -d: -f1)
     [[ -n "$header_line" && -n "$app_line" && -n "$note_line" ]] || { echo "$output"; return 1; }
     [[ $app_line -gt $header_line && $note_line -eq $((app_line + 1)) ]] || { echo "$output"; return 1; }
     [[ "$output" != *"UNEXPECTED_"* ]] || return 1
@@ -1269,7 +1269,7 @@ EOF
         return 1
     }
     [[ "$output" == *"BATCH_RC=1"* ]] || return 1
-    [[ "$output" == *"Uninstall stopped at SlowDelete: app removal timed out"* ]]
+    [[ "$output" == *"Uninstall stopped at SlowDelete: 应用移除 超时"* ]]
 }
 
 @test "batch uninstall rejects privileged permanent removal below a mutable parent before side effects (#1299)" {
@@ -2111,7 +2111,7 @@ total_items=0
 
 _batch_execute_removals
 [[ $success_count -eq 0 && $failed_count -eq 1 ]] || exit 1
-[[ "${failed_items[0]}" == *"selected app changed after preview"* ]] || exit 1
+[[ "${failed_items[0]}" == *"预览后所选应用已变化"* ]] || exit 1
 [[ ! -e "$HOME/teardown-ran" ]]
 EOF
 
@@ -2270,7 +2270,7 @@ total_items=0
 _batch_execute_removals
 [[ $success_count -eq 0 && $failed_count -eq 2 ]] || exit 1
 [[ "${failed_items[0]}" == *"app installation set changed after preview"* ]] || exit 1
-[[ "${failed_items[1]}" == *"selected app changed after preview"* ]] || exit 1
+[[ "${failed_items[1]}" == *"预览后所选应用已变化"* ]] || exit 1
 [[ ! -e "$HOME/teardown-ran" ]]
 EOF
 
@@ -2768,8 +2768,8 @@ grep -q "Review only: ~/system/com.example.review.helper" "$HOME/output.log"
 [[ "$(grep -cF "~/system/com.example.review.helper" "$HOME/output.log")" -eq 1 ]] || exit 1
 grep -q "Kept 1 system-level path, which Mole never removes" "$HOME/output.log"
 # Keeping system paths is the designed outcome, so the run is not "incomplete".
-! grep -q "Uninstall incomplete" "$HOME/output.log" || exit 1
-grep -q "Uninstall complete" "$HOME/output.log"
+! grep -q "卸载未完成" "$HOME/output.log" || exit 1
+grep -q "卸载完成" "$HOME/output.log"
 # The point of the whole case: the file is reported, never deleted.
 ! grep -q "$HOME/system/com.example.review.helper" "$HOME/remove.log" || exit 1
 [[ -e "$HOME/system/com.example.review.helper" ]]
@@ -2928,11 +2928,11 @@ output=$(cat "$output_file")
 [[ -d "$HOME/Library/Caches/TestApp" ]] || { echo "WRONG: dry-run removed cache"; cat "$output_file"; exit 1; }
 [[ -f "$HOME/Library/Preferences/com.example.TestApp.plist" ]] || { echo "WRONG: dry-run removed prefs"; cat "$output_file"; exit 1; }
 
-[[ "$output" == *"Uninstall dry run complete"* ]] || { echo "WRONG: missing dry-run summary"; cat "$output_file"; exit 1; }
+[[ "$output" == *"卸载预览完成"* ]] || { echo "WRONG: missing dry-run summary"; cat "$output_file"; exit 1; }
 [[ "$output" == *"Would remove 1 app"* ]] || { echo "WRONG: missing would-remove summary"; cat "$output_file"; exit 1; }
-[[ "$output" != *"Could not remove"* ]] || { echo "WRONG: dry-run reported expected leftovers"; cat "$output_file"; exit 1; }
+[[ "$output" != *"无法移除"* ]] || { echo "WRONG: dry-run reported expected leftovers"; cat "$output_file"; exit 1; }
 [[ "$output" != *"system-level path"* ]] || { echo "WRONG: dry-run reported post-removal system leftovers"; cat "$output_file"; exit 1; }
-[[ "$output" != *"Uninstall incomplete"* ]] || { echo "WRONG: dry-run marked incomplete"; cat "$output_file"; exit 1; }
+[[ "$output" != *"卸载未完成"* ]] || { echo "WRONG: dry-run marked incomplete"; cat "$output_file"; exit 1; }
 EOF
 
     [[ -s "$fixture_home/inventory.trace" ]] || { echo "$output"; return 1; }
@@ -3324,7 +3324,7 @@ EOF
     fixture_home=$(mktemp -d "$HOME/inventory-fixture.XXXXXX")
     # Reproduces the issue where uninstalling a still-running app (e.g. Mole.app
     # with a watchdog or XPC helper that ignores SIGKILL) used to abort with
-    # "still running" and leave the bundle on disk. macOS allows deleting a
+    # "仍在运行" and leave the bundle on disk. macOS allows deleting a
     # running app's bundle; we should warn the user but proceed.
     HOME="$fixture_home" create_app_artifacts
 
@@ -3374,8 +3374,8 @@ output=$(cat "$output_file")
 [[ ! -d "$HOME/Library/Caches/TestApp" ]] || { echo "WRONG: cache preserved"; exit 1; }
 [[ ! -f "$HOME/Library/Preferences/com.example.TestApp.plist" ]] || { echo "WRONG: prefs preserved"; exit 1; }
 
-# The legacy "still running" failure summary must NOT fire.
-[[ "$output" != *"is still running"* ]] || { echo "WRONG: legacy still-running failure surfaced"; exit 1; }
+# The legacy "仍在运行" failure summary must NOT fire.
+[[ "$output" != *"仍在运行"* ]] || { echo "WRONG: legacy still-running failure surfaced"; exit 1; }
 [[ "$output" != *Failed:*TestApp* ]] || { echo "WRONG: app counted as failed"; exit 1; }
 
 # A friendlier warning should appear so the user knows to quit the lingering process.
@@ -3610,7 +3610,7 @@ cat > "$app_path/Contents/Info.plist" <<'PLIST'
 PLIST
 
 if uninstall_resolve_eligible_bundle_id "$app_path" "com.example.cached" > /dev/null; then
-    echo "protected app should not be eligible" >&2
+    echo "受保护的应用 should not be eligible" >&2
     exit 1
 fi
 EOF
@@ -4214,7 +4214,7 @@ sys.stdout.buffer.write(out)
 sys.exit(proc.wait())
 ' /bin/bash --noprofile --norc "$HOME/list-case.sh"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    # NAME starts the row clean; UNINSTALL NAME keeps the bytes so a copied
+    # NAME starts the row clean; 卸载名称 keeps the bytes so a copied
     # value still matches exactly in `mo uninstall <name>`.
     local row
     row=$(printf '%s\n' "$output" | grep 'net.whatsapp.WhatsApp') || { echo "$output"; return 1; }

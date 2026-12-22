@@ -136,7 +136,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Chrome old versions · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Chrome old versions · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
 
@@ -681,7 +681,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"dry"* ]] || return 1
-    # Verify marker file still exists (not deleted in dry run)
+    # Verify marker file 文件仍存在 (not deleted in dry run)
     [ -f "$VERSIONS_DIR/128.0.0.0/marker.txt" ]
 }
 

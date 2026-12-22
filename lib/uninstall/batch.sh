@@ -9,6 +9,42 @@ _uninstall_display_text() {
     mole_terminal_safe_text "${1:-}"
 }
 
+# diagnose_removal_failure lives in lib/core/file_ops.sh and still returns
+# English. Map those strings here so uninstall can show Chinese without
+# changing the shared helper.
+_uninstall_localize_diagnosis_into() {
+    local _uld_reason_dest="$1"
+    local _uld_suggestion_dest="$2"
+    local _uld_reason="$3"
+    local _uld_suggestion="$4"
+    case "$_uld_reason" in
+        "protected by macOS (SIP/MDM)") _uld_reason="受 macOS 保护 (SIP/MDM)" ;;
+        "authentication failed") _uld_reason="认证失败" ;;
+        "filesystem is read-only") _uld_reason="文件系统为只读" ;;
+        "protected by Mole safety rules") _uld_reason="受 Mole 安全规则保护" ;;
+        "macOS denied Trash access") _uld_reason="macOS 拒绝访问废纸篓" ;;
+        "Mole cannot safely use elevated deletion below a user-writable parent")
+            _uld_reason="父目录可被用户改写，Mole 无法安全地提权删除"
+            ;;
+        "permission denied") _uld_reason="权限被拒绝" ;;
+    esac
+    case "$_uld_suggestion" in
+        "Check your credentials or restart Terminal") _uld_suggestion="请检查凭据或重新打开终端" ;;
+        "Try 'mole touchid' to enable fingerprint auth") _uld_suggestion="可运行 'mole touchid' 启用指纹认证" ;;
+        "Check if disk needs repair") _uld_suggestion="请检查磁盘是否需要修复" ;;
+        "Try moving the item to Trash in Finder. Run with --debug for details")
+            _uld_suggestion="可在访达中将该项移到废纸篓。加上 --debug 可查看详情"
+            ;;
+        "Move the app to Trash in Finder; Mole will leave protected containers and app data untouched")
+            _uld_suggestion="请在访达中将应用移到废纸篓；Mole 不会改动受保护的容器和应用数据"
+            ;;
+        "Try running again or check file ownership") _uld_suggestion="请重试或检查文件归属" ;;
+        "Try 'mole touchid' or check with 'ls -l'") _uld_suggestion="可运行 'mole touchid'，或用 'ls -l' 检查" ;;
+    esac
+    printf -v "$_uld_reason_dest" '%s' "$_uld_reason"
+    printf -v "$_uld_suggestion_dest" '%s' "$_uld_suggestion"
+}
+
 # Ensure common.sh is loaded.
 _mole_src="${BASH_SOURCE[0]}"
 _mole_dir="${_mole_src%/*}"
@@ -65,7 +101,7 @@ decode_file_list() {
     local decoded_file decoded
 
     if ! decoded_file=$(create_temp_file 2> /dev/null); then
-        log_error "Failed to create temporary file for file list $app_name" >&2
+        log_error "无法为 $app_name 的文件列表创建临时文件" >&2
         echo ""
         return 0
     fi
@@ -73,7 +109,7 @@ decode_file_list() {
     # macOS uses -D, GNU uses -d. Always return 0 for set -e safety.
     if ! printf '%s' "$encoded" | base64 -D > "$decoded_file" 2> /dev/null; then
         if ! printf '%s' "$encoded" | base64 -d > "$decoded_file" 2> /dev/null; then
-            log_error "Failed to decode file list for $app_name" >&2
+            log_error "无法解码 $app_name 的文件列表" >&2
             rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
             echo ""
             return 0 # Return success with empty string
@@ -84,14 +120,14 @@ decode_file_list() {
     # $'\0' to an empty regex. Compare the decoded bytes before reading them.
     # shellcheck disable=SC2094 # cmp only reads the exact scratch file.
     if ! LC_ALL=C tr -d '\000' < "$decoded_file" | cmp -s - "$decoded_file"; then
-        log_warning "File list for $app_name contains null bytes, rejecting" >&2
+        log_warning "$app_name 的文件列表含有空字节，已拒绝" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0 # Return success with empty string
     fi
 
     if ! decoded=$(cat "$decoded_file"); then
-        log_error "Failed to read decoded file list for $app_name" >&2
+        log_error "无法读取 $app_name 已解码的文件列表" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0
@@ -100,7 +136,7 @@ decode_file_list() {
 
     while IFS= read -r line; do
         if [[ -n "$line" && ! "$line" =~ ^/ ]]; then
-            log_warning "Invalid path in file list for $app_name: $line" >&2
+            log_warning "$app_name 的文件列表含有无效路径: $line" >&2
             echo ""
             return 0 # Return success with empty string
         fi
@@ -122,7 +158,7 @@ decode_bundle_id_list() {
     local decoded_file decoded
 
     if ! decoded_file=$(create_temp_file 2> /dev/null); then
-        log_error "Failed to create temporary file for helper id list $app_name" >&2
+        log_error "无法为 $app_name 的辅助程序标识列表创建临时文件" >&2
         echo ""
         return 0
     fi
@@ -130,7 +166,7 @@ decode_bundle_id_list() {
     # macOS uses -D, GNU uses -d. Always return 0 for set -e safety.
     if ! printf '%s' "$encoded" | base64 -D > "$decoded_file" 2> /dev/null; then
         if ! printf '%s' "$encoded" | base64 -d > "$decoded_file" 2> /dev/null; then
-            log_error "Failed to decode helper id list for $app_name" >&2
+            log_error "无法解码 $app_name 的辅助程序标识列表" >&2
             rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
             echo ""
             return 0
@@ -141,14 +177,14 @@ decode_bundle_id_list() {
     # represented in a shell variable and $'\0' becomes an empty regex there.
     # shellcheck disable=SC2094 # cmp only reads the exact scratch file.
     if ! LC_ALL=C tr -d '\000' < "$decoded_file" | cmp -s - "$decoded_file"; then
-        log_warning "Helper id list for $app_name contains null bytes, rejecting" >&2
+        log_warning "$app_name 的辅助程序标识列表含有空字节，已拒绝" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0
     fi
 
     if ! decoded=$(cat "$decoded_file"); then
-        log_error "Failed to read decoded helper id list for $app_name" >&2
+        log_error "无法读取 $app_name 已解码的辅助程序标识列表" >&2
         rm -f "$decoded_file" 2> /dev/null || true # SAFE: exact scratch file created above
         echo ""
         return 0
@@ -2230,13 +2266,13 @@ _batch_scan_app_details_impl() {
     # Cache current user outside loop
     local current_user=$(whoami)
 
-    if [[ -t 1 ]]; then start_inline_spinner "Scanning files..."; fi
+    if [[ -t 1 ]]; then start_inline_spinner "正在扫描文件..."; fi
     # shellcheck disable=SC2154 # selected_apps is provided by batch_uninstall_applications via dynamic scope.
     for selected_app in "${selected_apps[@]}"; do
         [[ -z "$selected_app" ]] && continue
         IFS='|' read -r _ app_path app_name bundle_id _ _ <<< "$selected_app"
 
-        _batch_scan_stage="application identity check"
+        _batch_scan_stage="应用身份检查"
         local current_bundle_id=""
         local refresh_rc=0
         current_bundle_id=$(_batch_refresh_selected_app_bundle_id \
@@ -2291,7 +2327,7 @@ _batch_scan_app_details_impl() {
         # Narrow the plan to the selected app bundle only: no bundle-id/name
         # leftovers, login item, process, helper, or Homebrew zap teardown.
         # Execution compares the exact snapshot before its first side effect.
-        _batch_scan_stage="other installation check"
+        _batch_scan_stage="其他安装检查"
         local live_sibling_rc=0
         local live_sibling_present=false
         uninstall_live_bundle_has_other_install \
@@ -2309,13 +2345,13 @@ _batch_scan_app_details_impl() {
             live_sibling_present=true
             # Printed with this app's preview, not here: the scan spinner owns
             # this line, and the note belongs next to the plan it explains.
-            local unreadable_what="some paths unreadable"
+            local unreadable_what="部分路径无法读取"
             if [[ -n "${_MOLE_UNINSTALL_SCAN_UNREADABLE:-}" ]]; then
                 # The note is printed with echo -e, so a backslash in the path stays literal.
-                unreadable_what="cannot read $(mole_terminal_safe_text "$_MOLE_UNINSTALL_SCAN_UNREADABLE")"
+                unreadable_what="无法读取 $(mole_terminal_safe_text "$_MOLE_UNINSTALL_SCAN_UNREADABLE")"
                 unreadable_what="${unreadable_what//\\/\\\\}"
             fi
-            leftover_notes+=("$app_path|Shared leftovers kept ($unreadable_what)")
+            leftover_notes+=("$app_path|已保留共享残留（${unreadable_what}）")
             debug_log "Same-bundle scan for $app_name could not read every path; shared leftovers kept"
         elif [[ $live_sibling_rc -ge 128 ]]; then
             return "$live_sibling_rc"
@@ -2327,7 +2363,7 @@ _batch_scan_app_details_impl() {
             # identity-bound bundle. Refusing here blocked every uninstall
             # on managed Macs (#1624).
             live_sibling_present=true
-            leftover_notes+=("$app_path|Shared leftovers kept (other copies unchecked)")
+            leftover_notes+=("$app_path|已保留共享残留（未能检查其他副本）")
             debug_log "Could not complete the live same-bundle scan for $app_name (exit $live_sibling_rc)"
         fi
         local preview_live_sibling_fingerprint="$_MOLE_UNINSTALL_LIVE_SIBLING_FINGERPRINT"
@@ -2352,7 +2388,7 @@ _batch_scan_app_details_impl() {
             sibling_guard="guard_login"
             discovery_app_name=""
             if [[ $live_sibling_rc -eq 0 ]]; then
-                leftover_notes+=("$app_path|Shared leftovers kept because another copy of this app was found")
+                leftover_notes+=("$app_path|发现此应用的另一份副本，已保留共享残留")
                 debug_log "Bundle id $bundle_id is shared with a live sibling; removing only the selected app bundle for $app_name"
             else
                 debug_log "Could not rule out other copies of bundle id $bundle_id (scan exit $live_sibling_rc); removing only the selected app bundle for $app_name"
@@ -2418,7 +2454,7 @@ _batch_scan_app_details_impl() {
             running_apps+=("$app_name")
         fi
 
-        _batch_scan_stage="Homebrew ownership check"
+        _batch_scan_stage="Homebrew 归属检查"
         local cask_name="" is_brew_cask="false"
         if command -v get_brew_cask_name > /dev/null 2>&1; then
             local detected_cask=""
@@ -2469,7 +2505,7 @@ _batch_scan_app_details_impl() {
             continue
         fi
 
-        _batch_scan_stage="application size check"
+        _batch_scan_stage="应用大小检查"
         local app_size_kb="0"
         local app_size_rc=0
         if ! mole_sizing_would_ask_for_app_data "$app_path"; then
@@ -2500,7 +2536,7 @@ _batch_scan_app_details_impl() {
             # caches the surviving install uses.
             local sibling_survives=0
             [[ "$sibling_guard" != "none" ]] && sibling_survives=1
-            _batch_scan_stage="leftover scan"
+            _batch_scan_stage="残留扫描"
             local discovery_rc=0
             related_files=$(MOLE_UNINSTALL_SIBLING_SURVIVES="$sibling_survives" \
                 _MOLE_UNINSTALL_SELECTOR_APP="$app_path" \
@@ -2512,7 +2548,7 @@ _batch_scan_app_details_impl() {
                 # the selected app removable and leave leftovers alone rather
                 # than aborting the whole batch with "nothing was removed".
                 related_files=""
-                leftover_notes+=("$app_path|Leftovers kept (scan timed out)")
+                leftover_notes+=("$app_path|已保留残留（扫描超时）")
                 debug_log "Leftover scan for $app_name timed out; only the app bundle will be removed"
             elif [[ $discovery_rc -ne 0 ]]; then
                 return "$discovery_rc"
@@ -2525,7 +2561,7 @@ _batch_scan_app_details_impl() {
             # fail-safe direction. Skip follow-on probes when leftover
             # discovery already timed out so we do not burn the floor budget.
             if [[ "$sibling_guard" == "none" ]] && ! mole_rc_timeout "$discovery_rc"; then
-                _batch_scan_stage="diagnostic report scan"
+                _batch_scan_stage="诊断报告扫描"
                 local diag_rc=0
                 diag_user=$(get_diagnostic_report_paths_for_app "$app_path" \
                     "$discovery_app_name" \
@@ -2551,7 +2587,7 @@ _batch_scan_app_details_impl() {
                 fi
             fi
             if ! mole_rc_timeout "$discovery_rc"; then
-                _batch_scan_stage="system leftover scan"
+                _batch_scan_stage="系统残留扫描"
                 local system_rc=0
                 system_files=$(find_app_system_files \
                     "$bundle_id" "$discovery_app_name" "$app_path") || system_rc=$?
@@ -2634,15 +2670,15 @@ _batch_scan_app_details_impl() {
         local blocked_detail blocked_name blocked_vendor
         for blocked_detail in "${blocked_apps[@]}"; do
             IFS='|' read -r blocked_name blocked_vendor <<< "$blocked_detail"
-            log_warning "$(_uninstall_display_text "$blocked_name") requires the official $blocked_vendor uninstaller"
+            log_warning "$(_uninstall_display_text "$blocked_name") 需要使用 $blocked_vendor 官方卸载程序"
         done
     fi
 
     if [[ ${#manual_removal_apps[@]} -gt 0 ]]; then
         local manual_name
         for manual_name in "${manual_removal_apps[@]}"; do
-            log_warning "$(_uninstall_display_text "$manual_name") cannot be removed safely by Mole from this location"
-            log_info "Move it to Trash in Finder; Mole left protected containers and app data untouched"
+            log_warning "Mole 无法从此位置安全移除 $(_uninstall_display_text "$manual_name")"
+            log_info "请在访达中将其移到废纸篓；Mole 未改动受保护的容器和应用数据"
         done
     fi
 }
@@ -2666,7 +2702,7 @@ _batch_preview_and_confirm() {
     while true; do
         local size_display=$(bytes_to_human "$((total_estimated_size * 1024))")
 
-        echo -e "\n${PURPLE_BOLD}Files to be removed:${NC}"
+        echo -e "\n${PURPLE_BOLD}将移除的文件:${NC}"
 
         local review_index=0
         for detail in "${app_details[@]}"; do
@@ -2678,7 +2714,7 @@ _batch_preview_and_confirm() {
             local steam_managed=false
             if uninstall_app_is_steam_launcher "$app_path"; then
                 steam_managed=true
-                app_size_display="N/A (Steam-managed)"
+                app_size_display="Steam 管理"
             fi
             local display_app_name
             display_app_name=$(_uninstall_display_text "$app_name")
@@ -2696,7 +2732,7 @@ _batch_preview_and_confirm() {
             )
 
             if [[ "$steam_managed" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Steam launcher only; game files managed by Steam are not included"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 仅为 Steam 启动器；Steam 管理的游戏文件不包含在内"
             fi
             local leftover_note
             for leftover_note in ${leftover_notes[@]+"${leftover_notes[@]}"}; do
@@ -2712,8 +2748,8 @@ _batch_preview_and_confirm() {
             # so only the automatic leftovers sit beside the app.
             _uninstall_print_preview_paths "${_review_auto_files[review_index]}" "  ${GREEN}${ICON_SUCCESS}${NC} " || return $?
             review_index=$((review_index + 1))
-            _uninstall_print_preview_paths "$system_files" "  ${BLUE}${ICON_WARNING}${NC} System: " || return $?
-            _uninstall_print_preview_paths "$review_system_display" "  ${YELLOW}${ICON_WARNING}${NC} Review only: " || return $?
+            _uninstall_print_preview_paths "$system_files" "  ${BLUE}${ICON_WARNING}${NC} 系统: " || return $?
+            _uninstall_print_preview_paths "$review_system_display" "  ${YELLOW}${ICON_WARNING}${NC} 仅供查看: " || return $?
         done
 
         if [[ ${#_review_personal_paths[@]} -gt 0 ]]; then
@@ -2730,22 +2766,22 @@ _batch_preview_and_confirm() {
             # a terminal there is no prompt to press it at.
             local personal_hint=""
             if [[ -t 0 || "${MOLE_TEST_MODE:-0}" == "1" ]]; then
-                personal_hint="${GRAY}, press ${NC}D${GRAY} to choose:${NC}"
+                personal_hint="${GRAY}，按 ${NC}D${GRAY} 选择:${NC}"
             fi
             if [[ -n "$removed_data" ]]; then
                 if [[ -n "$personal_hint" ]]; then
-                    echo -e "\n${PURPLE_BOLD}Personal data to remove${NC}${personal_hint}"
+                    echo -e "\n${PURPLE_BOLD}将移除的个人数据${NC}${personal_hint}"
                     personal_hint=""
                 else
-                    echo -e "\n${PURPLE_BOLD}Personal data to remove:${NC}"
+                    echo -e "\n${PURPLE_BOLD}将移除的个人数据:${NC}"
                 fi
                 _uninstall_print_preview_paths "$removed_data" "  ${GREEN}${ICON_SUCCESS}${NC} " || return $?
             fi
             if [[ -n "$kept_data" ]]; then
                 if [[ -n "$personal_hint" ]]; then
-                    echo -e "\n${GRAY}Personal data kept${NC}${personal_hint}"
+                    echo -e "\n${GRAY}保留的个人数据${NC}${personal_hint}"
                 else
-                    echo -e "\n${GRAY}Personal data kept:${NC}"
+                    echo -e "\n${GRAY}保留的个人数据:${NC}"
                 fi
                 while IFS= read -r personal_path; do
                     local kept_display
@@ -2757,15 +2793,12 @@ _batch_preview_and_confirm() {
 
         # Confirmation before requesting sudo.
         local app_total=${#app_details[@]}
-        local app_text="app"
-        [[ $app_total -gt 1 ]] && app_text="apps"
-
         echo ""
-        local removal_note="Remove ${app_total} ${app_text}"
-        [[ -n "$size_display" ]] && removal_note+=", ${size_display}"
-        [[ ${#_review_selected_paths[@]} -eq 0 ]] || removal_note+=", including personal data"
+        local removal_note="移除 ${app_total} 个应用"
+        [[ -n "$size_display" ]] && removal_note+="，${size_display}"
+        [[ ${#_review_selected_paths[@]} -eq 0 ]] || removal_note+="，含个人数据"
         if [[ ${#running_apps[@]} -gt 0 ]]; then
-            removal_note+=" ${YELLOW}[Running]${NC}"
+            removal_note+=" ${YELLOW}[运行中]${NC}"
         fi
 
         # A read from a non-terminal fails and used to become an empty key,
@@ -2777,15 +2810,15 @@ _batch_preview_and_confirm() {
             # A dry run has nothing to confirm: the list above is the whole
             # answer, so a script or agent reading it gets a clean exit.
             if is_uninstall_dry_run; then
-                log_info "Dry run complete; the list above is the plan and no apps were removed."
+                log_info "预览完成；上方列表即为计划，未移除任何应用。"
                 return 4
             fi
-            log_error "Uninstall confirmation needs an interactive terminal; no apps were removed."
-            log_info "Run mo uninstall from an interactive terminal, or use mo uninstall --list to inspect apps"
+            log_error "卸载确认需要交互式终端；未移除任何应用。"
+            log_info "请在交互式终端运行 mo uninstall，或用 mo uninstall --list 查看应用"
             return 3
         fi
 
-        echo -ne "${PURPLE}${ICON_ARROW}${NC} ${removal_note}  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
+        echo -ne "${PURPLE}${ICON_ARROW}${NC} ${removal_note}  ${GREEN}Enter${NC} 确认，${GRAY}ESC${NC} 取消: "
 
         drain_pending_input # Clean up any pending input before confirmation
         local key="" key_rc=0
@@ -2798,8 +2831,8 @@ _batch_preview_and_confirm() {
                 key=""
             else
                 echo ""
-                log_error "Could not read the uninstall confirmation; no apps were removed."
-                log_info "Run mo uninstall from an interactive terminal; nothing was changed"
+                log_error "无法读取卸载确认；未移除任何应用。"
+                log_info "请在交互式终端运行 mo uninstall；未做任何更改"
                 return 3
             fi
         fi
@@ -2841,16 +2874,16 @@ _batch_preview_and_confirm() {
     # does not work reliably under Mole's timed non-interactive execution path.
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]] &&
         { [[ ${#sudo_apps[@]} -gt 0 ]] || [[ ${#brew_cask_apps[@]} -gt 0 ]]; }; then
-        local admin_prompt="Admin required to uninstall selected apps"
+        local admin_prompt="卸载所选应用需要管理员权限"
         if [[ ${#sudo_apps[@]} -gt 0 && ${#brew_cask_apps[@]} -eq 0 ]]; then
-            admin_prompt="Admin required for system apps: ${sudo_apps[*]}"
+            admin_prompt="系统应用需要管理员权限: ${sudo_apps[*]}"
         elif [[ ${#brew_cask_apps[@]} -gt 0 && ${#sudo_apps[@]} -eq 0 ]]; then
-            admin_prompt="Admin required for Homebrew casks: ${brew_cask_apps[*]}"
+            admin_prompt="Homebrew cask 需要管理员权限: ${brew_cask_apps[*]}"
         fi
 
         if ! ensure_sudo_session "$admin_prompt"; then
             echo ""
-            log_error "Admin access denied"
+            log_error "管理员权限被拒绝"
             return 1
         fi
     fi
@@ -2884,7 +2917,7 @@ _batch_execute_removals() {
         local _MOLE_UNINSTALL_REFUSALS_ACTIVE=1
         local -a _MOLE_UNINSTALL_REFUSAL_PATHS=() _MOLE_UNINSTALL_REFUSAL_REASONS=()
         _batch_exec_app_name="$app_name"
-        _batch_exec_stage="app verification"
+        _batch_exec_stage="应用校验"
 
         # Show progress before the pre-teardown verification, not after: the
         # same-bundle re-scan below can take tens of seconds on a large
@@ -2895,9 +2928,9 @@ _batch_execute_removals() {
         [[ "$is_brew_cask" == "true" ]] && brew_tag=" ${CYAN}[Brew]${NC}"
         if [[ -t 1 ]]; then
             if [[ ${#app_details[@]} -gt 1 ]]; then
-                start_inline_spinner "[$current_index/${#app_details[@]}] Uninstalling $(_uninstall_display_text "$app_name")${brew_tag}..."
+                start_inline_spinner "[$current_index/${#app_details[@]}] 正在卸载 $(_uninstall_display_text "$app_name")${brew_tag}..."
             else
-                start_inline_spinner "Uninstalling $(_uninstall_display_text "$app_name")${brew_tag}..."
+                start_inline_spinner "正在卸载 $(_uninstall_display_text "$app_name")${brew_tag}..."
             fi
         fi
 
@@ -2907,8 +2940,8 @@ _batch_execute_removals() {
         if mole_rc_timeout_or_signal "$app_plan_rc"; then
             return "$app_plan_rc"
         elif [[ $app_plan_rc -ne 0 ]]; then
-            reason="selected app changed after preview"
-            suggestion="Select the app again and review the new removal plan"
+            reason="预览后所选应用已变化"
+            suggestion="请重新选择该应用并查看新的移除计划"
         fi
 
         # Rebuild the exact same-bundle installation snapshot immediately
@@ -2928,8 +2961,8 @@ _batch_execute_removals() {
             mole_rc_signal "$selector_rc" && return "$selector_rc"
             if [[ -n "$expected_selector" &&
                 ($selector_rc -ne 0 || "$_MOLE_UNINSTALL_SELECTED_SELECTOR" != "$expected_selector") ]]; then
-                reason="selected app metadata changed after preview"
-                suggestion="Select the app again and review the new removal plan"
+                reason="预览后所选应用元数据已变化"
+                suggestion="请重新选择该应用并查看新的移除计划"
             fi
         fi
         if [[ -z "$reason" ]] && mole_is_reverse_dns_bundle_id "$original_bundle_id"; then
@@ -2938,14 +2971,14 @@ _batch_execute_removals() {
                 _uninstall_decode_live_sibling_fingerprint \
                     "${encoded_live_sibling_fingerprint:-}"
             ); then
-                reason="unable to verify the reviewed app installation set"
-                suggestion="Select the app again and review the new removal plan"
+                reason="无法核验已预览的应用安装集合"
+                suggestion="请重新选择该应用并查看新的移除计划"
             elif ! preview_live_sibling_fingerprint=$(
                 _uninstall_live_fingerprint_without_successful_paths \
                     "$preview_live_sibling_fingerprint"
             ); then
-                reason="unable to verify the reviewed app installation set"
-                suggestion="Select the app again and review the new removal plan"
+                reason="无法核验已预览的应用安装集合"
+                suggestion="请重新选择该应用并查看新的移除计划"
             fi
 
             local live_sibling_rc=0
@@ -2953,8 +2986,8 @@ _batch_execute_removals() {
                 "$original_bundle_id" "$app_path" || live_sibling_rc=$?
             if [[ $live_sibling_rc -eq 0 || $live_sibling_rc -eq 1 ]]; then
                 if [[ "$preview_live_sibling_fingerprint" != "$_MOLE_UNINSTALL_LIVE_SIBLING_FINGERPRINT" ]]; then
-                    reason="the app installation set changed after preview"
-                    suggestion="Select the app again and review the new removal plan"
+                    reason="预览后应用安装集合已变化"
+                    suggestion="请重新选择该应用并查看新的移除计划"
                 fi
             elif [[ $live_sibling_rc -lt 128 &&
                 "$sibling_guard" == "guard_login" &&
@@ -2974,8 +3007,8 @@ _batch_execute_removals() {
             elif [[ $live_sibling_rc -ge 128 ]]; then
                 return "$live_sibling_rc"
             else
-                reason="unable to verify other apps with the same bundle id"
-                suggestion="Check mounted volumes and application folders, then try again"
+                reason="无法核验具有相同 bundle id 的其他应用"
+                suggestion="请检查已挂载卷和应用文件夹后重试"
             fi
         fi
 
@@ -2990,8 +3023,8 @@ _batch_execute_removals() {
             if mole_rc_timeout_or_signal "$app_plan_rc"; then
                 return "$app_plan_rc"
             elif [[ $app_plan_rc -ne 0 ]]; then
-                reason="selected app changed after preview"
-                suggestion="Select the app again and review the new removal plan"
+                reason="预览后所选应用已变化"
+                suggestion="请重新选择该应用并查看新的移除计划"
             fi
         fi
 
@@ -3051,7 +3084,7 @@ _batch_execute_removals() {
             debug_log "Skipping process termination for $app_name: identifiers are shared with a surviving install"
         fi
 
-        _batch_exec_stage="app removal"
+        _batch_exec_stage="应用移除"
         # Keep the spinner alive through the heavy work. For large apps the
         # main bundle delete alone can take many seconds; for apps with
         # 50-200 leftover files the per-file Trash moves add even more. The
@@ -3064,7 +3097,7 @@ _batch_execute_removals() {
             if [[ ${#app_details[@]} -gt 1 ]]; then
                 _phase_prefix="[$current_index/${#app_details[@]}] "
             fi
-            start_inline_spinner "${_phase_prefix}Removing $(_uninstall_display_text "$app_name") (${_phase_size})..."
+            start_inline_spinner "${_phase_prefix}正在移除 $(_uninstall_display_text "$app_name") (${_phase_size})..."
         fi
 
         local used_brew_successfully=false
@@ -3075,8 +3108,8 @@ _batch_execute_removals() {
             if mole_rc_timeout_or_signal "$app_plan_rc"; then
                 return "$app_plan_rc"
             elif [[ $app_plan_rc -ne 0 ]]; then
-                reason="selected app changed after preview"
-                suggestion="Select the app again and review the new removal plan"
+                reason="预览后所选应用已变化"
+                suggestion="请重新选择该应用并查看新的移除计划"
             fi
         fi
         if [[ -z "$reason" ]]; then
@@ -3086,7 +3119,7 @@ _batch_execute_removals() {
                 if [[ -t 1 ]]; then
                     stop_inline_spinner
                     [[ -t 2 ]] && printf '\r\033[2K' >&2
-                    printf '%s\n' "${_phase_prefix}Removing $(_uninstall_display_text "$app_name") (${_phase_size})..." >&2
+                    printf '%s\n' "${_phase_prefix}正在移除 $(_uninstall_display_text "$app_name") (${_phase_size})..." >&2
                 fi
                 # Mole removes only the reviewed paths below. A cask zap can
                 # reach data that was not selected or even discovered.
@@ -3120,8 +3153,8 @@ _batch_execute_removals() {
                         if mole_rc_timeout_or_signal "$app_plan_rc"; then
                             return "$app_plan_rc"
                         elif [[ $app_plan_rc -ne 0 ]]; then
-                            reason="selected app changed after preview"
-                            suggestion="Select the app again and review the new removal plan"
+                            reason="预览后所选应用已变化"
+                            suggestion="请重新选择该应用并查看新的移除计划"
                         else
                             local removal_rc=0
                             mole_delete "$app_path" "$needs_sudo" \
@@ -3132,17 +3165,18 @@ _batch_execute_removals() {
                                     local diagnosis
                                     diagnosis=$(diagnose_removal_failure "$removal_rc" "$app_name")
                                     IFS='|' read -r reason suggestion <<< "$diagnosis"
+                                    _uninstall_localize_diagnosis_into reason suggestion "$reason" "$suggestion"
                                 else
-                                    reason="brew cleanup incomplete, manual removal failed"
+                                    reason="brew 清理未完成，手动移除失败"
                                 fi
                             fi
                         fi
                     elif [[ $cask_state -eq 0 ]]; then
-                        reason="brew uninstall failed, package still installed"
-                        suggestion="Run brew uninstall --cask $cask_name"
+                        reason="brew 卸载失败，软件包仍处于已安装状态"
+                        suggestion="请运行 brew uninstall --cask $cask_name"
                     else
-                        reason="brew uninstall failed, package state unknown"
-                        suggestion="Run brew uninstall --cask $cask_name"
+                        reason="brew 卸载失败，软件包状态未知"
+                        suggestion="请运行 brew uninstall --cask $cask_name"
                     fi
                 fi
             elif [[ "$needs_sudo" == true ]]; then
@@ -3158,7 +3192,7 @@ _batch_execute_removals() {
                         fi
                         case "$resolved_target" in
                             /System/* | /usr/bin/* | /usr/lib/* | /bin/* | /sbin/* | /private/etc/*)
-                                reason="protected system symlink, cannot remove"
+                                reason="受保护的系统符号链接，无法移除"
                                 ;;
                             *)
                                 local removal_rc=0
@@ -3166,7 +3200,7 @@ _batch_execute_removals() {
                                     "$expected_app_identity" || removal_rc=$?
                                 mole_rc_timeout_or_signal "$removal_rc" && return "$removal_rc"
                                 if [[ $removal_rc -ne 0 ]]; then
-                                    reason="failed to remove symlink"
+                                    reason="无法移除符号链接"
                                 fi
                                 ;;
                         esac
@@ -3176,7 +3210,7 @@ _batch_execute_removals() {
                             "$expected_app_identity" || removal_rc=$?
                         mole_rc_timeout_or_signal "$removal_rc" && return "$removal_rc"
                         if [[ $removal_rc -ne 0 ]]; then
-                            reason="failed to remove symlink"
+                            reason="无法移除符号链接"
                         fi
                     fi
                 else
@@ -3186,7 +3220,7 @@ _batch_execute_removals() {
                             "$expected_app_identity" || removal_rc=$?
                         mole_rc_timeout_or_signal "$removal_rc" && return "$removal_rc"
                         if [[ $removal_rc -ne 0 ]]; then
-                            reason="dry-run path validation failed"
+                            reason="预览路径校验失败"
                         fi
                     else
                         local ret=0
@@ -3197,6 +3231,7 @@ _batch_execute_removals() {
                             local diagnosis
                             diagnosis=$(diagnose_removal_failure "$ret" "$app_name")
                             IFS='|' read -r reason suggestion <<< "$diagnosis"
+                            _uninstall_localize_diagnosis_into reason suggestion "$reason" "$suggestion"
                         fi
                     fi
                 fi
@@ -3210,24 +3245,25 @@ _batch_execute_removals() {
                         local diagnosis
                         diagnosis=$(diagnose_removal_failure "$removal_rc" "$app_name")
                         IFS='|' read -r reason suggestion <<< "$diagnosis"
+                        _uninstall_localize_diagnosis_into reason suggestion "$reason" "$suggestion"
                     elif [[ ! -w "$(dirname "$app_path")" ]]; then
-                        reason="parent directory not writable"
+                        reason="父目录不可写"
                     else
-                        reason="remove failed, check permissions"
+                        reason="移除失败，请检查权限"
                     fi
                 fi
             fi
         fi
 
         # Remove related files if app removal succeeded.
-        _batch_exec_stage="leftover removal"
+        _batch_exec_stage="残留移除"
         if [[ -z "$reason" ]]; then
             if [[ -t 1 ]]; then
                 local _phase_prefix=""
                 if [[ ${#app_details[@]} -gt 1 ]]; then
                     _phase_prefix="[$current_index/${#app_details[@]}] "
                 fi
-                start_inline_spinner "${_phase_prefix}Cleaning files for $(_uninstall_display_text "$app_name")..."
+                start_inline_spinner "${_phase_prefix}正在清理 $(_uninstall_display_text "$app_name") 的文件..."
             fi
             local related_remove_rc=0
             remove_file_list "$related_files" "false" \
@@ -3284,9 +3320,9 @@ _batch_execute_removals() {
                 fi
             fi
 
-            _batch_exec_stage="system file removal"
+            _batch_exec_stage="系统文件移除"
             if [[ -t 1 ]]; then
-                start_inline_spinner "${_phase_prefix}Cleaning system files for $(_uninstall_display_text "$app_name")..."
+                start_inline_spinner "${_phase_prefix}正在清理 $(_uninstall_display_text "$app_name") 的系统文件..."
             fi
             if [[ "$used_brew_successfully" == "true" ]]; then
                 local system_remove_rc=0
@@ -3374,15 +3410,15 @@ _batch_execute_removals() {
                             kept_reason="${_MOLE_UNINSTALL_REFUSAL_REASONS[$refusal_index]}"
                         fi
                     done
-                    local kept_label="Could not remove"
+                    local kept_label="无法移除"
                     case "$kept_reason" in
-                        protected) kept_label="Kept (protected by Mole)" ;;
-                        live-cache) kept_label="Kept (app may be active)" ;;
-                        access-denied) kept_label="macOS denied access" ;;
-                        ownership-unverified) kept_label="Kept (agent ownership unverified; review the plist)" ;;
-                        app-reappeared) kept_label="Kept (selected app path exists again; select the app again)" ;;
-                        shared-owner) kept_label="Kept (shared with another installed app)" ;;
-                        owner-unknown) kept_label="Kept (other copies of the app could not be checked)" ;;
+                        protected) kept_label="已保留（受 Mole 保护）" ;;
+                        live-cache) kept_label="已保留（应用可能仍在使用）" ;;
+                        access-denied) kept_label="macOS 拒绝访问" ;;
+                        ownership-unverified) kept_label="已保留（无法核验代理归属；请检查 plist）" ;;
+                        app-reappeared) kept_label="已保留（所选应用路径再次出现；请重新选择该应用）" ;;
+                        shared-owner) kept_label="已保留（与另一已安装应用共享）" ;;
+                        owner-unknown) kept_label="已保留（未能检查该应用的其他副本）" ;;
                     esac
                     case "$kept_reason" in
                         app-reappeared | shared-owner | owner-unknown)
@@ -3399,7 +3435,7 @@ _batch_execute_removals() {
                 if [[ $family_kept_count -eq 1 ]]; then
                     echo -e "  ${YELLOW}${ICON_WARNING}${NC} $family_kept_label: $(mole_tilde_path "$family_kept_first")"
                 elif [[ $family_kept_count -gt 1 ]]; then
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} $family_kept_label: $family_kept_count paths"
+                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} $family_kept_label: $family_kept_count 条路径"
                 fi
                 total_kb=$((total_kb - leftover_kb))
                 ((total_kb < 0)) && total_kb=0
@@ -3441,7 +3477,7 @@ _batch_execute_removals() {
                 if [[ ${#app_details[@]} -gt 1 ]]; then
                     echo -e "${ICON_ERROR} [$current_index/${#app_details[@]}] $(_uninstall_display_text "$app_name")${GRAY}, $reason${NC}"
                 else
-                    echo -e "${ICON_ERROR} $(_uninstall_display_text "$app_name") failed: $reason"
+                    echo -e "${ICON_ERROR} $(_uninstall_display_text "$app_name") 失败: $reason"
                 fi
                 if [[ -n "${suggestion:-}" ]]; then
                     echo -e "${GRAY}   ${ICON_REVIEW} ${suggestion}${NC}"
@@ -3470,11 +3506,9 @@ _batch_render_summary() {
     local -a summary_details=()
 
     if [[ $success_count -gt 0 ]]; then
-        local success_text="app"
-        [[ $success_count -gt 1 ]] && success_text="apps"
-        local success_line="Removed ${success_count} ${success_text}"
+        local success_line="已移除 ${success_count} 个应用"
         if is_uninstall_dry_run; then
-            success_line="Would remove ${success_count} ${success_text}"
+            success_line="将移除 ${success_count} 个应用"
         fi
         if [[ -n "$freed_display" ]]; then
             if [[ "${MOLE_DELETE_MODE:-permanent}" == "trash" ]]; then
@@ -3483,9 +3517,9 @@ _batch_render_summary() {
                 # Mole Mac made the same correction (uninstall.summary.freed).
                 success_line+=" · ${GREEN}${freed_display}${NC}"
             elif is_uninstall_dry_run; then
-                success_line+=", would free ${GREEN}${freed_display}${NC}"
+                success_line+="，预计释放 ${GREEN}${freed_display}${NC}"
             else
-                success_line+=", freed ${GREEN}${freed_display}${NC}"
+                success_line+="，已释放 ${GREEN}${freed_display}${NC}"
             fi
         fi
 
@@ -3516,7 +3550,7 @@ _batch_render_summary() {
                         current_line="$display_item"
                     fi
                 else
-                    current_line="$current_line, $display_item"
+                    current_line="${current_line}、$display_item"
                 fi
                 idx=$((idx + 1))
             done
@@ -3539,7 +3573,7 @@ _batch_render_summary() {
         done
         local failed_list="${failed_names[*]}"
 
-        local reason_summary="could not be removed"
+        local reason_summary="未能移除"
         local suggestion_text=""
         if [[ $failed_count -eq 1 ]]; then
             # Extract reason and suggestion from format: app:reason:suggestion
@@ -3555,14 +3589,14 @@ _batch_render_summary() {
             fi
 
             case "$first_reason" in
-                still*running*) reason_summary="is still running" ;;
-                remove*failed*) reason_summary="could not be removed" ;;
-                permission*denied*) reason_summary="permission denied" ;;
-                owned*by*) reason_summary="$first_reason, try with sudo" ;;
+                still*running* | *仍在运行*) reason_summary="仍在运行" ;;
+                remove*failed* | *移除失败*) reason_summary="未能移除" ;;
+                permission*denied* | *权限被拒绝*) reason_summary="权限被拒绝" ;;
+                owned*by*) reason_summary="${first_reason}，请用 sudo 重试" ;;
                 *) reason_summary="$first_reason" ;;
             esac
         fi
-        summary_details+=("${ICON_LIST} Failed: ${RED}${failed_list}${NC} ${reason_summary}")
+        summary_details+=("${ICON_LIST} 失败: ${RED}${failed_list}${NC} ${reason_summary}")
         if [[ -n "$suggestion_text" ]]; then
             summary_details+=("$suggestion_text")
         fi
@@ -3570,7 +3604,7 @@ _batch_render_summary() {
 
     if [[ $success_count -eq 0 && $failed_count -eq 0 ]]; then
         summary_status="info"
-        summary_details+=("No applications were uninstalled.")
+        summary_details+=("没有卸载任何应用。")
     fi
 
     if [[ ${#review_only_system_leftovers[@]} -gt 0 ]]; then
@@ -3582,52 +3616,50 @@ _batch_render_summary() {
         # repeating them plus a generic "review these" line only added noise to
         # the block the user reads last, with no action attached to it.
         local kept_count=${#review_only_system_leftovers[@]}
-        local kept_label="paths"
-        [[ $kept_count -eq 1 ]] && kept_label="path"
-        summary_details+=("${ICON_REVIEW} Kept ${kept_count} system-level ${kept_label}, which Mole never removes")
+        summary_details+=("${ICON_REVIEW} 已保留 ${kept_count} 条系统级路径，Mole 不会移除它们")
     fi
 
     if [[ ${#system_extension_warning_apps[@]} -gt 0 ]]; then
         local ext_list=""
         local idx
         for ((idx = 0; idx < ${#system_extension_warning_apps[@]}; idx++)); do
-            [[ $idx -gt 0 ]] && ext_list+=", "
+            [[ $idx -gt 0 ]] && ext_list+="、"
             ext_list+="$(_uninstall_display_text "${system_extension_warning_apps[idx]}")"
         done
 
-        summary_details+=("${ICON_REVIEW} System extensions may remain after removal: ${YELLOW}${ext_list}${NC}")
-        summary_details+=("${GRAY}${ICON_REVIEW}${NC} Check ${GRAY}System Settings > General > Login Items & Extensions${NC} to remove leftover extensions")
+        summary_details+=("${ICON_REVIEW} 移除后系统扩展可能仍在: ${YELLOW}${ext_list}${NC}")
+        summary_details+=("${GRAY}${ICON_REVIEW}${NC} 请到 ${GRAY}系统设置 > 通用 > 登录项与扩展${NC} 移除残留扩展")
     fi
 
     if [[ ${#background_items_warning_apps[@]} -gt 0 ]]; then
         local bg_list=""
         local idx
         for ((idx = 0; idx < ${#background_items_warning_apps[@]}; idx++)); do
-            [[ $idx -gt 0 ]] && bg_list+=", "
+            [[ $idx -gt 0 ]] && bg_list+="、"
             bg_list+="$(_uninstall_display_text "${background_items_warning_apps[idx]}")"
         done
 
-        summary_details+=("${ICON_REVIEW} Background item still running for ${YELLOW}${bg_list}${NC}, turn it off in ${GRAY}System Settings > Login Items & Extensions${NC}")
+        summary_details+=("${ICON_REVIEW} ${YELLOW}${bg_list}${NC} 的后台项仍在运行，请到 ${GRAY}系统设置 > 登录项与扩展${NC} 关闭")
     fi
 
     if [[ ${#running_at_uninstall_apps[@]} -gt 0 ]]; then
         local running_list=""
         local idx
         for ((idx = 0; idx < ${#running_at_uninstall_apps[@]}; idx++)); do
-            [[ $idx -gt 0 ]] && running_list+=", "
+            [[ $idx -gt 0 ]] && running_list+="、"
             running_list+="$(_uninstall_display_text "${running_at_uninstall_apps[idx]}")"
         done
 
-        summary_details+=("${ICON_REVIEW} Still running during uninstall, files removed but process kept alive: ${YELLOW}${running_list}${NC}")
-        summary_details+=("${GRAY}${ICON_REVIEW}${NC} Quit the app to free its in-memory copy; reinstalling before quitting may behave oddly")
+        summary_details+=("${ICON_REVIEW} 卸载时仍在运行，文件已移除但进程仍在: ${YELLOW}${running_list}${NC}")
+        summary_details+=("${GRAY}${ICON_REVIEW}${NC} 请退出该应用以释放内存中的副本；若在退出前重装，行为可能异常")
     fi
 
-    local title="Uninstall complete"
+    local title="卸载完成"
     if [[ "$summary_status" == "warn" ]]; then
-        title="Uninstall incomplete"
+        title="卸载未完成"
     fi
     if is_uninstall_dry_run; then
-        title="Uninstall dry run complete"
+        title="卸载预览完成"
     fi
 
     # No blank line here: print_summary_block already opens with one.
@@ -3672,7 +3704,7 @@ batch_uninstall_applications() {
 
     # shellcheck disable=SC2154
     if [[ ${#selected_apps[@]} -eq 0 ]]; then
-        log_warning "No applications selected for uninstallation"
+        log_warning "未选择要卸载的应用"
         return 0
     fi
 
@@ -3730,7 +3762,7 @@ batch_uninstall_applications() {
     local total_estimated_size=0
     local -a app_details=()
 
-    local _batch_scan_stage="application inspection"
+    local _batch_scan_stage="应用检查"
     local _batch_scan_app_name=""
     local _scan_rc=0
     _batch_scan_app_details || _scan_rc=$?
@@ -3743,20 +3775,20 @@ batch_uninstall_applications() {
         # A signal already echoed through the INT/TERM trap; a timeout has
         # said nothing yet, and a silent exit is unreportable (#1340).
         if mole_rc_timeout "$_scan_rc"; then
-            log_error "The uninstall scan timed out before finishing; nothing was removed"
+            log_error "卸载扫描超时未完成；未移除任何内容"
         fi
         return "$_scan_rc"
     elif [[ $_scan_rc -ne 0 ]]; then
         _abort_uninstall_batch
-        log_error "Could not finish the uninstall scan ($_batch_scan_stage, exit $_scan_rc); nothing was removed"
+        log_error "未能完成卸载扫描（${_batch_scan_stage}，退出状态 ${_scan_rc}）；未移除任何内容"
         local brew_failure=""
-        if [[ "$_batch_scan_stage" == "Homebrew ownership check" ]] &&
+        if [[ "$_batch_scan_stage" == "Homebrew 归属检查" ]] &&
             brew_failure=$(_mole_brew_failure_line 2> /dev/null); then
-            log_info "Homebrew itself failed: $brew_failure; fix Homebrew, then retry mo uninstall"
-        elif [[ "$_batch_scan_stage" == "Homebrew ownership check" ]]; then
-            log_info "'$_batch_scan_app_name' matches a Homebrew cask brew cannot read; run brew info --cask <cask>, fix or untap it, then retry mo uninstall --debug"
+            log_info "Homebrew 自身失败: ${brew_failure}；请先修复 Homebrew，再重试 mo uninstall"
+        elif [[ "$_batch_scan_stage" == "Homebrew 归属检查" ]]; then
+            log_info "'$_batch_scan_app_name' 匹配到 brew 无法读取的 Homebrew cask；请运行 brew info --cask <cask>，修复或 untap 后再重试 mo uninstall --debug"
         else
-            log_info "Run mo uninstall --debug to see which scan failed"
+            log_info "请运行 mo uninstall --debug 查看哪次扫描失败"
         fi
         return 1
     fi
@@ -3828,11 +3860,11 @@ batch_uninstall_applications() {
     elif [[ $_execute_rc -ne 0 ]]; then
         _abort_uninstall_batch
         if mole_rc_timeout "$_execute_rc"; then
-            log_error "Uninstall stopped at ${_batch_exec_app_name}: ${_batch_exec_stage} timed out; apps after it were not touched"
+            log_error "卸载在 ${_batch_exec_app_name} 处停止: ${_batch_exec_stage} 超时；其后的应用未被改动"
         else
-            log_error "Uninstall stopped at ${_batch_exec_app_name} during ${_batch_exec_stage} (exit ${_execute_rc}); apps after it were not touched"
+            log_error "卸载在 ${_batch_exec_app_name} 的 ${_batch_exec_stage} 阶段停止（退出状态 ${_execute_rc}）；其后的应用未被改动"
         fi
-        log_info "Run mo uninstall --debug to see which step failed"
+        log_info "请运行 mo uninstall --debug 查看哪一步失败"
         return 1
     fi
 
@@ -3874,7 +3906,7 @@ batch_uninstall_applications() {
     # Clean up Dock entries for uninstalled apps.
     if [[ $success_count -gt 0 && ${#success_dock_targets[@]} -gt 0 ]]; then
         if is_uninstall_dry_run; then
-            log_info "[DRY RUN] Would refresh LaunchServices and update Dock entries"
+            log_info "[预览] 将刷新 LaunchServices 并更新 Dock 项目"
         else
             # LaunchServices refresh uses run_with_timeout. It is best-effort
             # background work, so it must never own the tty.

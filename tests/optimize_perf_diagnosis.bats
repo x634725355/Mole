@@ -40,7 +40,7 @@ _mem_line() {
 @test "memory pressure counts a low free figure when the level is unreadable" {
     _mem_line unknown 8 $'100 tiny'
     [ "$status" -eq 0 ]
-    [ "$output" = "◎ Memory is tight, spread across many small processes" ] || { echo "$output"; return 1; }
+    [ "$output" = "◎ Memory is tight，分散在许多小进程中" ] || { echo "$output"; return 1; }
 }
 
 @test "memory holders sharing a name read as one counted entry" {

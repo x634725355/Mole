@@ -179,7 +179,7 @@ DRY_RUN=true
 MOLE_DRY_RUN=1
 rows=$(clean_codex_desktop_caches 2>&1)
 printf 'ROWS=%s;\n' "$(printf '%s\n' "$rows" | grep -c 'Codex Desktop' || true)"
-printf 'ITEMS=%s;\n' "$(printf '%s\n' "$rows" | grep -c '10 items' || true)"
+printf 'ITEMS=%s;\n' "$(printf '%s\n' "$rows" | grep -c '10 项' || true)"
 remaining=$(find "$cache_root" -name entry.bin | wc -l | tr -d ' ')
 printf 'REMAINING=%s\n' "$remaining"
 EOF
@@ -259,7 +259,7 @@ for target in "$mcp_shared/Cache/data.bin" "$mcp_shared/Code Cache/code.bin"; do
     fi
     validate_path_for_deletion "$target"
 done
-# A cache entry whose name matches a protected app name stays cleanable in any
+# A cache entry whose name matches a 受保护的应用 name stays cleanable in any
 # single partition, while a Cache folder nested deeper keeps its protection.
 for target in \
     "$cache_root/Default/Partitions/codex-browser-app/Cache/Codex" \
@@ -382,7 +382,7 @@ EOF
 
     assert_run_success
     assert_output_contains "EXACT_LEAVES_CLEANED"
-    assert_output_contains "T3 Code caches"
+    assert_output_contains "T3 Code 缓存"
     assert_output_not_contains "STILL_PRESENT:"
     assert_output_not_contains "LOST:"
 }
@@ -402,7 +402,7 @@ clean_t3code_desktop_caches
 EOF
 
     assert_run_success
-    assert_output_contains "T3 Code caches"
+    assert_output_contains "T3 Code 缓存"
 }
 
 @test "clean_t3code_desktop_caches refuses a link at any component of the cache path" {
@@ -446,7 +446,7 @@ EOF
 
         assert_run_success
         assert_output_not_contains "LOST:"
-        assert_output_not_contains "T3 Code caches"
+        assert_output_not_contains "T3 Code 缓存"
     done
 }
 
@@ -468,7 +468,7 @@ clean_t3code_desktop_caches
 EOF
 
         assert_run_success
-        assert_output_not_contains "T3 Code caches"
+        assert_output_not_contains "T3 Code 缓存"
     done
 }
 
@@ -511,7 +511,7 @@ clean_t3code_desktop_caches
 EOF
 
     assert_run_success
-    assert_output_contains "T3 Code caches · skipped (process state unknown)"
+    assert_output_contains "T3 Code 缓存 · 已跳过（进程状态未知）"
 }
 
 @test "clean_codex_desktop_caches stops when Codex starts after the initial probe" {
@@ -538,7 +538,7 @@ EOF
 
     assert_run_success
     assert_output_contains "CODEX_START_RACE_CLOSED"
-    assert_output_not_contains "Codex Desktop caches · stopped"
+    assert_output_not_contains "Codex Desktop 缓存 · stopped"
 }
 
 @test "clean_codex_desktop_caches skips while ChatGPT owns the Codex app cache" {
@@ -554,7 +554,7 @@ clean_codex_desktop_caches
 EOF
 
     assert_run_success
-    assert_output_not_contains "Codex Desktop caches · skipped"
+    assert_output_not_contains "Codex Desktop 缓存 · skipped"
 }
 
 @test "clean_codex_desktop_caches skips when its process probe fails" {
@@ -570,7 +570,7 @@ clean_codex_desktop_caches
 EOF
 
     assert_run_success
-    assert_output_contains "Codex Desktop caches · skipped (process state unknown)"
+    assert_output_contains "Codex Desktop 缓存 · 已跳过（进程状态未知）"
 }
 
 @test "clean_codex_desktop_caches skips when pgrep is unavailable" {
@@ -586,7 +586,7 @@ clean_codex_desktop_caches
 EOF
 
     assert_run_success
-    assert_output_contains "Codex Desktop caches · skipped (process state unknown)"
+    assert_output_contains "Codex Desktop 缓存 · 已跳过（进程状态未知）"
 }
 
 @test "clean_codex_desktop_caches rejects symlinked Library and Caches ancestors" {
@@ -700,14 +700,14 @@ grep -qE -- '^-x (.*[|])?gemini([|].*)?$' "$HOME/process-trace" || exit 1
 EOF
 
     assert_run_success || return 1
-    assert_output_contains "SAFE_CLEAN:Antigravity browser cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity code cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity GPU cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity Dawn cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity WebGPU cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity Graphite cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity component cache|"
-    assert_output_contains "SAFE_CLEAN:Antigravity extension cache|"
+    assert_output_contains "SAFE_CLEAN:Antigravity 浏览器缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity 代码缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity GPU 缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity Dawn 缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity WebGPU 缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity Graphite 缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity 组件缓存|"
+    assert_output_contains "SAFE_CLEAN:Antigravity 扩展缓存|"
     assert_output_contains "SWC:Antigravity"
     assert_output_not_contains "Default/Extensions"
     assert_output_not_contains "Default/Storage"
@@ -769,7 +769,7 @@ clean_antigravity_caches
 EOF
 
     assert_run_success
-    assert_output_contains "SAFE_CLEAN:Antigravity component cache|$ag/component_crx_cache/candidate"
+    assert_output_contains "SAFE_CLEAN:Antigravity 组件缓存|$ag/component_crx_cache/candidate"
 }
 
 @test "clean_antigravity_caches never touches gemini tmp chat checkpoints" {
@@ -863,7 +863,7 @@ EOF
 
     assert_run_success
     assert_output_contains "DEV_MISC_DONE"
-    # Developer tools run before GUI apps, so an unguarded copy here would
+    # 开发工具 run before GUI apps, so an unguarded copy here would
     # clear the cache while Figma runs, ahead of the process check.
     assert_output_not_contains "com.figma.Desktop"
 }
@@ -1576,9 +1576,9 @@ clean_codex_marketplace_staging
 INNER
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SAFE_CLEAN:Codex marketplace staging|$bundled/openai-bundled.staging-old"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN:Codex marketplace staging|$staging/marketplace-upgrade-old"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN:Codex marketplace staging|$staging/marketplace-add-old"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Codex 市场暂存|$bundled/openai-bundled.staging-old"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Codex 市场暂存|$staging/marketplace-upgrade-old"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Codex 市场暂存|$staging/marketplace-add-old"* ]] || return 1
     [[ "$output" != *"openai-bundled|"* ]] || return 1
     [[ "$output" != *"openai-bundled.staging-fresh"* ]] || return 1
     [[ "$output" != *"my-marketplace"* ]] || return 1
@@ -1635,7 +1635,7 @@ INNER
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"CALLS:1"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"ROW:Codex marketplace staging|93"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"ROW:Codex 市场暂存|93"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"ROOT_PROBES:1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"ENTRY_PROBES:93"* ]] || { echo "$output"; return 1; }
 }
@@ -1743,7 +1743,7 @@ INNER
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"SKIP:0.159.0-aarch64-apple-darwin"* ]] || return 1
-    [[ "$output" != *"REMOVE:Codex daemon old releases|0.159.0-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" != *"REMOVE:Codex 守护进程旧版本|0.159.0-aarch64-apple-darwin"* ]] || return 1
     [[ -d "$releases/0.159.0-aarch64-apple-darwin" ]] || return 1
 }
 
@@ -1754,9 +1754,9 @@ INNER
     codex_daemon_run false 0.158.0-aarch64-apple-darwin
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"REMOVE:Codex daemon old releases|0.157.0-aarch64-apple-darwin"* ]] || return 1
-    [[ "$output" == *"REMOVE:Codex daemon old releases|0.159.0-aarch64-apple-darwin"* ]] || return 1
-    [[ "$output" == *"REMOVE:Codex daemon old releases|local-0a1b2c3d4e5f-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" == *"REMOVE:Codex 守护进程旧版本|0.157.0-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" == *"REMOVE:Codex 守护进程旧版本|0.159.0-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" == *"REMOVE:Codex 守护进程旧版本|local-0a1b2c3d4e5f-aarch64-apple-darwin"* ]] || return 1
     [[ "$output" == *"LOCK_RELEASED"* ]] || return 1
     [[ ! -d "$releases/0.157.0-aarch64-apple-darwin" ]] || return 1
     [[ ! -d "$releases/0.159.0-aarch64-apple-darwin" ]] || return 1
@@ -1826,11 +1826,11 @@ time.sleep(20)' "$lock" "$ready" &
     codex_daemon_run true
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"REMOVE:Codex daemon old releases|0.157.0-aarch64-apple-darwin"* ]] || return 1
-    [[ "$output" == *"REMOVE:Codex daemon old releases|0.158.0-aarch64-apple-darwin"* ]] || return 1
-    [[ "$output" == *"REMOVE:Codex daemon old releases|0.159.0-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" == *"REMOVE:Codex 守护进程旧版本|0.157.0-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" == *"REMOVE:Codex 守护进程旧版本|0.158.0-aarch64-apple-darwin"* ]] || return 1
+    [[ "$output" == *"REMOVE:Codex 守护进程旧版本|0.159.0-aarch64-apple-darwin"* ]] || return 1
     [[ "$output" != *"0.160.1-aarch64-apple-darwin"* ]] || return 1
-    [[ "$output" != *"REMOVE:Codex daemon old releases|0.161.0"* ]] || return 1
+    [[ "$output" != *"REMOVE:Codex 守护进程旧版本|0.161.0"* ]] || return 1
     [[ -d "$releases/0.157.0-aarch64-apple-darwin" ]]
 }
 
@@ -1871,7 +1871,7 @@ clean_codex_daemon_releases
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Codex daemon old releases · skipped (open-file check unavailable)"* ]] || return 1
+    [[ "$output" == *"Codex 守护进程旧版本 · skipped (open-file check unavailable)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED:"* ]]
 }
 
@@ -1901,7 +1901,7 @@ clean_codex_daemon_releases
 INNER
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Codex daemon old releases"* ]] || return 1
+    [[ "$output" == *"Codex 守护进程旧版本"* ]] || return 1
     [[ ! -d "$releases/0.157.0-aarch64-apple-darwin" ]] || return 1
     [[ ! -d "$releases/local-0a1b2c3d4e5f-aarch64-apple-darwin" ]] || return 1
     [[ -d "$releases/0.161.0-aarch64-apple-darwin" ]] || return 1
@@ -2015,7 +2015,7 @@ clean_agent_browser_old_chrome
 EOF
 
     assert_run_success
-    assert_output_contains "agent-browser old Chrome · stopped (retention changed)"
+    assert_output_contains "agent-browser 旧 Chrome · stopped (retention changed)"
     assert_output_not_contains "DEFERRED_AS_ACTIVE"
     assert_output_not_contains "REMOVED"
 }
@@ -2041,7 +2041,7 @@ EOF
 
     assert_run_success
     assert_output_contains "AGENT_BROWSER_RUNNING_KEPT"
-    assert_output_not_contains "agent-browser old Chrome · stopped"
+    assert_output_not_contains "agent-browser 旧 Chrome · stopped"
 }
 
 @test "clean_agent_browser_old_chrome keeps every build when its process probe fails" {
@@ -2065,7 +2065,7 @@ EOF
 
     assert_run_success
     assert_output_contains "AGENT_BROWSER_UNKNOWN_KEPT"
-    assert_output_contains "agent-browser old Chrome · stopped (process state unknown)"
+    assert_output_contains "agent-browser 旧 Chrome · stopped (process state unknown)"
 }
 
 @test "versioned agent pins the exact active directory or file with trailing newlines" {

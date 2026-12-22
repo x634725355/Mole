@@ -58,12 +58,12 @@ def run(name, script, expected, keys=b'', menu=False, required=b''):
             pending = list(keys)
             deadline = time.monotonic() + 30
             while b'CASE_EXIT=' not in output:
-                assert time.monotonic() < deadline, (name, 'timed out', output[-3000:])
+                assert time.monotonic() < deadline, (name, '超时', output[-3000:])
                 if select.select([master], [], [], .02)[0]:
                     output += os.read(master, 65536)
                 if pending and menu:
                     # Send the next key only once the menu is drawn and reading.
-                    ready = output.count(b'Q Quit') > len(keys) - len(pending)
+                    ready = output.count('Q 退出'.encode()) > len(keys) - len(pending)
                     if ready and not termios.tcgetattr(slave)[3] & termios.ECHO:
                         os.write(master, bytes([pending.pop(0)]))
             while select.select([master], [], [], .05)[0]:

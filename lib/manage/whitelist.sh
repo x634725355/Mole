@@ -48,10 +48,10 @@ save_whitelist_patterns() {
 
     if [[ "$mode" == "optimize" ]]; then
         config_file="$WHITELIST_CONFIG_OPTIMIZE"
-        header_text="# Mole Optimization Whitelist - These checks will be skipped during optimization"
+        header_text="# Mole 优化白名单 - 这些检查会在优化时跳过"
     else
         config_file="$WHITELIST_CONFIG_CLEAN"
-        header_text="# Mole Whitelist - Protected paths won't be deleted\n${WHITELIST_CLEAN_FORMAT_PREFIX}${WHITELIST_CLEAN_FORMAT_VERSION}\n# Saved selections replace optional defaults; built-in safety protections still apply.\n# Add one pattern per line to keep items safe."
+        header_text="# Mole 白名单 - 受保护路径不会被删除\n${WHITELIST_CLEAN_FORMAT_PREFIX}${WHITELIST_CLEAN_FORMAT_VERSION}\n# 已保存的选择会替换可选默认项；内置安全保护仍然生效。\n# 每行添加一个模式以保护对应项目。"
     fi
 
     ensure_user_file "$config_file"
@@ -118,92 +118,92 @@ get_all_cache_items() {
     # when its cleanup goes away. The Ollama default stays in
     # DEFAULT_WHITELIST_PATTERNS, which needs no menu row.
     cat << 'EOF'
-Apple Mail cache|$HOME/Library/Caches/com.apple.mail/*|system_cache
-Gradle build cache (Android Studio, Gradle projects)|$HOME/.gradle/caches/*|ide_cache
-Gradle daemon processes cache|$HOME/.gradle/daemon/*|ide_cache
-Gradle worker cache|$HOME/.gradle/workers/*|ide_cache
-Xcode DerivedData (build outputs, indexes)|$HOME/Library/Developer/Xcode/DerivedData/*|ide_cache
-Xcode internal cache files|$HOME/Library/Caches/com.apple.dt.Xcode/*|ide_cache
-Xcode device support symbols|$HOME/Library/Developer/Xcode/* DeviceSupport/*/Symbols/System/Library/Caches/*|ide_cache
-JetBrains IDEs data (IntelliJ, PyCharm, WebStorm, GoLand)|$HOME/Library/Application Support/JetBrains/*|ide_cache
-JetBrains IDEs cache|$HOME/Library/Caches/JetBrains/*|ide_cache
-Android Studio cache and indexes|$HOME/Library/Caches/Google/AndroidStudio*/*|ide_cache
-Android build cache|$HOME/.android/build-cache/*|ide_cache
-VS Code runtime cache|$HOME/Library/Application Support/Code/Cache/*|ide_cache
-VS Code extension and update cache|$HOME/Library/Application Support/Code/CachedData/*|ide_cache
-VS Code system cache (Cursor, VSCodium)|$HOME/Library/Caches/com.microsoft.VSCode/*|ide_cache
-Cursor editor cache|$HOME/Library/Caches/com.todesktop.230313mzl4w4u92/*|ide_cache
-LM Studio app cache|$HOME/Library/Caches/com.lmstudio.lmstudio/*|ai_ml_cache
-Codex Desktop update staging|$HOME/Library/Caches/com.openai.codex/org.sparkle-project.Sparkle/Installation|ai_ml_cache
-Chrome on-device AI models|$HOME/Library/Application Support/Google/Chrome/OptGuideOnDevice*/*|ai_ml_cache
-Chrome optimization guide models|$HOME/Library/Application Support/Google/Chrome/optimization_guide_model_store/*|ai_ml_cache
-Bazel build cache|$HOME/.cache/bazel/*|compiler_cache
-Rust Cargo registry cache|$HOME/.cargo/registry/cache/*|compiler_cache
-Rustup toolchain downloads|$HOME/.rustup/downloads/*|compiler_cache
-Turbo monorepo build cache|$HOME/.turbo/*|compiler_cache
-Next.js build cache|$HOME/.next/*|compiler_cache
-Vite build cache|$HOME/.vite/*|compiler_cache
-Parcel bundler cache|$HOME/.parcel-cache/*|compiler_cache
-pre-commit hooks cache|$HOME/.cache/pre-commit/*|compiler_cache
-Ruff Python linter cache|$HOME/.cache/ruff/*|compiler_cache
-MyPy type checker cache|$HOME/.cache/mypy/*|compiler_cache
-Pytest test cache|$HOME/.pytest_cache/*|compiler_cache
-PyInstaller binary cache|$HOME/Library/Application Support/pyinstaller/bincache*|compiler_cache
-Swift Package Manager cache|$HOME/.cache/swift-package-manager/*|compiler_cache
-Zig compiler cache|$HOME/.cache/zig/*|compiler_cache
-CocoaPods cache (iOS dependencies)|$HOME/Library/Caches/CocoaPods/*|package_manager
-npm package cache|$HOME/.npm/_cacache/*|package_manager
-pip Python package cache|$HOME/Library/Caches/pip/*|package_manager
-uv Python package cache|$HOME/.cache/uv/*|package_manager
-tealdeer tldr pages cache|$HOME/Library/Caches/tealdeer/tldr-pages|package_manager
-tlrc tldr pages cache|$HOME/Library/Caches/tlrc|package_manager
-Homebrew downloaded packages|$HOME/Library/Caches/Homebrew/*|package_manager
-Yarn v1 package cache|$HOME/Library/Caches/Yarn/*|package_manager
-pnpm package store|$HOME/Library/pnpm/store/*|package_manager
-Bun package cache|$HOME/.bun/install/cache/*|package_manager
-Composer PHP dependencies cache (legacy)|$HOME/.composer/cache/*|package_manager
-Composer PHP dependencies cache|$HOME/Library/Caches/composer/*|package_manager
-RubyGems package cache|$HOME/.gem/ruby/*/cache/*.gem|package_manager
-RubyGems spec cache|$HOME/.gem/specs/*|package_manager
-Conda package metadata/tarball cache|$HOME/.conda/pkgs|package_manager
-Anaconda package metadata/tarball cache|$HOME/anaconda3/pkgs|package_manager
-Playwright browser binaries|$HOME/Library/Caches/ms-playwright|ai_ml_cache
-Camoufox browser binaries|$HOME/Library/Caches/camoufox*|ai_ml_cache
-Cypress test runner binaries|$HOME/Library/Caches/Cypress*|ai_ml_cache
-Safari web browser cache|$HOME/Library/Caches/com.apple.Safari/*|browser_cache
-Chrome browser cache|$HOME/Library/Caches/Google/Chrome/*|browser_cache
-Firefox browser cache|$HOME/Library/Caches/Firefox/*|browser_cache
-Brave browser cache|$HOME/Library/Caches/BraveSoftware/Brave-Browser/*|browser_cache
-Surge proxy cache|$HOME/Library/Caches/com.nssurge.surge-mac/*|network_tools
-Surge configuration and data|$HOME/Library/Application Support/com.nssurge.surge-mac/*|network_tools
-Docker BuildX cache|$HOME/.docker/buildx/cache/*|container_cache
-Docker build cache and dangling images|$HOME/Library/Containers/com.docker.docker/Data|container_cache
-Podman container storage temp|$HOME/.local/share/containers/storage/tmp/*|container_cache
-Tart OCI/IPSW cache|$HOME/.tart/cache|container_cache
-Font cache|$HOME/Library/Caches/com.apple.FontRegistry/*|system_cache
-Spotlight metadata cache|$HOME/Library/Caches/com.apple.spotlight/*|system_cache
-CloudKit cache|$HOME/Library/Caches/CloudKit/*|system_cache
-Trash|$HOME/.Trash|system_cache
-iOS/iPadOS device firmware (.ipsw) from iTunes/Finder|$HOME/Library/iTunes/*Software Updates/*.ipsw|system_cache
-Apple Configurator 2 device firmware (.ipsw)|$HOME/Library/Group Containers/*.group.com.apple.configurator/**/*.ipsw|system_cache
+Apple 邮件缓存|$HOME/Library/Caches/com.apple.mail/*|system_cache
+Gradle 构建缓存（Android Studio、Gradle 项目）|$HOME/.gradle/caches/*|ide_cache
+Gradle 守护进程缓存|$HOME/.gradle/daemon/*|ide_cache
+Gradle 工作进程缓存|$HOME/.gradle/workers/*|ide_cache
+Xcode DerivedData（构建产物、索引）|$HOME/Library/Developer/Xcode/DerivedData/*|ide_cache
+Xcode 内部缓存文件|$HOME/Library/Caches/com.apple.dt.Xcode/*|ide_cache
+Xcode 设备支持符号|$HOME/Library/Developer/Xcode/* DeviceSupport/*/Symbols/System/Library/Caches/*|ide_cache
+JetBrains IDE 数据（IntelliJ、PyCharm、WebStorm、GoLand）|$HOME/Library/Application Support/JetBrains/*|ide_cache
+JetBrains IDE 缓存|$HOME/Library/Caches/JetBrains/*|ide_cache
+Android Studio 缓存和索引|$HOME/Library/Caches/Google/AndroidStudio*/*|ide_cache
+Android 构建缓存|$HOME/.android/build-cache/*|ide_cache
+VS Code 运行时缓存|$HOME/Library/Application Support/Code/Cache/*|ide_cache
+VS Code 扩展和更新缓存|$HOME/Library/Application Support/Code/CachedData/*|ide_cache
+VS Code 系统缓存（Cursor、VSCodium）|$HOME/Library/Caches/com.microsoft.VSCode/*|ide_cache
+Cursor 编辑器缓存|$HOME/Library/Caches/com.todesktop.230313mzl4w4u92/*|ide_cache
+LM Studio 应用缓存|$HOME/Library/Caches/com.lmstudio.lmstudio/*|ai_ml_cache
+Codex Desktop 更新暂存|$HOME/Library/Caches/com.openai.codex/org.sparkle-project.Sparkle/Installation|ai_ml_cache
+Chrome 设备端 AI 模型|$HOME/Library/Application Support/Google/Chrome/OptGuideOnDevice*/*|ai_ml_cache
+Chrome 优化指南模型|$HOME/Library/Application Support/Google/Chrome/optimization_guide_model_store/*|ai_ml_cache
+Bazel 构建缓存|$HOME/.cache/bazel/*|compiler_cache
+Rust Cargo 注册表缓存|$HOME/.cargo/registry/cache/*|compiler_cache
+Rustup 工具链下载|$HOME/.rustup/downloads/*|compiler_cache
+Turbo 单体仓库构建缓存|$HOME/.turbo/*|compiler_cache
+Next.js 构建缓存|$HOME/.next/*|compiler_cache
+Vite 构建缓存|$HOME/.vite/*|compiler_cache
+Parcel 打包器缓存|$HOME/.parcel-cache/*|compiler_cache
+pre-commit 钩子缓存|$HOME/.cache/pre-commit/*|compiler_cache
+Ruff Python 检查器缓存|$HOME/.cache/ruff/*|compiler_cache
+MyPy 类型检查器缓存|$HOME/.cache/mypy/*|compiler_cache
+Pytest 测试缓存|$HOME/.pytest_cache/*|compiler_cache
+PyInstaller 二进制缓存|$HOME/Library/Application Support/pyinstaller/bincache*|compiler_cache
+Swift Package Manager 缓存|$HOME/.cache/swift-package-manager/*|compiler_cache
+Zig 编译器缓存|$HOME/.cache/zig/*|compiler_cache
+CocoaPods 缓存（iOS 依赖）|$HOME/Library/Caches/CocoaPods/*|package_manager
+npm 软件包缓存|$HOME/.npm/_cacache/*|package_manager
+pip Python 软件包缓存|$HOME/Library/Caches/pip/*|package_manager
+uv Python 软件包缓存|$HOME/.cache/uv/*|package_manager
+tealdeer tldr 页面缓存|$HOME/Library/Caches/tealdeer/tldr-pages|package_manager
+tlrc tldr 页面缓存|$HOME/Library/Caches/tlrc|package_manager
+Homebrew 已下载软件包|$HOME/Library/Caches/Homebrew/*|package_manager
+Yarn v1 软件包缓存|$HOME/Library/Caches/Yarn/*|package_manager
+pnpm 软件包存储|$HOME/Library/pnpm/store/*|package_manager
+Bun 软件包缓存|$HOME/.bun/install/cache/*|package_manager
+Composer PHP 依赖缓存（旧版）|$HOME/.composer/cache/*|package_manager
+Composer PHP 依赖缓存|$HOME/Library/Caches/composer/*|package_manager
+RubyGems 软件包缓存|$HOME/.gem/ruby/*/cache/*.gem|package_manager
+RubyGems 规格缓存|$HOME/.gem/specs/*|package_manager
+Conda 软件包元数据/压缩包缓存|$HOME/.conda/pkgs|package_manager
+Anaconda 软件包元数据/压缩包缓存|$HOME/anaconda3/pkgs|package_manager
+Playwright 浏览器二进制文件|$HOME/Library/Caches/ms-playwright|ai_ml_cache
+Camoufox 浏览器二进制文件|$HOME/Library/Caches/camoufox*|ai_ml_cache
+Cypress 测试运行器二进制文件|$HOME/Library/Caches/Cypress*|ai_ml_cache
+Safari 浏览器缓存|$HOME/Library/Caches/com.apple.Safari/*|browser_cache
+Chrome 浏览器缓存|$HOME/Library/Caches/Google/Chrome/*|browser_cache
+Firefox 浏览器缓存|$HOME/Library/Caches/Firefox/*|browser_cache
+Brave 浏览器缓存|$HOME/Library/Caches/BraveSoftware/Brave-Browser/*|browser_cache
+Surge 代理缓存|$HOME/Library/Caches/com.nssurge.surge-mac/*|network_tools
+Surge 配置和数据|$HOME/Library/Application Support/com.nssurge.surge-mac/*|network_tools
+Docker BuildX 缓存|$HOME/.docker/buildx/cache/*|container_cache
+Docker 构建缓存和悬空镜像|$HOME/Library/Containers/com.docker.docker/Data|container_cache
+Podman 容器存储临时文件|$HOME/.local/share/containers/storage/tmp/*|container_cache
+Tart OCI/IPSW 缓存|$HOME/.tart/cache|container_cache
+字体缓存|$HOME/Library/Caches/com.apple.FontRegistry/*|system_cache
+Spotlight 元数据缓存|$HOME/Library/Caches/com.apple.spotlight/*|system_cache
+CloudKit 缓存|$HOME/Library/Caches/CloudKit/*|system_cache
+废纸篓|$HOME/.Trash|system_cache
+来自 iTunes/访达的 iOS/iPadOS 设备固件（.ipsw）|$HOME/Library/iTunes/*Software Updates/*.ipsw|system_cache
+Apple Configurator 2 设备固件（.ipsw）|$HOME/Library/Group Containers/*.group.com.apple.configurator/**/*.ipsw|system_cache
 EOF
     local go_cache_root
     if go_cache_root=$(mole_go_cache_root GOCACHE); then
-        printf 'Go build cache|%s/*|compiler_cache\n' "$go_cache_root"
+        printf 'Go 构建缓存|%s/*|compiler_cache\n' "$go_cache_root"
     fi
     if go_cache_root=$(mole_go_cache_root GOMODCACHE); then
-        printf 'Go module cache|%s/*|compiler_cache\n' "$go_cache_root"
+        printf 'Go 模块缓存|%s/*|compiler_cache\n' "$go_cache_root"
     fi
     local github_cache_root
     if github_cache_root=$(mole_github_cli_cache_root); then
-        printf 'GitHub CLI cache|%s/gh|network_tools\n' "$github_cache_root"
+        printf 'GitHub CLI 缓存|%s/gh|network_tools\n' "$github_cache_root"
     fi
     local darwin_user_cache
     if darwin_user_cache=$(mole_darwin_user_cache_root); then
-        printf 'Clang module cache|%s/clang/*|compiler_cache\n' "$darwin_user_cache"
+        printf 'Clang 模块缓存|%s/clang/*|compiler_cache\n' "$darwin_user_cache"
     fi
     # Finder metadata and .DS_Store are independently optional in format 2.
-    echo "Finder metadata|$FINDER_METADATA_SENTINEL|system_cache"
+    echo "访达元数据|$FINDER_METADATA_SENTINEL|system_cache"
     echo ".DS_Store|$DS_STORE_SENTINEL|system_cache"
 }
 
@@ -213,7 +213,7 @@ get_optimize_whitelist_items() {
     local index
     for ((index = 0; index < ${#MOLE_OPTIMIZE_ACTIONS[@]}; index++)); do
         printf '%s|%s|optimize_task\n' \
-            "${MOLE_OPTIMIZE_WHITELIST_NAMES[$index]}" \
+            "${MOLE_OPTIMIZE_HEALTH_NAMES[$index]}" \
             "${MOLE_OPTIMIZE_ACTIONS[$index]}"
     done
 }
@@ -240,8 +240,8 @@ load_whitelist() {
         config_file="$WHITELIST_CONFIG_CLEAN"
     fi
 
-    local using_legacy="false" config_state=0 unreadable_label="whitelist"
-    [[ "$mode" != "optimize" ]] || unreadable_label="optimize whitelist"
+    local using_legacy="false" config_state=0 unreadable_label="白名单"
+    [[ "$mode" != "optimize" ]] || unreadable_label="优化白名单"
     mole_whitelist_file_state "$config_file" "$unreadable_label" || config_state=$?
     [[ $config_state -ne 2 ]] || return 1
     if [[ $config_state -eq 1 && -n "$legacy_file" ]]; then
@@ -406,8 +406,8 @@ manage_whitelist_categories() {
         active_config_file="$WHITELIST_CONFIG_OPTIMIZE"
         local display_config
         display_config=$(mole_tilde_path "$active_config_file")
-        menu_title="Whitelist Manager, Select optimize tasks to ignore
-${GRAY}Edit: ${display_config}${NC}"
+        menu_title="白名单管理，选择要忽略的优化任务
+${GRAY}编辑: ${display_config}${NC}"
     else
         items_source=$(get_all_cache_items)
         active_config_file="$WHITELIST_CONFIG_CLEAN"
@@ -417,8 +417,8 @@ ${GRAY}Edit: ${display_config}${NC}"
         # whole feature and did not know the file also takes arbitrary paths,
         # so a cache Mole cleans but does not list looked unprotectable
         # (discussion #1436). Say what the file accepts, not just where it is.
-        menu_title="Whitelist Manager, Select caches to protect
-${GRAY}Edit: ${display_config}, any path added there is protected too${NC}"
+        menu_title="白名单管理，选择要保护的缓存
+${GRAY}编辑: ${display_config}，在那里添加的任意路径也会受到保护${NC}"
     fi
 
     while IFS='|' read -r display_name pattern _; do
@@ -515,7 +515,7 @@ ${GRAY}Edit: ${display_config}, any path added there is protected too${NC}"
     unset MOLE_PRESELECTED_INDICES
 
     if [[ $exit_code -ne 0 ]]; then
-        echo -e "${GRAY}Cancelled, no changes saved${NC}"
+        echo -e "${GRAY}已取消，未保存任何更改${NC}"
         return 0
     fi
 
@@ -554,15 +554,15 @@ ${GRAY}Edit: ${display_config}, any path added there is protected too${NC}"
 
     local total_protected=$((${#selected_patterns[@]} + ${#custom_patterns[@]}))
     local -a summary_lines=()
-    summary_lines+=("Whitelist Updated")
+    summary_lines+=("白名单已更新")
     if [[ ${#custom_patterns[@]} -gt 0 ]]; then
-        summary_lines+=("Protected ${#selected_patterns[@]} predefined + ${#custom_patterns[@]} custom patterns")
+        summary_lines+=("已保护 ${#selected_patterns[@]} 个预定义模式 + ${#custom_patterns[@]} 个自定义模式")
     else
-        summary_lines+=("Protected ${total_protected} caches")
+        summary_lines+=("已保护 ${total_protected} 个缓存")
     fi
     local display_config
     display_config=$(mole_tilde_path "$active_config_file")
-    summary_lines+=("Config: ${GRAY}${display_config}${NC}")
+    summary_lines+=("配置: ${GRAY}${display_config}${NC}")
 
     print_summary_block "${summary_lines[@]}"
     printf '\n'

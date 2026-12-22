@@ -113,7 +113,7 @@ _mole_warn_log_broken() {
     [[ -n "${_MOLE_DELETE_LOG_WARNED:-}" ]] && return 0
     _MOLE_DELETE_LOG_WARNED=1
     export _MOLE_DELETE_LOG_WARNED
-    printf 'Warning: audit log unavailable (%s). Forensic trail incomplete this session.\n' "$1" >&2
+    printf '警告: 审计日志不可用（%s）。本次会话的操作记录不完整。\n' "$1" >&2
 }
 
 # Append one or more pre-escaped lines to a private audit log.
@@ -559,7 +559,7 @@ debug_file_action() {
     if [[ "${MO_DEBUG:-}" == "1" ]]; then
         local msg="  * $file_path"
         [[ -n "$file_size" ]] && msg+=", $file_size"
-        [[ -n "$file_age" ]] && msg+=", ${file_age} days old"
+        [[ -n "$file_age" ]] && msg+="，已 ${file_age} 天"
 
         # Output to stderr
         echo -e "${GRAY}[DEBUG] $action: $msg${NC}" >&2
@@ -583,7 +583,7 @@ debug_risk_level() {
         esac
 
         # Output to stderr with color
-        echo -e "${GRAY}[DEBUG] Risk Level: ${color}${risk_level}${GRAY}, $reason${NC}" >&2
+        echo -e "${GRAY}[DEBUG] 风险等级: ${color}${risk_level}${GRAY}，$reason${NC}" >&2
 
         # Also log to file
         echo "Risk Level: $risk_level, $reason" >> "$DEBUG_LOG_FILE" 2> /dev/null || true

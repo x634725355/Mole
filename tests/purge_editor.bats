@@ -30,10 +30,10 @@ setup() {
 @test "purge paths accepts quoted editor paths and arguments" {
     local editor="$BATS_TEST_TMPDIR/Editor App"
     cp "$BATS_TEST_TMPDIR/fake-bin/code" "$editor"
-    run env EDITOR="\"$editor\" --label \"purge paths\"" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" purge --paths
+    run env EDITOR="\"$editor\" --label \"purge 路径\"" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" purge --paths
 
     [ "$status" -eq 0 ] || return 1
-    printf '%s\n' --label "purge paths" "$HOME/.config/mole/purge_paths" > "$BATS_TEST_TMPDIR/expected"
+    printf '%s\n' --label "purge 路径" "$HOME/.config/mole/purge_paths" > "$BATS_TEST_TMPDIR/expected"
     cmp "$BATS_TEST_TMPDIR/expected" "$EDITOR_ARGV"
 }
 

@@ -38,18 +38,18 @@ class NixVersionTests(unittest.TestCase):
             except ReachedHelp:
                 return True
             except AssertionError as error:
-                if "Mole version" not in str(error):
+                if "Mole 版本" not in str(error):
                     raise
                 return False
             self.fail("smoke test skipped the help check")
 
     def test_exact_version_reaches_help(self):
-        self.assertTrue(self.reaches_help("\nMole version 1.77.0\nInstall: Nix\n"))
+        self.assertTrue(self.reaches_help("\nMole 版本 1.77.0\n安装方式: Nix\n"))
 
     def test_wrong_version_cannot_pass_by_substring_or_stderr(self):
         for version, stderr in (("11.77.0", ""), ("1.77.0-rc1", ""), ("1.76.0", "1.77.0")):
             with self.subTest(version=version):
-                self.assertFalse(self.reaches_help(f"Mole version {version}\nInstall: Nix\n", stderr))
+                self.assertFalse(self.reaches_help(f"Mole 版本 {version}\n安装方式: Nix\n", stderr))
 
 
 if __name__ == "__main__":

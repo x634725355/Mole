@@ -432,7 +432,7 @@ require_fd() {
         rc=0
         delete_selected_installers <<< q > "$3" || rc=$?
         [[ $rc -eq 1 && -f "$2" ]] || exit 1
-        record_installer_delete_failure "$2" "delete failed"
+        record_installer_delete_failure "$2" "删除失败"
         show_summary >> "$3"
         output=$(cat "$3")
         [[ "$output" != *$'"'"'\e'"'"'"[2Jspoof"* ]] || exit 1

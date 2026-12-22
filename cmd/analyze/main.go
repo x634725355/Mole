@@ -20,7 +20,7 @@ import (
 )
 
 var (
-	jsonMode = flag.Bool("json", false, "output analysis as JSON instead of TUI")
+	jsonMode = flag.Bool("json", false, "以 JSON 输出分析结果，而不是打开交互界面")
 )
 
 // parsedPaths holds the positional paths parseArgs collected. flag.Args() only
@@ -36,19 +36,19 @@ func scanPaths() []string {
 // usageText is the help every other Mole subcommand prints by hand. The Go flag
 // package would otherwise render "Usage of /usr/local/bin/analyze-go:", naming a
 // bundled binary the user never typed, so the text is written out here instead.
-const usageText = `Usage: mo analyze [OPTIONS] [PATH...]
+const usageText = `用法: mo analyze [选项] [路径...]
 
-Explore disk usage. Without PATH, scans a machine-wide overview.
+查看磁盘占用。未指定路径时，扫描整机概览。
 
-Options:
-  --json          Output the analysis as JSON (JSONL for multiple paths)
-  -h, --help      Show this help message
+选项:
+  --json          以 JSON 输出分析结果（多个路径时为 JSONL）
+  -h, --help      显示此帮助信息
 
-Examples:
-  mo analyze                     Machine-wide overview
-  mo analyze ~/Library           Scan one directory
-  mo analyze --json /Volumes     Machine-readable output
-  mo analyze --json ~/A ~/B      Scan multiple directories as JSONL
+示例:
+  mo analyze                     整机概览
+  mo analyze ~/Library           扫描一个目录
+  mo analyze --json /Volumes     机器可读输出
+  mo analyze --json ~/A ~/B      以 JSONL 扫描多个目录
 `
 
 // parseArgs applies Mole's CLI conventions to the flag package: help goes to
@@ -68,12 +68,21 @@ func parseArgs(args []string, stdout, stderr io.Writer) (int, bool) {
 		_, _ = fmt.Fprint(stdout, usageText)
 		return 0, false
 	case err != nil:
-		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'mo analyze --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, flagErrorText(err))
+		_, _ = fmt.Fprintln(stderr, "请运行 'mo analyze --help' 查看用法")
 		return 1, false
 	}
 	parsedPaths = paths
 	return 0, true
+}
+
+func flagErrorText(err error) string {
+	msg := err.Error()
+	const undefined = "flag provided but not defined: "
+	if strings.HasPrefix(msg, undefined) {
+		return "未定义的选项: " + strings.TrimPrefix(msg, undefined)
+	}
+	return msg
 }
 
 // parseInterspersed accepts flags on either side of a path, so
@@ -140,7 +149,7 @@ func resolveScanTarget(envPath string, args []string) (string, bool, error) {
 
 	abs, err := filepath.Abs(target)
 	if err != nil {
-		return "", false, fmt.Errorf("cannot resolve %q: %v", target, err)
+		return "", false, fmt.Errorf("无法解析 %q: %v", target, err)
 	}
 	return abs, false, nil
 }
@@ -158,14 +167,14 @@ func resolveScanTargets(envPath string, args []string, isJSON bool) ([]string, b
 	}
 
 	if !isJSON {
-		return nil, false, errors.New("multiple paths are only supported with --json\nUse 'mo analyze --help' for usage information")
+		return nil, false, errors.New("多个路径仅在使用 --json 时可用\n请运行 'mo analyze --help' 查看用法")
 	}
 
 	targets := make([]string, 0, len(args))
 	for _, arg := range args {
 		abs, err := filepath.Abs(arg)
 		if err != nil {
-			return nil, false, fmt.Errorf("cannot resolve %q: %v", arg, err)
+			return nil, false, fmt.Errorf("无法解析 %q: %v", arg, err)
 		}
 		targets = append(targets, abs)
 	}
@@ -191,7 +200,7 @@ func runTUIMode(path string, isOverview bool) {
 	}
 	m.stopMeasurementsForExit()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "analyzer error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "分析器错误: %v\n", err)
 		os.Exit(1)
 	}
 }
@@ -209,7 +218,7 @@ func newModel(path string, isOverview bool) model {
 	m := model{
 		path:                path,
 		selected:            0,
-		status:              "Preparing scan...",
+		status:              "正在准备扫描...",
 		diskFree:            diskFreeBytes,
 		scanning:            !isOverview,
 		filesScanned:        &filesScanned,
@@ -235,9 +244,9 @@ func newModel(path string, isOverview bool) model {
 		m.offset = 0
 		if nextPendingOverviewIndex(m.entries) >= 0 {
 			m.overviewScanning = true
-			m.status = "Checking system folders..."
+			m.status = "正在检查系统文件夹..."
 		} else {
-			m.status = "Ready"
+			m.status = "就绪"
 		}
 	}
 
@@ -262,14 +271,14 @@ func createOverviewEntriesWithInsights(insightEntries []dirEntry) []dirEntry {
 	// Separate Home and ~/Library to avoid double counting.
 	if home != "" {
 		home = filepath.Clean(home)
-		entries = append(entries, dirEntry{Name: "Home", Path: home, IsDir: true, Size: -1})
+		entries = append(entries, dirEntry{Name: "主目录", Path: home, IsDir: true, Size: -1})
 
 		userLibrary := filepath.Join(home, "Library")
 		if _, err := os.Stat(userLibrary); err == nil {
 			// Renamed from "App Library" to "User Library" so it parallels
 			// "System Library" (`/Library`) and is not confused with
 			// `/Applications`. Path unchanged.
-			entries = append(entries, dirEntry{Name: "User Library", Path: userLibrary, IsDir: true, Size: -1})
+			entries = append(entries, dirEntry{Name: "用户资源库", Path: userLibrary, IsDir: true, Size: -1})
 		}
 	}
 
@@ -284,8 +293,8 @@ func createOverviewEntriesWithInsights(insightEntries []dirEntry) []dirEntry {
 
 func systemOverviewRoots() []dirEntry {
 	return []dirEntry{
-		{Name: "Applications", Path: "/Applications", IsDir: true, Size: -1},
-		{Name: "System Library", Path: "/Library", IsDir: true, Size: -1},
+		{Name: "应用程序", Path: "/Applications", IsDir: true, Size: -1},
+		{Name: "系统资源库", Path: "/Library", IsDir: true, Size: -1},
 	}
 }
 

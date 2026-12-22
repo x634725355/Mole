@@ -38,7 +38,7 @@ func (m *model) scheduleOverviewScans() tea.Cmd {
 		m.overviewScanning = len(m.overviewScanningSet) > 0
 		if !hasPendingOverviewEntries(m.entries) {
 			m.sortOverviewEntriesBySize()
-			m.status = "Ready"
+			m.status = "就绪"
 		}
 		return nil
 	}
@@ -66,9 +66,9 @@ func (m *model) scheduleOverviewScans() tea.Cmd {
 	if len(pendingIndices) > 0 {
 		firstEntry := m.entries[pendingIndices[0]]
 		if len(pendingIndices) == 1 {
-			m.status = fmt.Sprintf("Scanning %s..., %d left", firstEntry.Name, remaining)
+			m.status = fmt.Sprintf("正在扫描 %s...，剩余 %d", firstEntry.Name, remaining)
 		} else {
-			m.status = fmt.Sprintf("Scanning %d directories..., %d left", len(pendingIndices), remaining)
+			m.status = fmt.Sprintf("正在扫描 %d 个目录...，剩余 %d", len(pendingIndices), remaining)
 		}
 	}
 
@@ -243,7 +243,7 @@ func (m *model) applyLiveChildSize(entry dirEntry, complete bool, result scanRes
 	m.clampEntrySelection()
 	if m.liveScanStatus == "" || m.liveScanStatusPath != m.path {
 		m.liveScanStatusPath = m.path
-		m.liveScanStatus = fmt.Sprintf("Scanning %s...", displayPath(m.path))
+		m.liveScanStatus = fmt.Sprintf("正在扫描 %s...", displayPath(m.path))
 	}
 	m.status = m.liveScanStatus
 }
@@ -268,7 +268,7 @@ func (m *model) flushLiveEntryUpdates() {
 // stale rows, filters, selections, and cached snapshots for m.path are dropped
 // so View surfaces the scan error instead of outdated items.
 func (m *model) applyScanFailure(err error) {
-	m.scanErr = fmt.Sprintf("Scan failed: %v", err)
+	m.scanErr = fmt.Sprintf("扫描失败: %v", err)
 	m.status = m.scanErr
 	m.entriesAll = nil
 	m.entries = nil
@@ -479,16 +479,16 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// confirms the copy. It takes no extra row at any terminal width.
 		switch {
 		case msg.err != nil:
-			m.status = fmt.Sprintf("Copy failed: %v", msg.err)
-			m.copyNotice = "Copy failed"
+			m.status = fmt.Sprintf("复制失败: %v", msg.err)
+			m.copyNotice = "复制失败"
 		case len(msg.paths) == 1:
-			m.status = fmt.Sprintf("Copied path of %s", filepath.Base(msg.paths[0]))
-			m.copyNotice = "Copied"
+			m.status = fmt.Sprintf("已复制 %s 的路径", filepath.Base(msg.paths[0]))
+			m.copyNotice = "已复制"
 		default:
-			m.status = fmt.Sprintf("Copied %d paths", len(msg.paths))
+			m.status = fmt.Sprintf("已复制 %d 条路径", len(msg.paths))
 			// The Del hint already shows the count, and a count here can
 			// push the footer past 80 columns.
-			m.copyNotice = "Copied"
+			m.copyNotice = "已复制"
 		}
 		return m, nil
 	case tea.WindowSizeMsg:
@@ -518,9 +518,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.cancelBackgroundCacheWrites(removedPaths)
 				invalidateCacheAncestry(removedPaths)
 				if msg.err != nil {
-					m.status = fmt.Sprintf("Moved %d items to Trash, some failed: %v", msg.count, msg.err)
+					m.status = fmt.Sprintf("已将 %d 项移到废纸篓，部分失败: %v", msg.count, msg.err)
 				} else {
-					m.status = fmt.Sprintf("Moved %d items to Trash", msg.count)
+					m.status = fmt.Sprintf("已将 %d 项移到废纸篓", msg.count)
 				}
 				if msg.logWarning != "" {
 					m.status += " · " + msg.logWarning
@@ -573,9 +573,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, cmd
 			}
 			if msg.err != nil {
-				m.status = fmt.Sprintf("Failed to move to Trash: %v", msg.err)
+				m.status = fmt.Sprintf("移到废纸篓失败: %v", msg.err)
 			} else {
-				m.status = fmt.Sprintf("Moved %d items to Trash", msg.count)
+				m.status = fmt.Sprintf("已将 %d 项移到废纸篓", msg.count)
 			}
 			if msg.logWarning != "" {
 				m.status += " · " + msg.logWarning
@@ -633,7 +633,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		if msg.stale {
-			m.status = fmt.Sprintf("Loaded cached data for %s, refreshing...", displayPath(m.path))
+			m.status = fmt.Sprintf("已加载 %s 的缓存数据，正在刷新...", displayPath(m.path))
 			m.scanning = true
 			if m.totalFiles > 0 {
 				m.lastTotalFiles = m.totalFiles
@@ -683,7 +683,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.totalFiles = msg.totalFiles
 		m.viewNeedsRefresh = false
 		m.scanning = true
-		m.status = fmt.Sprintf("Scanning %s...", displayPath(m.path))
+		m.status = fmt.Sprintf("正在扫描 %s...", displayPath(m.path))
 		m.sortLiveEntriesForActiveMode()
 		m.applyLargeFilter()
 		if selectedPath != "" {
@@ -707,7 +707,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case liveScanFailed:
 			m.applyLiveChildUpdate(msg.entry, scanResult{State: scanUnavailable})
-			m.status = fmt.Sprintf("Scan failed: %v", msg.err)
+			m.status = fmt.Sprintf("扫描失败: %v", msg.err)
 			return m, waitLiveScanEventCmd(m.liveScanEvents)
 		default:
 			return m, waitLiveScanEventCmd(m.liveScanEvents)
@@ -749,9 +749,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.ensureVisibleOverviewSelection()
 
 			if msg.Err != nil {
-				label := "Size unavailable"
+				label := "大小不可用"
 				if msg.Size > 0 {
-					label = "Partial size"
+					label = "部分大小"
 				}
 				m.status = fmt.Sprintf("%s: %s (%s)", label, name, measurementErrorReason(msg.Err))
 			}
@@ -786,7 +786,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.deleting && m.deleteCount != nil {
 				count := atomic.LoadInt64(m.deleteCount)
 				if count > 0 {
-					m.status = fmt.Sprintf("Moving to Trash... %s items", formatNumber(count))
+					m.status = fmt.Sprintf("正在移到废纸篓... %s 项", formatNumber(count))
 				}
 			}
 			m.tickRunning = true
@@ -860,23 +860,23 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.deleteNotice = ""
 			if len(pathsToDelete) == 0 {
 				m.deleting = false
-				m.status = "Nothing to move to Trash"
+				m.status = "没有可移到废纸篓的项"
 				return m, nil
 			}
 
 			audit := newDeleteAudit(m.selectedPathSizes(pathsToDelete))
 			if len(pathsToDelete) == 1 {
 				targetPath := pathsToDelete[0]
-				m.status = fmt.Sprintf("Moving %s to Trash...", filepath.Base(targetPath))
+				m.status = fmt.Sprintf("正在将 %s 移到废纸篓...", filepath.Base(targetPath))
 				cmd := tea.Batch(deletePathCmd(targetPath, m.deleteCount, audit), m.startTick())
 				return m, cmd
 			}
 
-			m.status = fmt.Sprintf("Moving %d items to Trash...", len(pathsToDelete))
+			m.status = fmt.Sprintf("正在将 %d 项移到废纸篓...", len(pathsToDelete))
 			cmd := tea.Batch(deleteMultiplePathsCmd(pathsToDelete, m.deleteCount, audit), m.startTick())
 			return m, cmd
 		case "esc", "q":
-			m.status = "Cancelled"
+			m.status = "已取消"
 			m.deleteConfirm = false
 			m.deleteTarget = nil
 			return m, nil
@@ -1000,7 +1000,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 			m.totalSize = 0
 
-			m.status = "Refreshing..."
+			m.status = "正在刷新..."
 			m.overviewScanning = true
 			m.snapshotProbeID++
 			cmd := tea.Batch(m.scheduleOverviewScans(), m.detectLocalSnapshotsCmd(), m.startTick())
@@ -1028,7 +1028,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				}
 			}
 		}
-		m.status = "Refreshing..."
+		m.status = "正在刷新..."
 		m.scanErr = ""
 		m.scanning = true
 		if m.totalFiles > 0 {
@@ -1044,7 +1044,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case "t", "T":
 		if m.scanning {
-			m.status = "Top files are available after the scan finishes"
+			m.status = "扫描完成后才能查看大文件"
 			return m, nil
 		}
 		if !m.inOverviewMode() {
@@ -1066,11 +1066,11 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.showLargeFiles {
 			if len(m.largeFilesAll) > 0 {
 				m.largeFiltering = true
-				m.status = "Filter: type to match, Enter to apply, Esc to clear"
+				m.status = "筛选: 输入以匹配，Enter 应用，Esc 清除"
 			}
 		} else if len(m.entriesAll) > 0 {
 			m.entryFiltering = true
-			m.status = "Filter: type to match, Enter to apply, Esc to clear"
+			m.status = "筛选: 输入以匹配，Enter 应用，Esc 清除"
 		}
 	case "s", "S":
 		if m.scanning && !m.inOverviewMode() {
@@ -1079,7 +1079,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			if m.autoSortLiveEntries {
 				m.sortLiveEntriesForActiveMode()
 			}
-			m.status = fmt.Sprintf("Live sort: %s", liveSortModeLabel(m.liveSortMode))
+			m.status = fmt.Sprintf("实时排序: %s", liveSortModeLabel(m.liveSortMode))
 		}
 	case "o", "O":
 		// Open selected entries (multi-select aware).
@@ -1089,7 +1089,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				if len(m.largeMultiSelected) > 0 {
 					count := len(m.largeMultiSelected)
 					if count > maxBatchOpen {
-						m.status = fmt.Sprintf("Too many items to open, max %d, selected %d", maxBatchOpen, count)
+						m.status = fmt.Sprintf("打开项过多，最多 %d，已选 %d", maxBatchOpen, count)
 						return m, nil
 					}
 					for path := range m.largeMultiSelected {
@@ -1097,20 +1097,20 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 							_ = safeOpen(p, false)
 						}(path)
 					}
-					m.status = fmt.Sprintf("Opening %d items...", count)
+					m.status = fmt.Sprintf("正在打开 %d 项...", count)
 				} else {
 					selected := m.largeFiles[m.largeSelected]
 					go func(path string) {
 						_ = safeOpen(path, false)
 					}(selected.Path)
-					m.status = fmt.Sprintf("Opening %s...", selected.Name)
+					m.status = fmt.Sprintf("正在打开 %s...", selected.Name)
 				}
 			}
 		} else if len(m.entries) > 0 {
 			if len(m.multiSelected) > 0 {
 				count := len(m.multiSelected)
 				if count > maxBatchOpen {
-					m.status = fmt.Sprintf("Too many items to open, max %d, selected %d", maxBatchOpen, count)
+					m.status = fmt.Sprintf("打开项过多，最多 %d，已选 %d", maxBatchOpen, count)
 					return m, nil
 				}
 				for path := range m.multiSelected {
@@ -1118,13 +1118,13 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 						_ = safeOpen(p, false)
 					}(path)
 				}
-				m.status = fmt.Sprintf("Opening %d items...", count)
+				m.status = fmt.Sprintf("正在打开 %d 项...", count)
 			} else {
 				selected := m.entries[m.selected]
 				go func(path string) {
 					_ = safeOpen(path, false)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Opening %s...", selected.Name)
+				m.status = fmt.Sprintf("正在打开 %s...", selected.Name)
 			}
 		}
 	case "c", "C":
@@ -1139,7 +1139,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				if len(m.largeMultiSelected) > 0 {
 					count := len(m.largeMultiSelected)
 					if count > maxBatchReveal {
-						m.status = fmt.Sprintf("Too many items to reveal, max %d, selected %d", maxBatchReveal, count)
+						m.status = fmt.Sprintf("显示项过多，最多 %d，已选 %d", maxBatchReveal, count)
 						return m, nil
 					}
 					for path := range m.largeMultiSelected {
@@ -1147,20 +1147,20 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 							_ = safeOpen(p, true)
 						}(path)
 					}
-					m.status = fmt.Sprintf("Showing %d items in Finder...", count)
+					m.status = fmt.Sprintf("正在 Finder 中显示 %d 项...", count)
 				} else {
 					selected := m.largeFiles[m.largeSelected]
 					go func(path string) {
 						_ = safeOpen(path, true)
 					}(selected.Path)
-					m.status = fmt.Sprintf("Showing %s in Finder...", selected.Name)
+					m.status = fmt.Sprintf("正在 Finder 中显示 %s...", selected.Name)
 				}
 			}
 		} else if len(m.entries) > 0 {
 			if len(m.multiSelected) > 0 {
 				count := len(m.multiSelected)
 				if count > maxBatchReveal {
-					m.status = fmt.Sprintf("Too many items to reveal, max %d, selected %d", maxBatchReveal, count)
+					m.status = fmt.Sprintf("显示项过多，最多 %d，已选 %d", maxBatchReveal, count)
 					return m, nil
 				}
 				for path := range m.multiSelected {
@@ -1168,13 +1168,13 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 						_ = safeOpen(p, true)
 					}(path)
 				}
-				m.status = fmt.Sprintf("Showing %d items in Finder...", count)
+				m.status = fmt.Sprintf("正在 Finder 中显示 %d 项...", count)
 			} else {
 				selected := m.entries[m.selected]
 				go func(path string) {
 					_ = safeOpen(path, true)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Showing %s in Finder...", selected.Name)
+				m.status = fmt.Sprintf("正在 Finder 中显示 %s...", selected.Name)
 			}
 		}
 	case "p", "P":
@@ -1185,7 +1185,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				go func(path string) {
 					_ = safePreview(path)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Previewing %s...", selected.Name)
+				m.status = fmt.Sprintf("正在预览 %s...", selected.Name)
 			}
 		} else if len(m.entries) > 0 {
 			selected := m.entries[m.selected]
@@ -1193,12 +1193,12 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				go func(path string) {
 					_ = safePreview(path)
 				}(selected.Path)
-				m.status = fmt.Sprintf("Previewing %s...", selected.Name)
+				m.status = fmt.Sprintf("正在预览 %s...", selected.Name)
 			}
 		}
 	case "space":
 		if m.scanning {
-			m.status = "Selection is available after the scan finishes"
+			m.status = "扫描完成后才能选择"
 			return m, nil
 		}
 		// Toggle multi-select (paths as keys).
@@ -1224,7 +1224,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 							}
 						}
 					}
-					m.status = fmt.Sprintf("%d selected, %s", count, humanizeBytes(totalSize))
+					m.status = fmt.Sprintf("已选 %d 项，%s", count, humanizeBytes(totalSize))
 				} else {
 					m.status = scanSummary(m.totalSize, m.scanState)
 				}
@@ -1238,7 +1238,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				delete(m.multiSelected, selectedPath)
 			} else if m.entries[m.selected].State == scanUnavailable {
 				// An unreadable entry has no known size to confirm against.
-				m.status = fmt.Sprintf("Cannot select %s, size unknown", m.entries[m.selected].Name)
+				m.status = fmt.Sprintf("无法选择 %s，大小未知", m.entries[m.selected].Name)
 				return m, nil
 			} else {
 				m.multiSelected[selectedPath] = true
@@ -1246,14 +1246,14 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			count := len(m.multiSelected)
 			if count > 0 {
 				size, state := m.selectedEntryMeasurement()
-				m.status = fmt.Sprintf("%d selected, %s", count, measuredSizeLabel(size, state))
+				m.status = fmt.Sprintf("已选 %d 项，%s", count, measuredSizeLabel(size, state))
 			} else {
 				m.status = scanSummary(m.totalSize, m.scanState)
 			}
 		}
 	case "delete", "backspace":
 		if m.scanning {
-			m.status = "Move to Trash is available after the scan finishes"
+			m.status = "扫描完成后才能移到废纸篓"
 			return m, nil
 		}
 		if m.showLargeFiles {
@@ -1320,7 +1320,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			} else if len(m.entries) > 0 && m.selected >= 0 && m.selected < len(m.entries) {
 				selected := m.entries[m.selected]
 				if selected.State == scanUnavailable {
-					m.status = fmt.Sprintf("Cannot move %s to Trash, size unknown", selected.Name)
+					m.status = fmt.Sprintf("无法将 %s 移到废纸篓，大小未知", selected.Name)
 					return m, nil
 				}
 				m.deleteConfirm = true
@@ -1352,7 +1352,7 @@ func (m model) updateLargeFilterInput(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) 
 		if m.largeFilter == "" {
 			m.status = scanSummary(m.totalSize, m.scanState)
 		} else {
-			m.status = fmt.Sprintf("Filter %q, %d matches", m.largeFilter, len(m.largeFiles))
+			m.status = fmt.Sprintf("筛选 %q，%d 项匹配", m.largeFilter, len(m.largeFiles))
 		}
 		return m, nil
 	case tea.KeyBackspace, tea.KeyDelete:
@@ -1398,7 +1398,7 @@ func (m model) updateEntryFilterInput(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) 
 		if m.entryFilter == "" {
 			m.status = scanSummary(m.totalSize, m.scanState)
 		} else {
-			m.status = fmt.Sprintf("Filter %q, %d matches", m.entryFilter, len(m.entries))
+			m.status = fmt.Sprintf("筛选 %q，%d 项匹配", m.entryFilter, len(m.entries))
 		}
 		return m, nil
 	case tea.KeyBackspace, tea.KeyDelete:
@@ -1494,7 +1494,7 @@ func (m model) goBack() (tea.Model, tea.Cmd) {
 			m.scanState = entryScanState(m.entries)
 			cmd := m.scheduleOverviewScans()
 			if cmd == nil && m.overviewScanning {
-				m.status = "Checking system folders..."
+				m.status = "正在检查系统文件夹..."
 				cmd = m.startTick()
 			}
 			return m, cmd
@@ -1503,7 +1503,7 @@ func (m model) goBack() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if last.NeedsRefresh {
-		m.status = fmt.Sprintf("Loaded cached data for %s, refreshing...", displayPath(m.path))
+		m.status = fmt.Sprintf("已加载 %s 的缓存数据，正在刷新...", displayPath(m.path))
 		m.scanning = true
 		if m.totalFiles > 0 {
 			m.lastTotalFiles = m.totalFiles
@@ -1548,10 +1548,10 @@ func (m *model) switchToOverviewMode() tea.Cmd {
 	cmd := m.scheduleOverviewScans()
 	if cmd == nil {
 		if m.overviewScanning {
-			m.status = "Checking system folders..."
+			m.status = "正在检查系统文件夹..."
 			return tea.Batch(m.detectLocalSnapshotsCmd(), m.startTick())
 		}
-		m.status = "Ready"
+		m.status = "就绪"
 		return m.detectLocalSnapshotsCmd()
 	}
 	return tea.Batch(cmd, m.detectLocalSnapshotsCmd(), m.startTick())
@@ -1587,7 +1587,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 		m.path = selected.Path
 		m.selected = 0
 		m.offset = 0
-		m.status = "Scanning..."
+		m.status = "正在扫描..."
 		m.scanErr = ""
 		m.scanning = true
 		m.isOverview = false
@@ -1629,7 +1629,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 			m.clampEntrySelection()
 			m.clampLargeSelection()
 			if cached.NeedsRefresh {
-				m.status = fmt.Sprintf("Loaded cached data for %s, refreshing...", displayPath(m.path))
+				m.status = fmt.Sprintf("已加载 %s 的缓存数据，正在刷新...", displayPath(m.path))
 				m.scanning = true
 				if m.totalFiles > 0 {
 					m.lastTotalFiles = m.totalFiles
@@ -1637,7 +1637,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 				cmd := tea.Batch(m.scanFreshCmd(m.path), m.startTick())
 				return m, cmd
 			}
-			m.status = fmt.Sprintf("Cached view for %s", displayPath(m.path))
+			m.status = fmt.Sprintf("%s 的缓存视图", displayPath(m.path))
 			m.scanning = false
 			return m, nil
 		}
@@ -1658,7 +1658,7 @@ func (m model) enterSelectedDir() (tea.Model, tea.Cmd) {
 		cmd := tea.Batch(m.scanCmd(m.path), m.startTick())
 		return m, cmd
 	}
-	m.status = fmt.Sprintf("File: %s, %s", selected.Name, humanizeBytes(selected.Size))
+	m.status = fmt.Sprintf("文件: %s，%s", selected.Name, humanizeBytes(selected.Size))
 	return m, nil
 }
 

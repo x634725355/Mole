@@ -249,7 +249,7 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [ "$output" = $'SAFE:User app cache\nSAFE:User app logs\nTRASH' ]
+    [ "$output" = $'SAFE:用户应用缓存\nSAFE:用户应用日志\nTRASH' ]
     rm -rf "$HOME/Library/Caches/ordinary-app"
 }
 
@@ -301,8 +301,8 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/deno"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/ordinary-app"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/deno"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/ordinary-app"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -332,9 +332,9 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/Google"* ]] || return 1
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/com.ardia.browser"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/ordinary-app"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/Google"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/com.ardia.browser"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/ordinary-app"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -363,8 +363,8 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/mbx"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/ordinary-app"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/mbx"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/ordinary-app"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -392,7 +392,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"$test_home/Library/Caches/Homebrew"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/ordinary-app"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/ordinary-app"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -435,11 +435,11 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/BraveSoftware"* ]] || return 1
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/Microsoft Edge"* ]] || return 1
-    [[ "$output" != *"User app cache|$test_home/Library/Caches/Arc"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/Vivaldi"* ]] || return 1
-    [[ "$output" == *"User app cache|$test_home/Library/Caches/ordinary-app"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/BraveSoftware"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/Microsoft Edge"* ]] || return 1
+    [[ "$output" != *"用户应用缓存|$test_home/Library/Caches/Arc"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/Vivaldi"* ]] || return 1
+    [[ "$output" == *"用户应用缓存|$test_home/Library/Caches/ordinary-app"* ]] || return 1
     rm -rf "$test_home"
 }
 
@@ -848,11 +848,11 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"CLEAN=User app cache"* ]] || return 1
-    [[ "$output" == *"CLEAN=User app logs"* ]] || return 1
+    [[ "$output" != *"CLEAN=用户应用缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN=用户应用日志"* ]] || return 1
     # Refusing silently would drop the whole category from the section with no
     # way for the user to tell cleanup from a stopped gate.
-    [[ "$output" == *"User app cache · stopped (DENO_DIR unresolved)"* ]] || {
+    [[ "$output" == *"用户应用缓存 · stopped (DENO_DIR unresolved)"* ]] || {
         echo "$output"
         return 1
     }
@@ -1306,7 +1306,7 @@ clean_trash
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Trash · removed 1 item, 1 could not be removed"* ]] || return 1
+    [[ "$output" == *"Trash · removed 1 item, 1 未能移除"* ]] || return 1
     [[ -e "$HOME/.Trash/two.tmp" ]] || return 1
     [[ ! -e "$HOME/.Trash/one.tmp" ]]
 }
@@ -1518,8 +1518,8 @@ EOF
 
 @test "clean_trash dry run lists items whose sizing timed out or failed and cancels only on a signal" {
     # The real run sizes inside safe_remove and still empties an item whose
-    # size probe timed out or failed. The preview must list the same items with
-    # an unknown size and keep later sections running; only a signal cancels.
+    # size probe 超时 or failed. The preview must list the same items with
+    # an 大小未知 and keep later sections running; only a signal cancels.
     local case_home="$HOME/trash-size-failure"
     rm -rf "$case_home" # SAFE: reset this test's own fixture under the temporary HOME
     mkdir -p "$case_home/.Trash/bigdir" "$case_home/.Trash/small"
@@ -1690,7 +1690,7 @@ clean_app_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Saved application states"* ]] || [[ "$output" == *"App caches"* ]]
+    [[ "$output" == *"已保存的应用状态"* ]] || [[ "$output" == *"应用缓存"* ]]
 }
 
 @test "clean_app_caches does not clean Autosave Information" {
@@ -1756,10 +1756,10 @@ EOF
     # holds_compiled_model_cache(). Assert it first so the check cannot pass
     # vacuously on empty output.
     [[ "$output" != *"Apple Intelligence runtime cache"* ]] || return 1
-    [[ "$output" == *"Apple Media Services cache"* ]] || return 1
-    [[ "$output" == *"Duet Expert cache"* ]] || return 1
-    [[ "$output" == *"Parsecd cache"* ]] || return 1
-    [[ "$output" == *"Apple Python cache"* ]] || return 1
+    [[ "$output" == *"Apple Media Services 缓存"* ]] || return 1
+    [[ "$output" == *"Duet Expert 缓存"* ]] || return 1
+    [[ "$output" == *"Parsecd 缓存"* ]] || return 1
+    [[ "$output" == *"Apple Python 缓存"* ]] || return 1
 }
 
 @test "clean_app_caches shows spinner during initial app cache scan" {
@@ -1777,7 +1777,7 @@ clean_app_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SPIN_START:Scanning app caches..."* ]]
+    [[ "$output" == *"SPIN_START:正在扫描应用缓存..."* ]]
 }
 
 @test "clean_support_app_data targets crash reports and messages preview caches only" {
@@ -1804,9 +1804,9 @@ EOF
     [[ "$output" == *"FIND:$support_home/Library/Application Support/CrashReporter:30:f"* ]] || return 1
     [[ "$output" != *"com.apple.idleassetsd"* ]] || return 1
     [[ "$output" != *"Aerial wallpaper videos"* ]] || return 1
-    [[ "$output" == *"Messages sticker cache"* ]] || return 1
-    [[ "$output" == *"Messages preview attachment cache"* ]] || return 1
-    [[ "$output" == *"Messages preview sticker cache"* ]] || return 1
+    [[ "$output" == *"信息贴纸缓存"* ]] || return 1
+    [[ "$output" == *"信息预览附件缓存"* ]] || return 1
+    [[ "$output" == *"信息预览贴纸缓存"* ]] || return 1
     [[ "$output" != *"Messages attachments"* ]]
 }
 
@@ -1825,9 +1825,9 @@ clean_support_app_data
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Messages sticker cache"* ]] || return 1
-    [[ "$output" == *"Messages preview attachment cache"* ]] || return 1
-    [[ "$output" == *"Messages preview sticker cache"* ]]
+    [[ "$output" == *"信息贴纸缓存"* ]] || return 1
+    [[ "$output" == *"信息预览附件缓存"* ]] || return 1
+    [[ "$output" == *"信息预览贴纸缓存"* ]]
 }
 
 @test "support cleanup stops on scan signals but continues after ordinary failures and timeouts" {
@@ -1852,7 +1852,7 @@ EOF
                 ;;
             *)
                 [[ "$output" == *"RC=0"* ]] || return 1
-                [[ "$output" == *"LATER:Messages sticker cache"* ]] || return 1
+                [[ "$output" == *"LATER:信息贴纸缓存"* ]] || return 1
                 ;;
         esac
     done
@@ -1893,7 +1893,7 @@ EOF
 
 @test "clean_app_caches never hands a third-party container to safe_clean" {
     # The previous version mocked safe_clean to a no-op and asserted only that
-    # "App caches" was absent from empty output, so it could not fail. It also
+    # "应用缓存" was absent from empty output, so it could not fail. It also
     # could not test what its name claimed: clean_app_caches walks a fixed list of
     # Apple container paths and never enumerates arbitrary bundle ids, so the
     # com.example.app fixture was never in scope either way.
@@ -1996,7 +1996,7 @@ EOF
 
     rm -rf "$large_home"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Sandboxed app caches"* ]] || return 1
+    [[ "$output" == *"沙盒应用缓存"* ]] || return 1
     [[ "$output" == *"SIZE_CALLS=0"* ]]
 }
 
@@ -2332,7 +2332,7 @@ rm -rf "$HOME/Library/Application Support"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SPIN:Scanning Application Support... 1/1 [adspower_global, bulk clean]"* ]] || return 1
+    [[ "$output" == *"SPIN:正在扫描 Application Support... 1/1 [adspower_global, bulk clean]"* ]] || return 1
     [[ "$output" == *"Application Support logs/caches"* ]] || return 1
     [[ "$output" != *"151250 items"* ]] || return 1
     [[ "$output" != *"REMOVE:"* ]]
@@ -2498,7 +2498,7 @@ fi
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Group Containers logs/caches"* ]] || return 1
+    [[ "$output" == *"Group Containers 日志/缓存"* ]] || return 1
 	[[ "$output" == *"PASS"* ]]
 }
 
@@ -2637,7 +2637,7 @@ EOF
     [[ "$output" != *"APPEND=$model_parent"* ]] || return 1
     [[ "$output" == *"REGISTER=$idle_target"* ]] || return 1
     [[ "$output" == *"APPEND=$idle_target"* ]] || return 1
-    [[ "$output" == *"Group Containers logs/caches"* ]] || return 1
+    [[ "$output" == *"Group Containers 日志/缓存"* ]] || return 1
 }
 
 @test "explicit App Container cleanup families expose one cumulative probe deadline (#1471)" {
@@ -2658,7 +2658,7 @@ bytes_to_human() { printf '0B\n'; }
 clean_support_app_data() { :; }
 safe_clean() {
     case "${*: -1}" in
-        "Wallpaper agent cache" | "Microsoft Word container cache" | "UTM sandbox cache")
+        "壁纸代理缓存" | "Microsoft Word 容器缓存" | "UTM sandbox 缓存")
             [[ -n "${_MOLE_CONTAINER_CACHE_PROBE_DEADLINE+x}" ]] || {
                 printf 'MISSING=%s\n' "${*: -1}"
                 return 99
@@ -2694,9 +2694,9 @@ grep -qxF -- '-x UTM' "$HOME/process-trace" || exit 1
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"SCOPED=Wallpaper agent cache"* ]] || return 1
-    [[ "$output" == *"SCOPED=Microsoft Word container cache"* ]] || return 1
-    [[ "$output" == *"SCOPED=UTM sandbox cache"* ]] || return 1
+    [[ "$output" == *"SCOPED=壁纸代理缓存"* ]] || return 1
+    [[ "$output" == *"SCOPED=Microsoft Word 容器缓存"* ]] || return 1
+    [[ "$output" == *"SCOPED=UTM sandbox 缓存"* ]] || return 1
     [[ "$output" != *"MISSING="* ]] || return 1
     [[ "$output" != *"RESET="* ]] || return 1
 }
@@ -2840,7 +2840,7 @@ EOF
     rm -rf "$refused_home"
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"FILES=0 SIZE=0 ITEMS=0 REMAINING=101"* ]] || return 1
-    [[ "$output" != *"Group Containers logs/caches"* ]] || return 1
+    [[ "$output" != *"Group Containers 日志/缓存"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SIZE"* ]] || return 1
 }
 
@@ -3038,22 +3038,22 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local block row
     block=$(printf '%s\n' "$output" | sed -n '/^== three$/,/^== unknown$/p')
-    row=$(printf '%s\n' "$block" | grep 'Unused JetBrains caches') || { echo "$output"; return 1; }
-    [[ "$row" =~ "Unused JetBrains caches · "[^$'\n']*"1.23GB" ]] || { echo "$output"; return 1; }
+    row=$(printf '%s\n' "$block" | grep '未使用的 JetBrains 缓存') || { echo "$output"; return 1; }
+    [[ "$row" =~ "未使用的 JetBrains 缓存 · "[^$'\n']*"1.23GB" ]] || { echo "$output"; return 1; }
     [[ "$row" == *"GoLand2020.3, IntelliJIdea2021.2 and PhpStorm2021.1"* ]] || { echo "$output"; return 1; }
     [[ "$row" == *"~/Library/Caches/JetBrains"* ]] || { echo "$output"; return 1; }
     [[ "$block" != *"GoLand2025.2"* ]] || { echo "$output"; return 1; }
-    row=$(printf '%s\n' "$block" | grep 'Old JetBrains plugins') || { echo "$output"; return 1; }
+    row=$(printf '%s\n' "$block" | grep '旧版 JetBrains 插件') || { echo "$output"; return 1; }
     [[ "$row" == *"GoLand2018.3, IdeaIC2017.2 and PyCharm2019.1"* ]] || { echo "$output"; return 1; }
     [[ "$row" == *"~/Library/Application Support"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"REMOVED"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== unknown$/,/^== interrupted$/p')
-    [[ "$block" != *"Unused JetBrains caches"* ]] || { echo "$output"; return 1; }
-    [[ "$block" != *"Old JetBrains plugins"* ]] || { echo "$output"; return 1; }
+    [[ "$block" != *"未使用的 JetBrains 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$block" != *"旧版 JetBrains 插件"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== interrupted$/,/^== two$/p')
-    [[ "$block" == *"rc=130"* && "$block" != *"Unused JetBrains caches"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"rc=130"* && "$block" != *"未使用的 JetBrains 缓存"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== two$/,$p')
-    [[ "$block" != *"Unused JetBrains caches"* ]] || { echo "$output"; return 1; }
+    [[ "$block" != *"未使用的 JetBrains 缓存"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_group_container_caches skips Apple Notes group container" {
@@ -3201,7 +3201,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"PASS"* ]] || return 1
-    [[ "$output" != *"Group Containers logs/caches"* ]]
+    [[ "$output" != *"Group Containers 日志/缓存"* ]]
 }
 
 @test "clean_group_container_caches skips per-item size scans for large candidates" {
@@ -3234,7 +3234,7 @@ clean_group_container_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Group Containers logs/caches"* ]] || return 1
+    [[ "$output" == *"Group Containers 日志/缓存"* ]] || return 1
     [[ "$output" != *"SHOULD_NOT_SIZE_SCAN"* ]]
 }
 
@@ -3276,8 +3276,8 @@ grep -qxF -- '-x Firefox' "$HOME/process-trace" || exit 1
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Safari cache"* ]] || return 1
-    [[ "$output" == *"Firefox cache"* ]] || return 1
+    [[ "$output" == *"Safari 缓存"* ]] || return 1
+    [[ "$output" == *"Firefox 缓存"* ]] || return 1
     # Puppeteer installs its browsers here; removing them breaks launch (#1941).
     [[ "$output" != *"Puppeteer"* ]]
 }
@@ -3303,8 +3303,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"SAFE_CLEAN:Firefox cache"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Firefox profile cache"* ]]
+    [[ "$output" != *"SAFE_CLEAN:Firefox 缓存"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:Firefox 配置缓存"* ]]
 }
 
 # The ~/Library/Caches roots hold each browser's live HTTP disk cache, so
@@ -3341,13 +3341,13 @@ EOF
     local running closed
     running="${output%%--- closed*}"
     closed="${output#*--- closed}"
-    [[ "$running" != *"SAFE_CLEAN:Chrome cache"* ]] || { echo "$output"; return 1; }
-    [[ "$running" != *"SAFE_CLEAN:Brave cache"* ]] || { echo "$output"; return 1; }
+    [[ "$running" != *"SAFE_CLEAN:Chrome 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$running" != *"SAFE_CLEAN:Brave 缓存"* ]] || { echo "$output"; return 1; }
     [[ "$running" == *"DEFER:Chrome"* ]] || { echo "$output"; return 1; }
     [[ "$running" == *"DEFER:Brave"* ]] || { echo "$output"; return 1; }
     # Control: closed browsers still reach both rows.
-    [[ "$closed" == *"SAFE_CLEAN:Chrome cache"* ]] || { echo "$output"; return 1; }
-    [[ "$closed" == *"SAFE_CLEAN:Brave cache"* ]]
+    [[ "$closed" == *"SAFE_CLEAN:Chrome 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$closed" == *"SAFE_CLEAN:Brave 缓存"* ]]
 }
 
 @test "clean_browsers holds the Chromium Caches root while Chromium runs (#2094)" {
@@ -3378,10 +3378,10 @@ EOF
     local running closed
     running="${output%%--- closed*}"
     closed="${output#*--- closed}"
-    [[ "$running" != *"SAFE_CLEAN:Chromium cache"* ]] || { echo "$output"; return 1; }
+    [[ "$running" != *"SAFE_CLEAN:Chromium 缓存"* ]] || { echo "$output"; return 1; }
     [[ "$running" == *"DEFER:Chromium"* ]] || { echo "$output"; return 1; }
     # Control: a closed Chromium still reaches the row.
-    [[ "$closed" == *"SAFE_CLEAN:Chromium cache"* ]]
+    [[ "$closed" == *"SAFE_CLEAN:Chromium 缓存"* ]]
 }
 
 @test "clean_browsers defers a running browser's Caches root before sizing it" {
@@ -3408,8 +3408,8 @@ EOF
         "$HOME/Library/Application Support/BraveSoftware"
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"SIZED:Chrome cache"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"SIZED:Brave cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"SIZED:Chrome 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"SIZED:Brave 缓存"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"DEFER:Chrome"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"DEFER:Brave"* ]]
 }
@@ -3435,8 +3435,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Chrome profile caches · skipped (process state unknown)"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Chrome code cache"* ]]
+    [[ "$output" == *"Chrome profile caches · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:Chrome 代码缓存"* ]]
 }
 
 @test "clean_browsers does not defer empty Chrome and Firefox roots" {
@@ -3497,9 +3497,9 @@ EOF
     }
     [[ "$output" != *"UNEXPECTED_DEFER:Chrome"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER:Firefox"* ]] || return 1
-    [[ "$output" != *"UNEXPECTED_CLEAN:Chrome code cache"* ]] || return 1
-    [[ "$output" != *"UNEXPECTED_CLEAN:Firefox cache"* ]] || return 1
-    [[ "$output" != *"UNEXPECTED_CLEAN:Firefox profile cache"* ]]
+    [[ "$output" != *"UNEXPECTED_CLEAN:Chrome 代码缓存"* ]] || return 1
+    [[ "$output" != *"UNEXPECTED_CLEAN:Firefox 缓存"* ]] || return 1
+    [[ "$output" != *"UNEXPECTED_CLEAN:Firefox 配置缓存"* ]]
 }
 
 @test "clean_browsers ignores active whitelist-only Chrome profile caches" {
@@ -3547,9 +3547,9 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"SAFE_CLEAN:Dropbox cache"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Google Drive cache"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:OneDrive cache"* ]]
+    [[ "$output" != *"SAFE_CLEAN:Dropbox 缓存"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:Google Drive 缓存"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:OneDrive 缓存"* ]]
 }
 
 @test "clean_cloud_storage fails closed when provider probes error" {
@@ -3572,12 +3572,12 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Dropbox cache · skipped (process state unknown)"* ]] || return 1
-    [[ "$output" == *"Google Drive cache · skipped (process state unknown)"* ]] || return 1
-    [[ "$output" == *"OneDrive cache · skipped (process state unknown)"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Dropbox cache"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Google Drive cache"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:OneDrive cache"* ]]
+    [[ "$output" == *"Dropbox 缓存 · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Google Drive 缓存 · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"OneDrive 缓存 · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:Dropbox 缓存"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:Google Drive 缓存"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:OneDrive 缓存"* ]]
 }
 
 @test "clean_cloud_storage previews only Baidu Netdisk's idle sandboxed code caches" {
@@ -3686,9 +3686,9 @@ EOF
     [[ -f "$chrome_support/OptGuideOnDeviceClassifierModel/2026/classifier.bin" ]] || return 1
     [[ -f "$chrome_support/optimization_guide_model_store/2026/model.bin" ]] || return 1
     [[ ! -e "$chrome_support/Default/Code Cache/js/cache.bin" ]] || return 1
-    [[ "$output" == *"KEEP:Chrome on-device model cache"* ]] || return 1
-    [[ "$output" == *"KEEP:Chrome on-device classifier cache"* ]] || return 1
-    [[ "$output" == *"KEEP:Chrome optimization guide models"* ]] || return 1
+    [[ "$output" == *"KEEP:Chrome 设备端模型缓存"* ]] || return 1
+    [[ "$output" == *"KEEP:Chrome 设备端分类器缓存"* ]] || return 1
+    [[ "$output" == *"KEEP:Chrome 优化指南模型"* ]] || return 1
 }
 
 @test "clean_browsers preserves Brave Service Worker ScriptCache" {
@@ -3766,9 +3766,9 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Arc code cache|$HOME/Library/Application Support/Arc/User Data/"* ]] || return 1
-    [[ "$output" == *"Arc component CRX cache|$HOME/Library/Application Support/Arc/User Data/component_crx_cache/"* ]] || return 1
-    [[ "$output" == *"Arc extensions CRX cache|$HOME/Library/Application Support/Arc/User Data/extensions_crx_cache/"* ]] || return 1
+    [[ "$output" == *"Arc 代码缓存|$HOME/Library/Application Support/Arc/User Data/"* ]] || return 1
+    [[ "$output" == *"Arc 组件 CRX 缓存|$HOME/Library/Application Support/Arc/User Data/component_crx_cache/"* ]] || return 1
+    [[ "$output" == *"Arc 扩展 CRX 缓存|$HOME/Library/Application Support/Arc/User Data/extensions_crx_cache/"* ]] || return 1
     [[ "$output" == *"Arc SW $HOME/Library/Application Support/Arc/User Data/Default/Service Worker/CacheStorage"* ]] || return 1
     [[ "$output" != *"Arc Service Worker ScriptCache|$HOME/Library/Application Support/Arc/User Data/Default/Service Worker/ScriptCache/"* ]] || return 1
 
@@ -3852,9 +3852,9 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"QQ Browser cache|$HOME/Library/Caches/com.tencent.QQBrowser3/"* ]] || return 1
-    [[ "$output" == *"QQ Browser code cache|$HOME/Library/Application Support/QQBrowser3/"* ]] || return 1
-    [[ "$output" == *"QQ Browser component cache|$HOME/Library/Application Support/QQBrowser3/component_crx_cache/"* ]] || return 1
+    [[ "$output" == *"QQ Browser 缓存|$HOME/Library/Caches/com.tencent.QQBrowser3/"* ]] || return 1
+    [[ "$output" == *"QQ Browser 代码缓存|$HOME/Library/Application Support/QQBrowser3/"* ]] || return 1
+    [[ "$output" == *"QQ Browser 组件缓存|$HOME/Library/Application Support/QQBrowser3/component_crx_cache/"* ]] || return 1
 
     rm -rf "$HOME/Library"
 }
@@ -3879,9 +3879,9 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"QQ Browser cache|$HOME/Library/Caches/com.tencent.QQBrowser3/"* ]] || return 1
-    [[ "$output" != *"QQ Browser code cache"* ]] || return 1
-    [[ "$output" != *"QQ Browser GPU cache"* ]] || return 1
+    [[ "$output" == *"QQ Browser 缓存|$HOME/Library/Caches/com.tencent.QQBrowser3/"* ]] || return 1
+    [[ "$output" != *"QQ Browser 代码缓存"* ]] || return 1
+    [[ "$output" != *"QQ Browser GPU 缓存"* ]] || return 1
 
     rm -rf "$HOME/Library"
 }
@@ -3913,11 +3913,11 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"BrowserOS HTTP cache|$HOME/Library/Caches/BrowserOS/Default/Cache/"* ]] || return 1
-    [[ "$output" == *"BrowserOS code cache|$HOME/Library/Caches/BrowserOS/Default/Code Cache/"* ]] || return 1
-    [[ "$output" == *"BrowserOS GPU cache|$HOME/Library/Application Support/BrowserOS/Default/GPUCache/"* ]] || return 1
-    [[ "$output" == *"BrowserOS component cache|$HOME/Library/Application Support/BrowserOS/component_crx_cache/"* ]] || return 1
-    [[ "$output" == *"BrowserOS crash reports|$HOME/Library/Application Support/BrowserOS/Crashpad/completed/"* ]] || return 1
+    [[ "$output" == *"BrowserOS HTTP 缓存|$HOME/Library/Caches/BrowserOS/Default/Cache/"* ]] || return 1
+    [[ "$output" == *"BrowserOS 代码缓存|$HOME/Library/Caches/BrowserOS/Default/Code Cache/"* ]] || return 1
+    [[ "$output" == *"BrowserOS GPU 缓存|$HOME/Library/Application Support/BrowserOS/Default/GPUCache/"* ]] || return 1
+    [[ "$output" == *"BrowserOS 组件缓存|$HOME/Library/Application Support/BrowserOS/component_crx_cache/"* ]] || return 1
+    [[ "$output" == *"BrowserOS 崩溃报告|$HOME/Library/Application Support/BrowserOS/Crashpad/completed/"* ]] || return 1
 
     rm -rf "$HOME/Library"
 }
@@ -3951,9 +3951,9 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"BrowserOS HTTP cache"* ]] || return 1
-    [[ "$output" != *"BrowserOS code cache"* ]] || return 1
-    [[ "$output" != *"BrowserOS GPU cache"* ]] || return 1
+    [[ "$output" != *"BrowserOS HTTP 缓存"* ]] || return 1
+    [[ "$output" != *"BrowserOS 代码缓存"* ]] || return 1
+    [[ "$output" != *"BrowserOS GPU 缓存"* ]] || return 1
 
     rm -rf "$HOME/Library"
 }
@@ -3966,13 +3966,13 @@ EOF
     # sink, then with pgrep failing, where the sink must not run.
     local row case_name sink display_name pgrep_rc case_home failures=""
     for row in \
-        "mail|Mail Downloads/OPENING/old.bin|Mail Downloads" \
-        "arc|Arc code cache|Arc profile caches" \
-        "brave|Brave code cache|Brave profile caches" \
-        "vivaldi|Vivaldi code cache|Vivaldi profile caches" \
-        "qqbrowser|QQ Browser code cache|QQ Browser profile caches" \
-        "browseros|BrowserOS GPU cache|BrowserOS profile caches" \
-        "utm|UTM app cache|UTM caches"; do
+        "mail|邮件下载/OPENING/old.bin|邮件下载" \
+        "arc|Arc 代码缓存|Arc 配置缓存" \
+        "brave|Brave 代码缓存|Brave 配置缓存" \
+        "vivaldi|Vivaldi 代码缓存|Vivaldi 配置缓存" \
+        "qqbrowser|QQ Browser 代码缓存|QQ Browser 配置缓存" \
+        "browseros|BrowserOS GPU 缓存|BrowserOS 配置缓存" \
+        "utm|UTM 应用缓存|UTM 缓存"; do
         IFS='|' read -r case_name sink display_name <<< "$row"
         for pgrep_rc in 1 2; do
             case_home="$HOME/pgrep-unknown-$case_name-$pgrep_rc"
@@ -3994,10 +3994,10 @@ support="$HOME/Library/Application Support"
 case "$CASE" in
     mail)
         # Mail keeps each opened attachment in its own folder.
-        mkdir -p "$HOME/Library/Mail Downloads/OPENING"
-        echo x > "$HOME/Library/Mail Downloads/OPENING/old.bin"
-        touch -t 202401010000 "$HOME/Library/Mail Downloads/OPENING/old.bin"
-        touch -t 202401010000 "$HOME/Library/Mail Downloads/OPENING"
+        mkdir -p "$HOME/Library/邮件下载/OPENING"
+        echo x > "$HOME/Library/邮件下载/OPENING/old.bin"
+        touch -t 202401010000 "$HOME/Library/邮件下载/OPENING/old.bin"
+        touch -t 202401010000 "$HOME/Library/邮件下载/OPENING"
         _clean_mail_downloads
         ;;
     arc)
@@ -4217,7 +4217,7 @@ validate_external_volume_target "$volumes/Data" > /dev/null && echo "ACCEPTED_IN
 export MOCK_DISK_INFO='<plist version="1.0"><dict><key>Internal</key><false/><key>BusProtocol</key><string>USB</string></dict></plist>'
 validate_external_volume_target "$volumes/Data" > /dev/null && echo "ACCEPTED_EXTERNAL"
 
-# No answer (diskutil missing, failed or timed out) cannot prove external.
+# No answer (diskutil missing, failed or 超时) cannot prove external.
 export MOCK_DISK_INFO=''
 validate_external_volume_target "$volumes/Data" > /dev/null && echo "ACCEPTED_EMPTY" || true
 EOF
@@ -4271,7 +4271,7 @@ echo "SIZE_CALLS=$(cat "$count_file")"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Sandboxed app caches"* ]] || return 1
+    [[ "$output" == *"沙盒应用缓存"* ]] || return 1
     [[ "$output" == *"SIZE_CALLS=2"* ]]
 }
 
@@ -4315,8 +4315,8 @@ EOF
 
 # Regression for discussion #583: the only Dia row used to be
 # ~/Library/Caches/company.thebrowser.dia, where that measurement found Sentry
-# state, not Chromium caches; the directory can also contain Sparkle updates.
-# The actual Chromium caches live under
+# state, not Chromium 缓存s; the directory can also contain Sparkle updates.
+# The actual Chromium 缓存s live under
 # ~/Library/Caches/Dia/User Data and ~/Library/Application Support/Dia/User Data,
 # so `mo clean` reclaimed 0 bytes from Dia. Paths below were measured on Dia
 # 1.41.1 (bundle company.thebrowser.dia), not inferred from Chromium convention.
@@ -4352,14 +4352,14 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"CLEAN:Dia HTTP cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia code cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia component CRX cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia extensions CRX cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia Graphite Dawn cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia GPU cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia Dawn Graphite cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Dia Dawn WebGPU cache"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia HTTP 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia 代码缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia 组件 CRX 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia 扩展 CRX 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia Graphite Dawn 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia GPU 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia Dawn Graphite 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:Dia Dawn WebGPU 缓存"* ]] || return 1
 }
 
 @test "clean_browsers skips Dia Application Support caches while Dia runs" {
@@ -4383,9 +4383,9 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"Dia Application Support cache"* ]] || return 1
-    [[ "$output" == *"skipped (Dia running)"* ]] || return 1
-    [[ "$output" != *"CLEAN:Dia component CRX cache"* ]] || return 1
-    [[ "$output" != *"CLEAN:Dia HTTP cache"* ]] || return 1
+    [[ "$output" == *"skipped (Dia 正在运行)"* ]] || return 1
+    [[ "$output" != *"CLEAN:Dia 组件 CRX 缓存"* ]] || return 1
+    [[ "$output" != *"CLEAN:Dia HTTP 缓存"* ]] || return 1
 }
 
 @test "clean_browsers fails closed when the Dia process probe errors" {
@@ -4408,9 +4408,9 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"skipped (process state unknown)"* ]] || return 1
-    [[ "$output" != *"CLEAN:Dia component CRX cache"* ]] || return 1
-    [[ "$output" != *"CLEAN:Dia HTTP cache"* ]] || return 1
+    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" != *"CLEAN:Dia 组件 CRX 缓存"* ]] || return 1
+    [[ "$output" != *"CLEAN:Dia HTTP 缓存"* ]] || return 1
 }
 
 @test "large files includes the unique System Data review targets" {
@@ -4444,14 +4444,14 @@ EOF
         return 1
     }
     [[ "$output" == *"⊙"* ]] &&
-        [[ "$output" == *"Xcode DerivedData"* ]] &&
-        [[ "$output" == *"Simulator data"* ]] &&
-        [[ "$output" == *"Docker Desktop data"* ]] &&
-        [[ "$output" == *"Deno module cache"* ]] || {
+        [[ "$output" == *"Xcode 派生数据"* ]] &&
+        [[ "$output" == *"模拟器数据"* ]] &&
+        [[ "$output" == *"Docker Desktop 数据"* ]] &&
+        [[ "$output" == *"Deno 模块缓存"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Go module cache"* ]] || {
+    [[ "$output" != *"Go module 缓存"* ]] || {
         echo "$output"
         return 1
     }
@@ -4491,11 +4491,11 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Android emulators"* ]] &&
-        [[ "$output" == *"Android system images"* ]] &&
-        [[ "$output" == *"Hugging Face cache"* ]] &&
+    [[ "$output" == *"Android 模拟器"* ]] &&
+        [[ "$output" == *"Android 系统镜像"* ]] &&
+        [[ "$output" == *"Hugging Face 缓存"* ]] &&
         [[ "$output" == *"mise node installs"* ]] &&
-        [[ "$output" == *"Gradle caches"* ]] || {
+        [[ "$output" == *"Gradle 缓存"* ]] || {
         echo "$output"
         return 1
     }
@@ -4582,7 +4582,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "$(cat "$review_home/measurement.trace")" = MEASURED_E5RT ] || return 1
     [[ "$output" != *"Compiled model cache"* ]] || return 1
-    [[ "$output" == *"Android emulators"* ]]
+    [[ "$output" == *"Android 模拟器"* ]]
 }
 
 @test "large files keeps a du total that skipped unreadable entries" {
@@ -4610,7 +4610,7 @@ run_with_timeout() {
 check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Simulator data"* ]]
+    [[ "$output" == *"模拟器数据"* ]]
 }
 
 @test "large files skips an E5RT total that missed unreadable entries (#1631)" {
@@ -4640,7 +4640,7 @@ check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"Compiled model cache"* ]] || return 1
-    [[ "$output" == *"Simulator data"* ]]
+    [[ "$output" == *"模拟器数据"* ]]
 }
 
 @test "large files continues later rows when the E5RT listing has no scratch file" {
@@ -4669,7 +4669,7 @@ check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"Compiled model cache"* ]] || return 1
-    [[ "$output" == *"Android emulators"* ]] || return 1
+    [[ "$output" == *"Android 模拟器"* ]] || return 1
     [[ "$output" == *"ACTIVITY"* ]]
 }
 
@@ -4712,11 +4712,11 @@ EOF
         if [[ "$mode" == measurement_signal ]]; then
             [ "$status" -eq 130 ] || { echo "$output"; return 1; }
             [ "$(cat "$review_home/$mode.trace")" = $'LISTING\nMEASURED' ] || return 1
-            [[ "$output" != *"Android emulators"* ]] || return 1
+            [[ "$output" != *"Android 模拟器"* ]] || return 1
         else
             [ "$status" -eq 0 ] || { echo "$output"; return 1; }
             [ "$(cat "$review_home/$mode.trace")" = LISTING ] || return 1
-            [[ "$output" == *"Android emulators"* ]] || return 1
+            [[ "$output" == *"Android 模拟器"* ]] || return 1
         fi
         [[ "$output" != *"Compiled model cache"* ]] || return 1
     done
@@ -4772,12 +4772,12 @@ EOF
             return 1
         }
         if [[ "$fvm_env" == "default" ]]; then
-            [[ "$output" == *"FVM Flutter SDKs"*"$review_home/fvm/versions"* ]] || {
+            [[ "$output" == *"FVM Flutter SDK"*"$review_home/fvm/versions"* ]] || {
                 echo "$fvm_env: $output"
                 return 1
             }
         else
-            [[ "$output" == *"FVM Flutter SDKs"*"$review_home/custom-fvm/versions"* ]] || {
+            [[ "$output" == *"FVM Flutter SDK"*"$review_home/custom-fvm/versions"* ]] || {
                 echo "$fvm_env: $output"
                 return 1
             }
@@ -4819,11 +4819,11 @@ EOF
     local linked plain
     linked=$(printf '%s\n' "$output" | sed -n '1,/^--- plain/p')
     plain=$(printf '%s\n' "$output" | sed -n '/^--- plain/,$p')
-    [[ "$linked" == *"LINK<$review_home/Library/Application Support/MobileSync/Backup>TEXT<iOS backups>"* ]] || { echo "$output"; return 1; }
-    [[ "$linked" == *"LINK<$review_home/.gradle/caches>TEXT<Gradle caches>"* ]] || { echo "$output"; return 1; }
+    [[ "$linked" == *"LINK<$review_home/Library/Application Support/MobileSync/Backup>TEXT<iOS 备份>"* ]] || { echo "$output"; return 1; }
+    [[ "$linked" == *"LINK<$review_home/.gradle/caches>TEXT<Gradle 缓存>"* ]] || { echo "$output"; return 1; }
     [[ "$linked" != *"TEXT<>"* ]] || { echo "$output"; return 1; }
     # Without links the path stays visible as the last field.
-    [[ "$plain" == *"Gradle caches"*"LINK<$review_home/.gradle/caches>TEXT<>"* ]] || { echo "$output"; return 1; }
+    [[ "$plain" == *"Gradle 缓存"*"LINK<$review_home/.gradle/caches>TEXT<>"* ]] || { echo "$output"; return 1; }
 }
 
 @test "large files reports backup app snapshots without Time Machine (#1916)" {
@@ -4849,8 +4849,8 @@ check_large_file_candidates
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"APFS snapshots · "*"1"*"from com.synology.activebackup, deleted files keep using space until removed"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Time Machine local snapshots"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"APFS 快照 · "*"1"*"from com.synology.activebackup, deleted files keep using space until removed"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Time Machine 本地快照"* ]] || { echo "$output"; return 1; }
 }
 
 @test "large files stops when the snapshot listing is interrupted" {
@@ -4889,19 +4889,19 @@ EOF
     # path|label in queue order. Each row gets its own size, so a result read
     # from a neighbouring row's file prints a wrong size on that row.
     local -a pool_rows=(
-        "Library/Developer/Xcode/DerivedData|Xcode DerivedData"
-        "Library/Developer/CoreSimulator/Devices|Simulator data"
-        "Library/Application Support/MobileSync/Backup|iOS backups"
-        "Library/Mail|Mail data"
-        "Library/Updates|macOS updates cache"
-        ".lima|Lima data"
-        ".colima/_lima|Colima VM data"
-        ".m2/repository|Maven local repository"
-        ".ivy2/cache|Ivy local repository"
-        ".nuget/packages|NuGet packages"
-        "Library/pnpm/store|pnpm store"
-        ".conda/pkgs|Conda packages"
-        ".gradle/caches|Gradle caches"
+        "Library/Developer/Xcode/DerivedData|Xcode 派生数据"
+        "Library/Developer/CoreSimulator/Devices|模拟器数据"
+        "Library/Application Support/MobileSync/Backup|iOS 备份"
+        "Library/Mail|邮件数据"
+        "Library/Updates|macOS 更新缓存"
+        ".lima|Lima 数据"
+        ".colima/_lima|Colima 虚拟机数据"
+        ".m2/repository|Maven 本地仓库"
+        ".ivy2/cache|Ivy 本地仓库"
+        ".nuget/packages|NuGet 软件包"
+        "Library/pnpm/store|pnpm 存储"
+        ".conda/pkgs|Conda 软件包"
+        ".gradle/caches|Gradle 缓存"
     )
     local entry row index=0
     mkdir -p "$review_home"
@@ -4961,8 +4961,8 @@ EOF
     done
     # Rows keep their report order whatever order the sizes arrive in.
     local order
-    order=$(printf '%s\n' "$output" | grep -oE 'Mail data|Xcode DerivedData|Simulator data|iOS backups|Maven local repository|Gradle caches' | tr '\n' ',')
-    [[ "$order" == "Mail data,Xcode DerivedData,Simulator data,iOS backups,Maven local repository,Gradle caches," ]] || { echo "order=$order"; return 1; }
+    order=$(printf '%s\n' "$output" | grep -oE '邮件数据|Xcode 派生数据|模拟器数据|iOS 备份|Maven 本地仓库|Gradle 缓存' | tr '\n' ',')
+    [[ "$order" == "邮件数据,Xcode 派生数据,模拟器数据,iOS 备份,Maven 本地仓库,Gradle 缓存," ]] || { echo "order=$order"; return 1; }
 }
 
 @test "large files still reports rows after slow ones use up the shared budget" {
@@ -4973,7 +4973,7 @@ EOF
         "$review_home/Library/Developer/Xcode/DerivedData" \
         "$review_home/Library/Developer/CoreSimulator/Devices" \
         "$review_home/Library/Mail" \
-        "$review_home/Library/Mail Downloads" \
+        "$review_home/Library/邮件下载" \
         "$review_home/Library/Updates" \
         "$review_home/.lima" \
         "$review_home/.m2/repository" \
@@ -5008,13 +5008,13 @@ check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     # Positive control: the pool did start and its first wave used up the
-    # shared budget, so those rows were skipped as timed out.
-    [[ "$output" != *"Xcode DerivedData"* && "$output" != *"Simulator data"* &&
-        "$output" != *"Mail data"* && "$output" != *"Mail downloads"* ]] || { echo "$output"; cat "$review_home/du.calls"; return 1; }
+    # shared budget, so those rows were skipped as 超时.
+    [[ "$output" != *"Xcode 派生数据"* && "$output" != *"模拟器数据"* &&
+        "$output" != *"邮件数据"* && "$output" != *"邮件下载"* ]] || { echo "$output"; cat "$review_home/du.calls"; return 1; }
     # Rows still queued when the deadline passed keep their inline budget
     # instead of inheriting a pool budget, so these four still report.
-    [[ "$output" == *"macOS updates cache"* && "$output" == *"Lima data"* &&
-        "$output" == *"Maven local repository"* && "$output" == *"Gradle caches"* ]] || { echo "$output"; cat "$review_home/du.calls"; return 1; }
+    [[ "$output" == *"macOS 更新缓存"* && "$output" == *"Lima 数据"* &&
+        "$output" == *"Maven 本地仓库"* && "$output" == *"Gradle 缓存"* ]] || { echo "$output"; cat "$review_home/du.calls"; return 1; }
 }
 
 @test "large files leaves a row the pool cannot fully budget to the inline probe" {
@@ -5024,7 +5024,7 @@ EOF
         "$review_home/Library/Developer/CoreSimulator/Devices" \
         "$review_home/Library/Application Support/MobileSync/Backup" \
         "$review_home/Library/Mail" \
-        "$review_home/Library/Mail Downloads"
+        "$review_home/Library/邮件下载"
     run env -u ANDROID_AVD_HOME -u ANDROID_HOME -u ANDROID_SDK_ROOT -u DENO_DIR -u FVM_CACHE_PATH -u HF_HOME -u MISE_DATA_DIR \
         HOME="$review_home" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TIMEOUT_HINT_SCAN_SEC=4 /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -5056,7 +5056,7 @@ run_with_timeout() {
 check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Mail downloads"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"邮件下载"* ]] || { echo "$output"; return 1; }
 }
 
 @test "large files searches for agent worktrees once" {
@@ -5080,13 +5080,13 @@ check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$(wc -l < "$review_home/searches" | tr -d ' ')" -eq 1 ]] || { cat "$review_home/searches"; return 1; }
-    [[ "$output" == *"AI agent worktrees"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"AI 代理 worktree"* ]] || { echo "$output"; return 1; }
 }
 
 @test "large files queues every fixed review row for early measurement" {
     local review_home="$HOME/large-review-queue"
     local -a queued_rows=(
-        "Library/Mail" "Library/Mail Downloads" "Library/Updates"
+        "Library/Mail" "Library/邮件下载" "Library/Updates"
         "Library/Developer/Xcode/DerivedData" "Library/Developer/Xcode/Archives"
         "Library/Developer/CoreSimulator/Devices" "Library/Containers/com.docker.docker/Data"
         "Library/Application Support/MobileSync/Backup" ".lmstudio/models"
@@ -5180,19 +5180,19 @@ EOF
     }
     # Size alone cannot decide these two: the date separates a live phone
     # backup from a dead one, and a shipped archive from a stray export.
-    [[ "$output" == *"iOS backups"*"2026-01-02"* ]] || {
+    [[ "$output" == *"iOS 备份"*"2026-01-02"* ]] || {
         echo "$output"
         return 1
     }
     # Archives count their builds and give the month range from the folders.
-    [[ "$output" == *"Xcode archives"*"3 builds, Nov 2025 to Mar 2026"* ]] || {
+    [[ "$output" == *"Xcode 归档"*"3 builds, Nov 2025 to Mar 2026"* ]] || {
         echo "$output"
         return 1
     }
     # Rebuildable caches stay undated on purpose; their age never changes the
     # answer, and a date on every row would bury the two that matter.
     local derived_row
-    derived_row=$(printf '%s\n' "$output" | grep 'Xcode DerivedData' || true)
+    derived_row=$(printf '%s\n' "$output" | grep 'Xcode 派生数据' || true)
     [[ -n "$derived_row" ]] || {
         echo "$output"
         return 1
@@ -5246,11 +5246,11 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Mail data"* ]] || {
+    [[ "$output" != *"邮件数据"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode DerivedData"* ]] || {
+    [[ "$output" == *"Xcode 派生数据"* ]] || {
         echo "$output"
         return 1
     }
@@ -5295,13 +5295,13 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Xcode DerivedData"* ]] || {
+    [[ "$output" != *"Xcode 派生数据"* ]] || {
         echo "$output"
         return 1
     }
 }
 
-# Runs Large files against a docker stub that renders whatever
+# Runs 大文件 against a docker stub that renders whatever
 # `system df --format` template production asks for, from rows of
 # Type|TotalCount|Active|Size|Reclaimable. The caller reads the Docker line
 # out of `output` with `_docker_row`.
@@ -5350,7 +5350,7 @@ EOF
 }
 
 _docker_row() {
-    printf '%s\n' "$1" | grep 'Docker storage' || true
+    printf '%s\n' "$1" | grep 'Docker 存储' || true
 }
 
 @test "large files Docker row drops an in-use images reclaimable (moby#51775)" {
@@ -5372,7 +5372,7 @@ Build Cache|0|0|0B|0B"
         echo "$output"
         return 1
     }
-    [[ "$docker_row" != *"(100%)"* && "$docker_row" != *"Build cache"* && "$docker_row" != *"0B"* ]] || {
+    [[ "$docker_row" != *"(100%)"* && "$docker_row" != *"构建缓存"* && "$docker_row" != *"0B"* ]] || {
         echo "$docker_row"
         return 1
     }
@@ -5432,7 +5432,7 @@ Build Cache|12|0|1.2GB|1.2GB"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 2.5GB, 2.5GB reclaimable · Containers 40MB, 12MB reclaimable · Volumes 300MB, 100MB reclaimable · Build cache 1.2GB, 1.2GB reclaimable"* ]] || {
+    [[ "$docker_row" == *"Images 2.5GB, 2.5GB reclaimable · Containers 40MB, 12MB reclaimable · Volumes 300MB, 100MB reclaimable · 构建缓存 1.2GB, 1.2GB reclaimable"* ]] || {
         echo "$output"
         return 1
     }
@@ -5453,7 +5453,7 @@ Build Cache|9|0|852.6MB|12.29kB"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 931.5MB, 859.1MB reclaimable · Build cache 852.6MB"* ]] || {
+    [[ "$docker_row" == *"Images 931.5MB, 859.1MB reclaimable · 构建缓存 852.6MB"* ]] || {
         echo "$output"
         return 1
     }
@@ -5465,7 +5465,7 @@ Build Cache|9|0|852.6MB|12.29kB"
 
 @test "large files never queries a remote Docker engine (#1922)" {
     # A tcp or ssh context answers for another machine: Mole must not ask it
-    # for storage, and the local Docker Desktop data row stays in charge.
+    # for storage, and the local Docker Desktop 数据 row stays in charge.
     local answer
     mkdir -p "$HOME/large-review-docker-remote/Library/Containers/com.docker.docker/Data"
     for answer in "tcp://10.0.0.5:2376" "ssh://builder@remote" "FAIL"; do
@@ -5475,8 +5475,8 @@ Build Cache|9|0|852.6MB|12.29kB"
             echo "$output"
             return 1
         }
-        [[ ! -e "$HOME/large-review-docker-remote/.docker-df-called" && "$output" != *"Docker storage"* ]] &&
-            [[ "$output" == *"Docker Desktop data"* ]] || {
+        [[ ! -e "$HOME/large-review-docker-remote/.docker-df-called" && "$output" != *"Docker 存储"* ]] &&
+            [[ "$output" == *"Docker Desktop 数据"* ]] || {
             echo "answer=$answer"
             echo "$output"
             return 1
@@ -5741,7 +5741,7 @@ _clean_user_log_directory() { :; }
 _clean_incomplete_downloads() { :; }
 safe_clean() {
     local label="${*: -1}"
-    [[ "$label" == "Wallpaper agent cache" ]] || return 0
+    [[ "$label" == "壁纸代理缓存" ]] || return 0
     local path
     for path in "${@:1:$#-1}"; do printf 'OFFER=%s\n' "${path##*/}"; done
 }
@@ -5821,7 +5821,7 @@ EOF
     [[ "$output" == *"TIMEOUT rc=0 n=0"* ]] || return 1
     [[ "$output" == *"SIGNAL rc=130 n=0"* ]] || return 1
     [[ "$output" == *"SECTION rc=130"* ]] || return 1
-    [[ "$output" == *"CLEAN=Saved application states"* ]] || return 1
+    [[ "$output" == *"CLEAN=已保存的应用状态"* ]] || return 1
     [[ "$output" != *"CLEAN=Media analysis cache"* ]] || return 1
 }
 
@@ -5855,7 +5855,7 @@ done
 # Each render costs one handle probe; the section budget stays untouched.
 _MOLE_CONTAINER_CACHE_PROBE_DEADLINE=""
 safe_clean() {
-    if [[ "${*: -1}" == "Wallpaper agent cache" ]]; then
+    if [[ "${*: -1}" == "壁纸代理缓存" ]]; then
         [[ -n "${_MOLE_CONTAINER_CACHE_PROBE_DEADLINE+x}" ]] && _MOLE_CONTAINER_CACHE_PROBE_DEADLINE=spent
     fi
 }
@@ -5915,9 +5915,9 @@ EOF
     local first second
     first=$(printf '%s\n' "$output" | sed -n '/^PASS:false/,/^PASS:true/p')
     second=$(printf '%s\n' "$output" | sed -n '/^PASS:true/,$p')
-    [[ "$first" == *"Xcode DerivedData"* ]] || { echo "$output"; return 1; }
-    [[ "$second" != *"Xcode DerivedData"* ]] || { echo "$output"; return 1; }
-    [[ "$second" == *"Simulator data"* ]] || { echo "$output"; return 1; }
+    [[ "$first" == *"Xcode 派生数据"* ]] || { echo "$output"; return 1; }
+    [[ "$second" != *"Xcode 派生数据"* ]] || { echo "$output"; return 1; }
+    [[ "$second" == *"模拟器数据"* ]] || { echo "$output"; return 1; }
 }
 
 @test "large files names what the simulator and pnpm rows hold" {
@@ -5948,8 +5948,8 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"Simulator data · 2.15GB · 2 simulators"* ]] || { echo "$plain"; return 1; }
-    [[ "$plain" == *"pnpm store · 2.15GB · v3, v10 and v11 stores"* ]] || { echo "$plain"; return 1; }
+    [[ "$plain" == *"模拟器数据 · 2.15GB · 2 simulators"* ]] || { echo "$plain"; return 1; }
+    [[ "$plain" == *"pnpm 存储 · 2.15GB · v3, v10 and v11 stores"* ]] || { echo "$plain"; return 1; }
 }
 
 @test "clean_trash preview shows loading while it measures and stops it before the row" {
@@ -5972,7 +5972,7 @@ clean_trash
 echo "SPINNING_AFTER=$spinning"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SPIN:Measuring Trash..."*"Trash · would empty, 1 item"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"SPIN:正在测量废纸篓..."*"Trash · would empty, 1 item"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"SPINNING_AFTER=false"* ]] || { echo "$output"; return 1; }
 }
 
@@ -6318,8 +6318,8 @@ EOF
     local find_calls
     find_calls=$(wc -l < "$trace" | tr -d ' ')
     [ "$find_calls" -eq 1 ] || { cat "$trace"; echo "expected 1 batched socket find, got $find_calls"; return 1; }
-    [[ "$output" == *"ALLOWED:User app cache:app-one"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"ALLOWED:User app cache:app-two"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"ALLOWED:用户应用缓存:app-one"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"ALLOWED:用户应用缓存:app-two"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"daemon-d1"* && "$output" != *"daemon-d2"* && "$output" != *"deno-alias"* ]] || { echo "$output"; return 1; }
 
     # 2. Timeout falls back to per-directory _user_cache_holds_socket; signal cancels.
@@ -6427,7 +6427,7 @@ total_items=0
 clean_browsers
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Helium cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Helium 缓存"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"Helium Service Worker"* ]] || { echo "$output"; return 1; }
     [ ! -e "$test_home/Library/Caches/net.imput.helium/Default/Cache/data_0" ] || return 1
     [ ! -e "$helium_root/Default/Service Worker/CacheStorage/origin1/cacheA" ] || return 1

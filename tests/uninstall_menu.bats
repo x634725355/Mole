@@ -103,7 +103,7 @@ run_selector() {
     local applied="${output##*Search: vis$'\033'}"
     [[ "$applied" != "$output" ]] || return 1
     applied="${applied%%$'\033[H'*}"
-    [[ "$applied" == *"Esc Clear"* ]] || return 1
+    [[ "$applied" == *"Esc 清除"* ]] || return 1
     [[ "$applied" != *"Q Cancel"* ]] || return 1
 }
 
@@ -113,7 +113,7 @@ run_selector() {
         : > "$KEY_STATE"
         run_selector CHAR:s QUIT
         run cat "$MENU_OUTPUT"
-        [[ "$output" == *"Space Select"* ]] || return 1
+        [[ "$output" == *"Space 选择"* ]] || return 1
         [[ "$output" == *"Enter Save"* ]] || return 1
         [[ "$output" == *"Q Cancel"* ]] || return 1
         if ((COLUMNS >= 47)); then

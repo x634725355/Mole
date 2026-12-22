@@ -5,6 +5,44 @@ set -euo pipefail
 
 # Note: get_display_width() is now defined in lib/core/ui.sh
 
+# Display-only mapping of the shared last-used formatter. Internal sentinels
+# such as Unknown and Never stay English because other code still compares them.
+_mole_localize_last_used_into() {
+    local _llu_dest="$1"
+    local _llu_val="$2"
+    local _llu_out="$_llu_val"
+    case "$_llu_val" in
+        "" | "Unknown" | "Never") _llu_out="未知" ;;
+        "Today") _llu_out="今天" ;;
+        "Yesterday") _llu_out="昨天" ;;
+        "Recent") _llu_out="最近" ;;
+        "This year") _llu_out="今年" ;;
+        "Old") _llu_out="较早" ;;
+        *)
+            if [[ "$_llu_val" =~ ^([0-9]+)d\ ago$ || "$_llu_val" =~ ^([0-9]+)\ days?\ ago$ ]]; then
+                _llu_out="${BASH_REMATCH[1]} 天前"
+            elif [[ "$_llu_val" =~ ^([0-9]+)w\ ago$ || "$_llu_val" =~ ^([0-9]+)\ weeks?\ ago$ ]]; then
+                _llu_out="${BASH_REMATCH[1]} 周前"
+            elif [[ "$_llu_val" =~ ^([0-9]+)m\ ago$ || "$_llu_val" =~ ^([0-9]+)\ months?\ ago$ ]]; then
+                _llu_out="${BASH_REMATCH[1]} 个月前"
+            elif [[ "$_llu_val" =~ ^([0-9]+)y\ ago$ || "$_llu_val" =~ ^([0-9]+)\ years?\ ago$ ]]; then
+                _llu_out="${BASH_REMATCH[1]} 年前"
+            fi
+            ;;
+    esac
+    printf -v "$_llu_dest" '%s' "$_llu_out"
+}
+
+_mole_localize_size_display_into() {
+    local _lsd_dest="$1"
+    local _lsd_val="$2"
+    case "$_lsd_val" in
+        "N/A (Steam-managed)") printf -v "$_lsd_dest" '%s' "Steam" ;;
+        "N/A" | "Unknown") printf -v "$_lsd_dest" '%s' "不适用" ;;
+        *) printf -v "$_lsd_dest" '%s' "$_lsd_val" ;;
+    esac
+}
+
 # Sets the variable named by $1 to one selector row for display name $2, size
 # $3 and last-used text $4, in a terminal $5 columns wide with an optional
 # precomputed name column width $6. The in-place helpers keep this free of
@@ -22,6 +60,7 @@ _mole_format_app_display_into() {
     if [[ -z "$_fad_last" || "$_fad_last" == "Never" ]]; then
         _fad_last="Unknown"
     fi
+    _mole_localize_last_used_into _fad_last "$_fad_last"
     _mole_get_display_width_into _fad_width "$_fad_last"
     if [[ $_fad_width -gt 9 ]]; then
         _mole_truncate_by_display_width_into _fad_last "$_fad_last" 9
@@ -111,7 +150,7 @@ MOLE_SELECTION_RESULT=""
 # shellcheck disable=SC2154  # apps_data is set by caller
 select_apps_for_uninstall() {
     if [[ ${#apps_data[@]} -eq 0 ]]; then
-        log_warning "No applications available for uninstallation"
+        log_warning "没有可卸载的应用"
         return 1
     fi
 
@@ -123,7 +162,7 @@ select_apps_for_uninstall() {
     # alternate screen.
     if [[ $app_count -gt 100 && "${MOLE_ALT_SCREEN_ACTIVE:-}" != "1" ]]; then
         if [[ -t 2 ]]; then
-            printf "\rPreparing %d applications...    " "$app_count" >&2
+            printf "\r正在准备 %d 个应用...    " "$app_count" >&2
         fi
     fi
 
@@ -229,7 +268,7 @@ select_apps_for_uninstall() {
     # Use paginated menu - result will be stored in MOLE_SELECTION_RESULT
     # Note: paginated_multi_select enters alternate screen and handles clearing
     MOLE_SELECTION_RESULT=""
-    paginated_multi_select "Select Apps to Remove" "${menu_options[@]}"
+    paginated_multi_select "选择要卸载的应用" "${menu_options[@]}"
     local exit_code=$?
 
     # Clean env leakage for safety
@@ -240,7 +279,7 @@ select_apps_for_uninstall() {
     fi
 
     if [[ -z "$MOLE_SELECTION_RESULT" ]]; then
-        echo "No apps selected"
+        echo "未选择应用"
         return 1
     fi
 
@@ -261,6 +300,6 @@ select_apps_for_uninstall() {
 
 # Export function for external use
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "This is a library file. Source it from other scripts." >&2
+    echo "这是库文件，请从其他脚本加载。" >&2
     exit 1
 fi

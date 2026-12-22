@@ -99,20 +99,20 @@ format_duration_human() {
     local days=$((seconds / 86400))
 
     if [[ $days -eq 0 ]]; then
-        echo "today"
+        echo "今天"
     elif [[ $days -eq 1 ]]; then
-        echo "1 day"
+        echo "1 天"
     elif [[ $days -lt 7 ]]; then
-        echo "${days} days"
+        echo "${days} 天"
     elif [[ $days -lt 30 ]]; then
         local weeks=$((days / 7))
-        [[ $weeks -eq 1 ]] && echo "1 week" || echo "${weeks} weeks"
+        [[ $weeks -eq 1 ]] && echo "1 周" || echo "${weeks} 周"
     elif [[ $days -lt 365 ]]; then
         local months=$((days / 30))
-        [[ $months -eq 1 ]] && echo "1 month" || echo "${months} months"
+        [[ $months -eq 1 ]] && echo "1 个月" || echo "${months} 个月"
     else
         local years=$((days / 365))
-        [[ $years -eq 1 ]] && echo "1 year" || echo "${years} years"
+        [[ $years -eq 1 ]] && echo "1 年" || echo "${years} 年"
     fi
 }
 
@@ -1454,13 +1454,13 @@ validate_path_for_deletion() {
 
     # Check path is not empty
     if [[ -z "$path" ]]; then
-        log_error "Path validation failed: empty path"
+        log_error "路径校验失败: 路径为空"
         return 1
     fi
 
     # Check path is absolute
     if [[ "$path" != /* ]]; then
-        log_error "Path validation failed: path must be absolute: $path"
+        log_error "路径校验失败: 路径必须是绝对路径: $path"
         return 1
     fi
 
@@ -1468,13 +1468,13 @@ validate_path_for_deletion() {
     # Only reject .. when it appears as a complete path component (/../ or /.. or ../)
     # This allows legitimate directory names containing .. (e.g., Firefox's "name..files")
     if [[ "$path" =~ (^|/)\.\.(\/|$) ]]; then
-        log_error "Path validation failed: path traversal not allowed: $path"
+        log_error "路径校验失败: 不允许路径穿越: $path"
         return 1
     fi
 
     # Check path doesn't contain dangerous characters
     if [[ "$path" =~ [[:cntrl:]] ]] || [[ "$path" =~ $'\n' ]]; then
-        log_error "Path validation failed: contains control characters: $path"
+        log_error "路径校验失败: 包含控制字符: $path"
         return 1
     fi
 
@@ -1485,7 +1485,7 @@ validate_path_for_deletion() {
     # Without the protection rules no path can be shown to be unprotected, so
     # a caller that loaded file_ops.sh alone gets a refusal, never a skipped check.
     if ! declare -F should_protect_path > /dev/null 2>&1; then
-        log_error "Path validation failed: protection rules not loaded: $path"
+        log_error "路径校验失败: 保护规则未加载: $path"
         return 1
     fi
 
@@ -1493,13 +1493,13 @@ validate_path_for_deletion() {
     if [[ -L "$path" ]]; then
         local link_target=""
         link_target=$(readlink -n -- "$path" 2> /dev/null && printf x) || {
-            log_error "Cannot read symlink: $path"
+            log_error "无法读取符号链接: $path"
             return 1
         }
         link_target="${link_target%x}"
 
         if ! _mole_resolve_symlink_target_path "$policy_path" "$link_target"; then
-            log_error "Cannot resolve symlink target: $path -> $link_target"
+            log_error "无法解析符号链接目标: $path -> $link_target"
             return 1
         fi
         local resolved_target="$_MOLE_RESOLVED_SYMLINK_TARGET"
@@ -1509,7 +1509,7 @@ validate_path_for_deletion() {
             resolved_target=$(_mole_normalize_deletion_policy_path "$resolved_target" && printf x)
             resolved_target="${resolved_target%$'\n'x}"
             if _mole_is_critical_deletion_path "$resolved_target"; then
-                log_error "Symlink points to protected system path: $path -> $resolved_target"
+                log_error "符号链接指向受保护的系统路径: $path -> $resolved_target"
                 return 1
             fi
         fi
@@ -1551,13 +1551,13 @@ validate_path_for_deletion() {
             local resolved_path
             resolved_path=$(_mole_normalize_deletion_policy_path "${resolved_parent}/${policy_path##*/}")
             if _mole_is_critical_deletion_path "$resolved_path"; then
-                log_error "Path validation failed: resolves into a critical system path: $path -> $resolved_path"
+                log_error "路径校验失败: 解析到关键系统路径: $path -> $resolved_path"
                 return 1
             fi
             if should_protect_path "$resolved_path"; then
                 _mole_record_uninstall_refusal "$path" protected
                 if [[ "${MO_DEBUG:-0}" == "1" ]]; then
-                    log_warning "Path validation: resolves into a protected path: $path -> $resolved_path"
+                    log_warning "路径校验: 解析到受保护路径: $path -> $resolved_path"
                 fi
                 return 1
             fi
@@ -1635,7 +1635,7 @@ validate_path_for_deletion() {
     # not only the cleanup sweeps that pre-check the predicate.
     if declare -f is_endpoint_security_cache_path > /dev/null 2>&1 && is_endpoint_security_cache_path "$policy_path"; then
         if [[ "${MO_DEBUG:-0}" == "1" ]]; then
-            log_warning "Path validation: endpoint-security agent cache skipped: $policy_path"
+            log_warning "路径校验: 已跳过端点安全代理缓存: $policy_path"
         fi
         return 1
     fi
@@ -1665,7 +1665,7 @@ validate_path_for_deletion() {
 
     # Check path isn't critical system directory
     if _mole_is_critical_deletion_path "$policy_path"; then
-        log_error "Path validation failed: critical system path: $path"
+        log_error "路径校验失败: 关键系统路径: $path"
         return 1
     fi
 
@@ -1675,7 +1675,7 @@ validate_path_for_deletion() {
     elif should_protect_path "$policy_path"; then
         _mole_record_uninstall_refusal "$path" protected
         if [[ "${MO_DEBUG:-0}" == "1" ]]; then
-            log_warning "Path validation: protected path skipped: $policy_path"
+            log_warning "路径校验: 已跳过受保护路径: $policy_path"
         fi
         return 1
     fi
@@ -2200,7 +2200,7 @@ safe_remove() {
             debug_log "Permission denied: $path, may need Full Disk Access"
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "permission denied"
         else
-            [[ "$silent" != "true" ]] && log_error "Failed to remove: $path"
+            [[ "$silent" != "true" ]] && log_error "删除失败: $path"
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "error"
         fi
         return 1
@@ -2370,7 +2370,7 @@ safe_sudo_remove() {
             debug_log "Skipped sudo remove for protected path: $path"
             return "$MOLE_ERR_PROTECTED_PATH"
         else
-            log_error "Path validation failed for sudo remove: $path"
+            log_error "sudo 删除的路径校验失败: $path"
         fi
         return 1
     fi
@@ -2380,7 +2380,7 @@ safe_sudo_remove() {
     fi
 
     if [[ -L "$path" ]]; then
-        log_error "Refusing to sudo remove symlink: $path"
+        log_error "拒绝用 sudo 删除符号链接: $path"
         log_operation "${MOLE_CURRENT_COMMAND:-clean}" "SKIPPED" "$path" "symlink"
         return 1
     fi
@@ -2629,7 +2629,7 @@ safe_sudo_remove() {
             return "$MOLE_ERR_AUTH_FAILED"
             ;;
         *)
-            log_error "Failed to remove, sudo: $path"
+            log_error "sudo 删除失败: $path"
             log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "sudo error"
             return 1
             ;;
@@ -3507,7 +3507,7 @@ _mole_move_path_to_user_trash() {
         if [[ $stage_move_rc -ne 0 ]]; then
             if mole_rc_timeout_or_signal "$stage_move_rc"; then
                 if [[ -e "$stage_path" || -L "$stage_path" ]]; then
-                    log_error "Trash move interrupted; item preserved for recovery at: $stage_path"
+                    log_error "移到废纸篓被中断；项目已保留以便恢复: $stage_path"
                 fi
                 return "$stage_move_rc"
             fi
@@ -3550,10 +3550,10 @@ _mole_move_path_to_user_trash() {
         fi
         if [[ $handoff_rc -ne 0 ]]; then
             if mole_rc_timeout_or_signal "$handoff_rc"; then
-                log_error "Trash move interrupted; item preserved for recovery at: $stage_path"
+                log_error "移到废纸篓被中断；项目已保留以便恢复: $stage_path"
                 return "$handoff_rc"
             fi
-            log_error "Trash move failed; item preserved for recovery at: $stage_path"
+            log_error "移到废纸篓失败；项目已保留以便恢复: $stage_path"
             debug_log "Failed to hand Trash staging directory to invoking user"
             return 1
         fi
@@ -3569,7 +3569,7 @@ _mole_move_path_to_user_trash() {
         if [[ $move_rc -ne 0 || -e "$stage_path" || -L "$stage_path" ]]; then
             if mole_rc_timeout_or_signal "$move_rc"; then
                 if [[ -e "$stage_path" || -L "$stage_path" ]]; then
-                    log_error "Trash move interrupted; item preserved for recovery at: $stage_path"
+                    log_error "移到废纸篓被中断；项目已保留以便恢复: $stage_path"
                 elif [[ -e "$dest" || -L "$dest" ]]; then
                     debug_log "Trash move completed before interruption was observed: $dest"
                 fi
@@ -3580,7 +3580,7 @@ _mole_move_path_to_user_trash() {
             # Never let root resolve stage_path again: it may have been replaced
             # between the failed user move and this branch. Preserve the item
             # in staging and report the exact recovery location instead.
-            log_error "Trash move failed; item preserved for recovery at: $stage_path"
+            log_error "移到废纸篓失败；项目已保留以便恢复: $stage_path"
         else
             # The invoking user owns stage_dir but has no write bit on the
             # root-owned 0711 parent, so only a privileged rmdir can unlink it.
@@ -3853,25 +3853,25 @@ safe_find_delete() {
 
     # Validate base directory exists and is not a symlink
     if [[ ! -d "$base_dir" ]]; then
-        log_error "Directory does not exist: $base_dir"
+        log_error "目录不存在: $base_dir"
         return 1
     fi
 
     if [[ -L "$base_dir" ]]; then
-        log_error "Refusing to search symlinked directory: $base_dir"
+        log_error "拒绝搜索符号链接目录: $base_dir"
         return 1
     fi
 
     # Validate type filter
     if [[ "$type_filter" != "f" && "$type_filter" != "d" ]]; then
-        log_error "Invalid type filter: $type_filter, must be 'f' or 'd'"
+        log_error "类型过滤无效: ${type_filter}，必须是 'f' 或 'd'"
         return 1
     fi
 
     # Whole days only, without a leading zero, before `[[ -gt ]]` evaluates it
     # as arithmetic.
     if [[ ! "$age_days" =~ ^(0|[1-9][0-9]*)$ ]]; then
-        log_error "Invalid age: $age_days, must be a non-negative integer of days"
+        log_error "天数无效: ${age_days}，必须是非负整数天数"
         return 1
     fi
 
@@ -4016,7 +4016,7 @@ safe_sudo_find_delete() {
     fi
 
     if [[ "$type_filter" != "f" && "$type_filter" != "d" ]]; then
-        log_error "Invalid type filter: $type_filter, must be 'f' or 'd'"
+        log_error "类型过滤无效: ${type_filter}，必须是 'f' 或 'd'"
         return 1
     fi
     # Age is whole days, or whole minutes written as `<N>m` for a target whose
@@ -4030,15 +4030,15 @@ safe_sudo_find_delete() {
         age_test="-mmin"
         age_value="${BASH_REMATCH[1]}"
     elif [[ ! "$age_days" =~ ^(0|[1-9][0-9]*)$ ]]; then
-        log_error "Invalid age: $age_days, must be a non-negative integer of days or <N>m minutes"
+        log_error "时间无效: ${age_days}，必须是非负整数天数或 <N>m 分钟"
         return 1
     fi
     if [[ ! "$max_depth" =~ ^[1-5]$ ]]; then
-        log_error "Invalid max depth: $max_depth, must be between 1 and 5"
+        log_error "最大深度无效: ${max_depth}，必须在 1 到 5 之间"
         return 1
     fi
     if [[ -n "$deadline_seconds" && ! "$deadline_seconds" =~ ^[0-9]+$ ]]; then
-        log_error "Invalid cleanup deadline: $deadline_seconds"
+        log_error "清理时限无效: $deadline_seconds"
         return 1
     fi
 
@@ -4123,7 +4123,7 @@ safe_sudo_find_delete() {
     _mole_bounded_sudo_until "$deadline_seconds" "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
         -n test -L "$base_dir" < /dev/null 2> /dev/null || link_rc=$?
     if [[ $link_rc -eq 0 ]]; then
-        log_error "Refusing to search symlinked directory: $base_dir"
+        log_error "拒绝搜索符号链接目录: $base_dir"
         [[ $restore_errexit -eq 1 ]] && set -e
         return 1
     fi

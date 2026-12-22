@@ -352,7 +352,7 @@ get_current_macos_major_version() { printf '26\n'; }
 macos_installer_candidate_identity() { return 1; }
 materialize_completed_system_scan() { : > "$1"; }
 start_section_spinner() {
-    if [[ "$1" == 'Cleaning rebuildable system service caches...' ]]; then touch "$HOME/later-stage"; fi
+    if [[ "$1" == '正在清理可重建的系统服务缓存...' ]]; then touch "$HOME/later-stage"; fi
 }
 stop_section_spinner() { :; }
 system_cleanup_budget_reached() { [[ -e "$HOME/later-stage" ]]; }

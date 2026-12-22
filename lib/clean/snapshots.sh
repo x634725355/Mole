@@ -50,11 +50,11 @@ mole_local_snapshot_rows() {
     done
 
     if [[ "$include_tm" == "true" && $tm_count -gt 0 ]]; then
-        mole_review_row "Time Machine local snapshots" "" "$tm_count" "macOS removes them when space runs low"
+        mole_review_row "Time Machine 本地快照" "" "$tm_count" "空间不足时 macOS 会移除它们"
     fi
     if [[ $app_count -gt 0 ]]; then
-        mole_review_row "APFS snapshots" "" "$app_count" \
-            "from $(mole_join_names "${owners[@]}"), deleted files keep using space until removed"
+        mole_review_row "APFS 快照" "" "$app_count" \
+            "来自 $(mole_join_names "${owners[@]}")，已删除文件在移除前仍占用空间"
     fi
 }
 

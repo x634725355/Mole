@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；需要管理员权限时它会自行请求。' >&2
     exit 1
 fi
 
@@ -1428,7 +1428,7 @@ _scan_resolve_uncached() {
         echo "${app_path}|${display_name}|${bundle_id}|${app_mtime}|${quick_size_kb}" >> "$output_file"
     }
 
-    update_scan_status "Scanning applications..." "0" "$total_apps"
+    update_scan_status "正在扫描应用..." "0" "$total_apps"
 
     # Skip Pass 2 when the warm cache already wrote every row to $scan_raw_file.
     # Also avoids expanding an empty array; macOS bash 3.2 (the /bin/bash that
@@ -1522,7 +1522,7 @@ _scan_resolve_uncached() {
                 _MOLE_PREFETCHED_PLIST_BUNDLE_ID="$_pre_bundle_id" \
                 process_app_metadata "$app_data_tuple" "$scan_raw_file" < /dev/null &
             metadata_worker_pids+=($!)
-            update_scan_status "Scanning applications..." "$app_count" "$total_apps"
+            update_scan_status "正在扫描应用..." "$app_count" "$total_apps"
 
             if ((${#metadata_worker_pids[@]} >= max_parallel)); then
                 local completed_pid="" worker_slot wait_rc=0
@@ -1650,7 +1650,7 @@ _scan_dedupe_bundle_ids() {
 # Returns: 0 on success (sorted path is echoed on stdout), 1 if sort
 #          fails or the sorted file did not materialize.
 _scan_finalize_index() {
-    update_scan_status "Merging cache data..." "0" "0"
+    update_scan_status "正在合并缓存..." "0" "0"
     awk -F'|' '
         NR == FNR {
             cache_mtime[$1] = $2
@@ -1675,7 +1675,7 @@ _scan_finalize_index() {
     local metadata_total=0
     metadata_total=$(wc -l < "$merged_file" 2> /dev/null || echo "0")
     [[ "$metadata_total" =~ ^[0-9]+$ ]] || metadata_total=0
-    update_scan_status "Collecting metadata..." "0" "$metadata_total"
+    update_scan_status "正在收集元数据..." "0" "$metadata_total"
 
     awk -F'|' \
         -v now="$current_epoch" \
@@ -1811,7 +1811,7 @@ _scan_finalize_index() {
             }
         ' "$merged_file"
 
-    update_scan_status "Updating cache..." "0" "0"
+    update_scan_status "正在更新缓存..." "0" "0"
     if [[ -s "$cache_snapshot_file" ]]; then
         if uninstall_acquire_metadata_lock "$MOLE_UNINSTALL_META_CACHE_LOCK"; then
             uninstall_persist_cache_file "$cache_snapshot_file" "$MOLE_UNINSTALL_META_CACHE_FILE"
@@ -1819,7 +1819,7 @@ _scan_finalize_index() {
         fi
     fi
 
-    update_scan_status "Sorting application list..." "0" "0"
+    update_scan_status "正在排序应用列表..." "0" "0"
     sort -t'|' -k1,1n "$temp_file" > "${temp_file}.sorted" || {
         stop_scan_spinner
         rm -f "$scan_inventory_file" "$temp_file" "$scan_raw_file" "$merged_file" "$refresh_file" "$cache_snapshot_file" "$discovered_file" "$cached_rows_file" "$uncached_rows_file"
@@ -1830,11 +1830,11 @@ _scan_finalize_index() {
     rm -f "$temp_file" "$scan_raw_file" "$merged_file" "$cache_snapshot_file" "$discovered_file" "$cached_rows_file" "$uncached_rows_file"
     [[ $cache_source_is_temp == true ]] && rm -f "$cache_source" 2> /dev/null || true
 
-    update_scan_status "Finalizing list..." "0" "0"
+    update_scan_status "正在完成列表..." "0" "0"
     debug_log "Uninstall finalization: metadata refresh begin (elapsed ${SECONDS}s, parent $$)"
     start_uninstall_metadata_refresh "$refresh_file"
     debug_log "Uninstall finalization: metadata refresh launched (elapsed ${SECONDS}s, parent $$)"
-    stop_scan_spinner "Preparing app list..."
+    stop_scan_spinner "正在准备应用列表..."
     debug_log "Uninstall finalization: spinner stopped (elapsed ${SECONDS}s, parent $$)"
 
     if [[ -f "${temp_file}.sorted" ]]; then
@@ -1957,7 +1957,7 @@ scan_applications() {
                 local status_line status_message status_completed status_total
                 status_line=$(cat "$scan_status_file" 2> /dev/null || echo "")
                 IFS='|' read -r status_message status_completed status_total <<< "$status_line"
-                [[ -z "$status_message" ]] && status_message="Scanning applications..."
+                [[ -z "$status_message" ]] && status_message="正在扫描应用..."
                 local c="${MO_SPINNER_FRAMES[$((i % ${#MO_SPINNER_FRAMES[@]}))]}"
                 if [[ "$status_completed" =~ ^[0-9]+$ && "$status_total" =~ ^[0-9]+$ && $status_total -gt 0 ]]; then
                     printf "\r\033[K%s %s %d/%d" "$c" "$status_message" "$status_completed" "$status_total" >&2
@@ -1994,7 +1994,7 @@ scan_applications() {
         rm -f "$spinner_shown_file" "$scan_status_file" 2> /dev/null || true
     }
 
-    update_scan_status "Scanning applications..." "0" "0"
+    update_scan_status "正在扫描应用..." "0" "0"
     start_scan_spinner
 
     # Phase 2: discover candidate apps.
@@ -2020,7 +2020,7 @@ scan_applications() {
         [[ $cache_source_is_temp == true ]] && rm -f "$cache_source" 2> /dev/null || true
         restore_scan_int_trap
         printf "\r\033[K" >&2
-        echo "No applications found to uninstall." >&2
+        echo "没有找到可卸载的应用。" >&2
         return 1
     fi
     # Phase 5: parallel metadata resolution for cold rows.
@@ -2035,11 +2035,11 @@ scan_applications() {
     fi
 
     # Phase 6: bail out if Pass 2 produced nothing.
-    update_scan_status "Building uninstall index..." "0" "0"
+    update_scan_status "正在构建卸载索引..." "0" "0"
 
     if [[ ! -s "$scan_raw_file" ]]; then
         stop_scan_spinner
-        echo "No applications found to uninstall" >&2
+        echo "没有找到可卸载的应用" >&2
         rm -f "$scan_inventory_file" "$temp_file" "$scan_raw_file" "$merged_file" "$refresh_file" "$cache_snapshot_file" "$discovered_file" "$cached_rows_file" "$uncached_rows_file" "${temp_file}.sorted" "$spinner_shown_file" 2> /dev/null || true
         [[ $cache_source_is_temp == true ]] && rm -f "$cache_source" 2> /dev/null || true
         restore_scan_int_trap
@@ -2056,7 +2056,7 @@ load_applications() {
     local apps_file="$1"
 
     if [[ ! -f "$apps_file" || ! -s "$apps_file" ]]; then
-        log_warning "No applications found for uninstallation"
+        log_warning "没有找到可卸载的应用"
         return 1
     fi
 
@@ -2071,7 +2071,7 @@ load_applications() {
     done < "$apps_file"
 
     if [[ ${#apps_data[@]} -eq 0 ]]; then
-        log_warning "No applications available for uninstallation"
+        log_warning "没有可卸载的应用"
         return 1
     fi
 
@@ -2106,7 +2106,7 @@ uninstall_abort() {
     local reason="$1"
     stop_uninstall_interactive_screen
     show_cursor
-    log_error "Uninstall aborted: $reason"
+    log_error "卸载已中止: $reason"
 }
 
 # Cleanup: restore cursor and kill keepalive.
@@ -2146,13 +2146,13 @@ uninstall_warn_ambiguous_name() {
     local query="$1" ambiguous_idx ambiguous_path
     shift
     MOLE_UNINSTALL_NAME_AMBIGUOUS=true
-    printf '%b %s\n' "${YELLOW}Warning:${NC}" \
-        "'$(mole_terminal_safe_text "$query")' matches $# applications; skipping this name:"
+    printf '%b %s\n' "${YELLOW}警告:${NC}" \
+        "'$(mole_terminal_safe_text "$query")' 匹配 $# 个应用，已跳过此名称:"
     for ambiguous_idx in "$@"; do
         IFS='|' read -r _ ambiguous_path _ <<< "${apps_data[$ambiguous_idx]}"
         echo "  $(mole_terminal_safe_text "$ambiguous_path")"
     done
-    echo "Run mo uninstall without a name to choose one, or pass one of these paths."
+    echo "请不带名称运行 mo uninstall 来选择其中一个，或传入上述路径之一。"
 }
 
 # A query that starts with /, ./, ../ or ~/ names one bundle by its path, so
@@ -2281,7 +2281,7 @@ match_apps_by_name() {
                 done
                 if [[ "$trailing_has_path" == "false" ]]; then
                     # %s, not echo -e: a typed \c would cut the line short.
-                    printf '%b %s\n' "${YELLOW}Warning:${NC}" "No installed application at '${search_terms[*]}'"
+                    printf '%b %s\n' "${YELLOW}警告:${NC}" "该路径没有已安装的应用: '${search_terms[*]}'"
                     return 0
                 fi
             fi
@@ -2347,7 +2347,7 @@ match_apps_by_name() {
                 fi
             else
                 # %s, not echo -e: a typed \c would cut the line short.
-                printf '%b %s\n' "${YELLOW}Warning:${NC}" "No installed application at '$search_term'"
+                printf '%b %s\n' "${YELLOW}警告:${NC}" "该路径没有已安装的应用: '$search_term'"
             fi
             continue
         fi
@@ -2454,7 +2454,7 @@ match_apps_by_name() {
 
         if [[ "$found" == "false" ]]; then
             # %s, not echo -e: a typed \c would cut the line short.
-            printf '%b %s\n' "${YELLOW}Warning:${NC}" "No application found matching '$search_term'"
+            printf '%b %s\n' "${YELLOW}警告:${NC}" "没有找到匹配的应用: '$search_term'"
         fi
     done
 }
@@ -2489,16 +2489,16 @@ uninstall_list_json_escape_into() {
 uninstall_list_apps() {
     local apps_file=""
     if ! apps_file=$(scan_applications); then
-        uninstall_abort "could not complete the application scan"
+        uninstall_abort "未能完成应用扫描"
         return 1
     fi
     if [[ ! -f "$apps_file" ]]; then
-        uninstall_abort "application scan produced no list"
+        uninstall_abort "应用扫描没有生成列表"
         return 1
     fi
     if ! load_applications "$apps_file"; then
         rm -f "$apps_file" "${apps_file}.inventory" # SAFE: exact scan output and inventory sidecar
-        uninstall_abort "no applications available for uninstallation"
+        uninstall_abort "没有可卸载的应用"
         return 1
     fi
     rm -f "$apps_file" "${apps_file}.inventory" # SAFE: exact scan output and inventory sidecar
@@ -2582,13 +2582,13 @@ uninstall_list_apps() {
 
     local total=${#apps_data[@]}
     if [[ $total -eq 0 ]]; then
-        echo "No applications found."
+        echo "没有找到应用。"
         [[ -z "$brew_inventory_dir" ]] || rm -rf -- "$brew_inventory_dir" # SAFE: private read-only Homebrew inventory directory created above
         return 0
     fi
 
     printf '\n'
-    printf '%-36s %-30s %-30s %8s\n' 'NAME' 'BUNDLE ID' 'UNINSTALL NAME' 'SIZE'
+    printf '%-36s %-30s %-30s %8s\n' '名称' 'Bundle ID' '卸载名称' '大小'
     printf -- '-%.0s' $(seq 1 108)
     printf '\n'
 
@@ -2602,6 +2602,7 @@ uninstall_list_apps() {
         local uninstall_name="${cask:-$app_name}"
         local size_display
         uninstall_normalize_size_display_into size_display "$size" "$app_path"
+        _mole_localize_size_display_into size_display "$size_display"
 
         # Truncate by display columns, then adjust printf width for CJK.
         # printf counts bytes (LC_ALL=C), but CJK chars are 3 bytes yet only
@@ -2640,8 +2641,8 @@ uninstall_list_apps() {
             "$size_display"
     done
 
-    printf '\n%d application(s)  |  Remove with: mo uninstall <UNINSTALL NAME>\n' "$total"
-    printf 'For a name several apps share, run mo uninstall without a name and choose one.\n\n'
+    printf '\n共 %d 个应用  |  卸载请用: mo uninstall <卸载名称>\n' "$total"
+    printf '若多个应用同名，请不带名称运行 mo uninstall 再选择其中一个。\n\n'
     [[ -z "$brew_inventory_dir" ]] || rm -rf -- "$brew_inventory_dir" # SAFE: private read-only Homebrew inventory directory created above
     return 0
 }
@@ -2671,11 +2672,15 @@ _uninstall_print_selected_summary() {
         _mole_get_display_width_into name_width "$app_name"
         [[ $name_width -gt $max_name_display_width ]] && max_name_display_width=$name_width
         uninstall_normalize_size_display_into size_display "$size" "$app_path"
-        [[ ${#size_display} -gt $max_size_width ]] && max_size_width=${#size_display}
+        _mole_localize_size_display_into size_display "$size_display"
+        local size_display_width=0
+        _mole_get_display_width_into size_display_width "$size_display"
+        [[ $size_display_width -gt $max_size_width ]] && max_size_width=$size_display_width
         _mole_format_last_used_summary_into last_display "$last_used"
         if [[ -z "$last_display" || "$last_display" == "Never" ]]; then
             last_display="Unknown"
         fi
+        _mole_localize_last_used_into last_display "$last_display"
         row_sizes+=("$size_display")
         row_lasts+=("$last_display")
         [[ ${#last_display} -gt $max_last_width ]] && max_last_width=${#last_display}
@@ -2726,6 +2731,7 @@ _uninstall_print_selected_summary() {
         local old_lc="${LC_ALL:-}"
         export LC_ALL=C
         local name_byte_count=${#name_cell}
+        local size_byte_count=${#size_cell}
         if [[ -n "$old_lc" ]]; then
             export LC_ALL="$old_lc"
         else
@@ -2734,8 +2740,11 @@ _uninstall_print_selected_summary() {
 
         local padding_needed=$((max_name_display_width - name_display_width))
         local printf_name_width=$((name_byte_count + padding_needed))
+        local size_display_width=0
+        _mole_get_display_width_into size_display_width "$size_cell"
+        local printf_size_width=$((max_size_width + size_byte_count - size_display_width))
 
-        printf "%*d. %-*s  %*s  |  Last: %s\n" "$index_width" "$((i + 1))" "$printf_name_width" "$name_cell" "$max_size_width" "$size_cell" "$last_cell"
+        printf "%*d. %-*s  %*s  |  上次: %s\n" "$index_width" "$((i + 1))" "$printf_name_width" "$name_cell" "$printf_size_width" "$size_cell" "$last_cell"
     done
 }
 
@@ -2787,14 +2796,14 @@ main() {
                 list_mode=1
                 ;;
             "--whitelist")
-                echo "Unknown uninstall option: $arg" >&2
-                echo "Whitelist management is currently supported by: mo clean --whitelist / mo optimize --whitelist" >&2
-                echo "Use 'mo uninstall --help' for supported options." >&2
+                echo "未知卸载选项: $arg" >&2
+                echo "白名单目前由这些命令管理: mo clean --whitelist / mo optimize --whitelist" >&2
+                echo "运行 'mo uninstall --help' 查看支持的选项。" >&2
                 exit 1
                 ;;
             -*)
-                echo "Unknown uninstall option: $arg" >&2
-                echo "Use 'mo uninstall --help' for supported options." >&2
+                echo "未知卸载选项: $arg" >&2
+                echo "运行 'mo uninstall --help' 查看支持的选项。" >&2
                 exit 1
                 ;;
             *)
@@ -2816,7 +2825,7 @@ main() {
 
     hide_cursor
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No app files or settings will be modified"
+        echo -e "${YELLOW}${ICON_DRY_RUN} 预览模式${NC}，不会修改任何应用文件或设置"
         printf '\n'
     fi
 
@@ -2824,16 +2833,16 @@ main() {
     if [[ ${#app_name_args[@]} -gt 0 ]]; then
         local apps_file=""
         if ! apps_file=$(scan_applications); then
-            uninstall_abort "could not complete the application scan"
+            uninstall_abort "未能完成应用扫描"
             return 1
         fi
         if [[ ! -f "$apps_file" ]]; then
-            uninstall_abort "application scan produced no list"
+            uninstall_abort "应用扫描没有生成列表"
             return 1
         fi
         if ! load_applications "$apps_file"; then
             rm -f "$apps_file" "${apps_file}.inventory" # SAFE: exact scan output and inventory sidecar
-            uninstall_abort "no applications available for uninstallation"
+            uninstall_abort "没有可卸载的应用"
             return 1
         fi
 
@@ -2844,7 +2853,7 @@ main() {
         if [[ ${#selected_apps[@]} -eq 0 ]]; then
             show_cursor
             # An ambiguous name already listed the apps it fits.
-            [[ "$MOLE_UNINSTALL_NAME_AMBIGUOUS" == true ]] || echo "No matching applications found."
+            [[ "$MOLE_UNINSTALL_NAME_AMBIGUOUS" == true ]] || echo "没有找到匹配的应用。"
             return 1
         fi
 
@@ -2853,7 +2862,7 @@ main() {
         # the preview of what the other names selected.
         [[ "$MOLE_UNINSTALL_NAME_AMBIGUOUS" == true ]] || clear_screen
         local selection_count=${#selected_apps[@]}
-        _uninstall_print_selected_summary "Matched ${selection_count} app(s):"
+        _uninstall_print_selected_summary "匹配到 ${selection_count} 个应用:"
 
         printf '\n'
         # One confirmation, not two: batch_uninstall_applications renders the
@@ -2878,7 +2887,7 @@ main() {
         start_uninstall_interactive_screen
 
         if [[ $first_scan == false ]]; then
-            echo -e "${GRAY}Checking application list...${NC}" >&2
+            echo -e "${GRAY}正在检查应用列表...${NC}" >&2
         fi
         first_scan=false
 
@@ -2902,9 +2911,9 @@ main() {
             local scan_abort_reason=""
             debug_log "Uninstall interactive scan begin (elapsed ${SECONDS}s, parent $$)"
             if ! apps_file=$(scan_applications); then
-                scan_abort_reason="could not complete the application scan"
+                scan_abort_reason="未能完成应用扫描"
             elif [[ ! -f "$apps_file" ]]; then
-                scan_abort_reason="application scan produced no list"
+                scan_abort_reason="应用扫描没有生成列表"
             fi
             if [[ -n "$scan_abort_reason" ]]; then
                 uninstall_abort "$scan_abort_reason"
@@ -2918,7 +2927,7 @@ main() {
             # static "Preparing app list..." line. Animate that line here until
             # the selector stops the spinner right before its first draw.
             if [[ "${MOLE_ALT_SCREEN_ACTIVE:-}" == "1" ]]; then
-                MOLE_SPINNER_PREFIX="" start_inline_spinner "Preparing app list..."
+                MOLE_SPINNER_PREFIX="" start_inline_spinner "正在准备应用列表..."
             fi
             cached_apps_file="$apps_file"
             debug_log "Uninstall inventory fingerprint begin (elapsed ${SECONDS}s, parent $$)"
@@ -2931,7 +2940,7 @@ main() {
         if ! load_applications "$apps_file"; then
             rm -f "$apps_file"
             [[ "$apps_file" == "$cached_apps_file" ]] && cached_apps_file=""
-            uninstall_abort "no applications available for uninstallation"
+            uninstall_abort "没有可卸载的应用"
             return 1
         fi
 
@@ -2964,7 +2973,7 @@ main() {
                 [[ ${MOLE_UNINSTALL_FAILED_APPS:-0} -eq 0 ]] || return 1
                 return 0
             fi
-            uninstall_abort "application selection did not complete"
+            uninstall_abort "应用选择未完成"
             return 1
         fi
 
@@ -2974,10 +2983,10 @@ main() {
         printf '\033[2J\033[H' >&2
         local selection_count=${#selected_apps[@]}
         if [[ $selection_count -eq 0 ]]; then
-            echo "No apps selected"
+            echo "未选择应用"
             continue
         fi
-        _uninstall_print_selected_summary "Selected ${selection_count} apps:"
+        _uninstall_print_selected_summary "已选择 ${selection_count} 个应用:"
 
         batch_uninstall_applications
 
@@ -2995,7 +3004,7 @@ main() {
         local _key=""
         local _pressed=false
         while [[ $_countdown -gt 0 ]]; do
-            printf "\r${GRAY}Press Enter to return to the app list, press q to exit (%d)${NC} " "$_countdown"
+            printf "\r${GRAY}按 Enter 返回应用列表，按 q 退出 (%d)${NC} " "$_countdown"
             if IFS= read -r -s -n1 -t 1 _key 2> /dev/null; then
                 _pressed=true
                 break

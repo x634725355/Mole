@@ -72,7 +72,7 @@ grep -qx 'CHANNEL=stable' "$CONFIG_DIR/install_channel" || exit 1
 grep -qx 'INSTALL_RECEIPT=update-123-456-789' "$CONFIG_DIR/install_channel" || exit 1
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Updated to latest version, 1.59.2"* ]] || return 1
+	[[ "$output" == *"已更新到最新版本, 1.59.2"* ]] || return 1
 }
 
 @test "download_binary installs release asset only after checksum verification" {
@@ -616,7 +616,7 @@ EOF
 
 @test "install_files replaces read-only files an earlier sudo install left in the config tree" {
 	# A root-owned bin/ or lib/ file inside a user-owned directory cannot be
-	# opened for writing by plain cp -r. The copy failed, install_files carried
+	# opened for writing by plain cp -r. The 复制失败, install_files carried
 	# on, and mo update printed success beside a stale file (1.67.0 update).
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc <<'EOF'
 set -uo pipefail
@@ -721,7 +721,7 @@ EOF
 	# Old moles invoke `install_files || {...}`, which disables errexit inside
 	# the function. Uncached `sudo -n` then failed on every copy while the
 	# install still reported success with the OLD entry script in place
-	# ("Updated to latest version, 1.45.0" while fetching V1.47.0).
+	# ("已更新到最新版本, 1.45.0" while fetching V1.47.0).
 	# MOLE_TEST_NO_AUTH must not leak in: it would take the blocked-in-test-mode
 	# branch instead of the real ensure_sudo_ready gate. sudo is a function mock.
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_NO_AUTH=0 MOLE_TEST_MODE=0 /bin/bash --noprofile --norc << 'EOF'
@@ -1841,7 +1841,7 @@ EOF
 				return 1
 			}
 		fi
-		[[ "$output" == *"Already on latest version, 1.0.0"* ]] || {
+		[[ "$output" == *"Already on 最新版本, 1.0.0"* ]] || {
 			echo "$layout: $output"
 			return 1
 		}

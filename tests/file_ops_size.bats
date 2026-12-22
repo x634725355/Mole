@@ -457,5 +457,5 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=124"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"DEBUG: Size check timed out after 7s: $SANDBOX/slow-dir"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"DEBUG: Size check 超时 after 7s: $SANDBOX/slow-dir"* ]] || { echo "$output"; return 1; }
 }

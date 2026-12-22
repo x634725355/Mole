@@ -363,7 +363,7 @@ EOT4
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.example.stale.plist"* ]] || return 1
-    [[ "$output" == *"Missing app/helper target"* ]] || return 1
+    [[ "$output" == *"缺少应用/辅助目标"* ]] || return 1
     [[ "$output" == *"review before removing"* ]] || return 1
 }
 
@@ -412,8 +412,8 @@ EOT4A
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.google.GoogleUpdater.wake.plist"* ]] || return 1
-    [[ "$output" == *"Program target is not executable"* ]] || return 1
-    [[ "$output" == *"Missing app/helper target"* ]] || return 1
+    [[ "$output" == *"程序目标不可执行"* ]] || return 1
+    [[ "$output" == *"缺少应用/辅助目标"* ]] || return 1
 }
 
 @test "show_user_launch_agent_hint_notice gives Program precedence over ProgramArguments.0" {
@@ -446,7 +446,7 @@ EOT4B
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.example.program-precedence.plist"* ]] || return 1
-    [[ "$output" == *"Missing app/helper target"* ]] || return 1
+    [[ "$output" == *"缺少应用/辅助目标"* ]] || return 1
 }
 
 @test "show_user_launch_agent_hint_notice skips custom shell wrappers" {
@@ -509,7 +509,7 @@ EOT6
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"Stale login item"* ]] || return 1
-    [[ "$output" != *"Associated app not found"* ]] || return 1
+    [[ "$output" != *"未找到关联应用"* ]] || return 1
 }
 
 @test "project artifact hint shows a loading state while probing" {
@@ -531,9 +531,9 @@ show_project_artifact_hint_notice
 EOT7
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SPIN:Scanning project artifacts..."* ]] || return 1
+    [[ "$output" == *"SPIN:正在扫描项目产物..."* ]] || return 1
     # Spinner starts before the probe runs and stops after it.
-    [[ "$output" == *"SPIN:Scanning project artifacts...
+    [[ "$output" == *"SPIN:正在扫描项目产物...
 PROBE
 SPIN-STOP"* ]]
 }
@@ -578,7 +578,7 @@ EOT8
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Missing&App.app/Contents/MacOS/Helper"* ]] || return 1
-    [[ "$output" == *"Associated app not found: com.example.gone"* ]] || return 1
+    [[ "$output" == *"未找到关联应用: com.example.gone"* ]] || return 1
     local calls
     calls=$(wc -l < "$HOME/plutil-calls" | tr -d ' ')
     [ "$calls" -le 2 ]

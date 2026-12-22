@@ -659,8 +659,8 @@ EOF
     local content
     content=$(tr -d '\r' < "$raw")
     rm -rf "$HOME/Projects" "$raw"
-    [[ "$content" == *"SIZE_WHILE:Checking project caches..."* ]] || { echo "$content"; return 1; }
-    [[ "$content" == *"SIZE_WHILE:Checking project caches..."*"STOP"*"Python bytecode cache · python-app"* ]] || { echo "$content"; return 1; }
+    [[ "$content" == *"SIZE_WHILE:正在检查项目缓存..."* ]] || { echo "$content"; return 1; }
+    [[ "$content" == *"SIZE_WHILE:正在检查项目缓存..."*"STOP"*"Python bytecode cache · python-app"* ]] || { echo "$content"; return 1; }
     [[ "$content" == *"AFTER:none"* ]] || { echo "$content"; return 1; }
 }
 
@@ -1562,7 +1562,7 @@ total_size_cleaned=0
 total_items=0
 record_dry_run_cleanup_target() { printf '%s\n' "$1" >> "$HOME/preview"; }
 rc=0
-clean_project_cache_target "$cache"/* "Next.js build cache" || rc=$?
+clean_project_cache_target "$cache"/* "Next.js build 缓存" || rc=$?
 [[ "$rc" -eq 0 ]] || exit 11
 [[ -L "$cache/b" && -f "$HOME/Other/data" && -d "$cache/d/inner/.git" ]] || exit 12
 for child in a c e f; do
@@ -1764,11 +1764,11 @@ record_dry_run_cleanup_target() { printf '%s\n' "$1" >> "$HOME/preview"; }
 clean_project_caches > "$HOME/out"
 sed -E $'s/\x1b\\[[0-9;]*m//g' "$HOME/out" | grep "build cache" | sed -E 's/^[^A-Z]*//; s/, [0-9.]+[KMG]?B dry$//; s/ · [0-9.]+[KMG]?B dry$//' | LC_ALL=C sort > "$HOME/rows"
 diff "$HOME/rows" - <<'ROWS' || exit 11
-Flutter build cache · notes · 2 items
-Flutter build cache · shop · 6 items
-Flutter build cache · shop-admin · 2 items
-Next.js build cache · shop · 2 items
-Next.js build cache · site
+Flutter build 缓存 · notes · 2 items
+Flutter build 缓存 · shop · 6 items
+Flutter build 缓存 · shop-admin · 2 items
+Next.js build 缓存 · shop · 2 items
+Next.js build 缓存 · site
 ROWS
 # Every path is still previewed on its own.
 [[ "$(LC_ALL=C sort -u "$HOME/preview" | grep -c .)" -eq 13 ]] || exit 12
@@ -1792,8 +1792,8 @@ safe_clean_guarded() { printf 'ROW=%s\n' "${*: -1}"; }
 clean_project_caches
 EOF
     [ "$status" -eq 0 ] || { echo "status $status: $output"; return 1; }
-    [[ "$output" == *"ROW=Flutter build cache · notes"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"ROW=Flutter build cache · weather"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"ROW=Flutter build 缓存 · notes"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"ROW=Flutter build 缓存 · weather"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_project_caches keeps a refused package and still cleans the rest of its repository" {
@@ -1829,7 +1829,7 @@ for package in a-listed b-tracked c-nested d-clean; do
 done
 EOF
     [ "$status" -eq 0 ] || { echo "status $status: $output"; return 1; }
-    [[ "$output" == *"Flutter build cache · shop"*"5 items"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Flutter build 缓存 · shop"*"5 items"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_project_caches scans configured roots instead of HOME" {
@@ -1861,7 +1861,7 @@ safe_clean_guarded() { shift; safe_clean "$@"; }
 clean_project_caches
 EOF
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"Next.js build cache · app|$cache_file"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"Next.js build 缓存 · app|$cache_file"* ]] || { printf '%s\n' "$output"; return 1; }
     grep -Fq -- "-P $root " "$find_log"
     run grep -Fq -- "-P $fixture_home " "$find_log"
     [ "$status" -eq 1 ]
@@ -1881,7 +1881,7 @@ safe_clean_guarded() { shift; safe_clean "$@"; }
 clean_project_caches
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Next.js build cache · demo|$HOME/go/src/demo/.next/cache/test.cache"* ]] || return 1
+    [[ "$output" == *"Next.js build 缓存 · demo|$HOME/go/src/demo/.next/cache/test.cache"* ]] || return 1
 
     rm -rf "$HOME/go"
 }
@@ -1900,7 +1900,7 @@ safe_clean_guarded() { shift; safe_clean "$@"; }
 clean_project_caches
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Next.js build cache · demo|$HOME/go/src/github.com/example/demo/.next/cache/test.cache"* ]] || return 1
+    [[ "$output" == *"Next.js build 缓存 · demo|$HOME/go/src/github.com/example/demo/.next/cache/test.cache"* ]] || return 1
 
 	rm -rf "$HOME/go"
 }
@@ -2744,7 +2744,7 @@ EOF
     mkdir -p "$stub_bin" "$root/app/.next" "$root/other"
     # GNU find failed on a File Provider mount BSD find walks past, and the
     # whole root was then counted as a failed scan.
-    printf '#!/bin/bash\necho "find: Operation timed out" >&2\nexit 1\n' > "$stub_bin/find"
+    printf '#!/bin/bash\necho "find: Operation 超时" >&2\nexit 1\n' > "$stub_bin/find"
     chmod +x "$stub_bin/find"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="$stub_bin:$PATH" ROOT="$root" /bin/bash --noprofile --norc << 'EOF'

@@ -29,7 +29,7 @@ func TestCreateInsightEntries(t *testing.T) {
 		t.Fatal(err)
 	}
 	entries := createInsightEntries()
-	if len(entries) != 1 || entries[0].Name != "Old Downloads (90d+)" || entries[0].Path != downloads {
+	if len(entries) != 1 || entries[0].Name != "旧下载 (90天+)" || entries[0].Path != downloads {
 		t.Fatalf("expected only the fixture Downloads insight, got %+v", entries)
 	}
 
@@ -61,14 +61,14 @@ func TestCreateInsightEntriesIncludesOrbStackData(t *testing.T) {
 
 	entries := createInsightEntries()
 	for _, entry := range entries {
-		if entry.Name == "OrbStack Data" {
+		if entry.Name == "OrbStack 数据" {
 			if entry.Path != orbstackData {
 				t.Fatalf("OrbStack path = %q, want %q", entry.Path, orbstackData)
 			}
 			return
 		}
 	}
-	t.Fatal("OrbStack Data insight not found")
+	t.Fatal("OrbStack 数据 insight not found")
 }
 
 func TestCreateInsightEntriesIncludesUvCache(t *testing.T) {
@@ -82,14 +82,14 @@ func TestCreateInsightEntriesIncludesUvCache(t *testing.T) {
 
 	entries := createInsightEntries()
 	for _, entry := range entries {
-		if entry.Name == "uv Cache" {
+		if entry.Name == "uv 缓存" {
 			if entry.Path != uvCache {
-				t.Fatalf("uv Cache path = %q, want %q", entry.Path, uvCache)
+				t.Fatalf("uv 缓存 path = %q, want %q", entry.Path, uvCache)
 			}
 			return
 		}
 	}
-	t.Fatal("uv Cache insight not found")
+	t.Fatal("uv 缓存 insight not found")
 }
 
 func TestMeasureOldDownloads(t *testing.T) {

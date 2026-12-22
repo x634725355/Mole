@@ -558,7 +558,7 @@ EOF
 		[[ "$line" == "$HOME/Library/Developer" ]] && { echo "leaked entire Library/Developer"; exit 1; }
 	done <<< "$result"
 
-	[[ "$result" != *"/Library/Developer/Xcode/Archives"* ]] || { echo "leaked Xcode archives"; exit 1; }
+	[[ "$result" != *"/Library/Developer/Xcode/Archives"* ]] || { echo "leaked Xcode 归档"; exit 1; }
 	[[ "$result" != *"/Library/Developer/Xcode/UserData"* ]] || { echo "leaked Xcode user data"; exit 1; }
 	[[ "$result" != *"/Library/Developer/Toolchains"* ]] || { echo "leaked toolchains"; exit 1; }
 	[[ "$result" != *"/Library/Developer/CoreSimulator/Devices"* ]] || { echo "leaked simulator devices"; exit 1; }
@@ -961,7 +961,7 @@ main
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Uninstall aborted: could not complete the application scan"* ]]
+	[[ "$output" == *"Uninstall aborted: 未能完成应用扫描"* ]]
 }
 
 @test "failed app selection aborts visibly instead of returning success (#1339)" {
@@ -991,7 +991,7 @@ main
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Uninstall aborted: application selection did not complete"* ]]
+	[[ "$output" == *"Uninstall aborted: 应用选择未完成"* ]]
 }
 
 @test "a deliberate quit in the selector stays a quiet cancel, not an abort" {
@@ -1042,7 +1042,7 @@ uninstall_list_apps
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Uninstall aborted: could not complete the application scan"* ]]
+	[[ "$output" == *"Uninstall aborted: 未能完成应用扫描"* ]]
 }
 
 @test "a receipt scan that outlives its budget degrades to indeterminate, not a dead run" {
@@ -1392,7 +1392,7 @@ for run in denied:1 emptied:1 denied:0 emptied:0; do
     out=$(cat "$HOME/removal-output")
     printf '%s FREED_KB=%s\n%s\n' "$outcome" "$total_size_freed" "$out"
     if [[ "$outcome" == denied ]]; then
-        [[ "$out" == *"macOS denied access: ~/Library/Containers/com.soda.music"* ]] || exit 1
+        [[ "$out" == *"macOS 拒绝访问: ~/Library/Containers/com.soda.music"* ]] || exit 1
         [[ $total_size_freed -eq 1000 ]] || exit 1
     else
         [[ "$out" != *"Library/Containers/com.soda.music"* ]] || exit 1
@@ -1563,14 +1563,14 @@ printf 'FREED_KB=%s\n' "$total_size_freed"
 EOF
         [ "$status" -eq 0 ] || { echo "$scenario: $output"; return 1; }
         case "$scenario" in
-            shared) label='Kept (shared with another installed app): 3 paths' ;;
-            unknown) label='Kept (other copies of the app could not be checked): 3 paths' ;;
-            reappeared) label='Kept (selected app path exists again; select the app again): 3 paths' ;;
-            single) label='Kept (shared with another installed app): ~/Library/Application Support/IntelliJ' ;;
+            shared) label='已保留（与另一已安装应用共享）: 3 paths' ;;
+            unknown) label='已保留（未能检查该应用的其他副本）: 3 paths' ;;
+            reappeared) label='已保留（所选应用路径再次出现；请重新选择该应用）: 3 paths' ;;
+            single) label='已保留（与另一已安装应用共享）: ~/Library/Application Support/IntelliJ' ;;
         esac
         [[ "$output" == *"$label"* ]] || { echo "$scenario: $output"; return 1; }
         [[ "$(printf '%s\n' "$output" | grep -cF 'Kept (')" -eq 1 ]] || { echo "$scenario: $output"; return 1; }
-        [[ "$output" != *"protected by Mole"* && "$output" != *"Could not remove"* ]] || { echo "$scenario: $output"; return 1; }
+        [[ "$output" != *"protected by Mole"* && "$output" != *"无法移除"* ]] || { echo "$scenario: $output"; return 1; }
         [[ "$output" == *"FREED_KB=1000"* ]] || { echo "$scenario: $output"; return 1; }
     done
 }
@@ -1842,7 +1842,7 @@ _MOLE_UNINSTALL_SELECTOR_APP="$app"
 _MOLE_UNINSTALL_SELECTED_SELECTOR=IdeaIC2026.2
 mv "$app" "$app.removed"
 uninstall_bundles_share_remnants com.jetbrains.custom com.jetbrains.other "$app" "$other"
-/usr/libexec/PlistBuddy -c 'Set :JVMOptions:Properties:idea.paths.selector PyCharm2026.2' "$other/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :JVM选项:Properties:idea.paths.selector PyCharm2026.2' "$other/Contents/Info.plist"
 if uninstall_bundles_share_remnants com.jetbrains.custom com.jetbrains.other "$app" "$other"; then exit 1; fi
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -2148,7 +2148,7 @@ function run(argv) {
     }
 }
 JXA
-# The app's helper moved out of the bundle and still exists: its alias stays.
+# The app's helper moved out of the bundle and 文件仍存在: its alias stays.
 mv "$app/Contents/Helpers/Moved.app" "$HOME/Outside/Moved.app"
 
 export MOLE_UNINSTALL_SYSTEM_APPS_DIR="$sys_apps"

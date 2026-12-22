@@ -2531,7 +2531,7 @@ clean_project_artifacts() {
 perform_purge </dev/null
 EOF
 	[ "$status" -eq 1 ] || return 1
-	[[ "$output" == *"Purge incomplete"* ]] || return 1
+	[[ "$output" == *"清除未完成"* ]] || return 1
 	[[ "$output" == *"Some artifacts were skipped or could not be processed"* ]] || return 1
 	[[ "$output" != *"No old project artifacts"* ]] || return 1
 }
@@ -2822,17 +2822,17 @@ EOF
 	[[ ! -e "$HOME/www/slow/node_modules/gone" && -e "$HOME/www/slow/node_modules/kept" ]] || return 1
 	[[ ! -e "$HOME/www/quick/node_modules" ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Could not finish removing ~/www/slow/node_modules (stopped after 2s, may be partly removed; delete the rest by hand)"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Purge incomplete"* && "$output" == *"Items: 1 "* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"清除未完成"* && "$output" == *"Items: 1 "* ]] || { echo "$output"; return 1; }
 	local oplog
 	oplog=$(< "$HOME/Library/Logs/mole/operations.log")
-	[[ "$oplog" == *"FAILED $HOME/www/slow/node_modules (removal timed out)"* ]] || { echo "$oplog"; return 1; }
+	[[ "$oplog" == *"FAILED $HOME/www/slow/node_modules (removal 超时)"* ]] || { echo "$oplog"; return 1; }
 	[[ "$oplog" == *"session ended at "*", 1 items, "* ]] || { echo "$oplog"; return 1; }
 }
 
 @test "clean_project_artifacts: an activity check that times out keeps only that artifact" {
 	local phase reason
 	for phase in recheck sink; do
-		reason="activity check timed out"
+		reason="activity check 超时"
 		[[ "$phase" == recheck ]] || reason="final removal check failed"
 		run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PHASE="$phase" /bin/bash --noprofile --norc <<'EOF'
 set -euo pipefail
@@ -2905,7 +2905,7 @@ SCRIPT
 
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"RESULT=0 OUTCOME=incomplete"* ]] || return 1
-	[[ "$output" == *"uncertain-project/node_modules (activity check timed out"* ]] || return 1
+	[[ "$output" == *"uncertain-project/node_modules (activity check 超时"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_REMOVE:"* ]]
 }
 
@@ -3257,7 +3257,7 @@ EOF
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"Purge Project Artifacts"* ]] || return 1
 	[[ "$output" == *"No items selected"* ]] ||
-		[[ "$output" == *"Purge complete"* ]] ||
+		[[ "$output" == *"清除完成"* ]] ||
 		[[ "$output" == *"No old"* ]] ||
 		[[ "$output" == *"Great"* ]] || return 1
 }
@@ -3283,7 +3283,7 @@ EOF
 @test "mo purge -h shows usage and exits 0" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" purge -h
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Usage:"* && "$output" == *"mo purge [options]"* ]] || return 1
+	[[ "$output" == *"用法:"* && "$output" == *"mo purge [options]"* ]] || return 1
 	[[ "$output" == *"-h, --help"* ]]
 }
 
@@ -3315,7 +3315,7 @@ EOF
         $timeout_cmd 10 '$PROJECT_ROOT/mole' purge --dry-run < /dev/null 2>&1 || true
     "
 
-	[[ "$output" == *"DRY RUN MODE"* ]] || [[ "$output" == *"Dry run complete"* ]]
+	[[ "$output" == *"预览模式"* ]] || [[ "$output" == *"Dry run complete"* ]]
 }
 
 @test "mo purge: accepts --include-empty flag" {

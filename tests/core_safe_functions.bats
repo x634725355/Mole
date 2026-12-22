@@ -4789,8 +4789,8 @@ COREPACK_HOME="$HOME/.local/share/corepack-home" clean_corepack_cache
 EOF
 
     [[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN:mise cache|$HOME/Library/Caches/mise/*"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN:Corepack cache|$HOME/.local/share/corepack-home/v1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEAN:mise 缓存|$HOME/Library/Caches/mise/*"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEAN:Corepack 缓存|$HOME/.local/share/corepack-home/v1"* ]] || { echo "$output"; return 1; }
 }
 
 @test "home-relative protection holds when HOME is spelled with redundant slashes" {

@@ -50,7 +50,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to rebuild 2 Finder cache service(s)"* ]] || return 1
-	[[ "$output" != *"QuickLook thumbnails refreshed"* ]] || return 1
+	[[ "$output" != *"已刷新快速查看缩略图"* ]] || return 1
 }
 
 @test "saved state cleanup reports a failed removal" {
@@ -71,7 +71,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to remove 1 old saved state(s)"* ]] || return 1
-	[[ "$output" != *"App saved states optimized"* ]] || return 1
+	[[ "$output" != *"应用保存状态已优化"* ]] || return 1
 }
 
 @test "shared file list repair reports a failed removal" {
@@ -142,7 +142,7 @@ execute_optimization shared_file_list_repair
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Shared file lists all healthy"* ]] || return 1
+	[[ "$output" == *"共享文件列表均正常"* ]] || return 1
 }
 
 @test "shared file list repair skips whitelisted files in both real and dry-run modes" {
@@ -169,7 +169,7 @@ execute_optimization shared_file_list_repair
 [[ "$(optimize_outcome_count failed)" == "0" ]] || exit 1
 EOF
 		[ "$status" -eq 0 ] || { echo "dry=$dry: $output"; return 1; }
-		[[ "$output" == *"Shared file lists all healthy"* ]] || { echo "dry=$dry: $output"; return 1; }
+		[[ "$output" == *"共享文件列表均正常"* ]] || { echo "dry=$dry: $output"; return 1; }
 	done
 }
 
@@ -207,7 +207,7 @@ PATH="$shim_bin:$PATH" execute_optimization shared_file_list_repair
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Shared file lists all healthy"* ]] || return 1
+	[[ "$output" == *"共享文件列表均正常"* ]] || return 1
 }
 
 @test "shared file list repair keeps files when plutil lint fails to execute (#2585)" {
@@ -236,7 +236,7 @@ grep -Fq "plutil lint failed" "$HOME/Library/Logs/mole/operations.log" || exit 1
 EOF
 		[ "$status" -eq 0 ] || { echo "dry=$dry: $output"; return 1; }
 		[[ "$output" == *"Failed to validate 1 shared file list(s)"* ]] || { echo "dry=$dry: $output"; return 1; }
-		[[ "$output" != *"Shared file lists all healthy"* ]] || { echo "dry=$dry: $output"; return 1; }
+		[[ "$output" != *"共享文件列表均正常"* ]] || { echo "dry=$dry: $output"; return 1; }
 		[[ "$output" != *"Repaired"* ]] || { echo "dry=$dry: $output"; return 1; }
 	done
 }

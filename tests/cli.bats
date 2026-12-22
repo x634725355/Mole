@@ -130,7 +130,7 @@ rmdir "$VANISHED"
 exec "$PROJECT_ROOT/mole" clean --dry-run --debug
 EOF
 	[ "$status" -eq 1 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Cannot access the current directory"* ]] || return 1
+	[[ "$output" == *"无法访问当前目录"* ]] || return 1
 	[[ "$output" == *'cd ~'* ]] || return 1
 	[[ "$output" != *"Starting developer cleanup step"* ]] || return 1
 	[[ "$output" != *"Debug logging enabled"* ]]
@@ -152,8 +152,8 @@ EOF
 	[[ "$output" == *"HELP_RC=0"* ]] || { echo "$output"; cat "$HOME/probe-help.out"; return 1; }
 	# Every other command keeps refusing an unknown working directory.
 	[[ "$output" == *"CLEAN_RC=1"* ]] || { echo "$output"; return 1; }
-	grep -q 'Mole version' "$HOME/probe-version.out" || return 1
-	! grep -q 'Cannot access the current directory' "$HOME/probe-version.out" || return 1
+	grep -q 'Mole 版本' "$HOME/probe-version.out" || return 1
+	! grep -q '无法访问当前目录' "$HOME/probe-version.out" || return 1
 }
 
 @test "mole --version reports script version" {
@@ -176,7 +176,7 @@ SCRIPT
 
 	run env HOME="$HOME" PATH="$fake_bin:$PATH" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$PROJECT_ROOT/mole" --version
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Install: Manual"* ]]
+	[[ "$output" == *"安装方式: 手动安装"* ]]
 }
 
 @test "mole --version names the commit of a Homebrew HEAD build" {
@@ -193,12 +193,12 @@ SCRIPT
 	ln -s "$prefix/Cellar/mole/HEAD-1a2b3c4/libexec/mole" "$prefix/bin/mole"
 	run env HOME="$HOME" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$prefix/bin/mole" --version
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Install: Homebrew (HEAD 1a2b3c4)"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"安装方式: Homebrew (HEAD 1a2b3c4)"* ]] || { echo "$output"; return 1; }
 
 	ln -sf "$prefix/Cellar/mole/9.9.9/libexec/mole" "$prefix/bin/mole"
 	run env HOME="$HOME" MOLE_HOMEBREW_DETECT_TIMEOUT=1 "$prefix/bin/mole" --version
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Install: Homebrew"$'\n'* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"安装方式: Homebrew"$'\n'* ]] || { echo "$output"; return 1; }
 }
 
 @test "mole invoked through a cross-directory symlink still sources lib" {
@@ -233,8 +233,8 @@ EOF
 
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" --version
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Mole version $expected_version"* ]] || return 1
-	[[ "$output" == *"Channel: Nightly"* ]]
+	[[ "$output" == *"Mole 版本 $expected_version"* ]] || return 1
+	[[ "$output" == *"通道: Nightly"* ]]
 }
 
 @test "mole --version reports SIP status without here-document temp files" {
@@ -256,9 +256,9 @@ SCRIPT
 	local sample expected
 	for sample in enabled disabled unavailable; do
 		case "$sample" in
-			enabled) expected="Enabled" ;;
-			disabled) expected="Disabled" ;;
-			*) expected="Unknown" ;;
+			enabled) expected="已启用" ;;
+			disabled) expected="已关闭" ;;
+			*) expected="未知" ;;
 		esac
 		run sandbox-exec -p "$profile" env HOME="$HOME" \
 			PATH="$fake_bin:/usr/bin:/bin:/usr/sbin:/sbin" \
@@ -274,7 +274,7 @@ SCRIPT
 @test "mole unknown command returns error" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" unknown-command
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Unknown command: unknown-command"* ]]
+	[[ "$output" == *"未知命令: unknown-command"* ]]
 }
 
 @test "mole unknown command writes the diagnostic to stderr" {
@@ -283,7 +283,7 @@ SCRIPT
 	run env HOME="$HOME" bash -c "'$PROJECT_ROOT/mole' unknown-command > '$out' 2> '$err'"
 	[ "$status" -ne 0 ]
 	[ ! -s "$out" ] || { cat "$out"; return 1; }
-	grep -q "Unknown command: unknown-command" "$err" || { cat "$err"; return 1; }
+	grep -q "未知命令: unknown-command" "$err" || { cat "$err"; return 1; }
 }
 
 # Every subcommand that rejects an option must do it the way bin/history.sh
@@ -301,7 +301,7 @@ SCRIPT
 		run env HOME="$HOME" bash -c "'$PROJECT_ROOT/mole' $cmd > '$out' 2> '$err'"
 		[ "$status" -ne 0 ] || { echo "mo $cmd exited 0"; return 1; }
 		[ ! -s "$out" ] || { echo "mo $cmd wrote to stdout:"; cat "$out"; return 1; }
-		grep -qiE "unknown|not defined" "$err" || { echo "mo $cmd stderr:"; cat "$err"; return 1; }
+		grep -qiE "未知|未定义" "$err" || { echo "mo $cmd stderr:"; cat "$err"; return 1; }
 	done
 }
 
@@ -310,7 +310,7 @@ SCRIPT
 	for cmd in clean uninstall optimize purge installer history completion touchid update remove; do
 		run env HOME="$HOME" "$PROJECT_ROOT/mole" "$cmd" --help
 		[ "$status" -eq 0 ] || return 1
-		[[ "$output" == *"Usage"* ]] || return 1
+		[[ "$output" == *"用法"* ]] || return 1
 	done
 }
 
@@ -319,7 +319,7 @@ SCRIPT
 	for cmd in clean uninstall optimize purge installer history completion touchid update remove; do
 		run env HOME="$HOME" "$PROJECT_ROOT/mole" "$cmd" -h
 		[ "$status" -eq 0 ] || return 1
-		[[ "$output" == *"Usage"* ]] || return 1
+		[[ "$output" == *"用法"* ]] || return 1
 	done
 }
 
@@ -338,19 +338,19 @@ SCRIPT
 @test "mole check is not a public command" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" check --help
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Unknown command: check"* ]]
+	[[ "$output" == *"未知命令: check"* ]]
 }
 
 @test "mole doctor is not a public command" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" doctor --help
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Unknown command: doctor"* ]]
+	[[ "$output" == *"未知命令: doctor"* ]]
 }
 
 @test "mole optimize --check is not a public option" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" optimize --check
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Unknown optimize option: --check"* ]]
+	[[ "$output" == *"未知选项: --check"* ]]
 }
 
 @test "optimize accepts -n as alias for --dry-run (#1841)" {
@@ -360,13 +360,13 @@ SCRIPT
 
 	run env HOME="$HOME" bash -c "'$PROJECT_ROOT/bin/optimize.sh' -n --help"
 	[ "$status" -eq 0 ]
-	[[ "$output" != *"Unknown optimize option: -n"* ]]
+	[[ "$output" != *"未知选项: -n"* ]]
 }
 
 @test "mole uninstall --whitelist returns unsupported option error" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" uninstall --whitelist
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Unknown uninstall option: --whitelist"* ]]
+	[[ "$output" == *"未知卸载选项: --whitelist"* ]]
 }
 
 @test "main menu controls line shows the update shortcut only when an update is available" {
@@ -375,17 +375,17 @@ SCRIPT
 	# cannot pass vacuously.
 	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/mole'; _main_menu_controls_line true false"
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" != *"U Update"* ]] || return 1
+	[[ "$output" != *"U 更新"* ]] || return 1
 
 	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/mole'; _main_menu_controls_line true true"
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"U Update"* ]] || return 1
+	[[ "$output" == *"U 更新"* ]] || return 1
 
 	# TouchID setup and an available update both retain their shortcuts.
 	run /bin/bash --noprofile --norc -c "MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1 HOME=\"\$(mktemp -d)\" source '$PROJECT_ROOT/mole'; _main_menu_controls_line false true"
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"T TouchID"* ]] || return 1
-	[[ "$output" == *"U Update"* ]] || return 1
+	[[ "$output" == *"U 更新"* ]] || return 1
 }
 
 @test "show_main_menu keeps history out of the primary menu" {
@@ -403,8 +403,8 @@ show_main_menu 1 true
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Clean        Free up disk space"* ]] || return 1
-	[[ "$output" != *"History"* ]] || return 1
+	[[ "$output" == *"清理        释放磁盘空间"* ]] || return 1
+	[[ "$output" != *"历史"* ]] || return 1
 	[[ "$output" != *"history"* ]]
 }
 
@@ -429,13 +429,13 @@ tagline="${GREEN}${MOLE_TAGLINE}${NC}"$'\n'
 # The real banner is used: command substitution strips its trailing blank line,
 # so the separator has to come from the notice itself.
 out="$(render 'Update 9.8.7 available, run mo update')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}Update 9.8.7 available, run ${GREEN}mo update${NC}"$'\n'"${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}Update 9.8.7 available, run ${GREEN}mo update${NC}"$'\n'"${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
 out="$(render 'New nightly commit abc1234 available, run mo update --nightly')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}New nightly commit abc1234 available, run ${GREEN}mo update --nightly${NC}"$'\n'"${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}New nightly commit abc1234 available, run ${GREEN}mo update --nightly${NC}"$'\n'"${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
 
 # Control: without a notice no extra rows appear between banner and options.
 out="$(render '')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}Clean"* ]] || { printf '%q\n' "$out"; exit 1; }
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
 
 # Rendering must not rewrite the stored text: the idle refresh compares it
 # against the plain cache contents on every tick.
@@ -744,13 +744,13 @@ EOF
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" clean --help
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"--external PATH"* ]] || return 1
-	[[ "$output" == *"already-uninstalled apps"* ]]
+	[[ "$output" == *"已卸载应用留下的残留"* ]]
 }
 
 @test "mo uninstall --help directs leftover-only cleanup to clean" {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" uninstall --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already gone, use mo clean"* ]]
+	[[ "$output" == *"已卸载应用留下的残留，请使用 mo clean"* ]]
 }
 
 @test "mo clean --external accepts canonicalized custom root" {
@@ -771,8 +771,8 @@ EOF
 	run env HOME="$HOME" PATH="$mock_bin:$PATH" MOLE_EXTERNAL_VOLUMES_ROOT="$link_root" \
 		MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" clean --external "$link_root/USB" --dry-run
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Clean External Volume"* ]] || return 1
-	[[ "$output" == *"External volume cleanup"* ]]
+	[[ "$output" == *"清理外接卷"* ]] || return 1
+	[[ "$output" == *"外接卷"* ]]
 }
 
 @test "touchid status reflects pam file contents" {
@@ -783,7 +783,7 @@ EOF
 
 	run env MOLE_TEST_MODE=1 MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" status
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"not configured"* ]] || return 1
+	[[ "$output" == *"尚未配置"* ]] || return 1
 
 	cat >"$pam_file" <<'EOF'
 auth       sufficient     pam_tid.so
@@ -791,7 +791,7 @@ EOF
 
 	run env MOLE_TEST_MODE=1 MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" status
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"enabled"* ]]
+	[[ "$output" == *"已启用"* ]]
 }
 
 @test "enable_touchid inserts pam_tid line in pam file" {
@@ -847,7 +847,7 @@ EOF
 		MOLE_PAM_SUDO_LOCAL_FILE="$pam_local" \
 		"$PROJECT_ROOT/bin/touchid.sh" disable
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Touch ID disabled"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已关闭 Touch ID"* ]] || { echo "$output"; return 1; }
 	[ -f "$pam_local" ] && [ ! -s "$pam_local" ] || { cat "$pam_local"; return 1; }
 	cmp -s "$pam_file" "$pam_file.before"
 }
@@ -956,7 +956,7 @@ SCRIPT
 		MOLE_PAM_SUDO_LOCAL_FILE="$HOME/missing_sudo_local" \
 		"$PROJECT_ROOT/bin/touchid.sh" disable
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Touch ID disabled"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已关闭 Touch ID"* ]] || { echo "$output"; return 1; }
 	[ -f "$pam_file" ] && [ ! -s "$pam_file" ] || { cat "$pam_file"; return 1; }
 }
 
@@ -1065,7 +1065,7 @@ EOF
 		MOLE_PAM_SUDO_LOCAL_FILE="$pam_local" \
 		"$PROJECT_ROOT/bin/touchid.sh" status
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Touch ID is enabled for sudo"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"sudo 已启用 Touch ID"* ]] || { echo "$output"; return 1; }
 }
 
 @test "enable_touchid creates sudo_local via secure_install_pam without tee" {
@@ -1193,7 +1193,7 @@ EOF
 
 	run env MOLE_TEST_MODE=1 MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" enable --dry-run
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"DRY RUN MODE"* ]] || return 1
+	[[ "$output" == *"预览模式"* ]] || return 1
 
 	run grep "pam_tid.so" "$pam_file"
 	[ "$status" -ne 0 ]
@@ -1277,7 +1277,7 @@ EOF
 	run env MOLE_TEST_MODE=1 MOLE_PAM_SUDO_FILE="$pam_file" \
 		MOLE_PAM_SUDO_LOCAL_FILE="$pam_local" "$PROJECT_ROOT/bin/touchid.sh" status
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"not configured"* ]] || return 1
+	[[ "$output" == *"尚未配置"* ]] || return 1
 
 	fake_bin="$HOME/fake-bin-template-copy"
 	create_fake_utils "$fake_bin"
@@ -1631,7 +1631,7 @@ PY
         # so the test never requests root or runs a maintenance command.
         run /bin/bash -c "${prefix//\$EUID/0}"
         [ "$status" -eq 1 ] || return 1
-        [[ "$output" == *"Run Mole without sudo"* ]] || return 1
+        [[ "$output" == *"请不要用 sudo 运行 Mole"* ]] || return 1
         run /bin/bash -c "${prefix//\$EUID/501}"
         [ "$status" -eq 0 ] || return 1
     done
@@ -1669,14 +1669,14 @@ PY
 		run "$prefix/opt/mole/bin/mole" --version
 		[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 		if [[ "$keg" == HEAD-* ]]; then
-			[[ "$output" == *"Install: Homebrew (HEAD 1a2b3c4)"* ]] || return 1
+			[[ "$output" == *"安装方式: Homebrew (HEAD 1a2b3c4)"* ]] || return 1
 		else
-			[[ "$output" == *"Install: Homebrew"$'\n'* ]] || return 1
+			[[ "$output" == *"安装方式: Homebrew"$'\n'* ]] || return 1
 		fi
 	done
 
 	ln -s "$root" "$prefix/other/opt/mole"
 	run "$prefix/other/opt/mole/bin/mole" --version
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Install: Manual"* ]] || return 1
+	[[ "$output" == *"安装方式: 手动安装"* ]] || return 1
 }

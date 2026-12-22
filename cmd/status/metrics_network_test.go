@@ -273,7 +273,7 @@ func TestTunnelInterfaceIsNotReportedAsAProxy(t *testing.T) {
 		NetworkHistory{}, got, 40,
 	)
 	rendered := strings.Join(card.lines, "\n")
-	if !strings.Contains(rendered, "Tunnel") || strings.Contains(rendered, "Proxy Tunnel") {
+	if !strings.Contains(rendered, "隧道") || strings.Contains(rendered, "代理") {
 		t.Fatalf("tunnel must be rendered without a proxy claim: %q", rendered)
 	}
 }

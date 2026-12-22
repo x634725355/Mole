@@ -169,17 +169,17 @@ def main():
         for name in ("mo", "mole"):
             launcher = package / "bin" / name
             version_output = run(launcher, ["--version"])
-            assert f"Mole version {version}" in version_output.splitlines(), version_output
-            assert "Install: Nix" in version_output, version_output
-            run(launcher, ["--help"], text="COMMANDS")
-            run(launcher, ["history"], text="No operation history yet")
+            assert f"Mole 版本 {version}" in version_output.splitlines(), version_output
+            assert "安装方式: Nix" in version_output, version_output
+            run(launcher, ["--help"], text="命令")
+            run(launcher, ["history"], text="还没有操作历史")
             history = json.loads(run(launcher, ["history", "--json"]))
             assert history["sessions"] == [] and history["deletions"] == [], history
             analysis = json.loads(run(launcher, ["analyze", "--json", str(fixture)]))
             assert any(row["name"] == sample.name for row in analysis["entries"]), analysis
             test_analyze_json_silent_pty(launcher, env, sample)
-            run(launcher, ["analyze", "--help"], text="Usage:")
-            run(launcher, ["status", "--help"], text="Usage:")
+            run(launcher, ["analyze", "--help"], text="用法:")
+            run(launcher, ["status", "--help"], text="用法:")
             for args in (["update"], ["update", "--nightly"],
                          ["update", "--force"], ["remove"], ["remove", "--dry-run"]):
                 run(launcher, args, status=1, text="Nix")

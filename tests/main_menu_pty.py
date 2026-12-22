@@ -45,7 +45,7 @@ def check_exit(key):
         output = b''
         try:
             deadline = time.monotonic() + 10
-            while b'Q Quit' not in output or termios.tcgetattr(slave)[3] & termios.ECHO:
+            while 'Q 退出'.encode() not in output or termios.tcgetattr(slave)[3] & termios.ECHO:
                 assert time.monotonic() < deadline, ('menu did not start reading', output)
                 if select.select([master], [], [], .01)[0]:
                     output += os.read(master, 65536)
@@ -136,7 +136,7 @@ def check_notice(script, expected_status=0, wait_marker=None, keys=b'', required
                 if time.monotonic() >= deadline:
                     diagnostics = notice_diagnostics(process, home, parent_signal, repeat_signal,
                                                      keys, wait_marker, sent, repeated)
-                    raise AssertionError(('terminal case timed out', diagnostics, output[-3000:]))
+                    raise AssertionError(('terminal case 超时', diagnostics, output[-3000:]))
                 if select.select([master], [], [], .02)[0]:
                     output += os.read(master, 65536)
                 if wait_marker and wait_marker in output and not sent:
@@ -172,11 +172,11 @@ is_homebrew_install(){ return 1; }
 get_latest_version_from_github(){ sleep 1; echo 9.8.7; }
 check_for_updates
 interactive_main_menu
-''', wait_marker=b'Update 9.8.7 available', keys=b'q', required=(b'U Update',))
+''', wait_marker='发现新版本 9.8.7'.encode(), keys=b'q', required=('U 更新'.encode(),))
 print('PASS: idle menu refreshes a delayed update without a keypress')
 
 setup = '''
-check_for_updates(){ echo CHECK_CALLED; printf 'Update 9.8.7 available, run mo update' > "$HOME/.cache/mole/update_message"; }
+check_for_updates(){ echo CHECK_CALLED; printf '发现新版本 9.8.7，请运行 mo update' > "$HOME/.cache/mole/update_message"; }
 SCRIPT_DIR="$HOME/commands"
 mkdir -p "$SCRIPT_DIR/bin"
 '''
@@ -215,8 +215,8 @@ chmod +x "$SCRIPT_DIR/bin/{command}.sh"
 main {command}
 '''
     output = check_notice(script, expected_status=7,
-                          required=(b'CHECK_CALLED', b'COMMAND_DONE', b'Update 9.8.7 available'))
-    assert output.index(b'COMMAND_DONE') < output.index(b'Update 9.8.7 available'), output
+                          required=(b'CHECK_CALLED', b'COMMAND_DONE', '发现新版本 9.8.7'.encode()))
+    assert output.index(b'COMMAND_DONE') < output.index('发现新版本 9.8.7'.encode()), output
 print('PASS: all seven interactive subcommands retain their status and show the notice after completion')
 
 for flag in ['--json', '-json', '--json=true', '-json=true', '--ndjson', '--watch', '-watch', '--watch=true',

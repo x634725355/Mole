@@ -91,7 +91,7 @@ func drainLiveScanToResultMsg(t *testing.T, start liveScanStartMsg) scanResultMs
 			if start.cancel != nil {
 				start.cancel()
 			}
-			t.Fatalf("timed out waiting for live scan completion")
+			t.Fatalf("超时 waiting for live scan completion")
 		}
 	}
 }
@@ -127,7 +127,7 @@ func waitForTestPath(t *testing.T, path string) {
 			return
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("timed out waiting for %s", path)
+			t.Fatalf("超时 waiting for %s", path)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
@@ -139,7 +139,7 @@ func waitForTestCondition(t *testing.T, description string, condition func() boo
 	deadline := time.Now().Add(5 * time.Second)
 	for !condition() {
 		if time.Now().After(deadline) {
-			t.Fatalf("timed out waiting for %s", description)
+			t.Fatalf("超时 waiting for %s", description)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
@@ -612,7 +612,7 @@ func TestAnalyzeViewFits80ColumnTerminal(t *testing.T) {
 		diskFree:   42_000_000_000,
 		history:    []historyEntry{{Path: "/Users/example"}},
 		entries: []dirEntry{
-			{Name: "User Library", Path: "/Users/example/Library", Size: 3_500_000_000, IsDir: true, State: scanComplete, LastAccess: old},
+			{Name: "用户资源库", Path: "/Users/example/Library", Size: 3_500_000_000, IsDir: true, State: scanComplete, LastAccess: old},
 		},
 	}
 	assertMaxWidth(t, "80-col overview", overviewModel.View().Content, 80)
@@ -620,7 +620,7 @@ func TestAnalyzeViewFits80ColumnTerminal(t *testing.T) {
 	// Widening reveals the full 24-cell bar, secondary hints, and age markers.
 	dirModel.width = 130
 	wideStripped := ansi.Strip(dirModel.View().Content)
-	if !strings.Contains(wideStripped, ">1yr") || !strings.Contains(wideStripped, "P Preview") || !strings.Contains(wideStripped, "F File") {
+	if !strings.Contains(wideStripped, ">1年") || !strings.Contains(wideStripped, "P 预览") || !strings.Contains(wideStripped, "F 文件") {
 		t.Fatalf("expected wide terminal to reveal age hint and secondary controls:\n%s", wideStripped)
 	}
 }
@@ -687,7 +687,7 @@ func TestViewDeleteConfirmShowsUninstallHintForAppBundle(t *testing.T) {
 	if !strings.Contains(view, "mo uninstall Safari") {
 		t.Fatalf("expected app-specific uninstall command, got:\n%s", view)
 	}
-	if !strings.Contains(view, "only the bundle moves to Trash") {
+	if !strings.Contains(view, "仅将应用包移到废纸篓") {
 		t.Fatalf("expected bundle-only warning, got:\n%s", view)
 	}
 }
@@ -734,11 +734,11 @@ func TestViewShowsEscBackAndCtrlCQuitHints(t *testing.T) {
 	}
 
 	view := m.View().Content
-	if !strings.Contains(view, "Esc Back") {
-		t.Fatalf("expected Esc Back hint in view, got:\n%s", view)
+	if !strings.Contains(view, "Esc 返回") {
+		t.Fatalf("expected Esc 返回 hint in view, got:\n%s", view)
 	}
-	if !strings.Contains(view, "Ctrl+C Quit") {
-		t.Fatalf("expected Ctrl+C Quit hint in view, got:\n%s", view)
+	if !strings.Contains(view, "Ctrl+C 退出") {
+		t.Fatalf("expected Ctrl+C 退出 hint in view, got:\n%s", view)
 	}
 }
 
@@ -752,7 +752,7 @@ func TestOverviewPendingSizeUsesScanningSpinner(t *testing.T) {
 		path:       "/",
 		entries: []dirEntry{
 			{Name: "Applications", Path: "/Applications", Size: 16 << 30, IsDir: true},
-			{Name: "iOS Backups", Path: "/tmp/backups", Size: -1, IsDir: true},
+			{Name: "iOS 备份", Path: "/tmp/backups", Size: -1, IsDir: true},
 		},
 		totalSize: 16 << 30,
 	}
@@ -761,7 +761,7 @@ func TestOverviewPendingSizeUsesScanningSpinner(t *testing.T) {
 	if strings.Contains(view, "pending") {
 		t.Fatalf("pending rows must not render a text placeholder, got:\n%s", view)
 	}
-	if !strings.Contains(view, fmt.Sprintf("%s scanning", spinnerFrames[0])) {
+	if !strings.Contains(view, fmt.Sprintf("%s 正在扫描", spinnerFrames[0])) {
 		t.Fatalf("expected animated scanning placeholder for pending row, got:\n%s", view)
 	}
 }
@@ -780,7 +780,7 @@ func TestViewKeepsCachedEntriesWhileRefreshing(t *testing.T) {
 	if !strings.Contains(view, "warmed-child") {
 		t.Fatalf("expected cached entry to render during refresh, got:\n%s", view)
 	}
-	if !strings.Contains(view, "Showing cached results while refreshing") {
+	if !strings.Contains(view, "正在刷新，同时显示缓存结果") {
 		t.Fatalf("expected refreshing hint during cached refresh, got:\n%s", view)
 	}
 }
@@ -802,10 +802,10 @@ func TestViewBlanksToScanOnlyWithoutWarmCache(t *testing.T) {
 	if strings.Contains(view, "stale-parent-row") {
 		t.Fatalf("expected scan-only view to hide stale entries, got:\n%s", view)
 	}
-	if strings.Contains(view, "Showing cached results while refreshing") {
+	if strings.Contains(view, "正在刷新，同时显示缓存结果") {
 		t.Fatalf("did not expect cached-refresh hint without a warm cache, got:\n%s", view)
 	}
-	if !strings.Contains(view, "Scanning") {
+	if !strings.Contains(view, "正在扫描") {
 		t.Fatalf("expected scan-only view to show scanning progress, got:\n%s", view)
 	}
 }
@@ -819,7 +819,7 @@ func TestOverviewViewShowsFreeSpaceLabel(t *testing.T) {
 	}
 
 	view := m.View().Content
-	want := fmt.Sprintf("(%s free)", humanizeBytes(m.diskFree))
+	want := fmt.Sprintf("(%s 可用)", humanizeBytes(m.diskFree))
 	if !strings.Contains(view, want) {
 		t.Fatalf("expected free-space label %q in overview view, got:\n%s", want, view)
 	}
@@ -845,13 +845,13 @@ func TestOverviewViewUsesTextOnlyLabels(t *testing.T) {
 		isOverview: true,
 		entries: []dirEntry{
 			{Name: "Home", Path: "/tmp/home", Size: 80, IsDir: true},
-			{Name: "iOS Backups", Path: "/tmp/backups", Size: 20, IsDir: true},
+			{Name: "iOS 备份", Path: "/tmp/backups", Size: 20, IsDir: true},
 		},
 		totalSize: 100,
 	}
 
 	view := m.View().Content
-	for _, label := range []string{"Home", "iOS Backups"} {
+	for _, label := range []string{"Home", "iOS 备份"} {
 		if !strings.Contains(view, label) {
 			t.Fatalf("expected overview label %q, got:\n%s", label, view)
 		}
@@ -1999,7 +1999,7 @@ func TestScanCmdTreatsWarmedCacheAsStale(t *testing.T) {
 	}
 	ctx := context.Background()
 	if err := saveCacheToDiskWithOptions(newScanPublication(ctx, nil), target, result, true); err != nil {
-		t.Fatalf("saveCacheToDiskWithOptions: %v", err)
+		t.Fatalf("saveCacheToDiskWith选项: %v", err)
 	}
 
 	m := newModel(target, false)
@@ -2551,7 +2551,7 @@ func TestLiveScanChildUpdateUpdatesRowTotalAndCache(t *testing.T) {
 			}
 			return
 		case <-deadline:
-			t.Fatalf("timed out waiting for child update")
+			t.Fatalf("超时 waiting for child update")
 		}
 	}
 }
@@ -2979,7 +2979,7 @@ func TestScanningViewRendersRowsWithSpinner(t *testing.T) {
 	if !strings.Contains(view, "child") || !strings.Contains(view, "file.txt") {
 		t.Fatalf("expected scanning view to render rows, got:\n%s", view)
 	}
-	if !strings.Contains(view, spinnerFrames[m.spinner]+" scanning") {
+	if !strings.Contains(view, spinnerFrames[m.spinner]+" 正在扫描") {
 		t.Fatalf("expected pending directory spinner in row, got:\n%s", view)
 	}
 }
@@ -3062,7 +3062,7 @@ func TestEnterSelectedDirRefreshesStaleInMemoryCache(t *testing.T) {
 	}
 	ctx := context.Background()
 	if err := saveCacheToDiskWithOptions(newScanPublication(ctx, nil), child, warmed, true); err != nil {
-		t.Fatalf("saveCacheToDiskWithOptions: %v", err)
+		t.Fatalf("saveCacheToDiskWith选项: %v", err)
 	}
 
 	m := newModel(parent, false)
@@ -3129,7 +3129,7 @@ func TestGoBackRefreshesHistoryEntryNeedingRefresh(t *testing.T) {
 	}
 	ctx := context.Background()
 	if err := saveCacheToDiskWithOptions(newScanPublication(ctx, nil), child, warmed, true); err != nil {
-		t.Fatalf("saveCacheToDiskWithOptions: %v", err)
+		t.Fatalf("saveCacheToDiskWith选项: %v", err)
 	}
 
 	m := newModel(filepath.Join(child, "grandchild"), false)
@@ -3230,7 +3230,7 @@ func TestScanPathConcurrentWarmsChildCacheWithLiveProgress(t *testing.T) {
 	}
 
 	if !sawLiveProgress {
-		t.Fatalf("expected filesScanned to advance before warm child scan finished")
+		t.Fatalf("expected files已扫描 to advance before warm child scan finished")
 	}
 
 	select {
@@ -3516,7 +3516,7 @@ func TestScanPathConcurrentRescansChangedChildCache(t *testing.T) {
 	}
 	setChangedAfterRecentScan(t, child, func() {
 		if err := saveCacheToDiskWithOptions(newScanPublication(context.Background(), nil), child, stale, true); err != nil {
-			t.Fatalf("saveCacheToDiskWithOptions: %v", err)
+			t.Fatalf("saveCacheToDiskWith选项: %v", err)
 		}
 	})
 
@@ -3740,13 +3740,13 @@ func TestDeleteViewHidesZeroTally(t *testing.T) {
 	if strings.Contains(view, "0 items") {
 		t.Fatalf("expected no zero tally while nothing has completed, got:\n%s", view)
 	}
-	if !strings.Contains(view, "Moving to Trash") {
+	if !strings.Contains(view, "正在移到废纸篓") {
 		t.Fatalf("expected a progress line while deleting, got:\n%s", view)
 	}
 
 	atomic.StoreInt64(&counter, 2)
 	view = m.View().Content
-	if !strings.Contains(view, "2") || !strings.Contains(view, "items") {
+	if !strings.Contains(view, "2") || !strings.Contains(view, "项") {
 		t.Fatalf("expected the tally once paths completed, got:\n%s", view)
 	}
 }
@@ -3791,7 +3791,7 @@ func TestDeleteProgressPartialFailureRemovesSucceededPathsAndRefreshes(t *testin
 	if got.totalSize != 20 {
 		t.Fatalf("expected successful removal to update total size, got %d", got.totalSize)
 	}
-	if !strings.Contains(got.status, "Moved 1 items to Trash, some failed") {
+	if !strings.Contains(got.status, "已将 1 项移到废纸篓，部分失败") {
 		t.Fatalf("expected partial-failure status, got %q", got.status)
 	}
 	if entry := got.cache[parent]; !entry.NeedsRefresh {
@@ -3871,7 +3871,7 @@ func TestDeleteFailurePartialAndAuditWarningRenderInViews(t *testing.T) {
 		if len(lines) > m.height {
 			t.Fatalf("view has %d lines for a %d-line terminal, so the header scrolls off:\n%s", len(lines), m.height, view)
 		}
-		if !strings.Contains(view, "Analyze Disk") {
+		if !strings.Contains(view, "分析磁盘") {
 			t.Fatalf("header is not on screen:\n%s", view)
 		}
 		var visible strings.Builder
@@ -3897,10 +3897,10 @@ func TestDeleteFailurePartialAndAuditWarningRenderInViews(t *testing.T) {
 		last := m.entries[m.selected].Name
 		updated, _ := m.Update(deleteProgressMsg{
 			done:  true,
-			err:   fmt.Errorf("protected path cannot be deleted: %s", longPath),
+			err:   fmt.Errorf("受保护路径不能删除: %s", longPath),
 			count: 0,
 		})
-		assertOnScreen(t, updated.(model), "Failed to move to Trash: protected path cannot be deleted: "+longPath, last)
+		assertOnScreen(t, updated.(model), "移到废纸篓失败: 受保护路径不能删除: "+longPath, last)
 	})
 
 	t.Run("partial failure and log warning survive the rescan of a full list", func(t *testing.T) {
@@ -3910,7 +3910,7 @@ func TestDeleteFailurePartialAndAuditWarningRenderInViews(t *testing.T) {
 		last := m.entries[m.selected].Name
 		updated, _ := m.Update(deleteProgressMsg{
 			done:         true,
-			err:          fmt.Errorf("protected path cannot be deleted: %s", longPath),
+			err:          fmt.Errorf("受保护路径不能删除: %s", longPath),
 			count:        1,
 			removedPaths: []string{removed},
 			logWarning:   "could not update operations log",
@@ -3919,7 +3919,7 @@ func TestDeleteFailurePartialAndAuditWarningRenderInViews(t *testing.T) {
 		remaining := slices.DeleteFunc(slices.Clone(got.entriesAll), func(e dirEntry) bool { return e.Path == removed })
 		got = finishRescan(t, got, remaining, nil)
 		assertOnScreen(t, got,
-			"Moved 1 items to Trash, some failed: protected path cannot be deleted: "+longPath,
+			"已将 1 项移到废纸篓，部分失败: 受保护路径不能删除: "+longPath,
 			"could not update operations log",
 			last)
 	})
@@ -4133,7 +4133,7 @@ func TestPartialScanViewRetainsUnavailableEntries(t *testing.T) {
 		t.Fatalf("completion lost partial state or published incomplete snapshot: %+v", m)
 	}
 	view := m.View().Content
-	if !strings.Contains(view, "locked") || !strings.Contains(view, "unknown") || !strings.Contains(view, humanizeBytes(4096)+"+") {
+	if !strings.Contains(view, "locked") || !strings.Contains(view, "未知") || !strings.Contains(view, humanizeBytes(4096)+"+") {
 		t.Fatalf("partial view must retain unknown row and mark total: %s", view)
 	}
 	saved := snapshotFromModel(m)
@@ -4143,7 +4143,7 @@ func TestPartialScanViewRetainsUnavailableEntries(t *testing.T) {
 	m.multiSelected = map[string]bool{locked: true}
 	m.deleteTarget = &m.entries[1]
 	m.deleteConfirm = true
-	if !strings.Contains(m.View().Content, "locked, unknown") {
+	if !strings.Contains(m.View().Content, "locked, 未知") {
 		t.Fatalf("confirmation pretended size was zero: %s", m.View().Content)
 	}
 }
@@ -4235,7 +4235,7 @@ func TestPartialNavigationRefreshRecoversCoverage(t *testing.T) {
 	m = updated.(model)
 	updated, _ = m.Update(runScanResultCmd(t, cmd))
 	m = updated.(model)
-	if m.scanState != scanComplete || m.scanning || m.totalSize != 4096+(1<<20) || m.cache[root].NeedsRefresh || strings.Contains(m.View().Content, "unknown") {
+	if m.scanState != scanComplete || m.scanning || m.totalSize != 4096+(1<<20) || m.cache[root].NeedsRefresh || strings.Contains(m.View().Content, "未知") {
 		t.Fatalf("refresh did not recover authoritative coverage: state=%s total=%d scanning=%t\n%s", m.scanState, m.totalSize, m.scanning, m.View().Content)
 	}
 }
@@ -4245,7 +4245,7 @@ func TestOverviewPartialMeasurementKeepsBytesAndUnknownRows(t *testing.T) {
 	m := model{path: "/", isOverview: true, width: 80, height: 24, entries: []dirEntry{{Name: "Unavailable", Path: root, IsDir: true, Size: -1}}}
 	updated, _ := m.Update(overviewSizeMsg{Path: root, Err: os.ErrPermission})
 	m = updated.(model)
-	if m.entries[0].State != scanUnavailable || !strings.Contains(m.View().Content, "unknown") {
+	if m.entries[0].State != scanUnavailable || !strings.Contains(m.View().Content, "未知") {
 		t.Fatalf("overview hid failed measurement: %+v\n%s", m.entries, m.View().Content)
 	}
 	updated, _ = m.Update(overviewSizeMsg{Path: root, Size: 4096, Err: os.ErrPermission})
@@ -4264,11 +4264,11 @@ func TestOverviewMeasurementFailureStatus(t *testing.T) {
 		reason string
 		state  scanState
 	}{
-		{"partial permission", 4096, os.ErrPermission, "Partial size", "access denied", scanPartial},
-		{"unavailable permission", 0, os.ErrPermission, "Size unavailable", "access denied", scanUnavailable},
-		{"partial timeout", 4096, context.DeadlineExceeded, "Partial size", "timed out", scanPartial},
-		{"unavailable timeout", 0, context.DeadlineExceeded, "Size unavailable", "timed out", scanUnavailable},
-		{"cancelled", 0, context.Canceled, "Size unavailable", "cancelled", scanUnavailable},
+		{"partial permission", 4096, os.ErrPermission, "部分大小", "无访问权限", scanPartial},
+		{"unavailable permission", 0, os.ErrPermission, "大小不可用", "无访问权限", scanUnavailable},
+		{"partial timeout", 4096, context.DeadlineExceeded, "部分大小", "超时", scanPartial},
+		{"unavailable timeout", 0, context.DeadlineExceeded, "大小不可用", "超时", scanUnavailable},
+		{"cancelled", 0, context.Canceled, "大小不可用", "已取消", scanUnavailable},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := filepath.Join(t.TempDir(), "Library", "Developer", "CoreSimulator", "Devices")
@@ -4276,16 +4276,16 @@ func TestOverviewMeasurementFailureStatus(t *testing.T) {
 			m := model{
 				path: "/", isOverview: true, width: 80, height: 24,
 				entries: []dirEntry{
-					{Name: "Xcode Simulators", Path: root, IsDir: true, Size: -1},
+					{Name: "Xcode 模拟器", Path: root, IsDir: true, Size: -1},
 					{Name: "Pending", Path: pending, IsDir: true, Size: -1},
 				},
 				overviewScanningSet: map[string]*scanPublication{pending: {}},
 			}
-			wrapped := fmt.Errorf("du incomplete for %s: %w", root, tc.err)
+			wrapped := fmt.Errorf("du 未完成 %s: %w", root, tc.err)
 			updated, _ := m.Update(overviewSizeMsg{Path: root, Size: tc.size, Err: wrapped})
 			m = updated.(model)
 			if !strings.HasPrefix(m.status, tc.prefix) || !strings.Contains(m.status, tc.reason) ||
-				strings.Count(m.status, "Xcode Simulators") != 1 || strings.Contains(m.status, root) {
+				strings.Count(m.status, "Xcode 模拟器") != 1 || strings.Contains(m.status, root) {
 				t.Fatalf("misleading or repetitive measurement status: %q", m.status)
 			}
 			if m.entries[0].Size != tc.size || m.entries[0].State != tc.state || m.totalSize != tc.size || !m.overviewScanning {
@@ -4322,7 +4322,7 @@ func TestSelectionAndConfirmationPreserveMeasurementCoverage(t *testing.T) {
 			}}
 			updated, _ := m.updateKey(tea.KeyPressMsg{Code: tea.KeySpace})
 			m = updated.(model)
-			if m.status != "1 selected, "+tc.label {
+			if m.status != "已选 1 项，"+tc.label {
 				t.Fatalf("selection lost coverage: %q", m.status)
 			}
 			updated, _ = m.updateKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
@@ -4339,12 +4339,12 @@ func TestSelectionAndConfirmationPreserveMeasurementCoverage(t *testing.T) {
 			if tc.state != scanComplete {
 				label += "+"
 			}
-			if m.status != "2 selected, "+label {
+			if m.status != "已选 2 项，"+label {
 				t.Fatalf("mixed selection lost coverage: %q", m.status)
 			}
 			updated, _ = m.updateKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
 			m = updated.(model)
-			if !strings.Contains(m.View().Content, "2 items, "+label) {
+			if !strings.Contains(m.View().Content, "2 项, "+label) {
 				t.Fatalf("mixed confirmation disagrees with selection: %s", m.View().Content)
 			}
 		})
@@ -4395,7 +4395,7 @@ func TestAnalyzeJSONReportsPartialCoverageAndUnavailableSizes(t *testing.T) {
 			for _, entry := range document.Entries {
 				if entry.Path == locked {
 					if entry.ScanStatus != "unavailable" || entry.Size != 0 {
-						t.Fatalf("JSON fabricated unknown size: %s", data)
+						t.Fatalf("JSON fabricated 大小未知: %s", data)
 					}
 					return
 				}
@@ -5290,14 +5290,14 @@ func TestSizeColumnKeepsUnitsAlignedForPartialRows(t *testing.T) {
 	partial := sizeColumn(measuredSizeLabel(37*1024*1024*1024, scanPartial))
 	unknown := sizeColumn(measuredSizeLabel(0, scanUnavailable))
 	for _, col := range []string{complete, partial, unknown} {
-		if len(col) != 10 {
-			t.Fatalf("size column %q is %d columns, want 10", col, len(col))
+		if displayWidth(col) != 10 {
+			t.Fatalf("size column %q is %d columns, want 10", col, displayWidth(col))
 		}
 	}
 	if strings.Index(complete, "GB") != strings.Index(partial, "GB") {
 		t.Fatalf("units drift between %q and %q", complete, partial)
 	}
-	if partial[9] != '+' || complete[9] != ' ' || unknown[9] != ' ' {
+	if !strings.HasSuffix(partial, "+") || !strings.HasSuffix(complete, " ") || !strings.HasSuffix(unknown, " ") {
 		t.Fatalf("partial marker not in its own last column: %q %q %q", complete, partial, unknown)
 	}
 }
@@ -5309,7 +5309,7 @@ func TestOverviewPartialMarkerSitsRightOfAlignedUnits(t *testing.T) {
 		isOverview: true,
 		selected:   -1,
 		entries: []dirEntry{
-			{Name: "User Library", Path: "/tmp/lib", Size: 37 * gb, IsDir: true, State: scanPartial},
+			{Name: "用户资源库", Path: "/tmp/lib", Size: 37 * gb, IsDir: true, State: scanPartial},
 			{Name: "Applications", Path: "/tmp/apps", Size: 2 * gb, IsDir: true, State: scanComplete},
 		},
 		totalSize: 39 * gb,
@@ -5318,14 +5318,14 @@ func TestOverviewPartialMarkerSitsRightOfAlignedUnits(t *testing.T) {
 
 	unitColumn := map[string]int{}
 	for line := range strings.SplitSeq(ansi.Strip(m.View().Content), "\n") {
-		for _, name := range []string{"User Library", "Applications"} {
+		for _, name := range []string{"用户资源库", "Applications"} {
 			if strings.Contains(line, name) {
 				// Display columns, not bytes: each bar block is a multibyte rune.
 				unitColumn[name] = ansi.StringWidth(line[:strings.LastIndex(line, "GB")])
 			}
 		}
 	}
-	if len(unitColumn) != 2 || unitColumn["User Library"] != unitColumn["Applications"] {
+	if len(unitColumn) != 2 || unitColumn["用户资源库"] != unitColumn["Applications"] {
 		t.Fatalf("partial and complete rows should share the unit column, got %v in:\n%s", unitColumn, ansi.Strip(m.View().Content))
 	}
 }
@@ -5585,8 +5585,8 @@ func TestCursorNavigationSkipsHiddenEdgesAndStopsOnUnavailableRows(t *testing.T)
 	t.Run("overview trailing and leading hidden rows are skipped without losing cursor", func(t *testing.T) {
 		entries := []dirEntry{
 			{Name: "Home", Path: "/Users/test", Size: 4096, IsDir: true, State: scanComplete},
-			{Name: "uv Cache", Path: "/Users/test/.cache/uv", Size: 0, IsDir: true, State: scanComplete},
-			{Name: "pip Cache", Path: "/Users/test/.cache/pip", Size: 0, IsDir: true, State: scanComplete},
+			{Name: "uv 缓存", Path: "/Users/test/.cache/uv", Size: 0, IsDir: true, State: scanComplete},
+			{Name: "pip 缓存", Path: "/Users/test/.cache/pip", Size: 0, IsDir: true, State: scanComplete},
 		}
 		m := model{
 			path:       "/",
@@ -5614,7 +5614,7 @@ func TestCursorNavigationSkipsHiddenEdgesAndStopsOnUnavailableRows(t *testing.T)
 			height:     24,
 			selected:   1,
 			entries: []dirEntry{
-				{Name: "uv Cache", Path: "/Users/test/.cache/uv", Size: 0, IsDir: true, State: scanComplete},
+				{Name: "uv 缓存", Path: "/Users/test/.cache/uv", Size: 0, IsDir: true, State: scanComplete},
 				{Name: "Home", Path: "/Users/test", Size: 4096, IsDir: true, State: scanComplete},
 			},
 			totalSize: 4096,
@@ -5637,7 +5637,7 @@ func TestCursorNavigationSkipsHiddenEdgesAndStopsOnUnavailableRows(t *testing.T)
 			autoSortLiveEntries: true,
 			entries: []dirEntry{
 				{Name: "Home", Path: "/Users/test", Size: 4096, IsDir: true, State: scanComplete},
-				{Name: "uv Cache", Path: "/Users/test/.cache/uv", Size: 0, IsDir: true, State: scanComplete},
+				{Name: "uv 缓存", Path: "/Users/test/.cache/uv", Size: 0, IsDir: true, State: scanComplete},
 			},
 		}
 		updated, _ := m.updateKey(tea.KeyPressMsg{Code: tea.KeyDown})
@@ -5716,7 +5716,7 @@ func TestOverviewSelectionAvoidsHiddenRowsAndEnterIgnoresThem(t *testing.T) {
 		width:      80,
 		height:     24,
 		entries: []dirEntry{
-			{Name: "uv Cache", Path: uvPath, Size: -1, IsDir: true},
+			{Name: "uv 缓存", Path: uvPath, Size: -1, IsDir: true},
 			{Name: "Home", Path: homePath, Size: -1, IsDir: true},
 		},
 		overviewScanningSet: map[string]*scanPublication{
@@ -5742,7 +5742,7 @@ func TestOverviewSelectionAvoidsHiddenRowsAndEnterIgnoresThem(t *testing.T) {
 		width:      80,
 		height:     24,
 		entries: []dirEntry{
-			{Name: "uv Cache", Path: uvPath, Size: 0, IsDir: true, State: scanComplete},
+			{Name: "uv 缓存", Path: uvPath, Size: 0, IsDir: true, State: scanComplete},
 		},
 	}
 	entered, cmd := allHidden.updateKey(tea.KeyPressMsg{Code: tea.KeyEnter})
@@ -5770,8 +5770,8 @@ func TestDirectoryViewShowsHintsOnMediumWidth(t *testing.T) {
 		if !strings.Contains(out, "🧹") {
 			t.Fatalf("width=%d missing cleanable hint 🧹:\n%s", width, out)
 		}
-		if !strings.Contains(out, ">1yr") {
-			t.Fatalf("width=%d missing unused hint >1yr:\n%s", width, out)
+		if !strings.Contains(out, ">1年") {
+			t.Fatalf("width=%d missing unused hint >1年:\n%s", width, out)
 		}
 		for line := range strings.SplitSeq(out, "\n") {
 			if w := displayWidth(line); w > width {

@@ -99,7 +99,7 @@ func TestLateScanAfterFailedNavigationAndRetry(t *testing.T) {
 			}
 			apply(event)
 		case <-deadline:
-			t.Fatal("retry timed out")
+			t.Fatal("retry 超时")
 		}
 	}
 	if m.path != b || m.scanning || m.scanErr != "" || m.scanState != scanComplete || len(m.entries) != 1 || m.entries[0].Name != "fresh.bin" || m.totalSize != 42 || m.cache[b].TotalSize != 42 {

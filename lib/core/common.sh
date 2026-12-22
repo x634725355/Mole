@@ -145,10 +145,10 @@ _mole_repair_stale_brew_entries() {
         run_with_timeout 120 \
         brew link --overwrite mole > /dev/null 2>&1 || relink_rc=$?
     if [[ $relink_rc -eq 0 ]]; then
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} Repaired stale launcher, now pointing at the current Homebrew install"
+        echo -e "${GREEN}${ICON_SUCCESS}${NC} 已修复过期启动器，现在指向当前的 Homebrew 安装"
     else
-        log_warning "Launcher still points at a removed Homebrew version"
-        printf 'Run: brew link --overwrite mole\n' >&2
+        log_warning "启动器仍指向已移除的 Homebrew 版本"
+        printf '请运行: brew link --overwrite mole\n' >&2
     fi
 }
 
@@ -187,7 +187,7 @@ mole_print_release_highlights() {
         /usr/bin/plutil -extract body raw -o - - 2> /dev/null) || return 0
     titles=$(mole_release_highlight_titles "$body" 4)
     [[ -n "$titles" ]] || return 0
-    printf "What's new in %s\n" "$version"
+    printf "%s 的更新内容\n" "$version"
     while IFS= read -r title; do
         printf '  %s %s\n' "$ICON_LIST" "$title"
     done <<< "$titles"
@@ -208,9 +208,9 @@ _mole_print_brew_refresh_failure() {
     if [[ -n "$output" ]]; then
         printf '%s\n' "$output"
     else
-        printf 'brew update exited with status %s\n' "$status"
+        printf 'brew update 退出状态为 %s\n' "$status"
     fi
-    printf 'Fix what brew update reports, then run mo update again.\n'
+    printf '请先处理 brew update 报告的问题，然后再次运行 mo update。\n'
 }
 
 # Update via Homebrew
@@ -225,9 +225,9 @@ update_via_homebrew() {
 
     # Update Homebrew
     if [[ -t 1 ]]; then
-        start_inline_spinner "Updating Homebrew..."
+        start_inline_spinner "正在更新 Homebrew..."
     else
-        echo "Updating Homebrew..."
+        echo "正在更新 Homebrew..."
     fi
 
     # Ctrl-C must stop brew at once. When the terminal was handed to brew, the
@@ -244,9 +244,9 @@ update_via_homebrew() {
 
     # Upgrade Mole
     if [[ -t 1 ]]; then
-        start_inline_spinner "Upgrading Mole..."
+        start_inline_spinner "正在升级 Mole..."
     else
-        echo "Upgrading Mole..."
+        echo "正在升级 Mole..."
     fi
 
     local brew_upgrade_timeout=120
@@ -276,11 +276,11 @@ update_via_homebrew() {
     rm -f "$temp_update" "$temp_upgrade" # SAFE: own mktemp scratch files
 
     if [[ "$upgrade_status" -ne 0 ]]; then
-        log_error "Homebrew upgrade failed"
+        log_error "Homebrew 升级失败"
         if [[ -n "$upgrade_output" ]]; then
             printf '%s\n' "$upgrade_output" >&2
         else
-            printf 'brew upgrade mole exited with status %s\n' "$upgrade_status" >&2
+            printf 'brew upgrade mole 退出状态为 %s\n' "$upgrade_status" >&2
         fi
         return 1
     elif grep -q "already installed" <<< "$upgrade_output"; then
@@ -288,15 +288,15 @@ update_via_homebrew() {
         installed_version=$(HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 \
             run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" brew list --versions mole 2> /dev/null | awk '{print $2}')
         [[ -z "$installed_version" ]] && installed_version=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
-            mo --version 2> /dev/null | awk '/Mole version/ {print $3; exit}' || true)
+            mo --version 2> /dev/null | awk 'NF {print $NF; exit}' || true)
         # A failed refresh is reported but does not fail the update: brew
         # update also exits non-zero when an unrelated tap cannot be fetched.
         if [[ "$update_status" -ne 0 ]]; then
-            log_warning "Could not refresh Homebrew, so Mole could not check for a version newer than ${installed_version:-$current_version}"
+            log_warning "无法刷新 Homebrew，因此无法确认是否有比 ${installed_version:-$current_version} 更新的版本"
             _mole_print_brew_refresh_failure "$update_output" "$update_status"
         else
             echo ""
-            echo -e "${GREEN}${ICON_SUCCESS}${NC} Already on latest version, ${installed_version:-$current_version}"
+            echo -e "${GREEN}${ICON_SUCCESS}${NC} 已是最新版本，${installed_version:-$current_version}"
             echo ""
         fi
     else
@@ -305,14 +305,14 @@ update_via_homebrew() {
         new_version=$(HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 \
             run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" brew list --versions mole 2> /dev/null | awk '{print $2}')
         [[ -z "$new_version" ]] && new_version=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" \
-            mo --version 2> /dev/null | awk '/Mole version/ {print $3; exit}' || true)
+            mo --version 2> /dev/null | awk 'NF {print $NF; exit}' || true)
         echo ""
         if [[ "$update_status" -ne 0 ]]; then
-            echo -e "${GREEN}${ICON_SUCCESS}${NC} Updated to ${new_version:-$current_version}"
-            log_warning "Could not refresh Homebrew, so this may not be the latest version"
+            echo -e "${GREEN}${ICON_SUCCESS}${NC} 已更新到 ${new_version:-$current_version}"
+            log_warning "无法刷新 Homebrew，因此这可能不是最新版本"
             _mole_print_brew_refresh_failure "$update_output" "$update_status"
         else
-            echo -e "${GREEN}${ICON_SUCCESS}${NC} Updated to latest version, ${new_version:-$current_version}"
+            echo -e "${GREEN}${ICON_SUCCESS}${NC} 已更新到最新版本，${new_version:-$current_version}"
         fi
         echo ""
         # Record the update before the network highlights fetch, so Ctrl-C

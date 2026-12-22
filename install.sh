@@ -14,7 +14,7 @@ set +C
 refuse_root_invocation() {
     local uid="${1:-0}"
     [[ "$uid" -eq 0 ]] || return 0
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；需要管理员权限时它会自行请求。' >&2
     return 1
 }
 refuse_root_invocation "${EUID:-0}" || exit 1
@@ -127,7 +127,7 @@ safe_rm() {
     local tmp_root
 
     if [[ -z "$target" ]]; then
-        log_error "safe_rm: empty path"
+        log_error "safe_rm: 路径为空"
         return 1
     fi
     if [[ ! -e "$target" ]]; then
@@ -140,12 +140,12 @@ safe_rm() {
     done
     case "$target" in
         "$tmp_root" | /tmp)
-            log_error "safe_rm: refusing to remove temp root: $target"
+            log_error "safe_rm: 拒绝删除临时根目录: $target"
             return 1
             ;;
         "$tmp_root"/* | /tmp/*) ;;
         *)
-            log_error "safe_rm: refusing to remove non-temp path: $target"
+            log_error "safe_rm: 拒绝删除非临时路径: $target"
             return 1
             ;;
     esac
@@ -202,7 +202,7 @@ needs_sudo() {
 
 ensure_sudo_ready() {
     if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-        log_error "Admin access required, blocked in test mode"
+        log_error "需要管理员权限，测试模式下已阻止"
         return 1
     fi
 
@@ -217,7 +217,7 @@ ensure_sudo_ready() {
 maybe_sudo() {
     if needs_sudo; then
         if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-            log_error "Admin access required, blocked in test mode"
+            log_error "需要管理员权限，测试模式下已阻止"
             return 1
         fi
         if [[ "${MOLE_ASSUME_SUDO_AUTH:-0}" == "1" ]]; then
@@ -592,56 +592,56 @@ report_install_lock_failure() {
     local install_lock_dir
     case "$INSTALL_LOCK_FAILURE" in
         no_admin)
-            log_error "Admin access to $INSTALL_DIR is required but not available"
-            log_error "Cache credentials first, then retry: sudo -v && mo update"
+            log_error "需要 $INSTALL_DIR 的管理员权限，但当前不可用"
+            log_error "请先缓存凭据，然后重试: sudo -v && mo update"
             ;;
         unsafe_ancestor)
             install_lock_dir="${INSTALL_LOCK_UNSAFE_ANCESTOR:-<dir>}"
             case "$INSTALL_LOCK_UNSAFE_ANCESTOR_REASON" in
                 symlink)
-                    log_error "$install_lock_dir is a symlink, so a privileged write through it cannot be trusted"
-                    log_error "See where it points, install under a real directory, then retry: ls -ld $install_lock_dir"
+                    log_error "$install_lock_dir 是符号链接，因此不能信任通过它进行的特权写入"
+                    log_error "请查看它指向哪里，改到真实目录安装后重试: ls -ld $install_lock_dir"
                     ;;
                 not_root_owned)
-                    log_error "$install_lock_dir is not owned by root, so a privileged write there cannot be trusted"
-                    log_error "Restore ownership, then retry: sudo chown root:wheel $install_lock_dir"
+                    log_error "$install_lock_dir 不属于 root，因此不能信任那里的特权写入"
+                    log_error "请恢复所有权后重试: sudo chown root:wheel $install_lock_dir"
                     ;;
                 foreign_owner)
-                    log_error "$install_lock_dir is owned by neither root nor you"
-                    log_error "Take ownership, then retry: sudo chown $(id -un) $install_lock_dir"
+                    log_error "$install_lock_dir 既不属于 root 也不属于你"
+                    log_error "请取得所有权后重试: sudo chown $(id -un) $install_lock_dir"
                     ;;
                 acl)
-                    log_error "$install_lock_dir carries an ACL that grants access beyond its mode"
-                    log_error "Clear it, then retry: sudo chmod -N $install_lock_dir"
+                    log_error "$install_lock_dir 带有超出其权限模式的 ACL"
+                    log_error "请清除后重试: sudo chmod -N $install_lock_dir"
                     ;;
                 unreadable)
-                    log_error "$install_lock_dir could not be inspected, so it cannot be cleared for a privileged write"
-                    log_error "Look at it, then retry: sudo ls -lde $install_lock_dir"
+                    log_error "无法检查 ${install_lock_dir}，因此不能确认它可用于特权写入"
+                    log_error "请查看后重试: sudo ls -lde $install_lock_dir"
                     ;;
                 writable)
-                    log_error "$install_lock_dir is writable by someone other than root"
-                    log_error "Close it, then retry: sudo chmod go-w $install_lock_dir"
+                    log_error "$install_lock_dir 可被 root 以外的用户写入"
+                    log_error "请关闭该权限后重试: sudo chmod go-w $install_lock_dir"
                     ;;
                 *)
-                    log_error "$install_lock_dir cannot be trusted for a privileged write"
-                    log_error "Inspect it, then retry: sudo ls -lde $install_lock_dir"
+                    log_error "$install_lock_dir 不能用于特权写入"
+                    log_error "请检查后重试: sudo ls -lde $install_lock_dir"
                     ;;
             esac
             ;;
         lock_dir)
-            log_error "$INSTALL_DIR/.mole-update.lock is not a usable lock directory"
-            log_error "Inspect it, then retry: sudo ls -lde $INSTALL_DIR/.mole-update.lock"
+            log_error "$INSTALL_DIR/.mole-update.lock 不是可用的锁目录"
+            log_error "请检查后重试: sudo ls -lde $INSTALL_DIR/.mole-update.lock"
             ;;
         lock_path)
-            log_error "$INSTALL_DIR/.mole-update.lock/kernel.lock is not a regular file"
-            log_error "Remove it, then retry: sudo rm -f $INSTALL_DIR/.mole-update.lock/kernel.lock"
+            log_error "$INSTALL_DIR/.mole-update.lock/kernel.lock 不是普通文件"
+            log_error "请删除后重试: sudo rm -f $INSTALL_DIR/.mole-update.lock/kernel.lock"
             ;;
         no_mutex)
-            log_error "Neither /usr/bin/lockf nor /bin/mkdir is usable, so concurrent installs cannot be kept apart"
-            log_error "Check that /bin and /usr/bin are intact, then retry: ls -l /bin/mkdir /usr/bin/lockf"
+            log_error "/usr/bin/lockf 和 /bin/mkdir 都不可用，因此无法隔离并发安装"
+            log_error "请确认 /bin 和 /usr/bin 完整后重试: ls -l /bin/mkdir /usr/bin/lockf"
             ;;
         *)
-            log_error "Another install or update is running, wait for it to finish and retry"
+            log_error "另一次安装或更新正在进行，请等它完成后再试"
             ;;
     esac
 }
@@ -740,7 +740,7 @@ resolve_source_dir() {
         # Both release-tag lookups failed (typically GitHub API rate limits
         # while codeload still works). Keep the install usable, but say
         # loudly that this is now a nightly source install, not a release.
-        log_warning "Could not resolve the latest release tag; installing from main (nightly source)"
+        log_warning "无法解析最新发布标签；将从 main 安装（nightly 源）"
         branch="main"
     fi
     if [[ "$branch" != "main" && "$branch" != "dev" ]]; then
@@ -750,7 +750,7 @@ resolve_source_dir() {
     if [[ "$branch" == "main" ]]; then
         source_commit="${MOLE_INSTALL_COMMIT:-}"
         if [[ -n "$source_commit" && ! "$source_commit" =~ ^[0-9a-f]{40}$ ]]; then
-            log_error "Invalid pinned source commit"
+            log_error "固定的源提交无效"
             exit 1
         fi
         if [[ -z "$source_commit" ]]; then
@@ -763,7 +763,7 @@ resolve_source_dir() {
     local url
     url=$(source_archive_url "$branch" "$source_commit")
 
-    start_line_spinner "Fetching Mole source, ${branch}..."
+    start_line_spinner "正在获取 Mole 源码，${branch}..."
     if command -v curl > /dev/null 2>&1; then
         if curl_download_with_retry "$url" "$tmp/mole.tar.gz" 2> /dev/null; then
             if tar -xzf "$tmp/mole.tar.gz" -C "$tmp" 2> /dev/null; then
@@ -781,15 +781,15 @@ resolve_source_dir() {
             stop_line_spinner
             # Only exit early for version tags (not for main/dev branches)
             if [[ "$branch" != "main" && "$branch" != "dev" ]]; then
-                log_error "Could not download Mole ${branch} from GitHub. Check that github.com is reachable from this network"
-                log_error "Retry when it is, or confirm the tag exists on the releases page if the network is fine"
+                log_error "无法从 GitHub 下载 Mole ${branch}。请确认当前网络可以访问 github.com"
+                log_error "网络恢复后重试；若网络正常，请确认发布页上存在该标签"
                 exit 1
             fi
         fi
     fi
     stop_line_spinner
 
-    start_line_spinner "Cloning Mole source..."
+    start_line_spinner "正在克隆 Mole 源码..."
     if installer_git_runs_quietly; then
         local clone_succeeded=false
         if [[ -n "$source_commit" ]]; then
@@ -818,7 +818,7 @@ resolve_source_dir() {
     fi
     stop_line_spinner
 
-    log_error "Failed to fetch source files. Ensure curl or git is available."
+    log_error "获取源文件失败。请确认 curl 或 git 可用。"
     exit 1
 }
 
@@ -979,7 +979,7 @@ verify_release_asset_checksum() {
     # trips that can take several seconds each. With nothing on screen this is
     # the longest silent stretch of an install and reads as a hang, so keep a
     # spinner up until the first real line prints.
-    start_line_spinner "Verifying ${asset_name}..."
+    start_line_spinner "正在校验 ${asset_name}..."
 
     if [[ "$tag" == "$INSTALL_CHECKSUMS_TAG" && -n "$INSTALL_CHECKSUMS_FILE" &&
         -f "$INSTALL_CHECKSUMS_FILE" ]]; then
@@ -1016,13 +1016,13 @@ verify_release_asset_checksum() {
 
         if [[ "$attestation_status" -eq 1 ]]; then
             stop_line_spinner
-            log_error "Release attestation verification failed for ${asset_name}"
+            log_error "${asset_name} 的发布证明校验失败"
             return 1
         fi
 
         if [[ "$attestation_status" -eq 2 && "${MOLE_REQUIRE_ATTESTATION:-0}" == "1" ]]; then
             stop_line_spinner
-            log_error "MOLE_REQUIRE_ATTESTATION=1 set but gh CLI unavailable or unauthenticated"
+            log_error "已设置 MOLE_REQUIRE_ATTESTATION=1，但 gh CLI 不可用或未登录"
             return 1
         fi
 
@@ -1032,7 +1032,7 @@ verify_release_asset_checksum() {
             result=0
             if [[ "$attestation_status" -eq 0 ]]; then
                 stop_line_spinner
-                log_success "Verified ${asset_name} · sha256 + attestation"
+                log_success "已校验 ${asset_name} · sha256 + 证明"
             fi
         fi
     fi
@@ -1046,7 +1046,7 @@ get_installed_version() {
     if [[ -x "$binary" ]]; then
         local version
         version=$(run_install_probe_with_timeout 5 "$binary" --version 2> /dev/null |
-            awk '/Mole version/ {print $NF; exit}' || true)
+            awk 'NF {print $NF; exit}' || true)
         if [[ -n "$version" ]]; then
             echo "$version"
         else
@@ -1132,7 +1132,7 @@ parse_args() {
             continue
         fi
         if [[ -n "$version_token" ]]; then
-            log_error "Unexpected argument: $token"
+            log_error "意外参数: $token"
             exit 1
         fi
         case "$token" in
@@ -1154,7 +1154,7 @@ parse_args() {
                 unset 'args[$i]'
                 ;;
             *)
-                log_error "Unknown option: $token"
+                log_error "未知选项: $token"
                 exit 1
                 ;;
         esac
@@ -1169,7 +1169,7 @@ parse_args() {
         case $1 in
             --prefix)
                 if [[ -z "${2:-}" ]]; then
-                    log_error "Missing value for --prefix"
+                    log_error "--prefix 缺少取值"
                     exit 1
                 fi
                 INSTALL_DIR="$2"
@@ -1177,7 +1177,7 @@ parse_args() {
                 ;;
             --config)
                 if [[ -z "${2:-}" ]]; then
-                    log_error "Missing value for --config"
+                    log_error "--config 缺少取值"
                     exit 1
                 fi
                 CONFIG_DIR="$2"
@@ -1192,11 +1192,11 @@ parse_args() {
                 shift 1
                 ;;
             --help | -h)
-                log_error "Unknown option: $1"
+                log_error "未知选项: $1"
                 exit 1
                 ;;
             *)
-                log_error "Unknown option: $1"
+                log_error "未知选项: $1"
                 exit 1
                 ;;
         esac
@@ -1216,7 +1216,7 @@ normalize_install_dir() {
 # Environment checks and directory setup
 check_requirements() {
     if [[ "$OSTYPE" != "darwin"* ]]; then
-        log_error "This tool is designed for macOS only"
+        log_error "此工具仅适用于 macOS"
         exit 1
     fi
 
@@ -1227,15 +1227,15 @@ check_requirements() {
         /usr/bin/sw_vers -productVersion 2> /dev/null) || macos_version_rc=$?
     if [[ $macos_version_rc -ne 0 ||
         ! "$macos_version" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
-        log_error "Could not determine a supported macOS version (probe exit $macos_version_rc)"
-        log_error "Verify sw_vers works, then retry the installation"
+        log_error "无法确定受支持的 macOS 版本（探测退出码 ${macos_version_rc}）"
+        log_error "请确认 sw_vers 可用后重试安装"
         exit 1
     fi
     local macos_major="${macos_version%%.*}"
     macos_major=$((10#$macos_major))
     if [[ $macos_major -lt $minimum_macos_major ]]; then
-        log_error "Mole requires macOS $minimum_macos_major or newer; found $macos_version"
-        log_error "Upgrade macOS before installing this release"
+        log_error "Mole 需要 macOS $minimum_macos_major 或更高版本；当前为 $macos_version"
+        log_error "请先升级 macOS 再安装此版本"
         exit 1
     fi
 
@@ -1258,11 +1258,11 @@ check_requirements() {
                 return 0
             fi
 
-            echo -e "${YELLOW}Mole is installed via Homebrew${NC}"
+            echo -e "${YELLOW}Mole 已通过 Homebrew 安装${NC}"
             echo ""
-            echo "Choose one:"
-            echo -e "  1. Update via Homebrew: ${GREEN}brew upgrade mole${NC}"
-            echo -e "  2. Switch to manual: ${GREEN}brew uninstall --force mole${NC} then re-run this"
+            echo "请选择:"
+            echo -e "  1. 通过 Homebrew 更新: ${GREEN}brew upgrade mole${NC}"
+            echo -e "  2. 改为手动安装: ${GREEN}brew uninstall --force mole${NC} 然后重新运行本脚本"
             echo ""
             exit 1
         else
@@ -1274,21 +1274,21 @@ check_requirements() {
             # `mo update` window. Report the conflict with the exact command and
             # keep installing; a manual copy can coexist with the keg.
             local active_launcher="${mole_path:-no mole command on PATH}"
-            log_warning "A Homebrew Mole is also installed, but the active launcher is ${active_launcher}"
-            log_warning "Leaving the Homebrew install untouched; this run installs the manual copy beside it"
-            log_warning "To remove the Homebrew copy instead: brew uninstall --force mole"
+            log_warning "同时也安装了 Homebrew 版 Mole，但当前启动器是 ${active_launcher}"
+            log_warning "不会改动 Homebrew 安装；本次会在旁边安装手动副本"
+            log_warning "若要改为移除 Homebrew 副本: brew uninstall --force mole"
         fi
     fi
 
     if [[ ! -d "$(dirname "$INSTALL_DIR")" ]]; then
-        log_error "Parent directory $(dirname "$INSTALL_DIR") does not exist"
+        log_error "父目录 $(dirname "$INSTALL_DIR") 不存在"
         exit 1
     fi
 }
 
 create_directories() {
     if [[ -L "$CONFIG_DIR/bin" || -L "$CONFIG_DIR/lib" ]]; then
-        log_error "Refusing to install into symlinked config subdirectory under $CONFIG_DIR"
+        log_error "拒绝安装到 $CONFIG_DIR 下的符号链接配置子目录"
         exit 1
     fi
 
@@ -1297,7 +1297,7 @@ create_directories() {
     fi
 
     if ! mkdir -p "$CONFIG_DIR" "$CONFIG_DIR/bin" "$CONFIG_DIR/lib"; then
-        log_error "Failed to create config directory: $CONFIG_DIR"
+        log_error "无法创建配置目录: $CONFIG_DIR"
         exit 1
     fi
 
@@ -1329,17 +1329,17 @@ build_binary_from_source() {
         return 1
     fi
 
-    start_line_spinner "Building ${binary_name} from source..."
+    start_line_spinner "正在从源码构建 ${binary_name}..."
 
     if (cd "$SOURCE_DIR" && go build -ldflags="-s -w" -o "$target_path" "./$cmd_dir" > /dev/null 2>&1); then
         if [[ -t 1 ]]; then stop_line_spinner; fi
         chmod +x "$target_path"
-        log_success "Built ${binary_name} from source"
+        log_success "已从源码构建 ${binary_name}"
         return 0
     fi
 
     if [[ -t 1 ]]; then stop_line_spinner; fi
-    log_warning "Failed to build ${binary_name} from source"
+    log_warning "从源码构建 ${binary_name} 失败"
     return 1
 }
 
@@ -1370,7 +1370,7 @@ download_binary() {
             rm -f "$staged_path"
             return 1
         fi
-        log_success "Installed local ${binary_name} binary"
+        log_success "已安装本地 ${binary_name} 程序"
         return 0
     elif [[ -f "$SOURCE_DIR/bin/${binary_name}-darwin-${arch_suffix}" ]]; then
         if ! cp "$SOURCE_DIR/bin/${binary_name}-darwin-${arch_suffix}" "$staged_path" ||
@@ -1378,7 +1378,7 @@ download_binary() {
             rm -f "$staged_path"
             return 1
         fi
-        log_success "Installed local ${binary_name} binary"
+        log_success "已安装本地 ${binary_name} 程序"
         return 0
     fi
 
@@ -1393,7 +1393,7 @@ download_binary() {
     local version
     version=$(get_source_version)
     if [[ -z "$version" ]]; then
-        log_warning "Could not determine version for ${binary_name}, trying local build"
+        log_warning "无法确定 ${binary_name} 的版本，尝试本地构建"
         if build_binary_from_source "$binary_name" "$staged_path" &&
             install_staged_binary "$staged_path" "$target_path"; then
             return 0
@@ -1408,7 +1408,7 @@ download_binary() {
 
     # Skip preflight network checks to avoid false negatives.
 
-    start_line_spinner "Downloading ${binary_name}..."
+    start_line_spinner "正在下载 ${binary_name}..."
 
     # Both download attempts are followed by another route, so a failure here
     # is a step in the flow rather than the end of it. Surfacing curl's raw
@@ -1418,7 +1418,7 @@ download_binary() {
         if [[ -t 1 ]]; then stop_line_spinner; fi
         if verify_release_asset_checksum "$release_tag" "$asset_name" "$staged_path" &&
             install_staged_binary "$staged_path" "$target_path"; then
-            log_success "Installed ${binary_name}"
+            log_success "已安装 ${binary_name}"
             return 0
         fi
         rm -f "$staged_path"
@@ -1428,8 +1428,8 @@ download_binary() {
         # onto an unverified source build (classic verification-stripping
         # downgrade). Explicit source builds remain available via
         # MOLE_VERSION=main / MOLE_EDGE_INSTALL=true.
-        log_error "Verification failed for ${binary_name}; aborting instead of falling back to an unverified build"
-        log_error "Retry later, or opt into a source build explicitly: MOLE_VERSION=main ./install.sh (piping from curl: | bash -s -- main)"
+        log_error "${binary_name} 校验失败；已中止，不会回退到未校验构建"
+        log_error "请稍后重试，或显式选择源码构建: MOLE_VERSION=main ./install.sh（通过 curl 管道: | bash -s -- main）"
         return 1
     fi
     rm -f "$staged_path"
@@ -1442,12 +1442,12 @@ download_binary() {
     fi
     if [[ -n "$fallback_tag" && "$fallback_tag" != "$release_tag" ]]; then
         local fallback_url="https://github.com/tw93/mole/releases/download/${fallback_tag}/${asset_name}"
-        start_line_spinner "Retrying ${binary_name} from ${fallback_tag}..."
+        start_line_spinner "正在从 ${fallback_tag} 重试 ${binary_name}..."
         if curl_download_with_retry "$fallback_url" "$staged_path" 2> /dev/null; then
             if [[ -t 1 ]]; then stop_line_spinner; fi
             if verify_release_asset_checksum "$fallback_tag" "$asset_name" "$staged_path" &&
                 install_staged_binary "$staged_path" "$target_path"; then
-                log_success "Installed ${binary_name} from ${fallback_tag} · v${version} not yet published"
+                log_success "已从 ${fallback_tag} 安装 ${binary_name} · v${version} 尚未发布"
                 return 0
             fi
             rm -f "$staged_path"
@@ -1456,22 +1456,22 @@ download_binary() {
             # asset arrived but did not verify, which is evidence of tampering
             # or a corrupted checksums file, not of unavailability. Only a
             # plain download failure may continue into the source build.
-            log_error "Verification failed for ${binary_name} from ${fallback_tag}; aborting instead of falling back to an unverified build"
-            log_error "Retry later, or opt into a source build explicitly: MOLE_VERSION=main ./install.sh (piping from curl: | bash -s -- main)"
+            log_error "来自 ${fallback_tag} 的 ${binary_name} 校验失败；已中止，不会回退到未校验构建"
+            log_error "请稍后重试，或显式选择源码构建: MOLE_VERSION=main ./install.sh（通过 curl 管道: | bash -s -- main）"
             return 1
         fi
         rm -f "$staged_path"
         if [[ -t 1 ]]; then stop_line_spinner; fi
     fi
 
-    log_warning "Could not download ${binary_name} binary, v${version}, trying local build"
+    log_warning "无法下载 ${binary_name} 程序 v${version}，尝试本地构建"
     if build_binary_from_source "$binary_name" "$staged_path" &&
         install_staged_binary "$staged_path" "$target_path"; then
         return 0
     fi
     rm -f "$staged_path"
-    log_error "Failed to install ${binary_name} binary"
-    log_error "Its release download from github.com did not complete, so ${binary_name} stays unavailable; run mo update again once github.com is reachable"
+    log_error "安装 ${binary_name} 程序失败"
+    log_error "从 github.com 下载发布文件未完成，因此 ${binary_name} 仍不可用；github.com 可访问后请再次运行 mo update"
     return 1
 }
 
@@ -1490,11 +1490,11 @@ report_config_copy_failure() {
         export LC_ALL=C
         printf '%q' "$dir"
     )
-    log_error "Could not replace Mole files in $dir, an earlier sudo install may own them"
+    log_error "无法替换 $dir 中的 Mole 文件，可能由先前的 sudo 安装占用"
     if [[ "$CONFIG_DIR" == "$HOME/.config/mole" ]]; then
-        log_error "Take ownership, then retry: sudo chown -R $user $quoted && mo update"
+        log_error "请取得所有权后重试: sudo chown -R $user $quoted && mo update"
     else
-        log_error "Fix the owner of the files this lists, then run mo update: find $quoted ! -user $user"
+        log_error "请修正下列文件的所有者，然后运行 mo update: find $quoted ! -user $user"
     fi
 }
 
@@ -1510,7 +1510,7 @@ install_files() {
     config_dir_abs="$(cd "$CONFIG_DIR" && pwd)"
 
     if [[ ! -f "$SOURCE_DIR/mole" ]]; then
-        log_error "mole executable not found in ${SOURCE_DIR:-unknown}"
+        log_error "在 ${SOURCE_DIR:-未知} 中未找到 mole 可执行文件"
         exit 1
     fi
 
@@ -1518,9 +1518,9 @@ install_files() {
     # anything in $CONFIG_DIR changes, so a missing sudo ticket leaves the old
     # install whole instead of an old launcher over new modules.
     if [[ "$source_dir_abs" != "$install_dir_abs" ]] && needs_sudo; then
-        log_admin "Admin access required for /usr/local/bin"
+        log_admin "/usr/local/bin 需要管理员权限"
         if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-            log_error "Admin access required, blocked in test mode"
+            log_error "需要管理员权限，测试模式下已阻止"
             return 1
         fi
         # Explicit failure checks throughout this function: callers run
@@ -1530,8 +1530,8 @@ install_files() {
         # the old entry script in place (the 1.45.0 -> 1.47.0 fake
         # "Updated to latest version" incident).
         if ! ensure_sudo_ready; then
-            log_error "Admin access to $INSTALL_DIR is required but not available"
-            log_error "Cache credentials first, then retry: sudo -v && mo update"
+            log_error "需要 $INSTALL_DIR 的管理员权限，但当前不可用"
+            log_error "请先缓存凭据，然后重试: sudo -v && mo update"
             return 1
         fi
     fi
@@ -1539,11 +1539,11 @@ install_files() {
     # Refuse symlinked destinations before copying anything so cp/chmod cannot
     # follow a symlink out of $CONFIG_DIR or leave a half-updated install.
     if [[ -L "$CONFIG_DIR/bin" ]]; then
-        log_error "Refusing to install Mole scripts into symlinked directory: $CONFIG_DIR/bin"
+        log_error "拒绝把 Mole 脚本安装到符号链接目录: $CONFIG_DIR/bin"
         return 1
     fi
     if [[ -L "$CONFIG_DIR/lib" ]]; then
-        log_error "Refusing to install Mole libraries into symlinked directory: $CONFIG_DIR/lib"
+        log_error "拒绝把 Mole 库安装到符号链接目录: $CONFIG_DIR/lib"
         return 1
     fi
     if [[ "$config_dir_abs" != "$source_dir_abs" ]]; then
@@ -1551,11 +1551,11 @@ install_files() {
         for config_meta in README.md LICENSE install.sh appfiles.json; do
             if [[ -f "$SOURCE_DIR/$config_meta" ]]; then
                 if [[ -L "$CONFIG_DIR/$config_meta" ]]; then
-                    log_error "Refusing to overwrite symlink in config directory: $CONFIG_DIR/$config_meta"
+                    log_error "拒绝覆盖配置目录中的符号链接: $CONFIG_DIR/$config_meta"
                     return 1
                 fi
                 if [[ -d "$CONFIG_DIR/$config_meta" ]]; then
-                    log_error "Refusing to install file over directory in config directory: $CONFIG_DIR/$config_meta"
+                    log_error "拒绝在配置目录中用文件覆盖目录: $CONFIG_DIR/$config_meta"
                     return 1
                 fi
             fi
@@ -1613,8 +1613,8 @@ install_files() {
         if ! maybe_sudo cp "$SOURCE_DIR/mole" "$INSTALL_DIR/mole.new" ||
             ! maybe_sudo chmod +x "$INSTALL_DIR/mole.new" ||
             ! maybe_sudo mv -f "$INSTALL_DIR/mole.new" "$INSTALL_DIR/mole"; then
-            log_error "Failed to install mole to $INSTALL_DIR (admin access missing or denied)"
-            log_error "Cache credentials first, then retry: sudo -v && mo update"
+            log_error "无法将 mole 安装到 ${INSTALL_DIR}（缺少或拒绝管理员权限）"
+            log_error "请先缓存凭据，然后重试: sudo -v && mo update"
             return 1
         fi
     fi
@@ -1623,7 +1623,7 @@ install_files() {
         if ! maybe_sudo cp "$SOURCE_DIR/mo" "$INSTALL_DIR/mo.new" ||
             ! maybe_sudo chmod +x "$INSTALL_DIR/mo.new" ||
             ! maybe_sudo mv -f "$INSTALL_DIR/mo.new" "$INSTALL_DIR/mo"; then
-            log_error "Failed to install mo alias to $INSTALL_DIR (admin access missing or denied)"
+            log_error "无法将 mo 别名安装到 ${INSTALL_DIR}（缺少或拒绝管理员权限）"
             return 1
         fi
     fi
@@ -1632,11 +1632,11 @@ install_files() {
         for file in README.md LICENSE install.sh appfiles.json; do
             if [[ -f "$SOURCE_DIR/$file" ]]; then
                 if [[ -L "$CONFIG_DIR/$file" ]]; then
-                    log_error "Refusing to overwrite symlink in config directory: $CONFIG_DIR/$file"
+                    log_error "拒绝覆盖配置目录中的符号链接: $CONFIG_DIR/$file"
                     return 1
                 fi
                 if [[ -d "$CONFIG_DIR/$file" ]]; then
-                    log_error "Refusing to install file over directory in config directory: $CONFIG_DIR/$file"
+                    log_error "拒绝在配置目录中用文件覆盖目录: $CONFIG_DIR/$file"
                     return 1
                 fi
                 if ! cp -f "$SOURCE_DIR/$file" "$CONFIG_DIR/$file"; then
@@ -1669,7 +1669,7 @@ install_files() {
         config_replacement=${config_replacement//&/\\&}
         config_replacement=${config_replacement//|/\\|}
         if ! maybe_sudo /usr/bin/sed -i '' "s|^SCRIPT_DIR=.*|SCRIPT_DIR=$config_replacement|" "$INSTALL_DIR/mole"; then
-            log_error "Failed to point $INSTALL_DIR/mole at $CONFIG_DIR"
+            log_error "无法将 $INSTALL_DIR/mole 指向 $CONFIG_DIR"
             return 1
         fi
     fi
@@ -1678,7 +1678,7 @@ install_files() {
     # alias, the modules and the libraries separately described the layout
     # rather than the outcome, and every one of them is a hard failure that
     # returns above if it goes wrong.
-    log_success "Installed to $INSTALL_DIR"
+    log_success "已安装到 $INSTALL_DIR"
 
     local helper_install_marker="$CONFIG_DIR/.helper_install_incomplete"
     : > "$helper_install_marker"
@@ -1704,19 +1704,19 @@ verify_installation() {
         expected_version="$(get_source_version 2> /dev/null || true)"
         installed_version="$(get_installed_version 2> /dev/null || true)"
         if [[ -n "$expected_version" && -n "$installed_version" && "$expected_version" != "$installed_version" ]]; then
-            log_error "Installed mole reports $installed_version but $expected_version was expected"
-            log_error "The entry script at $INSTALL_DIR/mole was not replaced; retry with: sudo -v && mo update"
+            log_error "已安装的 mole 报告版本 ${installed_version}，但预期为 $expected_version"
+            log_error "$INSTALL_DIR/mole 入口脚本未被替换；请重试: sudo -v && mo update"
             exit 1
         fi
 
         if run_install_probe_with_timeout 5 "$INSTALL_DIR/mole" --help > /dev/null 2>&1; then
             return 0
         else
-            log_error "Installed Mole did not answer the bounded help probe"
+            log_error "已安装的 Mole 未在时限内响应帮助探测"
             return 1
         fi
     else
-        log_error "Installation verification failed"
+        log_error "安装校验失败"
         exit 1
     fi
 }
@@ -1727,12 +1727,12 @@ setup_path() {
     fi
 
     if [[ "$INSTALL_DIR" != "/usr/local/bin" ]]; then
-        log_warning "$INSTALL_DIR is not in your PATH"
+        log_warning "$INSTALL_DIR 不在 PATH 中"
         echo ""
-        echo "To use mole from anywhere, add this line to your shell profile:"
+        echo "若要在任意位置使用 mole，请把下面这行加入 shell 配置:"
         echo "export PATH=\"$INSTALL_DIR:\$PATH\""
         echo ""
-        echo "For example, add it to ~/.zshrc or ~/.bash_profile"
+        echo "例如加入 ~/.zshrc 或 ~/.bash_profile"
     fi
 }
 
@@ -1754,38 +1754,43 @@ print_usage_summary() {
 
     echo ""
 
-    local message="Mole ${action} successfully"
+    local message="Mole 已成功"
+    case "$action" in
+        installed) message="Mole 已成功安装" ;;
+        updated) message="Mole 已成功更新" ;;
+        *) message="Mole 已成功${action}" ;;
+    esac
 
     if [[ "$action" == "updated" && -n "$previous_version" && -n "$new_version" && "$previous_version" != "$new_version" ]]; then
-        message+=", ${previous_version} -> ${new_version}"
+        message+="，${previous_version} -> ${new_version}"
     elif [[ -n "$new_version" ]]; then
-        message+=", version ${new_version}"
+        message+="，版本 ${new_version}"
     fi
 
     log_confirm "$message"
 
     echo ""
-    echo "Usage:"
+    echo "用法:"
     if [[ ":$PATH:" == *":$INSTALL_DIR:"* ]]; then
-        echo "  mo                           # Interactive menu"
-        echo "  mo clean                     # Deep cleanup"
-        echo "  mo uninstall                 # Remove apps + leftovers"
-        echo "  mo optimize                  # Check and maintain system"
-        echo "  mo analyze                   # Explore disk usage"
-        echo "  mo status                    # Monitor system health"
-        echo "  mo touchid                   # Configure Touch ID for sudo"
-        echo "  mo update                    # Update to latest version"
-        echo "  mo --help                    # Show all commands"
+        echo "  mo                           # 交互式菜单"
+        echo "  mo clean                     # 深度清理"
+        echo "  mo uninstall                 # 卸载应用及残留"
+        echo "  mo optimize                  # 检查并维护系统"
+        echo "  mo analyze                   # 浏览磁盘占用"
+        echo "  mo status                    # 查看系统健康"
+        echo "  mo touchid                   # 为 sudo 配置 Touch ID"
+        echo "  mo update                    # 更新到最新版本"
+        echo "  mo --help                    # 显示全部命令"
     else
-        echo "  $INSTALL_DIR/mo                           # Interactive menu"
-        echo "  $INSTALL_DIR/mo clean                     # Deep cleanup"
-        echo "  $INSTALL_DIR/mo uninstall                 # Remove apps + leftovers"
-        echo "  $INSTALL_DIR/mo optimize                  # Check and maintain system"
-        echo "  $INSTALL_DIR/mo analyze                   # Explore disk usage"
-        echo "  $INSTALL_DIR/mo status                    # Monitor system health"
-        echo "  $INSTALL_DIR/mo touchid                   # Configure Touch ID for sudo"
-        echo "  $INSTALL_DIR/mo update                    # Update to latest version"
-        echo "  $INSTALL_DIR/mo --help                    # Show all commands"
+        echo "  $INSTALL_DIR/mo                           # 交互式菜单"
+        echo "  $INSTALL_DIR/mo clean                     # 深度清理"
+        echo "  $INSTALL_DIR/mo uninstall                 # 卸载应用及残留"
+        echo "  $INSTALL_DIR/mo optimize                  # 检查并维护系统"
+        echo "  $INSTALL_DIR/mo analyze                   # 浏览磁盘占用"
+        echo "  $INSTALL_DIR/mo status                    # 查看系统健康"
+        echo "  $INSTALL_DIR/mo touchid                   # 为 sudo 配置 Touch ID"
+        echo "  $INSTALL_DIR/mo update                    # 更新到最新版本"
+        echo "  $INSTALL_DIR/mo --help                    # 显示全部命令"
     fi
     echo ""
 }
@@ -1906,7 +1911,7 @@ perform_install() {
         commit_hash=$(get_source_commit_hash || true)
     fi
     if ! write_install_channel_metadata "$install_channel" "$commit_hash" "${MOLE_INSTALL_RECEIPT:-}"; then
-        log_warning "Could not write install channel metadata"
+        log_warning "无法写入安装通道元数据"
     fi
 
     # Edge installs get a suffix to make the version explicit.
@@ -1914,8 +1919,8 @@ perform_install() {
         installed_version="${installed_version}-edge"
         echo ""
         local branch_name="${MOLE_VERSION:-main}"
-        log_warning "Edge version installed on ${branch_name} branch"
-        log_info "This is a testing version; use 'mo update' to switch to stable"
+        log_warning "已安装 ${branch_name} 分支的 edge 版本"
+        log_info "这是测试版本；使用 'mo update' 可切换到稳定版"
     fi
 
     print_usage_summary "installed" "$installed_version"
@@ -1928,7 +1933,7 @@ perform_update() {
     # update the manual copy and leave brew out of it.
     if homebrew_owns_mole && ! install_dir_holds_this_launcher; then
         if [[ "$EUID" -eq 0 ]]; then
-            log_error "Run the Homebrew update without sudo."
+            log_error "请不要用 sudo 执行 Homebrew 更新。"
             return 1
         fi
         resolve_source_dir 2> /dev/null || true
@@ -1939,9 +1944,9 @@ perform_update() {
             source "$SOURCE_DIR/lib/core/common.sh"
             update_via_homebrew "$current_version"
         else
-            log_error "Cannot update Homebrew-managed Mole without full installation"
+            log_error "没有完整安装时，无法更新由 Homebrew 管理的 Mole"
             echo ""
-            echo "Please update via Homebrew:"
+            echo "请通过 Homebrew 更新:"
             echo -e "  ${GREEN}brew upgrade mole${NC}"
             exit 1
         fi
@@ -1952,7 +1957,7 @@ perform_update() {
     installed_version="$(get_installed_version || true)"
 
     if [[ -z "$installed_version" ]]; then
-        log_warning "Mole is not currently installed in $INSTALL_DIR. Running fresh installation."
+        log_warning "$INSTALL_DIR 中当前未安装 Mole。正在进行全新安装。"
         perform_install
         return
     fi
@@ -1962,12 +1967,12 @@ perform_update() {
     target_version="$(get_source_version || true)"
 
     if [[ -z "$target_version" ]]; then
-        log_error "Unable to determine the latest Mole version."
+        log_error "无法确定最新的 Mole 版本。"
         exit 1
     fi
 
     if [[ "$installed_version" == "$target_version" ]]; then
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} Already on latest version, $installed_version"
+        echo -e "${GREEN}${ICON_SUCCESS}${NC} 已是最新版本, $installed_version"
         exit 0
     fi
 
@@ -1975,7 +1980,7 @@ perform_update() {
     VERBOSE=0
     create_directories || {
         VERBOSE=$old_verbose
-        log_error "Failed to create directories"
+        log_error "无法创建目录"
         exit 1
     }
     acquire_install_lock || {
@@ -1985,12 +1990,12 @@ perform_update() {
     }
     install_files || {
         VERBOSE=$old_verbose
-        log_error "Failed to install files"
+        log_error "无法安装文件"
         exit 1
     }
     verify_installation || {
         VERBOSE=$old_verbose
-        log_error "Failed to verify installation"
+        log_error "无法校验安装"
         exit 1
     }
     setup_path
@@ -2009,16 +2014,16 @@ perform_update() {
         commit_hash=$(get_source_commit_hash || true)
     fi
     if ! write_install_channel_metadata "$install_channel" "$commit_hash" "${MOLE_INSTALL_RECEIPT:-}"; then
-        log_warning "Could not write install channel metadata"
+        log_warning "无法写入安装通道元数据"
     fi
 
-    echo -e "${GREEN}${ICON_SUCCESS}${NC} Updated to latest version, $updated_version"
+    echo -e "${GREEN}${ICON_SUCCESS}${NC} 已更新到最新版本, $updated_version"
 }
 
 main() {
     parse_args "$@"
     normalize_install_dir || {
-        log_error "Could not resolve the installation directory: $INSTALL_DIR"
+        log_error "无法解析安装目录: $INSTALL_DIR"
         exit 1
     }
 

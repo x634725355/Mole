@@ -57,7 +57,7 @@ clean_dart_analysis_cache
 [[ -f "$HOME/.dartServer/.analysis-driver/ab/data" && -f "$HOME/.dartServer/.analysis-driver/.hidden/data" ]] || exit 1
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Dart analysis cache"* && "$output" == *dry* ]] || return 1
+    [[ "$output" == *"Dart analysis 缓存"* && "$output" == *dry* ]] || return 1
 }
 
 @test "Dart cleanup respects root and child whitelist entries" {

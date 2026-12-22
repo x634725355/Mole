@@ -114,7 +114,7 @@ fi
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Optimize task was not started"* ]] || return 1
+	[[ "$output" == *"优化任务尚未开始"* ]] || return 1
 }
 
 @test "optimize outcomes reject missing and duplicate task records" {

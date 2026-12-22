@@ -36,8 +36,8 @@ SCRIPT
     }
     [[ "$output" == *"$HOME/Conductor/workspaces"* ]] || return 1
     [[ "$output" == *"$HOME/Conductor/archived-contexts"* ]] || return 1
-    [[ "$output" == *"Conductor workspaces"* ]] || return 1
-    [[ "$output" == *"Conductor archived contexts"* ]] || return 1
+    [[ "$output" == *"Conductor 工作区"* ]] || return 1
+    [[ "$output" == *"Conductor 已归档上下文"* ]] || return 1
     [[ "$output" != *UNEXPECTED_DELETE* ]] || return 1
     [ -d "$HOME/Conductor/workspaces/repo/workspace" ]
     [ -d "$HOME/Conductor/archived-contexts/repo/workspace" ]
@@ -62,8 +62,8 @@ SCRIPT
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Conductor workspaces"* ]] || return 1
-    [[ "$output" != *"Conductor archived contexts"* ]] || return 1
+    [[ "$output" != *"Conductor 工作区"* ]] || return 1
+    [[ "$output" != *"Conductor 已归档上下文"* ]] || return 1
     [ -d "$HOME/real-workspaces/repo/workspace" ]
 }
 

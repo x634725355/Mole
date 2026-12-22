@@ -895,7 +895,7 @@ printf 'REGISTRY_CLEANUP_OK\n'
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"DEBUG:Scanned 0 unique applications"* ]] || return 1
+    [[ "$output" == *"DEBUG:已扫描 0 unique applications"* ]] || return 1
     [[ "$output" == *"REGISTRY_CLEANUP_OK"* ]] || return 1
 }
 
@@ -1560,7 +1560,7 @@ stop_section_spinner() { :; }
 # Run cleanup
 clean_orphaned_app_data
 
-# Verify first item still exists (safe_clean failed)
+# Verify first item 文件仍存在 (safe_clean failed)
 if [[ -d "$HOME/Library/Caches/com.test.orphan1" ]]; then
     echo "PASS: Failed deletion preserved"
 fi
@@ -1685,7 +1685,7 @@ fi
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned Claude workspace VM"* ]] || return 1
+    [[ "$output" == *"孤立的 Claude workspace VM"* ]] || return 1
     # HOME is shared across this file, so the count may include earlier fixtures.
     [[ "$output" =~ Cleaned\ [0-9]+\ items?,\ about\ [0-9]+KB ]] || return 1
     [[ "$output" == *"PASS: Claude VM removed"* ]]
@@ -2099,8 +2099,8 @@ EOF
         return 1
     }
     [[ "$output" == *"RECENT_PASS_DONE"* ]] || return 1
-    [[ "${output%%RECENT_PASS_DONE*}" != *"REMOVED:Orphaned Claude workspace VM"* ]] || return 1
-    [[ "${output##*RECENT_PASS_DONE}" == *"REMOVED:Orphaned Claude workspace VM"* ]]
+    [[ "${output%%RECENT_PASS_DONE*}" != *"REMOVED:孤立的 Claude workspace VM"* ]] || return 1
+    [[ "${output##*RECENT_PASS_DONE}" == *"REMOVED:孤立的 Claude workspace VM"* ]]
 }
 
 @test "is_claude_vm_bundle_orphaned keeps the bundle when the Claude probe cannot tell" {
@@ -2168,7 +2168,7 @@ fi
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"UNEXPECTED:Orphaned Claude workspace VM"* ]] || return 1
+    [[ "$output" != *"UNEXPECTED:孤立的 Claude workspace VM"* ]] || return 1
     [[ "$output" == *"PASS: Claude VM kept"* ]]
 }
 
@@ -2238,7 +2238,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"UNEXPECTED_CLEAN"* ]] || return 1
-    [[ "$output" == *"PASS: whitelisted orphan cache preserved"* ]]
+    [[ "$output" == *"PASS: 已在白名单中 orphan cache preserved"* ]]
 }
 
 @test "is_critical_system_component matches known system services" {
@@ -2418,7 +2418,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"authorization check timed out, skipped cleanup"* ]] || return 1
+    [[ "$output" == *"authorization check 超时, skipped cleanup"* ]] || return 1
     [[ "$output" == *"ACTIVITY"* ]]
 }
 
@@ -2790,7 +2790,7 @@ elif [[ ! -e "/Applications/zoom.us.app" ]]; then
 elif [[ ! -e "/Applications/Docker.app" ]]; then
     bundle_id="com.docker.test"
 else
-    printf 'No absent protected app fixture is available\n' >&2
+    printf 'No absent 受保护的应用 fixture is available\n' >&2
     exit 99
 fi
 
@@ -4870,7 +4870,7 @@ clean_orphaned_container_stubs
 if [[ ! -d "$stub" ]]; then
     echo "PASS: stub removed"
 else
-    echo "FAIL: stub still exists"
+    echo "FAIL: stub 文件仍存在"
     exit 1
 fi
 EOF
@@ -4939,7 +4939,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"PASS: race content preserved"* ]] || return 1
-    [[ "$output" == *"could not be removed"* ]]
+    [[ "$output" == *"未能移除"* ]]
 }
 
 @test "container stub removal must bypass safe_remove because Containers are protected" {
@@ -5167,7 +5167,7 @@ EOF
 	# Same two shapes that broke the uninstall scan: an iOS app on Apple
 	# Silicon keeps its plist under Wrapper/<name>.app, and vendor launchers
 	# ship one with no CFBundleIdentifier. Both used to fail the scan closed,
-	# which skipped App leftovers entirely. A plist that will not parse still
+	# which skipped 应用残留 entirely. A plist that will not parse still
 	# must fail closed, because there the id may exist and be unreadable.
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -5241,7 +5241,7 @@ EOF
 @test "installed-app scan reads a PlayCover launcher alias through its bundle and still fails closed on a look-alike" {
 	# The alias has no Contents/, only a copy of the bundle's Info.plist and
 	# links back into the PlayCover container. Before this it failed the scan
-	# closed and skipped App leftovers for every PlayCover user. Only the strict
+	# closed and skipped 应用残留 for every PlayCover user. Only the strict
 	# alias shape counts; a directory that merely resembles it stays unreadable.
 	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 /bin/bash --noprofile --norc << 'EOF'
 set -uo pipefail
@@ -5448,7 +5448,7 @@ EOF
     order=$(grep -v '^START:Scanning' "$order_log" | tr '\n' '|')
     # The per-candidate work runs under the "Checking" spinner, and the
     # result line prints only after that spinner stops.
-    [[ "$order" == *"START:Checking orphaned system services...|SIZED|"*"STOP|PRINTED"* ]] || { echo "$order"; return 1; }
+    [[ "$order" == *"START:正在检查孤立系统服务...|SIZED|"*"STOP|PRINTED"* ]] || { echo "$order"; return 1; }
 }
 
 @test "scan_installed_apps keeps batch IDs aligned when an earlier plist appears mid-scan" {

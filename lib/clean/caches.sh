@@ -54,14 +54,14 @@ check_tcc_permissions() {
     fi
     if [[ "$needs_permission_check" == "true" ]]; then
         echo ""
-        echo -e "${BLUE}First-time setup${NC}"
-        echo -e "${GRAY}macOS will request permissions to access Library folders.${NC}"
-        echo -e "${GRAY}You may see ${GREEN}${#tcc_dirs[@]} permission dialogs${NC}${GRAY}, allow each one so these caches can be cleaned.${NC}"
+        echo -e "${BLUE}首次设置${NC}"
+        echo -e "${GRAY}macOS 将请求访问 Library 文件夹的权限。${NC}"
+        echo -e "${GRAY}你可能会看到 ${GREEN}${#tcc_dirs[@]} 个权限对话框${NC}${GRAY}, 请逐一允许，以便清理这些缓存。${NC}"
         echo ""
-        echo -ne "${PURPLE}${ICON_ARROW}${NC} Press ${GREEN}Enter${NC} to continue: "
+        echo -ne "${PURPLE}${ICON_ARROW}${NC} 按 ${GREEN}Enter${NC} 继续: "
         mole_report_program_status blocked permission
         read -r
-        MOLE_SPINNER_PREFIX="" start_inline_spinner "Requesting permissions..."
+        MOLE_SPINNER_PREFIX="" start_inline_spinner "正在请求权限..."
         # Touch each directory to trigger prompts without deep scanning.
         for dir in "${tcc_dirs[@]}"; do
             [[ -d "$dir" ]] && command find "$dir" -maxdepth 1 -type d > /dev/null 2>&1
@@ -254,17 +254,17 @@ clean_service_worker_cache() {
         line_color=$(cleanup_result_color_kb "$cleaned_size")
         if [[ "$DRY_RUN" != "true" ]]; then
             if [[ $protected_count -gt 0 ]]; then
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} $browser_name Service Worker${NC} · $(colorize_human_size "${cleaned_human}"), ${protected_count} protected"
+                echo -e "  ${line_color}${ICON_SUCCESS}${NC} $browser_name Service Worker${NC} · $(colorize_human_size "${cleaned_human}"), ${protected_count} 受保护"
             else
                 echo -e "  ${line_color}${ICON_SUCCESS}${NC} $browser_name Service Worker${NC} · $(colorize_human_size "${cleaned_human}")"
             fi
             mole_add_cleaned_row "$cleaned_count" "$cleaned_size"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $browser_name Service Worker, would clean $(colorize_human_size "$cleaned_human"), ${protected_count} protected"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $browser_name Service Worker，将清理 $(colorize_human_size "$cleaned_human"), ${protected_count} 受保护"
         fi
         note_activity
         if [[ "$spinner_was_running" == "true" ]]; then
-            MOLE_SPINNER_PREFIX="  " start_inline_spinner "Scanning browser Service Worker caches..."
+            MOLE_SPINNER_PREFIX="  " start_inline_spinner "正在扫描浏览器 Service Worker 缓存..."
         fi
     fi
     [[ "$guard_stopped" == "true" ]] && return 75
@@ -306,7 +306,7 @@ discover_project_cache_roots() {
     # back to default and auto-discovered $HOME roots.
     local purge_config="$HOME/.config/mole/purge_paths"
     local config_state=0
-    mole_whitelist_file_state "$purge_config" "purge paths" 2> /dev/null || config_state=$?
+    mole_whitelist_file_state "$purge_config" "purge 路径" 2> /dev/null || config_state=$?
     if [[ $config_state -gt 128 ]]; then
         return "$config_state"
     fi
@@ -1121,7 +1121,7 @@ _project_cache_clean_repository_rows() {
                     next_children+=("$next_child")
                 done < "$next_children_file"
                 if [[ ${#next_children[@]} -gt 0 ]]; then
-                    _project_cache_queue_row "Next.js build cache" "${cache_dir%/*}" "${next_children[@]}"
+                    _project_cache_queue_row "Next.js build 缓存" "${cache_dir%/*}" "${next_children[@]}"
                 fi
                 ;;
             ".dart_tool")
@@ -1135,14 +1135,14 @@ _project_cache_clean_repository_rows() {
                 project_cache_has_tracked_files "$cache_dir" || tracked_rc=$?
                 [[ $tracked_rc -le 128 ]] || return "$tracked_rc"
                 [[ $tracked_rc -ne 0 ]] || continue
-                _project_cache_queue_row "Flutter build cache" "${cache_dir%/*}" "$cache_dir"
+                _project_cache_queue_row "Flutter build 缓存" "${cache_dir%/*}" "$cache_dir"
                 local build_dir="${cache_dir%/*}/build"
                 if [[ -d "$build_dir" ]]; then
                     local nested_rc=0
                     _project_cache_holds_nested_repo "$build_dir" || nested_rc=$?
                     [[ $nested_rc -gt 128 ]] && return "$nested_rc"
                     if [[ $nested_rc -eq 1 ]]; then
-                        _project_cache_queue_row "Flutter build cache" "${cache_dir%/*}" "$build_dir"
+                        _project_cache_queue_row "Flutter build 缓存" "${cache_dir%/*}" "$build_dir"
                     fi
                 fi
                 ;;
@@ -1309,17 +1309,17 @@ clean_python_bytecode_cache_group() {
         fi
 
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Python bytecode cache · ${display_root}${NC} · ${YELLOW}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry, ${skipped_count} skipped${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Python 字节码缓存 · ${display_root}${NC} · ${YELLOW}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}预览， ${skipped_count} 已跳过${NC}"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Python bytecode cache · ${display_root}${NC} · ${YELLOW}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Python 字节码缓存 · ${display_root}${NC} · ${YELLOW}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
         fi
     else
         local line_color
         line_color=$(cleanup_result_color_kb "$total_size_kb")
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Python bytecode cache · ${display_root}${NC} · ${line_color}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "${size_human}"), ${skipped_count} skipped"
+            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Python 字节码缓存 · ${display_root}${NC} · ${line_color}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "${size_human}"), ${skipped_count} 已跳过"
         else
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Python bytecode cache · ${display_root}${NC} · ${line_color}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Python 字节码缓存 · ${display_root}${NC} · ${line_color}$(mole_count_label "${removed_count}" dir), $(colorize_human_size "${size_human}")"
         fi
     fi
 
@@ -1335,7 +1335,7 @@ clean_project_caches() {
 
     if [[ -t 1 ]]; then
         MOLE_SPINNER_PREFIX="  "
-        start_inline_spinner "Searching project caches..."
+        start_inline_spinner "正在搜索项目缓存..."
     fi
 
     local scan_manifest="" scan_rc=0
@@ -1368,7 +1368,7 @@ clean_project_caches() {
     elif [[ -s "$scan_manifest" ]]; then
         # Checking the matches took 1.1s before the first row; the spinner
         # stays up until a row prints (rows stop it themselves).
-        if [[ -t 1 ]]; then start_section_spinner "Checking project caches..."; fi
+        if [[ -t 1 ]]; then start_section_spinner "正在检查项目缓存..."; fi
         collect_project_cache_scans "$scan_manifest" || collect_rc=$?
     fi
     if [[ -t 1 ]]; then
@@ -1672,7 +1672,7 @@ collect_project_cache_scans() {
 
     if [[ $partial_scan_count -gt 0 ]]; then
         stop_section_spinner
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Project caches · partial coverage in $(mole_count_label "$partial_scan_count" "root scan")"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} 项目缓存 · 部分覆盖于 $(mole_count_label "$partial_scan_count" "root scan")"
         if declare -f note_activity > /dev/null 2>&1; then
             note_activity
         fi
@@ -1680,11 +1680,7 @@ collect_project_cache_scans() {
 
     if [[ $failed_scan_count -gt 0 ]]; then
         stop_section_spinner
-        local scan_noun="root scans"
-        if [[ $failed_scan_count -eq 1 ]]; then
-            scan_noun="root scan"
-        fi
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Project caches · skipped ${failed_scan_count} slow/incomplete ${scan_noun}"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} 项目缓存 · 已跳过 $(mole_count_label "$failed_scan_count" "root scan")（过慢或未完成）"
         if declare -f note_activity > /dev/null 2>&1; then
             note_activity
         fi

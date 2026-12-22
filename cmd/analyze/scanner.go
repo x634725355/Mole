@@ -943,16 +943,16 @@ func measureOverviewSize(ctx context.Context, path string) (int64, error) {
 
 func measureOverviewSizeWithPublication(ctx context.Context, path string, publication *scanPublication) (int64, error) {
 	if path == "" {
-		return 0, fmt.Errorf("empty path")
+		return 0, fmt.Errorf("路径为空")
 	}
 
 	path = filepath.Clean(path)
 	if !filepath.IsAbs(path) {
-		return 0, fmt.Errorf("path must be absolute: %s", path)
+		return 0, fmt.Errorf("路径必须是绝对路径: %s", path)
 	}
 
 	if _, err := os.Stat(path); err != nil {
-		return 0, fmt.Errorf("cannot access path: %v", err)
+		return 0, fmt.Errorf("无法访问路径: %v", err)
 	}
 
 	// Determine if we should exclude ~/Library (when scanning Home)
@@ -1079,21 +1079,21 @@ func runDuTargets(ctx context.Context, labelPath string, targets []string, ignor
 	}
 	if len(fields) == 0 {
 		if runErr != nil {
-			return 0, fmt.Errorf("du failed for %s: %w", labelPath, runErr)
+			return 0, fmt.Errorf("du 失败 %s: %w", labelPath, runErr)
 		}
-		return 0, fmt.Errorf("du output empty for %s", labelPath)
+		return 0, fmt.Errorf("du 输出为空 %s", labelPath)
 	}
 	kb, parseErr := strconv.ParseInt(fields[0], 10, 64)
 	if parseErr != nil {
-		return 0, fmt.Errorf("failed to parse du output: %v", parseErr)
+		return 0, fmt.Errorf("无法解析 du 输出: %v", parseErr)
 	}
 	if kb < 0 {
-		return 0, fmt.Errorf("du size invalid: %d", kb)
+		return 0, fmt.Errorf("du 大小无效: %d", kb)
 	}
 	// Nonzero exits may still carry useful bytes for readable descendants.
 	// Keep both the bytes and the failure; do not trigger another full walk.
 	if runErr != nil {
-		return kb * 1024, fmt.Errorf("du incomplete for %s: %w", labelPath, runErr)
+		return kb * 1024, fmt.Errorf("du 未完成 %s: %w", labelPath, runErr)
 	}
 	return kb * 1024, nil
 }

@@ -501,9 +501,9 @@ def analyze(run):
 
 
 SMOKE = [
-    (["--version"], r"Mole version"),
-    (["--help"], r"Usage|COMMANDS|Commands"),
-    *[([cmd, "--help"], r"Usage") for cmd in (
+    (["--version"], r"Mole 版本"),
+    (["--help"], r"用法|命令"),
+    *[([cmd, "--help"], r"用法") for cmd in (
         "clean", "uninstall", "analyze", "status", "optimize", "purge", "installer",
         "history", "completion", "touchid", "update", "remove")],
     (["status", "--json"], None),

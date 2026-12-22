@@ -1194,7 +1194,7 @@ EOF
     chmod 0700 "$logs"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "${#lines[@]}" -eq 1 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"audit log unavailable"*"operations.log"* ]] || return 1
+    [[ "$output" == *"审计日志不可用"*"operations.log"* ]] || return 1
     [ ! -e "$logs/mole.log" ]
     [ ! -e "$logs/operations.log" ]
 }
@@ -1216,7 +1216,7 @@ EOF
     chmod 0644 "$oplog_home/Library/Logs/mole/operations.log"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local warn_count
-    warn_count=$(printf '%s\n' "$output" | grep -c "audit log unavailable" || true)
+    warn_count=$(printf '%s\n' "$output" | grep -c "审计日志不可用" || true)
     [ "$warn_count" = "1" ] || { echo "$output"; return 1; }
     [[ ! -s "$oplog_home/Library/Logs/mole/operations.log" ]] || return 1
 }
@@ -1370,7 +1370,7 @@ EOF
     [ "$ro_mode" = "400" ] || return 1
     [[ ! -s "$ro_del" ]] || return 1
     local warn_count
-    warn_count=$(printf '%s\n' "$output" | grep -c "audit log unavailable" || true)
+    warn_count=$(printf '%s\n' "$output" | grep -c "审计日志不可用" || true)
     [ "$warn_count" = "1" ]
 }
 
@@ -1522,7 +1522,7 @@ EOF
     [ "$after_op_size" = "$orig_op_size" ] || return 1
     [ "$after_del_size" = "$orig_del_size" ] || return 1
     local warn_count
-    warn_count=$(printf '%s\n' "$output" | grep -c "audit log unavailable" || true)
+    warn_count=$(printf '%s\n' "$output" | grep -c "审计日志不可用" || true)
     [ "$warn_count" = "1" ]
 }
 
@@ -1555,7 +1555,7 @@ EOF
     [ "$(cat "$del_target")" = "del-keep" ] || return 1
     [ "$(/usr/bin/stat -f%Lp "$op_target")" = "644" ] || return 1
     [ "$(/usr/bin/stat -f%Lp "$del_target")" = "644" ] || return 1
-    [[ "$output" == *"audit log unavailable"* ]] || return 1
+    [[ "$output" == *"审计日志不可用"* ]] || return 1
 
     # Dangling symlink for MOLE_DELETE_LOG must not create its target.
     local dangling_link="$SANDBOX/dangling-deletions.log"
@@ -1573,7 +1573,7 @@ mole_delete "$victim2"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ ! -e "$dangling_target" ]] || return 1
-    [[ "$output" == *"audit log unavailable"* ]]
+    [[ "$output" == *"审计日志不可用"* ]]
 }
 
 @test "audit log rotation replaces a read-only 0400 .old archive on a PTY without hanging" {
@@ -2176,7 +2176,7 @@ EOF
     [ "$status" -eq 0 ]
     # Warning visible exactly once.
     local warn_count
-    warn_count=$(printf '%s\n' "$output" | grep -c "audit log unavailable" || true)
+    warn_count=$(printf '%s\n' "$output" | grep -c "审计日志不可用" || true)
     [ "$warn_count" = "1" ]
 }
 

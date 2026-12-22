@@ -82,8 +82,8 @@ execute_optimization disk_permissions_repair
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Network stack already optimal"* ]] || return 1
-	[[ "$output" == *"User directory permissions already optimal"* ]] || return 1
+	[[ "$output" == *"网络栈已是最佳状态"* ]] || return 1
+	[[ "$output" == *"用户目录权限已是最佳状态"* ]] || return 1
 }
 
 @test "opt_network_optimization refreshes DNS" {
@@ -96,7 +96,7 @@ execute_optimization network_optimization
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"DNS cache refreshed"* ]] || return 1
+	[[ "$output" == *"已刷新 DNS 缓存"* ]] || return 1
 	[[ "$output" != *"mDNSResponder"* ]]
 }
 
@@ -133,7 +133,7 @@ execute_optimization network_optimization
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Skipped (whitelisted): Network Cache Refresh"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"Skipped (已在白名单中): Network Cache Refresh"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"UNEXPECTED_FLUSH"* ]]
 }
 
@@ -167,8 +167,8 @@ execute_optimization network_optimization
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"DNS cache refresh skipped, active VPN detected"* ]] || return 1
-	[[ "$output" != *"DNS cache refreshed"* ]]
+	[[ "$output" == *"已跳过 DNS 缓存刷新，检测到活动 VPN"* ]] || return 1
+	[[ "$output" != *"已刷新 DNS 缓存"* ]]
 }
 
 @test "DNS flush runs once without a VPN" {
@@ -187,7 +187,7 @@ EOF
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$(grep -c 'SUDO:dscacheutil -flushcache' <<< "$output")" == "1" ]] || return 1
 	[[ "$output" == *"SUDO:/bin/launchctl kill SIGHUP system/com.apple.mDNSResponder.reloaded"* ]] || return 1
-	[[ "$output" == *"DNS cache refreshed"* ]] || return 1
+	[[ "$output" == *"已刷新 DNS 缓存"* ]] || return 1
 	[[ "$output" != *"Failed to refresh DNS cache"* ]]
 }
 
@@ -332,7 +332,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$(grep -c 'Failed to refresh DNS cache' <<< "$output")" == "1" ]] || { echo "$output"; return 1; }
-	[[ "$output" != *"DNS cache refreshed"* ]]
+	[[ "$output" != *"已刷新 DNS 缓存"* ]]
 }
 
 @test "fix_broken_preferences repairs only non-Apple preference plists" {
@@ -540,7 +540,7 @@ EOF
 
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"Preference scan hit its time budget"* ]] || return 1
-	[[ "$output" != *"All preference files valid"* ]] || return 1
+	[[ "$output" != *"所有偏好设置文件均有效"* ]] || return 1
 }
 
 @test "fix_broken_preferences budget covers candidate collection" {
@@ -606,7 +606,7 @@ cat "$CALL_LOG"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"QuickLook thumbnails refreshed"* ]] || return 1
+	[[ "$output" == *"已刷新快速查看缩略图"* ]] || return 1
 	[[ "$output" == *"cleaned=42"* ]] || return 1
 	[[ "$output" == *"remove:$HOME/Library/Caches/com.apple.QuickLook.thumbnailcache:42"* ]] || return 1
 	[ "$(grep -c "size:$HOME/Library/Caches/com.apple.QuickLook.thumbnailcache" <<< "$output")" -eq 1 ]
@@ -926,7 +926,7 @@ execute_optimization legacy_overrides_audit
 EOF
 
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"No legacy App Nap or disk-image overrides found"* ]] || return 1
+	[[ "$output" == *"未发现旧版 App Nap 或磁盘映像覆盖项"* ]] || return 1
 	[[ "$output" != *"DELETE_CALLED"* ]] || return 1
 }
 
@@ -996,7 +996,7 @@ execute_optimization legacy_overrides_audit
 EOF
 
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"Skipped (whitelisted): App Nap disabled globally"* ]] || return 1
+	[[ "$output" == *"Skipped (已在白名单中): App Nap disabled globally"* ]] || return 1
 	[[ "$output" != *"DELETE_CALLED"* ]] || return 1
 }
 
@@ -1021,7 +1021,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Removed override: App Nap disabled globally"* ]] || return 1
-	[[ "$output" == *"Could not remove override"* ]] || return 1
+	[[ "$output" == *"无法移除 override"* ]] || return 1
 }
 
 # cc31ee3a ("Remove optimize confirmation prompt, run all tasks automatically")
@@ -1344,7 +1344,7 @@ echo "probes=$(wc -l < "$HOME/mdfind-calls.log" | tr -d ' ')"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Spotlight index already optimal"* ]] || return 1
+	[[ "$output" == *"Spotlight 索引已是最佳状态"* ]] || return 1
 	[[ "$output" == *"probes=2"* ]] || return 1
 }
 
@@ -1365,7 +1365,7 @@ execute_optimization spotlight_index_optimize
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Spotlight index already optimal"* ]] || return 1
+	[[ "$output" == *"Spotlight 索引已是最佳状态"* ]] || return 1
 	[[ "$output" == *"no-probe"* ]] || return 1
 }
 
@@ -1385,7 +1385,7 @@ execute_optimization spotlight_index_optimize
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Spotlight index rebuild started"* ]] || return 1
+	[[ "$output" == *"已开始重建 Spotlight 索引"* ]] || return 1
 }
 
 @test "opt_prune_spotlight_orphan_rules reports clean when rules key is absent" {
@@ -1425,7 +1425,7 @@ execute_optimization launch_agents_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Launch Agents all healthy"* ]]
+	[[ "$output" == *"Launch Agents 均正常"* ]]
 }
 
 @test "opt_launch_agents_cleanup reports broken agents and leaves them in place" {
@@ -1538,7 +1538,7 @@ execute_optimization launch_agents_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Launch Agents all healthy"* ]]
+	[[ "$output" == *"Launch Agents 均正常"* ]]
 }
 
 @test "opt_launch_agents_cleanup spares agents on unmounted volumes" {
@@ -1569,7 +1569,7 @@ execute_optimization launch_agents_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Launch Agents all healthy"* ]]
+	[[ "$output" == *"Launch Agents 均正常"* ]]
 }
 
 @test "execute_optimization dispatches launch_agents_cleanup" {
@@ -1646,7 +1646,7 @@ rm -f "$tmplog"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Periodic maintenance triggered"* ]]
+	[[ "$output" == *"已触发定期维护"* ]]
 }
 
 @test "opt_periodic_maintenance triggers in dry-run when log is missing" {
@@ -1661,7 +1661,7 @@ MOLE_PERIODIC_LOG="/tmp/mole-test-nonexistent-daily.out" execute_optimization pe
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Periodic maintenance triggered"* ]]
+	[[ "$output" == *"已触发定期维护"* ]]
 }
 
 @test "opt_periodic_maintenance reports skipped without admin access" {
@@ -1676,7 +1676,7 @@ MOLE_PERIODIC_LOG="$HOME/missing-daily.out" execute_optimization periodic_mainte
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Periodic maintenance skipped (requires sudo)"* ]] || return 1
+	[[ "$output" == *"已跳过定期维护（需要 sudo）"* ]] || return 1
 }
 
 @test "opt_periodic_maintenance reports command failure" {
@@ -1708,7 +1708,7 @@ execute_optimization disk_verify
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Disk verification timed out"* ]] || return 1
+	[[ "$output" == *"Disk verification 超时"* ]] || return 1
 }
 
 @test "opt_network_stack_optimize reports a partial flush failure" {
@@ -1736,7 +1736,7 @@ execute_optimization network_stack_optimize
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Network routing table refreshed"* ]] || return 1
+	[[ "$output" == *"已刷新网络路由表"* ]] || return 1
 	[[ "$output" == *"Network stack refresh incomplete (1 operation(s) failed)"* ]] || return 1
 }
 
@@ -2018,7 +2018,7 @@ execute_optimization periodic_maintenance
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Periodic maintenance skipped (not available on this macOS version)"* ]]
+	[[ "$output" == *"已跳过定期维护（当前 macOS 版本不可用）"* ]]
 }
 
 @test "execute_optimization dispatches periodic_maintenance" {
@@ -2049,7 +2049,7 @@ execute_optimization cache_refresh
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Skipped (whitelisted): Finder Cache Refresh"* ]] || return 1
+	[[ "$output" == *"Skipped (已在白名单中): Finder Cache Refresh"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_CACHE"* ]]
 }
 
@@ -2114,7 +2114,7 @@ EOF
 
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"Permission Repair|disk_permissions_repair|optimize_task"* ]] || return 1
-	[[ "$output" == *"Login Items Audit|login_items_audit|optimize_task"* ]] || return 1
+	[[ "$output" == *"登录项 Audit|login_items_audit|optimize_task"* ]] || return 1
 	[[ "$output" == *"Legacy Overrides|legacy_overrides_audit|optimize_task"* ]] || return 1
 }
 
@@ -2668,7 +2668,7 @@ execute_optimization fix_broken_configs
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to validate preference files"* ]] || { echo "$output"; return 1; }
-	[[ "$output" != *"All preference files valid"* ]] || { echo "$output"; return 1; }
+	[[ "$output" != *"所有偏好设置文件均有效"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"time budget"* ]] || { echo "$output"; return 1; }
 }
 

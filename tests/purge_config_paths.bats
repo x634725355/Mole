@@ -108,7 +108,7 @@ EOF
         chmod 600 "$config_file"
         cmp "$expected_file" "$config_file" || return 1
         [ "$status" -ne 0 ] || return 1
-        [[ "$output" == *"Cannot read your purge paths:"* ]] || return 1
+        [[ "$output" == *"Cannot read your purge 路径:"* ]] || return 1
         [[ "$output" == *"chmod u+r"* ]] || return 1
         [[ "$output" != *"purge_shared.sh"* ]] || return 1
         [[ "$output" != *"Configuration updated"* ]] || return 1
@@ -135,7 +135,7 @@ EOF
     chmod 600 "$config_file"
     cmp "$expected_file" "$config_file" || return 1
     [ "$status" -ne 0 ] || return 1
-    [[ "$output" == *"Cannot read your purge paths:"* ]] || return 1
+    [[ "$output" == *"Cannot read your purge 路径:"* ]] || return 1
     [[ "$output" == *"chmod u+r"* ]] || return 1
     [[ "$output" != *"purge_shared.sh"* ]] || return 1
     [[ "$output" != *"Configuration updated"* ]]
@@ -168,13 +168,13 @@ EOF
         [ "$status" -ne 0 ] || return 1
         case "$kind" in
             broken-link | directory)
-                [[ "$output" == *"Cannot read your purge paths: invalid path or broken link:"* ]] || return 1
+                [[ "$output" == *"Cannot read your purge 路径: invalid path or broken link:"* ]] || return 1
                 ;;
             link-loop)
-                [[ "$output" == *"Cannot inspect your purge paths path:"* ]] || return 1
+                [[ "$output" == *"Cannot inspect your purge 路径 path:"* ]] || return 1
                 ;;
             unsearchable-parent)
-                [[ "$output" == *"Cannot access your purge paths directory:"* ]] || return 1
+                [[ "$output" == *"Cannot access your purge 路径 directory:"* ]] || return 1
                 [[ "$output" == *"chmod u+rx"* ]] || return 1
                 ;;
         esac
@@ -207,7 +207,7 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"signal=130"* ]] || return 1
     [[ "$output" == *"failure=1"* ]] || return 1
-    [ "$(grep -c 'Cannot read your purge paths' <<< "$output")" -eq 1 ] || return 1
+    [ "$(grep -c 'Cannot read your purge 路径' <<< "$output")" -eq 1 ] || return 1
     [[ "$output" == *"$HOME/custom"* ]] || return 1
 }
 

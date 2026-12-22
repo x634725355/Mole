@@ -173,9 +173,9 @@ func (a *deleteAudit) begin() {
 func failureReason(err error) string {
 	text := err.Error()
 	switch {
-	case strings.Contains(text, "protected path"):
+	case strings.Contains(text, "protected path") || strings.Contains(text, "受保护路径"):
 		return "protected"
-	case strings.Contains(text, "timeout"):
+	case strings.Contains(text, "timeout") || strings.Contains(text, "超时"):
 		return "removal timed out"
 	case errors.Is(err, os.ErrPermission):
 		return "permission denied"
@@ -235,5 +235,5 @@ func (a *deleteAudit) warning() string {
 	if a == nil || a.writeError == nil {
 		return ""
 	}
-	return "audit log unavailable"
+	return "审计日志不可用"
 }

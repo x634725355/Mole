@@ -86,7 +86,7 @@ rc=0
 if [[ "$family" == shared ]]; then
     clean_code_editors || rc=$?
 else
-    mole_safe_clean_app_cache Discord "$fixture_entry" 'Discord cache' || rc=$?
+    mole_safe_clean_app_cache Discord "$fixture_entry" 'Discord 缓存' || rc=$?
 fi
 [[ "$_MOLE_SAFE_REMOVE_FINAL_GUARD" == outer_guard ]] || exit 1
 case "$scenario" in
@@ -170,12 +170,12 @@ EOF
     # Xcode cache and build products are positive controls proving the cleanup
     # body ran; diagnostics and downloaded documentation must stay review-only.
     [[ "$output" == *"Xcode cache"* ]] || return 1
-    [[ "$output" == *"Xcode build products"* ]] || return 1
+    [[ "$output" == *"Xcode 构建产物"* ]] || return 1
     [[ "$output" != *"iOS device logs"* ]] || return 1
     [[ "$output" != *"watchOS device logs"* ]] || return 1
-    [[ "$output" != *"Xcode documentation cache"* ]] || return 1
+    [[ "$output" != *"Xcode 文档缓存"* ]] || return 1
     [[ "$output" != *"Xcode documentation index"* ]] || return 1
-    [[ "$output" != *"Xcode archives"* ]] || return 1
+    [[ "$output" != *"Xcode 归档"* ]] || return 1
     [[ -f "$ios_log" && -f "$watch_log" && -f "$doc_cache" && -f "$doc_index" ]]
 }
 
@@ -245,7 +245,7 @@ source "$PROJECT_ROOT/lib/clean/app_caches.sh"
 pgrep() { return 0; }
 safe_clean() {
     case "${!#}" in
-        "Autodesk cache") echo "UNEXPECTED_CLEAN:${!#}" ;;
+        "Autodesk 缓存") echo "UNEXPECTED_CLEAN:${!#}" ;;
     esac
 }
 mole_defer_cleanup_family() { echo "DEFER:$1"; }
@@ -278,7 +278,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"CLEAN:Autodesk cache"* ]] || return 1
+    [[ "$output" == *"CLEAN:Autodesk 缓存"* ]] || return 1
 }
 
 @test "clean_xcode_tools does not defer empty Xcode and Simulator roots" {
@@ -569,7 +569,7 @@ for DRY_RUN in true false; do
         fi
     done
     [[ -d "$devices/B_OFF/data" && -f "$devices/B_OFF/device.plist" ]] || { echo "DEVICE_DAMAGED:$DRY_RUN"; exit 1; }
-    grep -q "Simulator device data" "$HOME/out-$DRY_RUN.txt" || { echo "NO_ROW:$DRY_RUN"; cat "$HOME/out-$DRY_RUN.txt"; exit 1; }
+    grep -q "Simulator 设备数据" "$HOME/out-$DRY_RUN.txt" || { echo "NO_ROW:$DRY_RUN"; cat "$HOME/out-$DRY_RUN.txt"; exit 1; }
 done
 printf 'PASS\n'
 EOF
@@ -640,7 +640,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"CLEAN:Spotify cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:Apple Music cache"* ]]
+    [[ "$output" == *"CLEAN:Apple Music 缓存"* ]]
 }
 
 @test "clean_media_players preserves spotify cache when bnk is empty" {
@@ -755,7 +755,7 @@ EOF
     [[ "$output" == *"CLEAN:$HOME/Movies/JianyingPro/User Data/Cache/frameThumbnail"* ]] || return 1
     [[ "$output" == *"CLEAN:$HOME/Movies/JianyingPro/User Data/Cache/audioWave"* ]] || return 1
     [[ "$output" == *"CLEAN:$HOME/Movies/JianyingPro/User Data/Cache/AlgorithmCache"* ]] || return 1
-    [[ "$output" == *"CLEAN:JianyingPro generated cache"* ]] || return 1
+    [[ "$output" == *"CLEAN:剪映专业版生成缓存"* ]] || return 1
     [[ "$output" != *"Cache/effect"* ]] || return 1
     [[ "$output" != *"Cache/music"* ]] || return 1
     [[ "$output" != *"Cache/image"* ]] || return 1
@@ -827,7 +827,7 @@ clean_jianying_pro_generated_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"JianyingPro generated caches · skipped (JianyingPro running)"* ]] || return 1
+    [[ "$output" == *"剪映专业版生成缓存s · skipped (剪映专业版正在运行)"* ]] || return 1
     [[ "$output" != *"unexpected safe_clean"* ]] || return 1
 }
 
@@ -848,7 +848,7 @@ clean_jianying_pro_generated_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"unexpected safe_clean"* ]] || return 1
 }
 
@@ -885,10 +885,10 @@ clean_ai_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"ChatGPT cache"* ]] || return 1
-    [[ "$output" == *"Claude desktop cache"* ]] || return 1
+    [[ "$output" == *"ChatGPT 缓存"* ]] || return 1
+    [[ "$output" == *"Claude 桌面 缓存"* ]] || return 1
     [[ "$output" != *"Google Clearcut logs"* ]] || return 1
-    [[ "$output" == *"LM Studio cache"* ]] || return 1
+    [[ "$output" == *"LM Studio 缓存"* ]] || return 1
     [[ "$output" != *"Codex"* ]]
 }
 
@@ -945,8 +945,8 @@ clean_design_tools
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Sketch cache"* ]] || return 1
-    [[ "$output" == *"Figma cache"* ]] || return 1
+    [[ "$output" == *"Sketch 缓存"* ]] || return 1
+    [[ "$output" == *"Figma 缓存"* ]] || return 1
     # Desktop, agent and profile caches are one Figma row.
     [[ "$(grep -c '^Figma' <<< "$output")" == 1 ]]
 }
@@ -994,7 +994,7 @@ EOF
     [[ "$output" == *"CLEAN:$pbase/GPUCache/data_0"* ]] || return 1
     [[ "$output" == *"CLEAN:$pbase/DawnGraphiteCache/data_0"* ]] || return 1
     [[ "$output" == *"CLEAN:$pbase/DawnWebGPUCache/data_0"* ]] || return 1
-    [[ "$output" == *"CLEAN:Figma cache"* ]] || return 1
+    [[ "$output" == *"CLEAN:Figma 缓存"* ]] || return 1
     [[ "$output" != *"Cookies"* ]] || return 1
     [[ "$output" != *"Local Storage"* ]] || return 1
     [[ "$output" != *"IndexedDB"* ]] || return 1
@@ -1106,7 +1106,7 @@ holders=(
 )
 for FAKE_PROCESS in "${holders[@]}"; do
     out=$(clean_design_tools)
-    if [[ "$out" == *"SAFE_CLEAN:Adobe cache"* || "$out" == *"SAFE_CLEAN:Adobe app caches"* ]]; then
+    if [[ "$out" == *"SAFE_CLEAN:Adobe 缓存"* || "$out" == *"SAFE_CLEAN:Adobe 应用缓存"* ]]; then
         echo "NOT_HELD|$FAKE_PROCESS"
     fi
 done
@@ -1117,7 +1117,7 @@ residents=(
 )
 for FAKE_PROCESS in "${residents[@]}"; do
     out=$(clean_design_tools)
-    if [[ "$out" != *"SAFE_CLEAN:Adobe cache|"*"Camera Raw 2"* || "$out" != *"SAFE_CLEAN:Adobe app caches|"*"com.adobe.dunamis"* ]]; then
+    if [[ "$out" != *"SAFE_CLEAN:Adobe 缓存|"*"Camera Raw 2"* || "$out" != *"SAFE_CLEAN:Adobe 应用缓存|"*"com.adobe.dunamis"* ]]; then
         echo "HELD_BY_RESIDENT|$FAKE_PROCESS"
     fi
 done
@@ -1162,7 +1162,7 @@ holders=(
 )
 for FAKE_PROCESS in "${holders[@]}"; do
     out=$(clean_design_tools)
-    if [[ "$out" == *"SAFE_CLEAN:Adobe media cache files"* || "$out" != *"DEFER:Adobe"* ]]; then
+    if [[ "$out" == *"SAFE_CLEAN:Adobe 媒体缓存文件"* || "$out" != *"DEFER:Adobe"* ]]; then
         echo "NOT_HELD|$FAKE_PROCESS"
     fi
 done
@@ -1174,7 +1174,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"NOT_HELD|"* ]] || { echo "$output"; return 1; }
     # Control: with only Photoshop open the row still reaches its cleaner.
-    [[ "$output" == *"SAFE_CLEAN:Adobe media cache files|$HOME/Library/Application Support/Adobe/Common/Media Cache Files/peak.pek"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"SAFE_CLEAN:Adobe 媒体缓存文件|$HOME/Library/Application Support/Adobe/Common/Media Cache Files/peak.pek"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"Media Cache Database.db"* ]] || return 1
     [[ "$output" != *"/Common/Media Cache/"* ]]
 }
@@ -1189,8 +1189,8 @@ clean_dingtalk
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"DingTalk iDingTalk cache"* ]] || return 1
-    [[ "$output" == *"DingTalk logs"* ]]
+    [[ "$output" == *"DingTalk iDingTalk 缓存"* ]] || return 1
+    [[ "$output" == *"DingTalk 日志"* ]]
 }
 
 @test "clean_download_managers calls expected caches" {
@@ -1202,8 +1202,8 @@ clean_download_managers
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Aria2 cache"* ]] || return 1
-    [[ "$output" == *"qBittorrent cache"* ]]
+    [[ "$output" == *"Aria2 缓存"* ]] || return 1
+    [[ "$output" == *"qBittorrent 缓存"* ]]
 }
 
 @test "clean_productivity_apps calls expected caches" {
@@ -1215,8 +1215,8 @@ clean_productivity_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"MiaoYan cache"* ]] || return 1
-    [[ "$output" == *"Flomo cache"* ]]
+    [[ "$output" == *"MiaoYan 缓存"* ]] || return 1
+    [[ "$output" == *"Flomo 缓存"* ]]
 }
 
 @test "clean_screenshot_tools calls expected caches" {
@@ -1228,8 +1228,8 @@ clean_screenshot_tools
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"CleanShot cache"* ]] || return 1
-    [[ "$output" == *"Xnip cache"* ]]
+    [[ "$output" == *"CleanShot 缓存"* ]] || return 1
+    [[ "$output" == *"Xnip 缓存"* ]]
 }
 
 @test "clean_office_applications calls expected caches" {
@@ -1242,8 +1242,8 @@ clean_office_applications
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Microsoft Word cache"* ]] || return 1
-    [[ "$output" == *"Apple iWork cache"* ]]
+    [[ "$output" == *"Microsoft Word 缓存"* ]] || return 1
+    [[ "$output" == *"Apple iWork 缓存"* ]]
 }
 
 @test "clean_communication_apps includes Microsoft Teams legacy caches" {
@@ -1258,8 +1258,8 @@ clean_communication_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"/Microsoft/Teams/Cache/"*"|Microsoft Teams legacy cache"* ]] || return 1
-    [[ "$output" == *"/Microsoft/Teams/logs/"*"|Microsoft Teams legacy cache"* ]] || return 1
+    [[ "$output" == *"/Microsoft/Teams/Cache/"*"|Microsoft Teams legacy 缓存"* ]] || return 1
+    [[ "$output" == *"/Microsoft/Teams/logs/"*"|Microsoft Teams legacy 缓存"* ]] || return 1
     [[ "$(grep -c '^CALL:Microsoft Teams legacy' <<< "$output")" == 1 ]]
 }
 
@@ -1485,7 +1485,7 @@ EOF
     local base="$HOME/Library/Application Support/Notion/Partitions"
     [[ "$output" == *"CLEAN:$base/notion/Cache/Cache_Data"* ]] || return 1
     [[ "$output" == *"CLEAN:$base/notion/Code Cache/js"* ]] || return 1
-    [[ "$output" == *"CLEAN:Notion web cache"* ]] || return 1
+    [[ "$output" == *"CLEAN:Notion 网页缓存"* ]] || return 1
     [[ "$output" != *"Cookies"* ]] || return 1
     [[ "$output" != *"Local Storage"* ]] || return 1
     [[ "$output" != *"IndexedDB"* ]]
@@ -1613,14 +1613,14 @@ EOF
         [[ "$output" != *"account.db"* ]] || return 1
         case "$state" in
             idle)
-                [[ "$output" == *"CLEAN:_futu_update_delete_guard_allows:$base-idle/Library/Containers/cn.futu.niuniu.nx/Data/Library/Application Support/LiveUpdate/mac_qtnn/FTNN_15.40.dmg Futu update downloads"* ]] || return 1
+                [[ "$output" == *"CLEAN:_futu_update_delete_guard_allows:$base-idle/Library/Containers/cn.futu.niuniu.nx/Data/Library/Application Support/LiveUpdate/mac_qtnn/FTNN_15.40.dmg 富途更新下载"* ]] || return 1
                 ;;
             running | sink-flip)
                 [[ "$output" == *"DEFER:Futu"* ]] || return 1
                 [[ "$output" != *"CLEAN:"* ]] || return 1
                 ;;
             unknown)
-                [[ "$output" == *"Futu update downloads · stopped (process state unknown)"* ]] || return 1
+                [[ "$output" == *"富途更新下载 · stopped (process state unknown)"* ]] || return 1
                 [[ "$output" != *"CLEAN:"* ]] || return 1
                 ;;
             symlink)
@@ -1808,10 +1808,10 @@ clean_gaming_platforms
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Steam app cache"* ]] || return 1
-    [[ "$output" == *"Steam shader cache"* ]] || return 1
-    [[ "$output" == *"Minecraft logs"* ]] || return 1
-    [[ "$output" == *"Lunar Client logs"* ]]
+    [[ "$output" == *"Steam 应用缓存"* ]] || return 1
+    [[ "$output" == *"Steam 着色器缓存"* ]] || return 1
+    [[ "$output" == *"Minecraft 日志"* ]] || return 1
+    [[ "$output" == *"Lunar Client 日志"* ]]
 }
 
 @test "clean_code_editors includes Zed caches" {
@@ -1831,14 +1831,14 @@ clean_code_editors
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Zed cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:$HOME/Library/Application Support/Zed/node/cache/_cacache|Zed npm cache"* ]] || return 1
-    [[ "$output" == *"CLEAN:$HOME/Library/Application Support/Zed/node/node-v24.11.0-darwin-arm64/cache/_cacache|Zed npm cache"* ]] || return 1
+    [[ "$output" == *"Zed 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:$HOME/Library/Application Support/Zed/node/cache/_cacache|Zed npm 缓存"* ]] || return 1
+    [[ "$output" == *"CLEAN:$HOME/Library/Application Support/Zed/node/node-v24.11.0-darwin-arm64/cache/_cacache|Zed npm 缓存"* ]] || return 1
     [[ "$output" != *"$HOME/Library/Application Support/Zed/db"* ]] || return 1
     [[ "$output" != *"node-v24.11.0-darwin-arm64/bin"* ]] || return 1
-    [[ "$output" == *"Zed logs"* ]] || return 1
-    [[ "$(grep -c '^CALL:Zed npm cache' <<< "$output")" == 1 ]] || return 1
-    [[ "$(grep -c '^CALL:VS Code cache' <<< "$output")" == 1 ]]
+    [[ "$output" == *"Zed 日志"* ]] || return 1
+    [[ "$(grep -c '^CALL:Zed npm 缓存' <<< "$output")" == 1 ]] || return 1
+    [[ "$(grep -c '^CALL:VS Code 缓存' <<< "$output")" == 1 ]]
 }
 
 @test "clean_code_editors includes VS Code WebStorage CacheStorage only" {
@@ -1856,7 +1856,7 @@ clean_code_editors
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"CLEAN:$HOME/Library/Application Support/Code/WebStorage/29/CacheStorage/uuid-1|VS Code cache"* ]] || return 1
+    [[ "$output" == *"CLEAN:$HOME/Library/Application Support/Code/WebStorage/29/CacheStorage/uuid-1|VS Code 缓存"* ]] || return 1
     [[ "$output" != *"Local Storage"* ]] || return 1
     [[ "$output" != *"QuotaManager"* ]]
 }
@@ -1871,10 +1871,10 @@ clean_shell_utils
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Warp cache"* ]] || return 1
-    [[ "$output" == *"Warp log"* ]] || return 1
-    [[ "$output" == *"Warp Sentry crash reports"* ]] || return 1
-    [[ "$output" == *"Ghostty cache"* ]]
+    [[ "$output" == *"Warp 缓存"* ]] || return 1
+    [[ "$output" == *"Warp 日志"* ]] || return 1
+    [[ "$output" == *"Warp Sentry 崩溃报告"* ]] || return 1
+    [[ "$output" == *"Ghostty 缓存"* ]]
 }
 
 @test "clean_video_players includes Stremio caches" {
@@ -1888,8 +1888,8 @@ clean_video_players
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Stremio cache"* ]] || return 1
-    [[ "$output" == *"Stremio server cache"* ]]
+    [[ "$output" == *"Stremio 缓存"* ]] || return 1
+    [[ "$output" == *"Stremio 服务器缓存"* ]]
 }
 
 @test "clean_video_players cleans SenPlayer videoCache but not sibling data (#1070)" {
@@ -2212,8 +2212,8 @@ clean_code_editors
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"CodeBuddy Extension cache"* ]] || return 1
-    [[ "$output" == *"CodeBuddy Extension logs"* ]]
+    [[ "$output" == *"CodeBuddy Extension 缓存"* ]] || return 1
+    [[ "$output" == *"CodeBuddy Extension 日志"* ]]
 }
 
 @test "clean_code_editors includes CodeBuddy CN caches when directory exists" {
@@ -2230,9 +2230,9 @@ clean_code_editors
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"/CodeBuddy CN/Cache/"*"|CodeBuddy CN cache"* ]] || return 1
-    [[ "$output" == *"/CodeBuddy CN/logs/"*"|CodeBuddy CN cache"* ]] || return 1
-    [[ "$output" == *"/CodeBuddy CN/GPUCache/"*"|CodeBuddy CN cache"* ]] || return 1
+    [[ "$output" == *"/CodeBuddy CN/Cache/"*"|CodeBuddy CN 缓存"* ]] || return 1
+    [[ "$output" == *"/CodeBuddy CN/logs/"*"|CodeBuddy CN 缓存"* ]] || return 1
+    [[ "$output" == *"/CodeBuddy CN/GPUCache/"*"|CodeBuddy CN 缓存"* ]] || return 1
     [[ "$(grep -c '^CALL:CodeBuddy CN' <<< "$output")" == 1 ]]
 }
 
@@ -2302,15 +2302,15 @@ clean_code_editors
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"/Cursor/Cache/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/CachedData/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/CachedExtensionVSIXs/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/Code Cache/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/GPUCache/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/DawnGraphiteCache/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/DawnWebGPUCache/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/logs/"*"|Cursor cache"* ]] || return 1
-    [[ "$output" == *"/Cursor/WebStorage/"*"|Cursor cache"* ]] || return 1
+    [[ "$output" == *"/Cursor/Cache/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/CachedData/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/CachedExtensionVSIXs/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/Code Cache/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/GPUCache/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/DawnGraphiteCache/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/DawnWebGPUCache/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/logs/"*"|Cursor 缓存"* ]] || return 1
+    [[ "$output" == *"/Cursor/WebStorage/"*"|Cursor 缓存"* ]] || return 1
     # One call, so the editor reads as one row however many leaves it has.
     [[ "$(grep -c '^CALL:Cursor' <<< "$output")" == 1 ]]
 }
@@ -2368,10 +2368,10 @@ clean_media_players
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"QQ Music Mac cache"* ]] || return 1
-    [[ "$output" == *"QQ Music streaming cache"* ]] || return 1
-    [[ "$output" == *"QQ Music logs"* ]] || return 1
-    [[ "$output" == *"QQ Music container cache"* ]]
+    [[ "$output" == *"QQ 音乐 Mac 缓存"* ]] || return 1
+    [[ "$output" == *"QQ Music 流媒体缓存"* ]] || return 1
+    [[ "$output" == *"QQ Music 日志"* ]] || return 1
+    [[ "$output" == *"QQ Music 容器缓存"* ]]
 }
 
 @test "clean_media_players does not reference iDownloadProxy" {
@@ -2401,9 +2401,9 @@ clean_video_players
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Tencent Video old installer"* ]] || return 1
-    [[ "$output" == *"Tencent Video native cache"* ]] || return 1
-    [[ "$output" == *"Tencent Video document cache"* ]]
+    [[ "$output" == *"腾讯视频旧安装包"* ]] || return 1
+    [[ "$output" == *"Tencent Video 原生缓存"* ]] || return 1
+    [[ "$output" == *"Tencent Video 文档缓存"* ]]
 }
 
 @test "clean_productivity_apps includes Spacedrive thumbnail cache" {
@@ -2416,7 +2416,7 @@ clean_productivity_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Spacedrive thumbnail cache"* ]]
+    [[ "$output" == *"Spacedrive 缩略图缓存"* ]]
 }
 
 @test "clean_neatdm_stale_segments removes segments older than threshold" {
@@ -2578,7 +2578,7 @@ pgrep() {
 safe_clean() {
     local desc="${*: -1}"
     case "$desc" in
-        "Autodesk cache") echo "UNEXPECTED_AUTODESK:$desc" ;;
+        "Autodesk 缓存") echo "UNEXPECTED_AUTODESK:$desc" ;;
     esac
 }
 safe_clean_guarded() { echo "UNEXPECTED_GUARDED:$*"; }
@@ -2618,7 +2618,7 @@ clean_3d_tools
 INNER
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SAFE_CLEAN:Autodesk cache"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Autodesk 缓存"* ]] || return 1
     [[ "$output" == *"PATH:"*"com.autodesk.AcCoreConsole"* ]] || return 1
 }
 
@@ -2866,7 +2866,7 @@ clean_autodesk_fusion_old_bundles
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ -d "$old" ]]
 }
@@ -3388,13 +3388,13 @@ clean_wechat_container_caches
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Documents/app_data/log/"*"WeChat logs"* ]] || return 1
-    [[ "$output" == *".wxapplet/WMPF/"*"WeChat mini program cache"* ]] || return 1
-    [[ "$output" == *"WXWork/Log/"*"WeCom logs"* ]] || return 1
-    [[ "$output" == *"cefcache/wew_1/Service Worker/CacheStorage/"*"WeCom service worker cache"* ]] || return 1
-    [[ "$output" == *"cefcache/wew_1/Cache/"*"WeCom web cache"* ]] || return 1
-    [[ "$output" == *"cefcache/wew_1/Code Cache/"*"WeCom code cache"* ]] || return 1
-    [[ "$output" == *"cefcache/wew_1/GPUCache/"*"WeCom GPU cache"* ]] || return 1
+    [[ "$output" == *"Documents/app_data/log/"*"WeChat 日志"* ]] || return 1
+    [[ "$output" == *".wxapplet/WMPF/"*"WeChat mini program 缓存"* ]] || return 1
+    [[ "$output" == *"WXWork/Log/"*"WeCom 日志"* ]] || return 1
+    [[ "$output" == *"cefcache/wew_1/Service Worker/CacheStorage/"*"WeCom service worker 缓存"* ]] || return 1
+    [[ "$output" == *"cefcache/wew_1/Cache/"*"WeCom 网页缓存"* ]] || return 1
+    [[ "$output" == *"cefcache/wew_1/Code Cache/"*"WeCom 代码缓存"* ]] || return 1
+    [[ "$output" == *"cefcache/wew_1/GPUCache/"*"WeCom GPU 缓存"* ]] || return 1
     # Chat databases, account state and unmeasured payloads stay untouched.
     [[ "$output" != *"xwechat_files"* ]] || return 1
     [[ "$output" != *"radium/users"* ]] || return 1
@@ -3433,7 +3433,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"OK|$iso/Library/Containers/com.tencent.xinWeChat/Data/Documents/app_data/radium/web/profiles/multitab_a1/Cache/data_0|WeChat web cache"* ]] || return 1
-    [[ "$output" == *"OK|"*"multitab_a1/Service Worker/CacheStorage/index|WeChat service worker cache"* ]] || return 1
+    [[ "$output" == *"OK|"*"multitab_a1/Service Worker/CacheStorage/index|WeChat service worker 缓存"* ]] || return 1
     [[ "$output" != *"IndexedDB"* ]] || return 1
     [[ "$output" != *"WebStorage"* ]] || return 1
     [[ "$output" != *"NO|"* ]] || return 1
@@ -3505,7 +3505,7 @@ EOF
     run env HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 cef="$HOME/Library/Containers/com.tencent.WeWorkMac/Data/Documents/cefcache"
-# A real profile owns Chromium cache directories.
+# A real profile owns Chromium 缓存 directories.
 mkdir -p "$cef/Default/Cache" "$cef/Default/Service Worker/CacheStorage/origin"
 mkdir -p "$cef/wew_1688857906463120/Cache"
 # Component-updater payloads sit beside profiles and hold version directories.
@@ -3607,7 +3607,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" != *"outside/private"* ]] || return 1
-    [[ "$output" != *"WeCom web cache"* ]]
+    [[ "$output" != *"WeCom 网页缓存"* ]]
 }
 
 @test "clean_wechat_container_caches refuses a WeCom cache child symlink" {
@@ -3748,7 +3748,7 @@ clean_video_tools
 clean_media_players
 # A scratch target remains a positive control for the real cleanup path.
 grep -qxF "$cache/recognize" "$HOME/candidates" || exit 1
-if grep -E 'High Quality Media|Proxy Media|prerender|RemuxCache|MotionBlurCache|segmentPrerenderCache|Spotify|com.spotify.client' "$HOME/candidates"; then exit 1; fi
+if grep -E 'High Quality Media|代理 Media|prerender|RemuxCache|MotionBlurCache|segmentPrerenderCache|Spotify|com.spotify.client' "$HOME/candidates"; then exit 1; fi
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
@@ -4062,7 +4062,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "$(printf '%s\n' "$output" | grep -c '^SCG|WeChat web cache|')" -eq 1 ] || { echo "$output"; return 1; }
     [[ "$output" == *"SCG|WeChat web cache|3"* ]] || { echo "$output"; return 1; }
-    [ "$(printf '%s\n' "$output" | grep -c '^SCG|WeChat service worker cache|')" -eq 1 ] || { echo "$output"; return 1; }
+    [ "$(printf '%s\n' "$output" | grep -c '^SCG|WeChat service worker 缓存|')" -eq 1 ] || { echo "$output"; return 1; }
 }
 
 @test "clean_update_package_leftovers offers only stale update packages outside Library/Caches" {
@@ -4088,8 +4088,8 @@ clean_update_package_leftovers
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN:$lark/Feishu-7.1.dmg|Update package leftovers"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN:$ego/payload|Update package leftovers"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEAN:$lark/Feishu-7.1.dmg|更新包残留"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEAN:$ego/payload|更新包残留"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"Feishu-7.2.zip"* && "$output" != *"notes.txt"* && "$output" != *"fresh"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"link.pkg"* && "$output" != *"sub.zip"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"keep.zip"* && "$output" != *"elsewhere"* ]] || { echo "$output"; return 1; }
@@ -4179,7 +4179,7 @@ EOF
     [[ "$output" == *"FINAL:_dev_final_process_delete_guard_allows"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CLEAN:$support/Cache/Cache_Data"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CLEAN:$support/Code Cache/js"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN:Obsidian web cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEAN:Obsidian 网页缓存"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"IndexedDB"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"Partitions"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"obsidian.json"* ]] || { echo "$output"; return 1; }
@@ -4242,7 +4242,7 @@ EOF
         local support="$base-$state/Library/Application Support/obsidian"
         case "$state" in
             idle)
-                [[ "$output" == *"Obsidian web cache"* ]] || { echo "$state: $output"; return 1; }
+                [[ "$output" == *"Obsidian 网页缓存"* ]] || { echo "$state: $output"; return 1; }
                 [[ ! -e "$support/Cache/Cache_Data" ]] || { echo "$state: Cache_Data survived"; return 1; }
                 [[ ! -e "$support/Code Cache/js" ]] || { echo "$state: Code Cache survived"; return 1; }
                 [[ -f "$support/IndexedDB/index.ldb" && -f "$support/obsidian.json" ]] || { echo "$state: vault data removed"; return 1; }
@@ -4252,7 +4252,7 @@ EOF
                 [[ -f "$support/Cache/Cache_Data/f_0001" && -f "$support/Code Cache/js/bytecode" ]] || { echo "$state: cache removed while running"; return 1; }
                 ;;
             unknown)
-                [[ "$output" == *"Obsidian web cache · stopped (process state unknown)"* ]] || { echo "$state: $output"; return 1; }
+                [[ "$output" == *"Obsidian 网页缓存 · stopped (process state unknown)"* ]] || { echo "$state: $output"; return 1; }
                 [[ "$output" == *"DEFERRED:none"* ]] || { echo "$state: $output"; return 1; }
                 [[ -f "$support/Cache/Cache_Data/f_0001" && -f "$support/Code Cache/js/bytecode" ]] || { echo "$state: cache removed on unknown state"; return 1; }
                 ;;
@@ -4421,11 +4421,11 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local support="$base/Library/Application Support/obsidian"
-    [[ "$output" == *"Obsidian cache"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Obsidian web cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Obsidian 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Obsidian 网页缓存"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"Obsidian Service Worker"* ]] || { echo "$output"; return 1; }
     [[ ! -e "$support/Cache/Cache_Data" && ! -e "$support/Code Cache/js" && ! -e "$support/Service Worker/CacheStorage/origin-1/cache-1" ]] || { echo "$output"; return 1; }
     [[ -f "$support/IndexedDB/index.ldb" && -f "$support/Partitions/default/state" && -f "$support/obsidian.json" ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CANCEL_RC=130"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"AFTER_CANCEL:Logseq cache"* ]]
+    [[ "$output" != *"AFTER_CANCEL:Logseq 缓存"* ]]
 }

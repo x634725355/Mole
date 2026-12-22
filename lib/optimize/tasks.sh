@@ -292,16 +292,16 @@ opt_cache_refresh() {
 
     export OPTIMIZE_CACHE_CLEANED_KB="${cleaned_cache_size}"
     if [[ $quicklook_refreshed -eq 1 ]]; then
-        opt_msg "QuickLook thumbnails refreshed"
+        opt_msg "已刷新快速查看缩略图"
     fi
     if [[ $icons_refreshed -eq 1 ]]; then
-        opt_msg "Icon services cache rebuilt"
+        opt_msg "已重建图标服务缓存"
     fi
     if [[ $remove_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to remove $remove_failed Finder cache target(s)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法移除 $remove_failed 个访达缓存目标"
     fi
     if [[ $refresh_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to rebuild $refresh_failed Finder cache service(s)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法重建 $refresh_failed 个访达缓存服务"
     fi
     optimize_task_result_from_counts \
         "$((removed_count + quicklook_refreshed + icons_refreshed))" \
@@ -330,7 +330,7 @@ opt_saved_state_cleanup() {
     if [[ -d "$state_dir" ]]; then
         local scan_file=""
         if ! scan_file=$(mktemp_file "optimize-saved-states"); then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to prepare saved state scan"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法准备保存状态扫描"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -343,7 +343,7 @@ opt_saved_state_cleanup() {
             : > "$scan_file" || true
             # A scan timeout fails only this task; a signal still cancels.
             mole_rc_signal "$scan_rc" && return "$scan_rc"
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to scan old saved states"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法扫描旧的保存状态"
             scan_failed=1
         fi
         while IFS= read -r -d '' state_path; do
@@ -363,12 +363,12 @@ opt_saved_state_cleanup() {
     fi
 
     if [[ $scan_failed -eq 0 && $remove_failed -eq 0 ]]; then
-        opt_msg "App saved states optimized"
+        opt_msg "应用保存状态已优化"
     elif [[ $removed -gt 0 ]]; then
-        opt_msg "Removed $removed old saved state(s)"
+        opt_msg "已移除 $removed 个旧的保存状态"
     fi
     if [[ $remove_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to remove $remove_failed old saved state(s)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法移除 $remove_failed 个旧的保存状态"
     fi
     optimize_task_result_from_counts "$removed" "$((scan_failed + remove_failed))"
 }
@@ -389,7 +389,7 @@ opt_fix_broken_configs() {
 
     local spinner_started="false"
     if [[ -t 1 ]]; then
-        MOLE_SPINNER_PREFIX="  " start_inline_spinner "Checking preferences..."
+        MOLE_SPINNER_PREFIX="  " start_inline_spinner "正在检查偏好设置..."
         spinner_started="true"
     fi
 
@@ -412,7 +412,7 @@ opt_fix_broken_configs() {
 
     export OPTIMIZE_CONFIGS_REPAIRED="${broken_prefs}"
     if [[ $prefs_rc -eq 2 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to validate preference files"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法验证偏好设置文件"
         optimize_task_result_from_counts "$broken_prefs" 1
         return 0
     fi
@@ -421,14 +421,14 @@ opt_fix_broken_configs() {
     [[ $prefs_rc -eq 0 ]] || prefs_partial=1
     if [[ $broken_prefs -gt 0 ]]; then
         if [[ $prefs_partial -ne 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Preference scan hit its time budget, repaired ${broken_prefs:-0} so far"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 偏好设置扫描已达时限，目前已修复 ${broken_prefs:-0} 个"
         else
-            opt_msg "Repaired $broken_prefs corrupted preference files"
+            opt_msg "已修复 $broken_prefs 个损坏的偏好设置文件"
         fi
     elif [[ $prefs_partial -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Preference scan hit its time budget, repaired ${broken_prefs:-0} so far"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 偏好设置扫描已达时限，目前已修复 ${broken_prefs:-0} 个"
     else
-        opt_msg "All preference files valid"
+        opt_msg "所有偏好设置文件均有效"
     fi
     optimize_task_result_from_counts "$broken_prefs" "$prefs_partial"
 }
@@ -443,7 +443,7 @@ opt_network_optimization() {
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]] && ! optimize_sudo_available; then
-        opt_msg "Network cache refresh skipped (admin access required)"
+        opt_msg "已跳过网络缓存刷新（需要管理员权限）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
@@ -452,23 +452,23 @@ opt_network_optimization() {
     flush_dns_cache || dns_status=$?
     case "$dns_status" in
         0)
-            opt_msg "DNS cache refreshed"
+            opt_msg "已刷新 DNS 缓存"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
             ;;
         2)
-            opt_msg "DNS cache refresh skipped, active VPN detected"
+            opt_msg "已跳过 DNS 缓存刷新，检测到活动 VPN"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             ;;
         3)
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect active VPN state"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查活动 VPN 状态"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             ;;
         4)
-            opt_msg "DNS cache refresh skipped, macOS does not allow signaling mDNSResponder"
+            opt_msg "已跳过 DNS 缓存刷新，macOS 不允许向 mDNSResponder 发送信号"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             ;;
         *)
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to refresh DNS cache"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法刷新 DNS 缓存"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             ;;
     esac
@@ -485,7 +485,7 @@ opt_quarantine_cleanup() {
     fi
 
     if ! command -v sqlite3 > /dev/null 2>&1; then
-        echo -e "  ${GRAY}-${NC} Quarantine cleanup skipped, sqlite3 unavailable"
+        echo -e "  ${GRAY}-${NC} 已跳过隔离清理，sqlite3 不可用"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -493,13 +493,13 @@ opt_quarantine_cleanup() {
     local quarantine_db="$HOME/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2"
 
     if [[ ! -f "$quarantine_db" ]]; then
-        opt_msg "Quarantine database already clean"
+        opt_msg "隔离数据库已是干净状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
 
     if should_protect_path "$quarantine_db"; then
-        opt_msg "Quarantine database already clean"
+        opt_msg "隔离数据库已是干净状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -510,12 +510,12 @@ opt_quarantine_cleanup() {
     row_count=$(run_with_timeout "$MOLE_TIMEOUT_MEDIUM_PROBE_SEC" sqlite3 "$quarantine_db" "SELECT COUNT(*) FROM LSQuarantineEvent;" 2> /dev/null) || count_status=$?
 
     if [[ $count_status -ne 0 || ! "$row_count" =~ ^[0-9]+$ ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect quarantine database"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查隔离数据库"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
     if [[ "$row_count" -eq 0 ]]; then
-        opt_msg "Quarantine database already clean"
+        opt_msg "隔离数据库已是干净状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -525,14 +525,14 @@ opt_quarantine_cleanup() {
         run_with_timeout "$MOLE_TIMEOUT_PKG_LIST_SEC" sqlite3 "$quarantine_db" "DELETE FROM LSQuarantineEvent; VACUUM;" 2> /dev/null || exit_code=$?
 
         if [[ $exit_code -eq 0 ]]; then
-            opt_msg "Quarantine history cleared ($row_count entries)"
+            opt_msg "已清除隔离记录（$row_count 条）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to clean quarantine database"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法清理隔离数据库"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         fi
     else
-        opt_msg "Quarantine history cleared ($row_count entries)"
+        opt_msg "已清除隔离记录（$row_count 条）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     fi
 }
@@ -548,7 +548,7 @@ opt_sqlite_vacuum() {
     fi
 
     if ! command -v pgrep > /dev/null 2>&1; then
-        echo -e "  ${GRAY}-${NC} Database optimization unavailable, process probe unavailable"
+        echo -e "  ${GRAY}-${NC} 数据库优化不可用，进程探测不可用"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -562,7 +562,7 @@ opt_sqlite_vacuum() {
         else
             probe_status=$?
             if [[ $probe_status -ne 1 ]]; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect active apps before database optimization"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 数据库优化前无法检查正在运行的应用"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
                 return 0
             fi
@@ -570,20 +570,20 @@ opt_sqlite_vacuum() {
     done
 
     if [[ ${#busy_apps[@]} -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Close these apps before database optimization: ${busy_apps[*]}"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 数据库优化前请先关闭这些应用: ${busy_apps[*]}"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
 
     if ! command -v sqlite3 > /dev/null 2>&1; then
-        echo -e "  ${GRAY}-${NC} Database optimization already optimal, sqlite3 unavailable"
+        echo -e "  ${GRAY}-${NC} 数据库优化已是最佳状态，sqlite3 不可用"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
 
     local spinner_started="false"
     if [[ "${MOLE_DRY_RUN:-0}" != "1" && -t 1 ]]; then
-        MOLE_SPINNER_PREFIX="  " start_inline_spinner "Optimizing databases..."
+        MOLE_SPINNER_PREFIX="  " start_inline_spinner "正在优化数据库..."
         spinner_started="true"
     fi
 
@@ -684,41 +684,41 @@ opt_sqlite_vacuum() {
     # anything, or when nothing was even compact enough to claim success
     # (issue #1367).
     if [[ $vacuumed -gt 0 ]]; then
-        opt_msg "Optimized $vacuumed databases for Mail, Safari, Messages"
+        opt_msg "已优化邮件、Safari、信息的 $vacuumed 个数据库"
     elif [[ $timed_out -ne 0 || $failed -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Database optimization incomplete"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 数据库优化未完成"
     elif [[ $policy_skipped -gt 0 ]]; then
-        opt_msg "No databases compacted"
+        opt_msg "没有压缩任何数据库"
     elif [[ $already_optimal -gt 0 ]]; then
-        opt_msg "All databases already optimized"
+        opt_msg "所有数据库均已优化"
     else
-        opt_msg "No databases found to optimize"
+        opt_msg "未找到可优化的数据库"
     fi
 
     if [[ $already_optimal -gt 0 ]]; then
-        opt_msg "Already optimal for $already_optimal databases"
+        opt_msg "$already_optimal 个数据库已是最佳状态"
     fi
 
     if [[ $policy_skipped -gt 0 ]]; then
-        opt_msg "Skipped $policy_skipped databases over the 100 MB safety limit"
+        opt_msg "已跳过 $policy_skipped 个超过 100 MB 安全上限的数据库"
         local skipped_path skipped_size skipped_display
         for skipped_path in "${policy_skipped_paths[@]}"; do
             skipped_size=$(get_file_size "$skipped_path" 2> /dev/null || echo 0)
             if [[ "$skipped_size" =~ ^[0-9]+$ && "$skipped_size" -gt 0 ]]; then
                 skipped_display=$(bytes_to_human "$skipped_size")
             else
-                skipped_display="unknown size"
+                skipped_display="大小未知"
             fi
             echo -e "  ${GRAY}${ICON_SUBLIST}${NC} $(mole_tilde_path "$skipped_path") · ${skipped_display}"
         done
     fi
 
     if [[ $timed_out -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Timed out on $timed_out databases"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $timed_out 个数据库处理超时"
     fi
 
     if [[ $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed on $failed databases"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $failed 个数据库处理失败"
     fi
 
     optimize_task_result_from_counts "$vacuumed" "$((timed_out + failed))" "$policy_skipped"
@@ -742,13 +742,13 @@ opt_network_stack_optimize() {
     fi
     case "$vpn_status" in
         0)
-            opt_msg "Network stack refresh skipped, active VPN detected"
+            opt_msg "已跳过网络栈刷新，检测到活动 VPN"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
             ;;
         1) ;;
         *)
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect active VPN state"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查活动 VPN 状态"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
             ;;
@@ -771,12 +771,12 @@ opt_network_stack_optimize() {
     fi
 
     if mole_rc_timeout "$route_status" || mole_rc_timeout "$dns_status"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Network health check timed out"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 网络健康检查超时"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
     if [[ $route_status -gt 1 || $dns_status -gt 1 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect network health"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查网络健康状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -789,14 +789,14 @@ opt_network_stack_optimize() {
     fi
 
     if [[ "$route_ok" == "true" && "$dns_ok" == "true" ]]; then
-        opt_msg "Network stack already optimal"
+        opt_msg "网络栈已是最佳状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if ! optimize_sudo_available; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Network stack refresh · skipped (admin access required)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 网络栈刷新 · 已跳过（需要管理员权限）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
         fi
@@ -816,20 +816,20 @@ opt_network_stack_optimize() {
     local applied=0
     local failed=0
     if [[ "$route_flushed" == "true" ]]; then
-        opt_msg "Network routing table refreshed"
+        opt_msg "已刷新网络路由表"
         applied=$((applied + 1))
     else
         failed=$((failed + 1))
     fi
     if [[ "$arp_flushed" == "true" ]]; then
-        opt_msg "ARP cache cleared"
+        opt_msg "已清除 ARP 缓存"
         applied=$((applied + 1))
     else
         failed=$((failed + 1))
     fi
 
     if [[ $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Network stack refresh incomplete ($failed operation(s) failed)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 网络栈刷新未完成（$failed 项操作失败）"
     fi
     optimize_task_result_from_counts "$applied" "$failed"
 }
@@ -848,20 +848,20 @@ opt_disk_permissions_repair() {
     user_id=$(id -u)
 
     if ! needs_permissions_repair; then
-        opt_msg "User directory permissions already optimal"
+        opt_msg "用户目录权限已是最佳状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if ! optimize_sudo_available; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk permissions repair · skipped (admin access required)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 磁盘权限修复 · 已跳过（需要管理员权限）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
         fi
 
         if [[ -t 1 ]]; then
-            start_inline_spinner "Repairing disk permissions..."
+            start_inline_spinner "正在修复磁盘权限..."
         fi
 
         local success=false
@@ -874,16 +874,16 @@ opt_disk_permissions_repair() {
         fi
 
         if [[ "$success" == "true" ]]; then
-            opt_msg "User directory permissions repaired"
-            opt_msg "File access issues resolved"
+            opt_msg "已修复用户目录权限"
+            opt_msg "文件访问问题已解决"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to repair permissions, may not be needed"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法修复权限，可能并不需要"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         fi
     else
-        opt_msg "User directory permissions repaired"
-        opt_msg "File access issues resolved"
+        opt_msg "已修复用户目录权限"
+        opt_msg "文件访问问题已解决"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     fi
 }
@@ -895,13 +895,13 @@ opt_spotlight_index_optimize() {
     spotlight_status=$(run_with_timeout "$MOLE_TIMEOUT_SHORT_QUERY_SEC" mdutil -s / 2> /dev/null) || spotlight_status_code=$?
 
     if [[ $spotlight_status_code -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Spotlight index (exit=$spotlight_status_code)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查 Spotlight 索引（退出码=${spotlight_status_code}）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
 
     if grep -qi "Indexing disabled" <<< "$spotlight_status"; then
-        echo -e "  ${GRAY}${ICON_EMPTY}${NC} Spotlight indexing is disabled"
+        echo -e "  ${GRAY}${ICON_EMPTY}${NC} Spotlight 索引已关闭"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
@@ -910,7 +910,7 @@ opt_spotlight_index_optimize() {
         # A rebuild is only offered on AC power, so skip the speed probe on
         # battery instead of measuring a result that would be discarded.
         if ! is_ac_power; then
-            opt_msg "Spotlight index already optimal"
+            opt_msg "Spotlight 索引已是最佳状态"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
         fi
@@ -922,7 +922,7 @@ opt_spotlight_index_optimize() {
 
         local spinner_started="false"
         if [[ -t 1 ]]; then
-            MOLE_SPINNER_PREFIX="  " start_inline_spinner "Checking Spotlight speed..."
+            MOLE_SPINNER_PREFIX="  " start_inline_spinner "正在检查 Spotlight 速度..."
             spinner_started="true"
         fi
 
@@ -954,7 +954,7 @@ opt_spotlight_index_optimize() {
         fi
 
         if [[ $probe_failed -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight speed check failed ($probe_failed probe(s))"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight 速度检查失败（$probe_failed 次探测）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -962,29 +962,29 @@ opt_spotlight_index_optimize() {
         if [[ $slow_count -ge 2 ]]; then
             if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
                 if ! optimize_sudo_available; then
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight index rebuild · skipped (admin access required)"
+                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight 索引重建 · 已跳过（需要管理员权限）"
                     optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
                     return 0
                 fi
-                echo -e "  ${BLUE}${ICON_ADMIN}${NC} Spotlight search is slow, rebuilding index, may take 1-2 hours"
+                echo -e "  ${BLUE}${ICON_ADMIN}${NC} Spotlight 搜索较慢，正在重建索引，可能需要 1-2 小时"
                 if sudo mdutil -E / > /dev/null 2>&1; then
-                    opt_msg "Spotlight index rebuild started"
-                    echo -e "  ${GRAY}Indexing will continue in background${NC}"
+                    opt_msg "已开始重建 Spotlight 索引"
+                    echo -e "  ${GRAY}索引将在后台继续${NC}"
                     optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
                 else
-                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to rebuild Spotlight index"
+                    echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法重建 Spotlight 索引"
                     optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
                 fi
             else
-                opt_msg "Spotlight index rebuild started"
+                opt_msg "已开始重建 Spotlight 索引"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
             fi
         else
-            opt_msg "Spotlight index already optimal"
+            opt_msg "Spotlight 索引已是最佳状态"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         fi
     else
-        opt_msg "Spotlight index verified"
+        opt_msg "已验证 Spotlight 索引"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
     fi
 }
@@ -1002,7 +1002,7 @@ opt_prune_spotlight_orphan_rules() {
     local plist="$HOME/Library/Preferences/${domain}.plist"
 
     if ! defaults read "$domain" EnabledPreferenceRules &> /dev/null; then
-        opt_msg "Spotlight search rules already clean"
+        opt_msg "Spotlight 搜索规则已是干净状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -1014,7 +1014,7 @@ opt_prune_spotlight_orphan_rules() {
     if ! snapshot=$(/usr/bin/plutil -convert xml1 -o - "$plist" 2> /dev/null) ||
         ! count=$(printf '%s' "$snapshot" | /usr/bin/plutil -extract EnabledPreferenceRules raw -expect array -o - - 2> /dev/null) ||
         [[ ! "$count" =~ ^[0-9]+$ ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Spotlight search rules"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查 Spotlight 搜索规则"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1067,7 +1067,7 @@ opt_prune_spotlight_orphan_rules() {
                 printf '%s' "$snapshot" | /usr/bin/plutil -extract "EnabledPreferenceRules.$i" raw -expect string -o - - 2> /dev/null || exit $?
                 printf '\001'
             ); then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Spotlight search rules"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查 Spotlight 搜索规则"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
                 return 0
             fi
@@ -1112,13 +1112,13 @@ opt_prune_spotlight_orphan_rules() {
     done
 
     if [[ ${#removed[@]} -eq 0 ]]; then
-        opt_msg "Spotlight search rules already clean"
+        opt_msg "Spotlight 搜索规则已是干净状态"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        opt_msg "Would remove ${#removed[@]} orphan Spotlight rule(s)"
+        opt_msg "将移除 ${#removed[@]} 条孤立的 Spotlight 规则"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         return 0
     fi
@@ -1129,7 +1129,7 @@ opt_prune_spotlight_orphan_rules() {
     local current_snapshot=""
     if ! current_snapshot=$(/usr/bin/plutil -convert xml1 -o - "$plist" 2> /dev/null) ||
         [[ "$current_snapshot" != "$snapshot" ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight search rules changed or could not be read; kept"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Spotlight 搜索规则已变化或无法读取；已保留"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1141,10 +1141,10 @@ opt_prune_spotlight_orphan_rules() {
     fi
 
     if [[ $write_status -eq 0 ]]; then
-        opt_msg "Removed ${#removed[@]} orphan Spotlight rule(s)"
+        opt_msg "已移除 ${#removed[@]} 条孤立的 Spotlight 规则"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     else
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to remove orphan Spotlight rules"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法移除孤立的 Spotlight 规则"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     fi
 }
@@ -1181,16 +1181,16 @@ opt_prevent_network_dsstore() {
     done
 
     if [[ $changed -eq 0 && $already -gt 0 ]]; then
-        opt_msg ".DS_Store prevention already enabled on network & USB volumes"
+        opt_msg "网络卷和 USB 卷已启用 .DS_Store 防护"
     fi
 
     if [[ $changed -gt 0 ]]; then
-        opt_msg ".DS_Store prevention enabled on network & USB volumes"
+        opt_msg "已在网络卷和 USB 卷上启用 .DS_Store 防护"
     elif [[ $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to enable .DS_Store prevention"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法启用 .DS_Store 防护"
     fi
     if [[ $changed -gt 0 && $failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to enable .DS_Store prevention for $failed volume type(s)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法为 $failed 种卷类型启用 .DS_Store 防护"
     fi
     optimize_task_result_from_counts "$changed" "$failed"
 }
@@ -1222,7 +1222,7 @@ opt_legacy_overrides_audit() {
     local value
     value=$(defaults read -g NSAppSleepDisabled 2> /dev/null || echo "")
     if _opt_defaults_is_truthy "$value"; then
-        found_labels+=("App Nap disabled globally (NSAppSleepDisabled)")
+        found_labels+=("已全局关闭 App Nap（NSAppSleepDisabled）")
         found_domains+=("-g")
         found_keys+=("NSAppSleepDisabled")
         found_plists+=("$HOME/Library/Preferences/.GlobalPreferences.plist")
@@ -1232,7 +1232,7 @@ opt_legacy_overrides_audit() {
     for key in skip-verify skip-verify-locked skip-verify-remote; do
         value=$(defaults read com.apple.frameworks.diskimages "$key" 2> /dev/null || echo "")
         if _opt_defaults_is_truthy "$value"; then
-            found_labels+=("Disk-image verification skipped (${key})")
+            found_labels+=("已跳过磁盘映像验证（${key}）")
             found_domains+=("com.apple.frameworks.diskimages")
             found_keys+=("$key")
             found_plists+=("$HOME/Library/Preferences/com.apple.frameworks.diskimages.plist")
@@ -1240,7 +1240,7 @@ opt_legacy_overrides_audit() {
     done
 
     if [[ ${#found_keys[@]} -eq 0 ]]; then
-        opt_msg "No legacy App Nap or disk-image overrides found"
+        opt_msg "未发现旧版 App Nap 或磁盘映像覆盖项"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -1248,20 +1248,20 @@ opt_legacy_overrides_audit() {
     local changed=0 skipped=0 failed=0 idx
     for idx in "${!found_keys[@]}"; do
         if command -v is_path_whitelisted > /dev/null 2>&1 && is_path_whitelisted "${found_plists[$idx]}"; then
-            opt_msg "Skipped (whitelisted): ${found_labels[$idx]}"
+            opt_msg "已跳过（白名单）: ${found_labels[$idx]}"
             skipped=$((skipped + 1))
             continue
         fi
         if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would remove override: ${found_labels[$idx]}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 将移除覆盖项: ${found_labels[$idx]}"
             changed=$((changed + 1))
             continue
         fi
         if defaults delete "${found_domains[$idx]}" "${found_keys[$idx]}" 2> /dev/null; then
-            opt_msg "Removed override: ${found_labels[$idx]}"
+            opt_msg "已移除覆盖项: ${found_labels[$idx]}"
             changed=$((changed + 1))
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Could not remove override: ${found_labels[$idx]}"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法移除覆盖项: ${found_labels[$idx]}"
             failed=$((failed + 1))
         fi
     done
@@ -1293,7 +1293,7 @@ opt_launch_agents_cleanup() {
     local agents_dir="$HOME/Library/LaunchAgents"
 
     if [[ ! -d "$agents_dir" ]]; then
-        opt_msg "Launch Agents all healthy"
+        opt_msg "Launch Agents 均正常"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -1342,7 +1342,7 @@ opt_launch_agents_cleanup() {
             # Label and Program come from a third-party plist, so escape
             # sequences in them must not reach the terminal.
             printf '  %b %s\n' "${YELLOW}${ICON_WARNING}${NC}" \
-                "Launch Agent $(mole_terminal_safe_text "$label"): program missing at $(mole_terminal_safe_text "$(mole_tilde_path "$binary")")"
+                "Launch Agent $(mole_terminal_safe_text "$label"): 程序缺失于 $(mole_terminal_safe_text "$(mole_tilde_path "$binary")")"
             broken_count=$((broken_count + 1))
         fi
     done
@@ -1350,13 +1350,13 @@ opt_launch_agents_cleanup() {
     # A plist that could not be read in time is unknown: it is never called
     # healthy, and the task counts as failed in the summary line.
     if [[ $broken_count -eq 0 && $timed_out_count -eq 0 ]]; then
-        opt_msg "Launch Agents all healthy"
+        opt_msg "Launch Agents 均正常"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
 
     if [[ $broken_count -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $broken_count Launch Agent(s) point at a missing program · left in ~/Library/LaunchAgents"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $broken_count 个 Launch Agent 指向缺失的程序 · 仍保留在 ~/Library/LaunchAgents"
     fi
     if [[ $timed_out_count -gt 0 ]]; then
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
@@ -1371,7 +1371,7 @@ opt_launch_agents_cleanup() {
 opt_periodic_maintenance() {
     # Check if periodic command exists (removed in macOS 26+)
     if ! command -v periodic > /dev/null 2>&1; then
-        opt_msg "Periodic maintenance skipped (not available on this macOS version)"
+        opt_msg "已跳过定期维护（当前 macOS 版本不可用）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -1386,7 +1386,7 @@ opt_periodic_maintenance() {
         age_days=$(((now - last_mod) / 86400))
 
         if [[ $age_days -lt $stale_days ]]; then
-            opt_msg "Periodic maintenance already current (${age_days}d ago)"
+            opt_msg "定期维护已是最新（${age_days} 天前）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
             return 0
         fi
@@ -1394,7 +1394,7 @@ opt_periodic_maintenance() {
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]] || ! optimize_sudo_available; then
-            opt_msg "Periodic maintenance skipped (requires sudo)"
+            opt_msg "已跳过定期维护（需要 sudo）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
             return 0
         fi
@@ -1402,18 +1402,18 @@ opt_periodic_maintenance() {
         # (missing /etc/periodic scripts, SIP, broken launchd, etc.).
         local periodic_output rc
         if periodic_output=$(sudo periodic daily weekly monthly 2>&1); then
-            opt_msg "Periodic maintenance triggered"
+            opt_msg "已触发定期维护"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
         else
             rc=$?
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to run periodic maintenance (exit=$rc)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法运行定期维护（退出码=${rc}）"
             if [[ -n "$periodic_output" ]]; then
                 debug_log "periodic stderr: $periodic_output"
             fi
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         fi
     else
-        opt_msg "Periodic maintenance triggered"
+        opt_msg "已触发定期维护"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     fi
 }
@@ -1422,7 +1422,7 @@ opt_periodic_maintenance() {
 opt_shared_file_list_repair() {
     local sfl_dir="$HOME/Library/Application Support/com.apple.sharedfilelist"
     if [[ ! -d "$sfl_dir" ]]; then
-        opt_msg "Shared file lists directory not found"
+        opt_msg "未找到共享文件列表目录"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -1433,7 +1433,7 @@ opt_shared_file_list_repair() {
     local remove_failed=0
     local scan_file=""
     if ! scan_file=$(mktemp_file "optimize-shared-file-lists"); then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to prepare shared file list scan"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法准备共享文件列表扫描"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
@@ -1449,7 +1449,7 @@ opt_shared_file_list_repair() {
         # A scan timeout fails only this task; a signal still cancels.
         mole_rc_signal "$scan_rc" && return "$scan_rc"
         if mole_rc_timeout "$scan_rc"; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to scan shared file lists"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法扫描共享文件列表"
             scan_failed=1
         else
             # Permission-only errors make the scan unavailable. Mixed errors or
@@ -1466,11 +1466,11 @@ opt_shared_file_list_repair() {
                 fi
             fi
             if [[ "$permission_only" == "true" ]]; then
-                echo -e "  ${GRAY}-${NC} Shared file lists not readable (check directory permissions and Full Disk Access)"
+                echo -e "  ${GRAY}-${NC} 无法读取共享文件列表（请检查目录权限和完全磁盘访问权限）"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
                 return 0
             fi
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to scan shared file lists"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法扫描共享文件列表"
             scan_failed=1
         fi
     fi
@@ -1525,15 +1525,15 @@ opt_shared_file_list_repair() {
     done < "$scan_file"
 
     if [[ $repaired -gt 0 ]]; then
-        opt_msg "Repaired $repaired corrupted shared file list(s)"
+        opt_msg "已修复 $repaired 个损坏的共享文件列表"
     elif [[ $scan_failed -eq 0 && $lint_failed -eq 0 && $remove_failed -eq 0 ]]; then
-        opt_msg "Shared file lists all healthy"
+        opt_msg "共享文件列表均正常"
     fi
     if [[ $lint_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to validate $lint_failed shared file list(s)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法验证 $lint_failed 个共享文件列表"
     fi
     if [[ $remove_failed -gt 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to repair $remove_failed corrupted shared file list(s)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法修复 $remove_failed 个损坏的共享文件列表"
     fi
     optimize_task_result_from_counts "$repaired" "$((scan_failed + lint_failed + remove_failed))"
 }
@@ -1567,7 +1567,7 @@ opt_notification_cleanup() {
     if ! nc_db=$(resolve_notification_center_db); then
         # Unavailable, not a healthy empty state: the success "not found" line
         # made a missed Sequoia path look like a no-op (issue #1368).
-        echo -e "  ${GRAY}-${NC} Notification Center database unavailable (no supported path)"
+        echo -e "  ${GRAY}-${NC} 通知中心数据库不可用（没有支持的路径）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         return 0
     fi
@@ -1575,14 +1575,14 @@ opt_notification_cleanup() {
 
     local db_size=""
     if ! db_size=$(opt_existing_file_size_kb_strict "$nc_db"); then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Notification Center database size"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查通知中心数据库大小"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         return 0
     fi
 
     # Only clean if database exceeds 50MB (51200 KB)
     if [[ $db_size -lt 51200 ]]; then
-        opt_msg "Notification Center database is healthy ($(bytes_to_human $((db_size * 1024))))"
+        opt_msg "通知中心数据库正常（$(bytes_to_human $((db_size * 1024)))）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -1599,18 +1599,18 @@ opt_notification_cleanup() {
                 # Let launchd signal its own service instance, never every process with this name.
                 run_with_timeout "$MOLE_TIMEOUT_MEDIUM_PROBE_SEC" /bin/launchctl kill SIGTERM \
                     "gui/$UID/com.apple.notificationcenterui.agent" > /dev/null 2>&1 || true
-                opt_msg "Notification Center database cleaned (was $(bytes_to_human $((db_size * 1024))))"
+                opt_msg "已清理通知中心数据库（原为 $(bytes_to_human $((db_size * 1024)))）"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
             else
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Notification Center cleanup skipped (database busy or locked)"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 已跳过通知中心清理（数据库忙碌或已锁定）"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             fi
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} sqlite3 not available"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} sqlite3 不可用"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
         fi
     else
-        opt_msg "Notification Center database cleaned (was $(bytes_to_human $((db_size * 1024))))"
+        opt_msg "已清理通知中心数据库（原为 $(bytes_to_human $((db_size * 1024)))）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     fi
 }
@@ -1621,19 +1621,19 @@ opt_notification_cleanup() {
 # causing the system to freeze. Set MOLE_ENABLE_DISK_VERIFY=1 to opt in.
 opt_disk_verify() {
     if [[ "${MOLE_ENABLE_DISK_VERIFY:-0}" != "1" ]]; then
-        opt_msg "Disk verify skipped"
+        opt_msg "已跳过磁盘验证"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        opt_msg "Disk verify · skipped in dry-run"
+        opt_msg "磁盘验证 · 预览中已跳过"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
 
     if [[ -t 1 ]]; then
-        MOLE_SPINNER_PREFIX="  " start_inline_spinner "Verifying disk filesystem..."
+        MOLE_SPINNER_PREFIX="  " start_inline_spinner "正在验证磁盘文件系统..."
     fi
     local output=""
     local verify_status=0
@@ -1643,19 +1643,19 @@ opt_disk_verify() {
     fi
 
     if mole_rc_timeout "$verify_status"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk verification timed out"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 磁盘验证超时"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     elif [[ $verify_status -ne 0 ]]; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk verification failed (exit=$verify_status)"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 磁盘验证失败（退出码=${verify_status}）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     elif grep -qi "appears to be OK\|volume appears to be ok" <<< "$output"; then
-        opt_msg "Disk filesystem verified OK"
+        opt_msg "磁盘文件系统验证通过"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
     elif grep -qi "error\|corrupt\|invalid" <<< "$output"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk issues detected · run: sudo diskutil repairVolume /"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 检测到磁盘问题 · 请运行: sudo diskutil repairVolume /"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_ATTENTION"
     else
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Disk verification result was not recognized"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法识别磁盘验证结果"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
     fi
 }
@@ -1666,7 +1666,7 @@ opt_coreduet_cleanup() {
     local knowledge_db="$knowledge_dir/knowledgeC.db"
 
     if [[ ! -f "$knowledge_db" ]]; then
-        opt_msg "Knowledge database not found"
+        opt_msg "未找到 Knowledge 数据库"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -1685,7 +1685,7 @@ opt_coreduet_cleanup() {
         local size_status=0
         total_size=$(run_with_timeout "$MOLE_TIMEOUT_DISK_VERIFY_SEC" du -skcP "${knowledge_files[@]}" 2> /dev/null | awk 'END {print $1 + 0}') || size_status=$?
         if [[ $size_status -ne 0 || ! "$total_size" =~ ^[0-9]+$ ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect Knowledge database size"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查 Knowledge 数据库大小"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -1693,14 +1693,14 @@ opt_coreduet_cleanup() {
 
     # Skip if combined size < 100MB (102400 KB)
     if [[ $total_size -lt 102400 ]]; then
-        opt_msg "Knowledge database is healthy ($(bytes_to_human $((total_size * 1024))))"
+        opt_msg "Knowledge 数据库正常（$(bytes_to_human $((total_size * 1024)))）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
         if ! command -v sqlite3 > /dev/null 2>&1; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} sqlite3 not available"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} sqlite3 不可用"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
             return 0
         fi
@@ -1720,13 +1720,13 @@ opt_coreduet_cleanup() {
         fi
 
         if [[ $sql_failed -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Knowledge database cleanup skipped (database busy or locked)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 已跳过 Knowledge 数据库清理（数据库忙碌或已锁定）"
         else
-            opt_msg "Knowledge database cleaned (was $(bytes_to_human $((total_size * 1024))))"
+            opt_msg "已清理 Knowledge 数据库（原为 $(bytes_to_human $((total_size * 1024)))）"
         fi
         optimize_task_result_from_counts "$sql_applied" "$sql_failed"
     else
-        opt_msg "Knowledge database cleaned (was $(bytes_to_human $((total_size * 1024))))"
+        opt_msg "已清理 Knowledge 数据库（原为 $(bytes_to_human $((total_size * 1024)))）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_APPLIED"
     fi
 }
@@ -2191,7 +2191,7 @@ _login_item_app_exists() {
 
 opt_login_items_audit() {
     if [[ "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-        opt_msg "Login items audit · skipped in test mode"
+        opt_msg "登录项检查 · 测试模式中已跳过"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         return 0
     fi
@@ -2208,13 +2208,13 @@ opt_login_items_audit() {
 
     if [[ $snapshot_status -ne 0 ]]; then
         if mole_rc_timeout "$snapshot_status"; then
-            echo -e "  ${GRAY}-${NC} Login items unavailable (snapshot timed out)"
+            echo -e "  ${GRAY}-${NC} 登录项不可用（快照超时）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
             return 0
         elif [[ $snapshot_status -ge 128 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect login items (snapshot interrupted)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查登录项（快照被中断）"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Failed to inspect login items"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 无法检查登录项"
         fi
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         if [[ $snapshot_status -ge 128 ]]; then
@@ -2224,7 +2224,7 @@ opt_login_items_audit() {
     fi
 
     if [[ -z "$items_output" ]]; then
-        opt_msg "No login items found"
+        opt_msg "未找到登录项"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
         return 0
     fi
@@ -2250,7 +2250,7 @@ opt_login_items_audit() {
     done
     if [[ "$inventory_needed" == "true" ]]; then
         if ! app_inventory_file=$(mktemp_file "optimize-login-item-inventory"); then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (could not prepare app inventory; no conclusions published)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（无法准备应用清单；未发布结论）"
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             return 0
         fi
@@ -2259,13 +2259,13 @@ opt_login_items_audit() {
             "$app_inventory_file" "$audit_deadline" || inventory_status=$?
         if [[ $inventory_status -ne 0 ]]; then
             if mole_rc_timeout "$inventory_status"; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (app inventory timed out; no conclusions published)"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（应用清单超时；未发布结论）"
                 optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
                 return 0
             elif [[ $inventory_status -ge 128 ]]; then
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (app inventory interrupted; no conclusions published)"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（应用清单被中断；未发布结论）"
             else
-                echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (app inventory unavailable; no conclusions published)"
+                echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（应用清单不可用；未发布结论）"
             fi
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
             if [[ $inventory_status -ge 128 ]]; then
@@ -2301,16 +2301,16 @@ opt_login_items_audit() {
 
     if [[ $audit_status -ne 0 ]]; then
         if mole_rc_timeout "$audit_status"; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (time limit reached; no conclusions published)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（已达时限；未发布结论）"
             # A time ceiling is not a failed operation: the audit published no
             # conclusions either way. Reporting FAILED here turned one slow or
             # broken login item into a machine-wide failure badge on every run.
             optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNAVAILABLE"
             return 0
         elif [[ $audit_status -ge 128 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (probe interrupted; no conclusions published)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（探测被中断；未发布结论）"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Login items audit incomplete (owner state unknown; no conclusions published)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 登录项检查未完成（所有者状态未知；未发布结论）"
         fi
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_FAILED"
         if [[ $audit_status -ge 128 ]]; then
@@ -2321,16 +2321,16 @@ opt_login_items_audit() {
 
     if [[ ${#broken_items[@]} -gt 0 ]]; then
         for item in "${broken_items[@]}"; do
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Broken login item: $item (app not found)"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 损坏的登录项: ${item}（未找到应用）"
             broken=$((broken + 1))
         done
     fi
 
     if [[ $broken -eq 0 ]]; then
-        opt_msg "Login items all healthy ($checked checked)"
+        opt_msg "登录项均正常（已检查 $checked 项）"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_UNCHANGED"
     else
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $broken broken login item(s) · remove via System Settings > General > Login Items"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} $broken 个损坏的登录项 · 请通过 系统设置 > 通用 > 登录项 移除"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_ATTENTION"
     fi
 }
@@ -2341,12 +2341,12 @@ execute_optimization() {
 
     local handler health_name
     if ! handler=$(optimize_catalog_handler_for "$action"); then
-        echo -e "${YELLOW}${ICON_ERROR}${NC} Unknown action: $action"
+        echo -e "${YELLOW}${ICON_ERROR}${NC} 未知动作: $action"
         return 1
     fi
     health_name=$(optimize_catalog_health_name_for "$action")
     if ! declare -F "$handler" > /dev/null; then
-        echo -e "${YELLOW}${ICON_ERROR}${NC} Missing optimization handler: $handler"
+        echo -e "${YELLOW}${ICON_ERROR}${NC} 缺少优化处理函数: $handler"
         return 1
     fi
 
@@ -2357,7 +2357,7 @@ execute_optimization() {
     if command -v is_whitelisted > /dev/null &&
         { is_whitelisted "$action" || { [[ -n "$legacy_action" ]] && is_whitelisted "$legacy_action"; }; }; then
         optimize_task_start
-        opt_msg "Skipped (whitelisted): $health_name"
+        opt_msg "已跳过（白名单）: $health_name"
         optimize_task_result "$MOLE_OPTIMIZE_OUTCOME_SKIPPED"
         optimize_task_finish "$action"
         return 0

@@ -28,8 +28,8 @@ clean_cloud_storage
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Dropbox cache"* ]] || return 1
-    [[ "$output" == *"Google Drive cache"* ]]
+    [[ "$output" == *"Dropbox 缓存"* ]] || return 1
+    [[ "$output" == *"Google Drive 缓存"* ]]
 }
 
 @test "clean_virtualization_tools hits cache paths" {
@@ -47,11 +47,11 @@ EOF
 
     rm -rf "$HOME/Library/Caches/com.utmapp.UTM"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"VMware Fusion cache"* ]] || return 1
-    [[ "$output" == *"Parallels cache"* ]] || return 1
-    [[ "$output" == *"UTM app cache|$HOME/Library/Caches/com.utmapp.UTM/"* ]] || return 1
-    [[ "$output" == *"UTM sandbox cache|$HOME/Library/Containers/com.utmapp.UTM/Data/Library/Caches/"* ]] || return 1
-    [[ "$output" == *"UTM temporary files|$HOME/Library/Containers/com.utmapp.UTM/Data/tmp/"* ]]
+    [[ "$output" == *"VMware Fusion 缓存"* ]] || return 1
+    [[ "$output" == *"Parallels 缓存"* ]] || return 1
+    [[ "$output" == *"UTM 应用缓存|$HOME/Library/Caches/com.utmapp.UTM/"* ]] || return 1
+    [[ "$output" == *"UTM sandbox 缓存|$HOME/Library/Containers/com.utmapp.UTM/Data/Library/Caches/"* ]] || return 1
+    [[ "$output" == *"UTM 临时文件|$HOME/Library/Containers/com.utmapp.UTM/Data/tmp/"* ]]
 }
 
 @test "clean_virtualization_tools skips UTM caches while UTM is running" {
@@ -72,10 +72,10 @@ EOF
 
     rm -rf "$HOME/Library/Caches/com.utmapp.UTM"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"VMware Fusion cache"* ]] || return 1
-    [[ "$output" == *"Parallels cache"* ]] || return 1
-    [[ "$output" != *"UTM app cache"* ]] || return 1
-    [[ "$output" != *"UTM sandbox cache"* ]]
+    [[ "$output" == *"VMware Fusion 缓存"* ]] || return 1
+    [[ "$output" == *"Parallels 缓存"* ]] || return 1
+    [[ "$output" != *"UTM 应用缓存"* ]] || return 1
+    [[ "$output" != *"UTM sandbox 缓存"* ]]
 }
 
 @test "clean_email_clients calls expected caches" {
@@ -87,8 +87,8 @@ clean_email_clients
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Spark cache"* ]] || return 1
-    [[ "$output" == *"Airmail cache"* ]]
+    [[ "$output" == *"Spark 缓存"* ]] || return 1
+    [[ "$output" == *"Airmail 缓存"* ]]
 }
 
 @test "clean_virtualization_tools includes Lima download cache" {
@@ -102,7 +102,7 @@ clean_virtualization_tools
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Lima download cache|$HOME/Library/Caches/lima/download/by-url-sha256/"* ]]
+    [[ "$output" == *"Lima 下载缓存|$HOME/Library/Caches/lima/download/by-url-sha256/"* ]]
 }
 
 @test "clean_tart_caches runs only the native cache-only age prune" {
@@ -132,7 +132,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [ "$(< "$HOME/tart-args")" = "prune --entries caches --older-than 30" ] || return 1
-    [[ "$output" == *"Tart caches · pruned"* ]] || return 1
+    [[ "$output" == *"Tart 缓存 · pruned"* ]] || return 1
     [[ "$output" != *"--entries vms"* ]] || return 1
 }
 
@@ -162,7 +162,7 @@ printf 'TOTALS=%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_items"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Tart caches · pruned"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"TOTALS=0:3072:1"* ]] || { echo "$output"; return 1; }
 }
 
@@ -190,13 +190,13 @@ EOF
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=false TART_PRUNE_RC=0 \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Tart caches · pruned"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"OPLOG:REMOVED|$HOME/.tart/cache|owner command: Tart caches"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"OPLOG:REMOVED|$HOME/.tart/cache|owner command: Tart 缓存"* ]] || { echo "$output"; return 1; }
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=false TART_PRUNE_RC=7 \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Tart caches · prune failed"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Tart 缓存 · prune failed"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
 }
 
@@ -229,7 +229,7 @@ EOF
 
     local oplog="$case_home/Library/Logs/mole/operations.log"
     [ "$(wc -l < "$oplog")" -eq 1 ] || { echo "Expected one operation log row"; cat "$oplog"; return 1; }
-    [[ "$(< "$oplog")" == *"] [clean] REMOVED $case_home/.tart/cache (owner command: Tart caches)" ]]
+    [[ "$(< "$oplog")" == *"] [clean] REMOVED $case_home/.tart/cache (owner command: Tart 缓存)" ]]
 }
 
 @test "clean_tart_caches stops when the native prune is interrupted" {
@@ -272,7 +272,7 @@ EOF
                 ;;
             *)
                 [[ "$output" == *"RC=0 CANCEL=0 SIZE_CALLS=1"* ]] || { echo "$output"; return 1; }
-                [[ "$output" == *"Tart caches · prune failed"* ]] || { echo "$output"; return 1; }
+                [[ "$output" == *"Tart 缓存 · prune failed"* ]] || { echo "$output"; return 1; }
                 ;;
         esac
     done
@@ -358,7 +358,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Tart caches · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Tart 缓存 · 已跳过（进程状态未知）"* ]] || return 1
     [ ! -e "$HOME/tart-called" ]
 }
 
@@ -414,8 +414,8 @@ clean_tart_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Tart caches · prune failed"* ]] || return 1
-    [[ "$output" != *"Tart caches · pruned"* ]] || return 1
+    [[ "$output" == *"Tart 缓存 · prune failed"* ]] || return 1
+    [[ "$output" != *"Tart 缓存 · pruned"* ]] || return 1
 }
 
 @test "clean_tart_caches is silent without Tart or a cache" {
@@ -480,7 +480,7 @@ EOF
                     [ ! -e "$case_home/tart-called" ] || return 1
                 else
                     [ -e "$case_home/tart-called" ] || return 1
-                    [[ "$output" == *"Tart caches · pruned"* ]] || { echo "$output"; return 1; }
+                    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
                 fi
             else
                 want_timeouts=0
@@ -494,7 +494,7 @@ EOF
                     [ ! -e "$case_home/tart-called" ] || return 1
                 else
                     [ -e "$case_home/tart-called" ] || return 1
-                    [[ "$output" == *"Tart caches · pruned"* ]] || { echo "$output"; return 1; }
+                    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
                     [[ "$output" != *"reclaimed"* ]] || { echo "$output"; return 1; }
                 fi
             fi
@@ -511,8 +511,8 @@ clean_note_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Notion cache"* ]] || return 1
-    [[ "$output" == *"Obsidian cache"* ]]
+    [[ "$output" == *"Notion 缓存"* ]] || return 1
+    [[ "$output" == *"Obsidian 缓存"* ]]
 }
 
 @test "clean_task_apps calls expected caches" {
@@ -524,8 +524,8 @@ clean_task_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Todoist cache"* ]] || return 1
-    [[ "$output" == *"Any.do cache"* ]]
+    [[ "$output" == *"Todoist 缓存"* ]] || return 1
+    [[ "$output" == *"Any.do 缓存"* ]]
 }
 
 @test "clean_video_tools calls expected caches" {
@@ -537,8 +537,8 @@ clean_video_tools
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"ScreenFlow cache"* ]] || return 1
-    [[ "$output" == *"Final Cut Pro cache"* ]]
+    [[ "$output" == *"ScreenFlow 缓存"* ]] || return 1
+    [[ "$output" == *"Final Cut Pro 缓存"* ]]
 }
 
 @test "clean_video_players calls expected caches" {
@@ -550,8 +550,8 @@ clean_video_players
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"IINA cache"* ]] || return 1
-    [[ "$output" == *"VLC cache"* ]]
+    [[ "$output" == *"IINA 缓存"* ]] || return 1
+    [[ "$output" == *"VLC 缓存"* ]]
 }
 
 @test "clean_3d_tools calls expected caches" {
@@ -583,9 +583,9 @@ clean_3d_tools
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Blender cache"* ]] || return 1
-    [[ "$output" == *"Cinema 4D cache"* ]] || return 1
-    [[ "$output" == *"Autodesk cache"* ]] || return 1
+    [[ "$output" == *"Blender 缓存"* ]] || return 1
+    [[ "$output" == *"Cinema 4D 缓存"* ]] || return 1
+    [[ "$output" == *"Autodesk 缓存"* ]] || return 1
 }
 
 @test "clean_gaming_platforms calls expected caches" {
@@ -597,8 +597,8 @@ clean_gaming_platforms
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Steam cache"* ]] || return 1
-    [[ "$output" == *"Epic Games cache"* ]]
+    [[ "$output" == *"Steam 缓存"* ]] || return 1
+    [[ "$output" == *"Epic Games 缓存"* ]]
 }
 
 @test "clean_translation_apps calls expected caches" {
@@ -610,8 +610,8 @@ clean_translation_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Youdao Dictionary cache"* ]] || return 1
-    [[ "$output" == *"Eudict cache"* ]]
+    [[ "$output" == *"有道词典 缓存"* ]] || return 1
+    [[ "$output" == *"Eudict 缓存"* ]]
 }
 
 @test "clean_launcher_apps calls expected caches" {
@@ -623,8 +623,8 @@ clean_launcher_apps
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Alfred cache"* ]] || return 1
-    [[ "$output" == *"The Unarchiver cache"* ]]
+    [[ "$output" == *"Alfred 缓存"* ]] || return 1
+    [[ "$output" == *"The Unarchiver 缓存"* ]]
 }
 
 @test "clean_remote_desktop calls expected caches" {
@@ -636,8 +636,8 @@ clean_remote_desktop
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"TeamViewer cache"* ]] || return 1
-    [[ "$output" == *"AnyDesk cache"* ]]
+    [[ "$output" == *"TeamViewer 缓存"* ]] || return 1
+    [[ "$output" == *"AnyDesk 缓存"* ]]
 }
 
 @test "clean_system_utils calls expected caches" {
@@ -649,8 +649,8 @@ clean_system_utils
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Input Source Pro cache"* ]] || return 1
-    [[ "$output" == *"WakaTime cache"* ]]
+    [[ "$output" == *"Input Source Pro 缓存"* ]] || return 1
+    [[ "$output" == *"WakaTime 缓存"* ]]
 }
 
 @test "clean_shell_utils calls expected caches and keeps wget's HSTS database" {
@@ -662,7 +662,7 @@ clean_shell_utils
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Zsh completion cache"* ]] || return 1
+    [[ "$output" == *"Zsh 补全缓存"* ]] || return 1
     # ~/.wget-hsts holds the HSTS policies sites sent wget, not cached data.
     [[ "$output" != *".wget-hsts"* ]]
 }

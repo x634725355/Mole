@@ -7,7 +7,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；需要管理员权限时它会自行请求。' >&2
     exit 1
 fi
 
@@ -317,15 +317,15 @@ get_source_display() {
 
     # Match against known paths and return friendly names
     case "$dir_path" in
-        "$HOME/Downloads"*) echo "Downloads" ;;
-        "$HOME/Desktop"*) echo "Desktop" ;;
-        "$HOME/Documents"*) echo "Documents" ;;
-        "$HOME/Public"*) echo "Public" ;;
-        "$HOME/Library/Downloads"*) echo "Library" ;;
-        "/Users/Shared"*) echo "Shared" ;;
+        "$HOME/Downloads"*) echo "下载" ;;
+        "$HOME/Desktop"*) echo "桌面" ;;
+        "$HOME/Documents"*) echo "文稿" ;;
+        "$HOME/Public"*) echo "公共" ;;
+        "$HOME/Library/Downloads"*) echo "资源库" ;;
+        "/Users/Shared"*) echo "共享" ;;
         "$HOME/Library/Caches/Homebrew"*) echo "Homebrew" ;;
         "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Downloads"*) echo "iCloud" ;;
-        "$HOME/Library/Containers/com.apple.mail"*) echo "Mail" ;;
+        "$HOME/Library/Containers/com.apple.mail"*) echo "邮件" ;;
         *"Telegram Desktop"*) echo "Telegram" ;;
         *) echo "${dir_path##*/}" ;;
     esac
@@ -400,7 +400,7 @@ collect_installers() {
 
     # Start scanning with spinner
     if [[ -t 1 ]]; then
-        start_inline_spinner "Scanning for installers..."
+        start_inline_spinner "正在扫描安装包..."
     fi
 
     # Start debug session
@@ -438,7 +438,7 @@ collect_installers() {
 
     # Calculate sizes with spinner
     if [[ -t 1 ]]; then
-        start_inline_spinner "Calculating sizes..."
+        start_inline_spinner "正在计算大小..."
     fi
 
     # Use one terminal width for every row in this scan.
@@ -625,7 +625,7 @@ select_installers() {
             scroll_indicator=" ${GRAY}[${current_pos}/${total_items}]${NC}"
         fi
 
-        printf "${PURPLE_BOLD}Select Installers to Remove${NC}%s ${GRAY}· ${selected_human}, ${selected_count} selected${NC}\n" "$scroll_indicator"
+        printf "${PURPLE_BOLD}选择要移除的安装包${NC}%s ${GRAY}· ${selected_human}，已选 ${selected_count} 项${NC}\n" "$scroll_indicator"
         printf "%s\n" "$clear_line"
 
         # Calculate visible range
@@ -650,7 +650,7 @@ select_installers() {
         done
 
         printf "%s\n" "$clear_line"
-        printf "%s${GRAY}${ICON_NAV_UP}${ICON_NAV_DOWN}  |  Space Select  |  Enter Confirm  |  A All  |  I Invert  |  Q Quit${NC}\n" "$clear_line"
+        printf "%s${GRAY}${ICON_NAV_UP}${ICON_NAV_DOWN}  |  空格 选择  |  Enter 确认  |  A 全选  |  I 反选  |  Q 退出${NC}\n" "$clear_line"
     }
 
     trap restore_terminal EXIT
@@ -800,7 +800,7 @@ build_installer_delete_plan() {
     local idx
     for idx in "$@"; do
         if [[ ! "$idx" =~ ^[0-9]+$ ]] || [[ $idx -ge ${#INSTALLER_PATHS[@]} ]]; then
-            record_installer_delete_failure "$idx" "stale selection"
+            record_installer_delete_failure "$idx" "选择已过期"
             continue
         fi
 
@@ -813,7 +813,7 @@ build_installer_delete_plan() {
         local identity identity_rc=0
         identity=$(mole_deletion_identity "$file_path" "$deadline") || identity_rc=$?
         if [[ $identity_rc -ne 0 ]]; then
-            record_installer_delete_failure "$file_path" "identity unavailable"
+            record_installer_delete_failure "$file_path" "无法确认文件身份"
             if mole_rc_timeout_or_signal "$identity_rc"; then
                 reset_installer_delete_plan
                 return "$identity_rc"
@@ -836,19 +836,19 @@ execute_installer_delete_plan() {
         local planned_identity="${INSTALLER_DELETE_IDENTITIES[$plan_index]}"
 
         if [[ ! -e "$file_path" && ! -L "$file_path" ]]; then
-            record_installer_delete_failure "$file_path" "missing"
+            record_installer_delete_failure "$file_path" "文件已不存在"
             continue
         fi
 
         local current_identity identity_rc=0
         current_identity=$(mole_deletion_identity "$file_path") || identity_rc=$?
         if [[ $identity_rc -ne 0 ]]; then
-            record_installer_delete_failure "$file_path" "identity unavailable"
+            record_installer_delete_failure "$file_path" "无法确认文件身份"
             mole_rc_timeout_or_signal "$identity_rc" && return "$identity_rc"
             continue
         fi
         if [[ "$current_identity" != "$planned_identity" ]]; then
-            record_installer_delete_failure "$file_path" "changed since scan"
+            record_installer_delete_failure "$file_path" "扫描后已变化"
             continue
         fi
 
@@ -858,7 +858,7 @@ execute_installer_delete_plan() {
             size_rc=1
         fi
         if [[ $size_rc -ne 0 ]]; then
-            record_installer_delete_failure "$file_path" "size unavailable"
+            record_installer_delete_failure "$file_path" "无法读取大小"
             if mole_rc_timeout_or_signal "$size_rc" && ! mole_rc_timeout "$size_rc"; then
                 return "$size_rc"
             fi
@@ -866,7 +866,7 @@ execute_installer_delete_plan() {
         fi
         local current_size="${BASH_REMATCH[1]}" allocated_blocks="${BASH_REMATCH[2]}" link_count="${BASH_REMATCH[3]}"
         if [[ "$current_size" != "$planned_size" ]]; then
-            record_installer_delete_failure "$file_path" "changed since scan"
+            record_installer_delete_failure "$file_path" "扫描后已变化"
             continue
         fi
 
@@ -878,11 +878,11 @@ execute_installer_delete_plan() {
                 fi
                 total_deleted=$((total_deleted + 1))
             else
-                record_installer_delete_failure "$file_path" "still exists"
+                record_installer_delete_failure "$file_path" "文件仍存在"
             fi
         else
             local delete_rc=$?
-            record_installer_delete_failure "$file_path" "delete failed"
+            record_installer_delete_failure "$file_path" "删除失败"
             if mole_rc_timeout_or_signal "$delete_rc"; then
                 return "$delete_rc"
             fi
@@ -929,7 +929,7 @@ delete_selected_installers() {
     confirm_human=$(bytes_to_human "$confirm_size")
 
     # Show files to be deleted
-    echo -e "${PURPLE_BOLD}Files to be removed:${NC}"
+    echo -e "${PURPLE_BOLD}将要移除的文件:${NC}"
     for ((plan_index = 0; plan_index < ${#INSTALLER_DELETE_PATHS[@]}; plan_index++)); do
         local file_path="${INSTALLER_DELETE_PATHS[$plan_index]}"
         local file_size="${INSTALLER_DELETE_SIZES[$plan_index]}"
@@ -941,7 +941,7 @@ delete_selected_installers() {
 
     # Confirm deletion
     echo ""
-    echo -ne "${PURPLE}${ICON_ARROW}${NC} Delete ${#INSTALLER_DELETE_PATHS[@]} installers, ${confirm_human}  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
+    echo -ne "${PURPLE}${ICON_ARROW}${NC} 删除 ${#INSTALLER_DELETE_PATHS[@]} 个安装包，${confirm_human}  ${GREEN}Enter${NC} 确认，${GRAY}ESC${NC} 取消: "
 
     if ! IFS= read -r -s -n1 confirm; then
         printf '\n'
@@ -962,7 +962,7 @@ delete_selected_installers() {
 
     # Delete each selected installer with spinner
     if [[ -t 1 ]]; then
-        start_inline_spinner "Removing installers..."
+        start_inline_spinner "正在移除安装包..."
     fi
 
     local delete_status=0
@@ -994,20 +994,20 @@ perform_installers() {
         fi
         printf '\n'
         if [[ $collect_status -ne 1 ]]; then
-            local scan_reason="incomplete"
+            local scan_reason="未完成"
             if mole_rc_timeout "$collect_status"; then
-                scan_reason="timed out"
+                scan_reason="超时"
             elif mole_rc_timeout_or_signal "$collect_status"; then
-                scan_reason="interrupted"
+                scan_reason="被中断"
             fi
-            printf '%sInstaller scan %s%s; no files selected' "$YELLOW" "$scan_reason" "$NC" >&2
+            printf '%s安装包扫描%s%s；未选择任何文件' "$YELLOW" "$scan_reason" "$NC" >&2
             if [[ -n "$INSTALLER_SCAN_FAILURE_PATH" ]]; then
                 printf ' (%s)' "$(installer_display_text "$INSTALLER_SCAN_FAILURE_PATH")" >&2
             fi
-            printf '\nCheck that the scan locations are readable and responsive, then retry mo installer.\n' >&2
+            printf '\n请确认扫描位置可读且可响应，然后重试 mo installer。\n' >&2
             return "$collect_status"
         fi
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} No installer files to clean"
+        echo -e "${GREEN}${ICON_SUCCESS}${NC} 没有可清理的安装包"
         printf '\n'
         return 2 # Nothing to clean
     fi
@@ -1024,7 +1024,7 @@ perform_installers() {
         done
         printf '\n'
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
-            printf 'Run mo installer in a terminal to choose files.\n'
+            printf '请在终端中运行 mo installer 以选择文件。\n'
         fi
         return 2
     fi
@@ -1055,14 +1055,14 @@ perform_installers() {
 }
 
 show_summary() {
-    local summary_heading="Installers cleaned"
+    local summary_heading="安装包已清理"
     local -a summary_details=()
     local dry_run_mode="${MOLE_DRY_RUN:-0}"
 
     if [[ "$dry_run_mode" == "1" ]]; then
-        summary_heading="Dry run complete - no changes made"
+        summary_heading="预览完成 - 未做任何更改"
     elif [[ $total_delete_failed -gt 0 ]]; then
-        summary_heading="Installer cleanup incomplete"
+        summary_heading="安装包清理未完成"
     fi
 
     if [[ $total_deleted -gt 0 ]]; then
@@ -1070,21 +1070,21 @@ show_summary() {
         freed_human=$(bytes_to_human "$estimated_freed_bytes")
 
         if [[ "$dry_run_mode" == "1" ]]; then
-            summary_details+=("Would remove ${GREEN}$total_deleted${NC} installers, free ${GREEN}${freed_human}${NC}")
+            summary_details+=("将移除 ${GREEN}$total_deleted${NC} 个安装包，释放 ${GREEN}${freed_human}${NC}")
         else
-            summary_details+=("Removed ${GREEN}$total_deleted${NC} installers, freed ${GREEN}${freed_human}${NC}")
+            summary_details+=("已移除 ${GREEN}$total_deleted${NC} 个安装包，释放 ${GREEN}${freed_human}${NC}")
             if [[ $total_delete_failed -eq 0 ]]; then
-                summary_details+=("Your Mac is cleaner now!")
+                summary_details+=("这台 Mac 现在更干净了！")
             fi
         fi
     else
-        summary_details+=("No installers were removed")
+        summary_details+=("未移除任何安装包")
     fi
 
     if [[ $total_delete_failed -gt 0 ]]; then
-        local failure_label="installers"
-        [[ $total_delete_failed -eq 1 ]] && failure_label="installer"
-        summary_details+=("Failed to remove ${YELLOW}$total_delete_failed${NC} $failure_label")
+        local failure_label="个安装包"
+        [[ $total_delete_failed -eq 1 ]] && failure_label="个安装包"
+        summary_details+=("无法移除 ${YELLOW}$total_delete_failed${NC} $failure_label")
 
         local failure_count=${#INSTALLER_DELETE_FAILURES[@]}
         local failure_limit=5
@@ -1102,7 +1102,7 @@ show_summary() {
         done
 
         if [[ $failure_count -gt $failure_limit ]]; then
-            summary_details+=("${ICON_WARNING} $((failure_count - failure_limit)) more failed")
+            summary_details+=("${ICON_WARNING} 另有 $((failure_count - failure_limit)) 项失败")
         fi
     fi
 
@@ -1124,14 +1124,14 @@ main() {
                 export MOLE_DRY_RUN=1
                 ;;
             *)
-                echo "Unknown option: $arg" >&2
+                echo "未知选项: $arg" >&2
                 exit 1
                 ;;
         esac
     done
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No installer files will be removed"
+        echo -e "${YELLOW}${ICON_DRY_RUN} 预览模式${NC}，不会移除任何安装包"
         printf '\n'
     fi
 
@@ -1167,7 +1167,7 @@ main() {
             if [[ $total_delete_failed -gt 0 ]]; then
                 show_summary
                 if mole_rc_timeout "$exit_code"; then
-                    echo -e "${YELLOW}${ICON_WARNING}${NC} A file check timed out, so later selections were left in place. Retry mo installer."
+                    echo -e "${YELLOW}${ICON_WARNING}${NC} 文件检查超时，因此后续所选文件保持原样。请重试 mo installer。"
                 fi
             fi
             return "$exit_code"

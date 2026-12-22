@@ -455,7 +455,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to scan old saved states"* ]] || return 1
-	[[ "$output" != *"App saved states optimized"* ]] || return 1
+	[[ "$output" != *"应用保存状态已优化"* ]] || return 1
 	[[ "$output" != *"Failed to remove"* ]] || return 1
 }
 
@@ -526,8 +526,8 @@ execute_optimization network_stack_optimize
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Network health check timed out"* ]] || return 1
-	[[ "$output" != *"Network routing table refreshed"* ]] || return 1
+	[[ "$output" == *"Network health check 超时"* ]] || return 1
+	[[ "$output" != *"已刷新网络路由表"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUDO"* ]] || return 1
 }
 
@@ -548,7 +548,7 @@ EOF
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to inspect active VPN state"* ]] || return 1
 	[[ "$output" == *"survived:1"* ]] || return 1
-	[[ "$output" != *"Network routing table refreshed"* ]] || return 1
+	[[ "$output" != *"已刷新网络路由表"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUDO"* ]] || return 1
 }
 
@@ -601,7 +601,7 @@ done
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"App saved states optimized"* ]] || return 1
+	[[ "$output" == *"应用保存状态已优化"* ]] || return 1
 	[[ "$output" != *"imed out"* ]]
 }
 
@@ -646,9 +646,9 @@ EOF
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Failed to scan old saved states"* ]] || return 1
 	[[ "$output" == *"Failed to scan shared file lists"* ]] || return 1
-	[[ "$output" == *"Launch Agents all healthy"* ]] || return 1
-	[[ "$output" != *"App saved states optimized"* ]] || return 1
-	[[ "$output" != *"Shared file lists all healthy"* ]] || return 1
+	[[ "$output" == *"Launch Agents 均正常"* ]] || return 1
+	[[ "$output" != *"应用保存状态已优化"* ]] || return 1
+	[[ "$output" != *"共享文件列表均正常"* ]] || return 1
 	[[ "$output" != *"imed out"* ]]
 }
 
@@ -697,8 +697,8 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Launch Agent com.test.broken: program missing at /nonexistent/missing_agent_binary"* ]] || return 1
-	[[ "$output" == *"App saved states optimized"* ]] || return 1
-	[[ "$output" != *"Launch Agents all healthy"* ]] || return 1
+	[[ "$output" == *"应用保存状态已优化"* ]] || return 1
+	[[ "$output" != *"Launch Agents 均正常"* ]] || return 1
 	[[ "$output" != *"imed out"* ]]
 }
 

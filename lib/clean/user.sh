@@ -53,7 +53,7 @@ clean_trash() {
     # would read zero and Trash would be skipped without a word. Listing is the
     # only reliable probe: stat and -r both succeed under that block.
     if [[ -d "$HOME/.Trash" ]] && ! command ls -A "$HOME/.Trash" > /dev/null 2>&1; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Trash · skipped, grant Full Disk Access to your terminal"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} 废纸篓 · 已跳过，请为终端授予完全磁盘访问权限"
         note_activity
         return 0
     fi
@@ -73,7 +73,7 @@ clean_trash() {
             local preview_count=0
             local trash_item
             # Each item is measured; one large folder takes over a second.
-            start_section_spinner "Measuring Trash..."
+            start_section_spinner "正在测量废纸篓..."
             while IFS= read -r -d '' trash_item; do
                 [[ -e "$trash_item" || -L "$trash_item" ]] || continue
                 if is_path_whitelisted "$trash_item" 2> /dev/null ||
@@ -120,7 +120,7 @@ clean_trash() {
             done < <(command find "$HOME/.Trash" -mindepth 1 -maxdepth 1 -print0 2> /dev/null || true)
             stop_section_spinner
             if [[ $preview_count -gt 0 ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Trash · would empty, $(mole_count_label "$preview_count" item)"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 废纸篓 · 将清空，$(mole_count_label "$preview_count" item)"
                 note_activity
             fi
         fi
@@ -133,7 +133,7 @@ clean_trash() {
     fi
 
     if [[ -t 1 ]]; then
-        MOLE_SPINNER_PREFIX="  " start_inline_spinner "Emptying trash..."
+        MOLE_SPINNER_PREFIX="  " start_inline_spinner "正在清空废纸篓..."
     fi
 
     local cleaned_count=0
@@ -151,7 +151,7 @@ clean_trash() {
         # terminal) the update returns before doing anything.
         processed_count=$((processed_count + 1))
         if [[ $trash_count -gt 100 && $((processed_count % 100)) -eq 0 ]]; then
-            update_inline_spinner_message "Emptying trash... $processed_count/$trash_count" || true
+            update_inline_spinner_message "正在清空废纸篓... $processed_count/$trash_count" || true
         fi
     done < <(command find "$HOME/.Trash" -mindepth 1 -maxdepth 1 -print0 2> /dev/null || true)
 
@@ -159,13 +159,13 @@ clean_trash() {
 
     if [[ $cleaned_count -gt 0 ]]; then
         if [[ $skipped_count -gt 0 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Trash · removed $(mole_count_label "$cleaned_count" item), $skipped_count could not be removed"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 废纸篓 · 已移除 $(mole_count_label "$cleaned_count" item), $skipped_count 项无法移除"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Trash · emptied, $(mole_count_label "$cleaned_count" item)"
+            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} 废纸篓 · 已清空，$(mole_count_label "$cleaned_count" item)"
         fi
         note_activity
     elif [[ $skipped_count -gt 0 ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Trash · $(mole_count_label "$skipped_count" item) could not be removed"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} 废纸篓 · $(mole_count_label "$skipped_count" item) 无法移除"
         note_activity
     fi
 }
@@ -460,7 +460,7 @@ _clean_user_log_directory() {
 }
 
 clean_user_essentials() {
-    start_section_spinner "Scanning caches..."
+    start_section_spinner "正在扫描缓存..."
     # Deno's default root sits inside the otherwise broad user-cache sweep,
     # but `deno clean` removes the entire DENO_DIR, including origin storage
     # and downloaded runtime payloads. Keep the effective root for review and
@@ -549,21 +549,21 @@ clean_user_essentials() {
         # because safe_remove does real work between the two.
         local _MOLE_SAFE_REMOVE_FINAL_GUARD=_user_cache_final_guard
         safe_clean_guarded _user_cache_delete_guard \
-            "${user_cache_targets[@]}" "User app cache" || user_cache_rc=$?
+            "${user_cache_targets[@]}" "用户应用缓存" || user_cache_rc=$?
         if [[ $user_cache_rc -eq 75 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} User app cache · stopped (Deno root changed during cleanup)"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} 用户应用缓存 · 已停止（清理期间 Deno 根目录已变化）"
             note_activity
         fi
     elif [[ "$deno_cache_root_valid" != "true" ]]; then
         # Refusing here is right, but staying silent about it is not: the whole
         # category would just be missing from the section. Name the cause the
         # way every other guard in this file does.
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} User app cache · stopped (DENO_DIR unresolved)"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} 用户应用缓存 · 已停止（无法解析 DENO_DIR）"
         note_activity
     fi
     stop_section_spinner
 
-    _clean_user_log_directory "$HOME/Library/Logs" "User app logs" || return $?
+    _clean_user_log_directory "$HOME/Library/Logs" "用户应用日志" || return $?
 
     clean_trash
     stop_section_spinner
@@ -590,10 +590,10 @@ _clean_recent_items() {
     )
     if [[ -d "$shared_dir" ]]; then
         for sfl_file in "${recent_lists[@]}"; do
-            [[ -e "$sfl_file" ]] && safe_clean "$sfl_file" "Recent items list" || true
+            [[ -e "$sfl_file" ]] && safe_clean "$sfl_file" "最近项目列表" || true
         done
     fi
-    safe_clean ~/Library/Preferences/com.apple.recentitems.plist "Recent items preferences" || true
+    safe_clean ~/Library/Preferences/com.apple.recentitems.plist "最近项目偏好设置" || true
 }
 
 _incomplete_download_delete_guard_allows() {
@@ -627,7 +627,7 @@ _clean_incomplete_downloads() {
     [[ -d "$HOME/Downloads" ]] || return 0
 
     local -a extensions=("download" "crdownload" "part")
-    local -a labels=("Safari incomplete downloads" "Chrome incomplete downloads" "Partial incomplete downloads")
+    local -a labels=("Safari 未完成下载" "Chrome 未完成下载" "部分未完成下载")
     local i=0
     for ext in "${extensions[@]}"; do
         local label="${labels[$i]}"
@@ -641,12 +641,12 @@ _clean_incomplete_downloads() {
                 return 0
             fi
             if [[ $open_state -eq 0 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipping active download: $(basename "$f")"
+                echo -e "  ${GRAY}${ICON_WARNING}${NC} 跳过正在进行的下载: $(basename "$f")"
                 note_activity
                 continue
             fi
             if [[ $open_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipping incomplete download (open-file check unavailable): $(basename "$f")"
+                echo -e "  ${GRAY}${ICON_WARNING}${NC} 跳过未完成下载（无法检查打开的文件）: $(basename "$f")"
                 note_activity
                 continue
             fi
@@ -658,7 +658,7 @@ _clean_incomplete_downloads() {
                 return 0
             fi
             if [[ $guarded_rc -eq 75 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipping incomplete download after final open-file check: $(basename "$f")"
+                echo -e "  ${GRAY}${ICON_WARNING}${NC} 最终打开文件检查后跳过未完成下载: $(basename "$f")"
                 note_activity
             fi
         done
@@ -728,7 +728,7 @@ _clean_mail_downloads() {
 
     local _MOLE_CLEAN_GUARD_REASON=""
     if ! mole_clean_process_guard _mail_process_state "Mail started"; then
-        mole_report_guard_stop "Mail Downloads" debug_log "Mail is running, skipping Mail Downloads cleanup"
+        mole_report_guard_stop "邮件下载" debug_log "Mail is running, skipping Mail Downloads cleanup"
         return 0
     fi
     local count=0
@@ -739,7 +739,7 @@ _clean_mail_downloads() {
     for target_path in "${mail_dirs[@]}"; do
         if [[ -d "$target_path" ]]; then
             if [[ "$spinner_active" == "false" && -t 1 ]]; then
-                start_section_spinner "Cleaning old Mail attachments..."
+                start_section_spinner "正在清理旧邮件附件..."
                 spinner_active=true
             fi
             local dir_size_kb=0
@@ -755,7 +755,7 @@ _clean_mail_downloads() {
                     # signal keeps its cancellation semantics.
                     [[ "$spinner_active" == "true" ]] && stop_section_spinner
                     spinner_active=false
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Mail Downloads · skipped (sizing unavailable)"
+                    echo -e "  ${GRAY}${ICON_WARNING}${NC} 邮件下载 · 已跳过（无法测量大小）"
                     note_activity
                     continue
                 fi
@@ -819,9 +819,9 @@ _clean_mail_downloads() {
         local cleaned_mb
         cleaned_mb=$(echo "$cleaned_kb" | awk '{printf "%.1f", $1/1024}' || echo "0.0")
         if [[ "$dry_run_mode" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would clean $count mail attachments older than ${mail_age_days}d, about ${cleaned_mb}MB"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 将清理 $count 个早于 ${mail_age_days} 天的邮件附件，约 ${cleaned_mb}MB"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Cleaned $count mail attachments older than ${mail_age_days}d, about ${cleaned_mb}MB"
+            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} 已清理 $count 个早于 ${mail_age_days} 天的邮件附件，约 ${cleaned_mb}MB"
             mole_add_cleaned_row "$count" "$cleaned_kb"
         fi
         note_activity
@@ -877,7 +877,7 @@ _clean_chromium_old_versions() {
         # Verify the Current symlink target exists. If broken, skip to avoid
         # accidentally deleting the active browser version.
         if [[ ! -d "$versions_dir/$current_version" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} old versions · skipped (Current symlink broken)"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} 旧版本 · 已跳过（Current 符号链接损坏）"
             note_activity
             continue
         fi
@@ -930,7 +930,7 @@ _clean_chromium_old_versions() {
         "$running_probe" || process_state=$?
         if [[ $process_state -ne 1 ]]; then
             if [[ $process_state -eq 2 ]]; then
-                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} old versions · skipped (process state unknown)"
+                echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} 旧版本 · 已跳过（进程状态未知）"
                 note_activity
             else
                 mole_defer_cleanup_family "$label"
@@ -992,18 +992,18 @@ _clean_chromium_old_versions() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} ${label} old versions${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} ${label} 旧版本${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} ${label} old versions${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "  ${line_color}${ICON_SUCCESS}${NC} ${label} 旧版本${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
     if [[ -n "$stopped_reason" ]]; then
         if [[ "$stopped_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} old versions · stopped (${stopped_reason})"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} ${label} 旧版本 · 已停止（进程状态未知）"
             note_activity
         else
             mole_defer_cleanup_family "$label"
@@ -1084,48 +1084,48 @@ _utm_process_state() {
 }
 
 _clean_chrome_profile_caches_guarded() {
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome app cache" \
-        ~/Library/Application\ Support/Google/Chrome/*/Application\ Cache/* "Chrome app cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome code cache" \
-        ~/Library/Application\ Support/Google/Chrome/*/Code\ Cache/* "Chrome code cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome GPU cache" \
-        ~/Library/Application\ Support/Google/Chrome/*/GPUCache/* "Chrome GPU cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome Dawn cache" \
-        ~/Library/Application\ Support/Google/Chrome/*/DawnCache/* "Chrome Dawn cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome GR shader cache" \
-        ~/Library/Application\ Support/Google/Chrome/*/GrShaderCache/* "Chrome GR shader cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome Graphite Dawn cache" \
-        ~/Library/Application\ Support/Google/Chrome/*/GraphiteDawnCache/* "Chrome Graphite Dawn cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome component CRX cache" \
-        ~/Library/Application\ Support/Google/Chrome/component_crx_cache/* "Chrome component CRX cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome shader cache" \
-        ~/Library/Application\ Support/Google/Chrome/ShaderCache/* "Chrome shader cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome GR shader cache" \
-        ~/Library/Application\ Support/Google/Chrome/GrShaderCache/* "Chrome GR shader cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome Dawn cache" \
-        ~/Library/Application\ Support/Google/Chrome/GraphiteDawnCache/* "Chrome Dawn cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome crash reports" \
-        ~/Library/Application\ Support/Google/Chrome/Crashpad/completed/* "Chrome crash reports" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome on-device model cache" \
-        ~/Library/Application\ Support/Google/Chrome/OptGuideOnDeviceModel/* "Chrome on-device model cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome on-device classifier cache" \
-        ~/Library/Application\ Support/Google/Chrome/OptGuideOnDeviceClassifierModel/* "Chrome on-device classifier cache" || return 1
-    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome optimization guide models" \
-        ~/Library/Application\ Support/Google/Chrome/optimization_guide_model_store/* "Chrome optimization guide models" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 应用缓存" \
+        ~/Library/Application\ Support/Google/Chrome/*/Application\ Cache/* "Chrome 应用缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 代码缓存" \
+        ~/Library/Application\ Support/Google/Chrome/*/Code\ Cache/* "Chrome 代码缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome GPU 缓存" \
+        ~/Library/Application\ Support/Google/Chrome/*/GPUCache/* "Chrome GPU 缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome Dawn 缓存" \
+        ~/Library/Application\ Support/Google/Chrome/*/DawnCache/* "Chrome Dawn 缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome GR 着色器缓存" \
+        ~/Library/Application\ Support/Google/Chrome/*/GrShaderCache/* "Chrome GR 着色器缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome Graphite Dawn 缓存" \
+        ~/Library/Application\ Support/Google/Chrome/*/GraphiteDawnCache/* "Chrome Graphite Dawn 缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 组件 CRX 缓存" \
+        ~/Library/Application\ Support/Google/Chrome/component_crx_cache/* "Chrome 组件 CRX 缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 着色器缓存" \
+        ~/Library/Application\ Support/Google/Chrome/ShaderCache/* "Chrome 着色器缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome GR 着色器缓存" \
+        ~/Library/Application\ Support/Google/Chrome/GrShaderCache/* "Chrome GR 着色器缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome Dawn 缓存" \
+        ~/Library/Application\ Support/Google/Chrome/GraphiteDawnCache/* "Chrome Dawn 缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 崩溃报告" \
+        ~/Library/Application\ Support/Google/Chrome/Crashpad/completed/* "Chrome 崩溃报告" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 设备端模型缓存" \
+        ~/Library/Application\ Support/Google/Chrome/OptGuideOnDeviceModel/* "Chrome 设备端模型缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 设备端分类器缓存" \
+        ~/Library/Application\ Support/Google/Chrome/OptGuideOnDeviceClassifierModel/* "Chrome 设备端分类器缓存" || return 1
+    _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 优化指南模型" \
+        ~/Library/Application\ Support/Google/Chrome/optimization_guide_model_store/* "Chrome 优化指南模型" || return 1
 }
 
 _clean_firefox_caches_guarded() {
-    _user_safe_clean_process_guarded _firefox_process_state "Firefox" "Firefox cache" \
-        ~/Library/Caches/Firefox/* "Firefox cache" || return 1
-    _user_safe_clean_process_guarded _firefox_process_state "Firefox" "Firefox profile cache" \
-        ~/Library/Application\ Support/Firefox/Profiles/*/cache2/* "Firefox profile cache" || return 1
+    _user_safe_clean_process_guarded _firefox_process_state "Firefox" "Firefox 缓存" \
+        ~/Library/Caches/Firefox/* "Firefox 缓存" || return 1
+    _user_safe_clean_process_guarded _firefox_process_state "Firefox" "Firefox 配置缓存" \
+        ~/Library/Application\ Support/Firefox/Profiles/*/cache2/* "Firefox 配置缓存" || return 1
 }
 
 _clean_dropbox_caches_guarded() {
-    _user_safe_clean_process_guarded _dropbox_process_state "Dropbox" "Dropbox cache" \
-        ~/Library/Caches/com.dropbox.* "Dropbox cache" || return 1
-    _user_safe_clean_process_guarded _dropbox_process_state "Dropbox" "Dropbox cache" \
-        ~/Library/Caches/com.getdropbox.dropbox "Dropbox cache" || return 1
+    _user_safe_clean_process_guarded _dropbox_process_state "Dropbox" "Dropbox 缓存" \
+        ~/Library/Caches/com.dropbox.* "Dropbox 缓存" || return 1
+    _user_safe_clean_process_guarded _dropbox_process_state "Dropbox" "Dropbox 缓存" \
+        ~/Library/Caches/com.getdropbox.dropbox "Dropbox 缓存" || return 1
 }
 
 # Remove old Google Chrome versions while keeping Current.
@@ -1228,7 +1228,7 @@ clean_edge_updater_old_versions() {
     is_microsoft_edge_running || process_state=$?
     if [[ $process_state -ne 1 ]]; then
         if [[ $process_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Edge updater old versions · skipped (process state unknown)"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} Edge 更新程序 旧版本 · 已跳过（进程状态未知）"
             note_activity
         else
             mole_defer_cleanup_family "Edge"
@@ -1269,7 +1269,7 @@ clean_edge_updater_old_versions() {
             cleaned_count=$((cleaned_count + 1))
             cleaned_any=true
         else
-            debug_log "Edge updater old version removal failed: $dir"
+            debug_log "Edge 更新程序 old version removal failed: $dir"
         fi
     done
 
@@ -1277,18 +1277,18 @@ clean_edge_updater_old_versions() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Edge updater old versions${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Edge 更新程序 旧版本${NC} · ${YELLOW}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Edge updater old versions${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
+            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Edge 更新程序 旧版本${NC} · ${line_color}$(mole_count_label "${cleaned_count}" dir), $(colorize_human_size "${size_human}")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
     if [[ -n "$stopped_reason" ]]; then
         if [[ "$stopped_reason" == "process state unknown" ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Edge updater old versions · stopped (${stopped_reason})"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} Edge 更新程序 旧版本 · 已停止（进程状态未知）"
             note_activity
         else
             mole_defer_cleanup_family "Edge"
@@ -1320,7 +1320,7 @@ clean_finder_metadata() {
     if [[ "${PROTECT_DS_STORE:-false}" == "true" ]]; then
         return
     fi
-    clean_ds_store_tree "$HOME" "Home directory, .DS_Store"
+    clean_ds_store_tree "$HOME" "主目录, .DS_Store"
 }
 
 # Conservative cleanup for support caches not covered by generic rules.
@@ -1330,7 +1330,7 @@ clean_support_app_data() {
     local crash_reporter_dir="$HOME/Library/Application Support/CrashReporter"
     if [[ -d "$crash_reporter_dir" && ! -L "$crash_reporter_dir" ]]; then
         local crash_reporter_rc=0
-        safe_find_delete "$crash_reporter_dir" "*" "$support_age_days" "f" "Crash reporter data" || crash_reporter_rc=$?
+        safe_find_delete "$crash_reporter_dir" "*" "$support_age_days" "f" "崩溃报告数据" || crash_reporter_rc=$?
         if mole_rc_signal "$crash_reporter_rc"; then
             return "$crash_reporter_rc"
         fi
@@ -1343,9 +1343,9 @@ clean_support_app_data() {
     # protects these assets alongside com.apple.wallpaper (#1118).
 
     # Do not touch Messages attachments, only preview/sticker caches.
-    safe_clean ~/Library/Messages/StickerCache/* "Messages sticker cache"
-    safe_clean ~/Library/Messages/Caches/Previews/Attachments/* "Messages preview attachment cache"
-    safe_clean ~/Library/Messages/Caches/Previews/StickerCache/* "Messages preview sticker cache"
+    safe_clean ~/Library/Messages/StickerCache/* "信息贴纸缓存"
+    safe_clean ~/Library/Messages/Caches/Previews/Attachments/* "信息预览附件缓存"
+    safe_clean ~/Library/Messages/Caches/Previews/StickerCache/* "信息预览贴纸缓存"
 }
 
 # Complete, NUL-delimited directory snapshots for the container cache scans.
@@ -1419,7 +1419,7 @@ _container_cache_scan_finish() {
 # Same wording as the Cloud & Office budget line in bin/clean.sh.
 _container_cache_budget_note() {
     [[ "$1" == true ]] || return 0
-    echo -e "  ${YELLOW}${ICON_WARNING}${NC} $2 · ${GRAY}time limit reached, skipped remaining items${NC}"
+    echo -e "  ${YELLOW}${ICON_WARNING}${NC} $2 · ${GRAY}已达时限，跳过剩余项${NC}"
     note_activity
 }
 
@@ -1516,7 +1516,7 @@ _clean_wallpaper_renders() {
         return "$wallpaper_rc"
     fi
     if [[ ${#_MOLE_WALLPAPER_RENDERS[@]} -gt 0 ]]; then
-        safe_clean "${_MOLE_WALLPAPER_RENDERS[@]}" "Wallpaper agent cache"
+        safe_clean "${_MOLE_WALLPAPER_RENDERS[@]}" "壁纸代理缓存"
     fi
     return 0
 }
@@ -1525,28 +1525,28 @@ clean_app_caches() {
     # Every App Container handle probe in this section shares one wall-clock
     # budget, including the explicit Apple cache rows before the generic scan.
     local _MOLE_CONTAINER_CACHE_PROBE_DEADLINE=""
-    start_section_spinner "Scanning app caches..."
+    start_section_spinner "正在扫描应用缓存..."
 
     # macOS system caches (merged from clean_macos_system_caches)
-    safe_clean ~/Library/Saved\ Application\ State/* "Saved application states" || true
-    safe_clean ~/Library/Caches/com.apple.photoanalysisd "Photo analysis cache" || true
-    safe_clean ~/Library/Caches/com.apple.akd "Apple ID cache" || true
-    safe_clean ~/Library/Caches/com.apple.WebKit.Networking/* "WebKit network cache" || true
-    _clean_user_log_directory "$HOME/Library/DiagnosticReports" "Diagnostic reports" || return $?
-    safe_clean ~/Library/Caches/com.apple.QuickLook.thumbnailcache "QuickLook thumbnails" || true
-    safe_clean ~/Library/Caches/Quick\ Look/* "QuickLook cache" || true
-    safe_clean ~/Library/Caches/com.apple.iconservices* "Icon services cache" || true
+    safe_clean ~/Library/Saved\ Application\ State/* "已保存的应用状态" || true
+    safe_clean ~/Library/Caches/com.apple.photoanalysisd "照片分析缓存" || true
+    safe_clean ~/Library/Caches/com.apple.akd "Apple ID 缓存" || true
+    safe_clean ~/Library/Caches/com.apple.WebKit.Networking/* "WebKit 网络缓存" || true
+    _clean_user_log_directory "$HOME/Library/DiagnosticReports" "诊断报告" || return $?
+    safe_clean ~/Library/Caches/com.apple.QuickLook.thumbnailcache "QuickLook 缩略图" || true
+    safe_clean ~/Library/Caches/Quick\ Look/* "QuickLook 缓存" || true
+    safe_clean ~/Library/Caches/com.apple.iconservices* "图标服务缓存" || true
     _clean_incomplete_downloads
     # Do not clean ~/Library/Autosave Information by default: it can contain
     # recoverable user documents, not only disposable cache data.
-    safe_clean ~/Library/IdentityCaches/* "Identity caches" || true
+    safe_clean ~/Library/IdentityCaches/* "身份缓存" || true
     # Do not clean ~/Library/Suggestions: Siri Suggestions and Visual Intelligence
     # keep active state here that macOS does not always rebuild cleanly (#2504).
     # Do not clean ~/Library/Calendars/Calendar Cache*: CalendarAgent keeps this
     # SQLite index open in the background. Deleting it while the daemon is
     # running can crash Calendar.app until logout/login (#1508). Apple treats
     # this as a manual troubleshooting step, not routine cache maintenance.
-    safe_clean ~/Library/Application\ Support/AddressBook/Sources/*/Photos.cache "Address Book photo cache" || true
+    safe_clean ~/Library/Application\ Support/AddressBook/Sources/*/Photos.cache "通讯录照片缓存" || true
     local support_rc=0
     clean_support_app_data || support_rc=$?
     if mole_rc_signal "$support_rc"; then
@@ -1561,33 +1561,33 @@ clean_app_caches() {
     # Do not clean com.apple.mediaanalysisd (Data/Library/Caches or Data/tmp):
     # wiping its temp/index state breaks macOS Visual Intelligence / Siri screen
     # shortcut ("OCR models not yet compiled") until Siri is reset or macOS updates (#2504).
-    safe_clean ~/Library/Containers/com.apple.AppStore/Data/Library/Caches/* "App Store cache"
-    safe_clean ~/Library/Containers/com.apple.configurator.xpc.InternetService/Data/tmp/* "Apple Configurator temp files"
-    safe_clean ~/Library/Containers/com.apple.wallpaper.extension.aerials/Data/tmp/* "Wallpaper aerials temp files"
-    safe_clean ~/Library/Containers/com.apple.geod/Data/tmp/* "Geod temp files"
-    safe_clean ~/Library/Containers/com.apple.stocks/Data/Library/Caches/* "Stocks cache"
+    safe_clean ~/Library/Containers/com.apple.AppStore/Data/Library/Caches/* "App Store 缓存"
+    safe_clean ~/Library/Containers/com.apple.configurator.xpc.InternetService/Data/tmp/* "Apple Configurator 临时文件"
+    safe_clean ~/Library/Containers/com.apple.wallpaper.extension.aerials/Data/tmp/* "航拍壁纸临时文件"
+    safe_clean ~/Library/Containers/com.apple.geod/Data/tmp/* "Geod 临时文件"
+    safe_clean ~/Library/Containers/com.apple.stocks/Data/Library/Caches/* "股市缓存"
     # Do NOT clean ~/Library/Application Support/com.apple.wallpaper/aerials/
     # thumbnails: those ~50KB PNGs are the wallpaper "cover" previews shown in
     # System Settings > Wallpaper. Deleting them reclaims almost nothing yet
     # blanks every cover into a cloud-download placeholder and forces a
     # re-download on the next open (issue #1118).
-    safe_clean ~/Library/Caches/com.apple.helpd/* "macOS Help system cache"
-    safe_clean ~/Library/Caches/GeoServices/* "Maps geo tile cache"
-    safe_clean ~/Library/Containers/com.apple.AvatarUI.AvatarPickerMemojiPicker/Data/Library/Caches/* "Memoji picker cache"
-    safe_clean ~/Library/Containers/com.apple.AMPArtworkAgent/Data/Library/Caches/* "Music album art cache"
-    safe_clean ~/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/Library/Caches/* "CoreDevice service cache"
-    safe_clean ~/Library/Containers/com.apple.NeptuneOneExtension/Data/Library/Caches/* "Apple Intelligence extension cache"
-    safe_clean ~/Library/Containers/com.apple.AppleMediaServicesUI.UtilityExtension/Data/tmp/* "Apple Media Services temp files"
-    safe_clean ~/Library/Caches/com.apple.AppleMediaServices/* "Apple Media Services cache"
-    safe_clean ~/Library/Caches/com.apple.duetexpertd/* "Duet Expert cache"
-    safe_clean ~/Library/Caches/com.apple.parsecd/* "Parsecd cache"
-    safe_clean ~/Library/Caches/com.apple.python/* "Apple Python cache"
+    safe_clean ~/Library/Caches/com.apple.helpd/* "macOS 帮助系统缓存"
+    safe_clean ~/Library/Caches/GeoServices/* "地图地理图块缓存"
+    safe_clean ~/Library/Containers/com.apple.AvatarUI.AvatarPickerMemojiPicker/Data/Library/Caches/* "Memoji 选择器缓存"
+    safe_clean ~/Library/Containers/com.apple.AMPArtworkAgent/Data/Library/Caches/* "音乐专辑封面缓存"
+    safe_clean ~/Library/Containers/com.apple.CoreDevice.CoreDeviceService/Data/Library/Caches/* "CoreDevice 服务缓存"
+    safe_clean ~/Library/Containers/com.apple.NeptuneOneExtension/Data/Library/Caches/* "Apple Intelligence 扩展缓存"
+    safe_clean ~/Library/Containers/com.apple.AppleMediaServicesUI.UtilityExtension/Data/tmp/* "Apple Media Services 临时文件"
+    safe_clean ~/Library/Caches/com.apple.AppleMediaServices/* "Apple Media Services 缓存"
+    safe_clean ~/Library/Caches/com.apple.duetexpertd/* "Duet Expert 缓存"
+    safe_clean ~/Library/Caches/com.apple.parsecd/* "Parsecd 缓存"
+    safe_clean ~/Library/Caches/com.apple.python/* "Apple Python 缓存"
     # The E5RT bundle cache used to be cleaned here. It is now protected by
     # holds_compiled_model_cache(): wiping it under a running daemon breaks
     # recognition until that daemon restarts, for a few MB.
     local containers_dir="$HOME/Library/Containers"
     [[ ! -d "$containers_dir" ]] && return 0
-    start_section_spinner "Scanning sandboxed apps..."
+    start_section_spinner "正在扫描沙盒应用..."
     local total_size=0
     local total_size_partial=false
     local cleaned_count=0
@@ -1631,27 +1631,27 @@ clean_app_caches() {
     if [[ "$found_any" == "true" ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Sandboxed app caches${NC} · ${YELLOW}dry${NC}"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 沙盒应用缓存${NC} · ${YELLOW}预览${NC}"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Sandboxed app caches${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 沙盒应用缓存${NC} · $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
             fi
         else
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Sandboxed app caches${NC} · ${GREEN}cleaned${NC}"
+                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} 沙盒应用缓存${NC} · ${GREEN}已清理${NC}"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
                 local line_color
                 line_color=$(cleanup_result_color_kb "$total_size")
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Sandboxed app caches${NC} · $(colorize_human_size "${size_human}")"
+                echo -e "  ${line_color}${ICON_SUCCESS}${NC} 沙盒应用缓存${NC} · $(colorize_human_size "${size_human}")"
             fi
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
-    _container_cache_budget_note "$budget_hit" "Sandboxed app caches"
+    _container_cache_budget_note "$budget_hit" "沙盒应用缓存"
 
     clean_group_container_caches || return $?
     clean_handoff_pasteboard_cache || return $?
@@ -1705,11 +1705,11 @@ clean_handoff_pasteboard_cache() {
     local size_human
     size_human=$(bytes_to_human "$((total_kb * 1024))")
     if [[ "$DRY_RUN" == "true" ]]; then
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Handoff clipboard cache${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 接力剪贴板缓存${NC} · $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
     else
         local line_color
         line_color=$(cleanup_result_color_kb "$total_kb")
-        echo -e "  ${line_color}${ICON_SUCCESS}${NC} Handoff clipboard cache${NC} · $(colorize_human_size "${size_human}")"
+        echo -e "  ${line_color}${ICON_SUCCESS}${NC} 接力剪贴板缓存${NC} · $(colorize_human_size "${size_human}")"
     fi
     mole_add_cleaned_row "$cleaned_count" "$total_kb"
     note_activity
@@ -1830,7 +1830,7 @@ process_container_cache() {
 clean_group_container_caches() {
     local group_containers_dir="$HOME/Library/Group Containers"
     [[ -d "$group_containers_dir" ]] || return 0
-    start_section_spinner "Scanning Group Containers..."
+    start_section_spinner "正在扫描 Group Containers..."
     local total_size=0
     local total_size_partial=false
     local cleaned_count=0
@@ -2036,27 +2036,27 @@ clean_group_container_caches() {
     if [[ "$found_any" == "true" ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Group Containers logs/caches${NC} · ${YELLOW}dry${NC}"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Group Containers 日志/缓存${NC} · ${YELLOW}预览${NC}"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Group Containers logs/caches${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Group Containers 日志/缓存${NC} · $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
             fi
         else
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Group Containers logs/caches${NC} · ${GREEN}cleaned${NC}"
+                echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Group Containers 日志/缓存${NC} · ${GREEN}已清理${NC}"
             else
                 local size_human
                 size_human=$(bytes_to_human "$((total_size * 1024))")
                 local line_color
                 line_color=$(cleanup_result_color_kb "$total_size")
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Group Containers logs/caches${NC} · $(colorize_human_size "${size_human}")"
+                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Group Containers 日志/缓存${NC} · $(colorize_human_size "${size_human}")"
             fi
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
     fi
-    _container_cache_budget_note "$budget_hit" "Group Containers logs/caches"
+    _container_cache_budget_note "$budget_hit" "Group Containers 日志/缓存"
 }
 
 resolve_existing_path() {
@@ -2088,36 +2088,36 @@ validate_external_volume_target() {
     resolved_root="${resolved_root%/}"
 
     if [[ -z "$target" ]]; then
-        echo "Missing external volume path" >&2
+        echo "缺少外接卷路径" >&2
         return 1
     fi
     if [[ "$target" != /* ]]; then
-        echo "External volume path must be absolute: $target" >&2
+        echo "外接卷路径必须是绝对路径: $target" >&2
         return 1
     fi
     if [[ "$target" == "$root" || "$target" == "$resolved_root" ]]; then
-        echo "Refusing to clean the volumes root directly: $resolved_root" >&2
+        echo "拒绝直接清理卷根目录: $resolved_root" >&2
         return 1
     fi
     if [[ -L "$target" ]]; then
-        echo "Refusing to clean symlinked volume path: $target" >&2
+        echo "拒绝清理符号链接卷路径: $target" >&2
         return 1
     fi
 
     local resolved
     resolved=$(resolve_existing_path "$target") || {
-        echo "External volume path does not exist: $target" >&2
+        echo "外接卷路径不存在: $target" >&2
         return 1
     }
 
     if [[ "$resolved" != "$resolved_root/"* ]]; then
-        echo "External volume path must be under $resolved_root: $resolved" >&2
+        echo "外接卷路径必须位于 $resolved_root: $resolved" >&2
         return 1
     fi
 
     local relative_path="${resolved#"$resolved_root"/}"
     if [[ -z "$relative_path" || "$relative_path" == "$resolved" || "$relative_path" == */* ]]; then
-        echo "External cleanup only supports mounted paths directly under $resolved_root: $resolved" >&2
+        echo "外接清理仅支持直接位于以下路径下的已挂载路径: $resolved_root: $resolved" >&2
         return 1
     fi
 
@@ -2130,18 +2130,18 @@ validate_external_volume_target() {
         ! internal=$(printf '%s' "$disk_info" | /usr/bin/plutil -extract Internal raw -expect bool -o - - 2> /dev/null) ||
         ! protocol=$(printf '%s' "$disk_info" | /usr/bin/plutil -extract BusProtocol raw -expect string -o - - 2> /dev/null) ||
         [[ -z "$protocol" ]]; then
-        echo "Refusing to clean a volume diskutil could not describe: $resolved" >&2
-        echo "Check that it is still mounted with diskutil info -plist \"$resolved\", then retry" >&2
+        echo "拒绝清理 diskutil 无法描述的卷: $resolved" >&2
+        echo "请用 diskutil info -plist 确认它仍已挂载 \"$resolved\"，然后重试" >&2
         return 1
     fi
     if [[ "$internal" != "false" ]]; then
-        echo "Refusing to clean an internal volume: $resolved" >&2
+        echo "拒绝清理内部卷: $resolved" >&2
         return 1
     fi
 
     case "$protocol" in
         SMB | NFS | AFP | CIFS | WebDAV)
-            echo "Refusing to clean network volume protocol $protocol: $resolved" >&2
+            echo "拒绝清理网络卷协议 $protocol: $resolved" >&2
             return 1
             ;;
     esac
@@ -2184,14 +2184,14 @@ _report_external_metadata_failure() {
     local next_step=""
     case "$first_detail" in
         *'Permission denied'* | *'Operation not permitted'*)
-            next_step="Check this path's permissions and your terminal's disk access in System Settings."
+            next_step="请检查此路径的权限，以及系统设置中终端的磁盘访问权限。"
             ;;
         *'No such file or directory'* | *'Device not configured'*)
-            next_step="Check that the external volume is still connected."
+            next_step="请确认外接卷仍已连接。"
             ;;
         *)
             _mole_escape_log_value next_step "$LOG_FILE"
-            next_step="Details: $next_step"
+            next_step="详情: $next_step"
             ;;
     esac
     printf '  %b%s%b\n' "$GRAY" "$next_step" "$NC"
@@ -2203,7 +2203,7 @@ clean_external_volume_target() {
     [[ -L "$volume" ]] && return 1
 
     if ! _mole_snapshot_path_identity "$volume"; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}could not bind mounted volume, no changes${NC}"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 外接卷清理 · ${GRAY}无法绑定已挂载卷，未做更改${NC}"
         note_activity
         return 1
     fi
@@ -2225,7 +2225,7 @@ clean_external_volume_target() {
     local found_any=false
     local volume_name="${volume##*/}"
 
-    start_section_spinner "Scanning external volume..."
+    start_section_spinner "正在扫描外接卷..."
 
     # Materialize the complete AppleDouble inventory before any external-volume
     # mutation. A timed-out find can leave a valid-looking prefix on stdout;
@@ -2237,7 +2237,7 @@ clean_external_volume_target() {
     if ! metadata_scan_file=$(mktemp_file "external-volume-metadata") ||
         ! metadata_scan_errors=$(create_temp_file); then
         stop_section_spinner
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}could not prepare scan, no changes${NC}"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 外接卷清理 · ${GRAY}无法准备扫描，未做更改${NC}"
         note_activity
         return 1
     fi
@@ -2266,11 +2266,11 @@ clean_external_volume_target() {
         : > "$metadata_scan_file" || true
         stop_section_spinner
         if mole_rc_timeout "$metadata_scan_rc"; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}scan timed out, no changes${NC}"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 外接卷清理 · ${GRAY}扫描超时，未做更改${NC}"
         elif [[ $metadata_scan_rc -ge 128 ]]; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}scan interrupted, no changes${NC}"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 外接卷清理 · ${GRAY}扫描已中断，未做更改${NC}"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} External volume cleanup · ${GRAY}scan failed, no changes${NC}"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 外接卷清理 · ${GRAY}扫描失败，未做更改${NC}"
         fi
         _report_external_metadata_failure "$metadata_scan_errors" "$metadata_scan_rc"
         note_activity
@@ -2295,7 +2295,7 @@ clean_external_volume_target() {
         # them without sizing or removal; other eligible metadata can proceed.
         if [[ ! -r "$target_path" || ! -x "$target_path" ]]; then
             local kept_reason=""
-            _mole_escape_log_value kept_reason "External volume cleanup kept unreadable directory: $target_path"
+            _mole_escape_log_value kept_reason "外接卷清理 kept unreadable directory: $target_path"
             log_warning_to_file "$kept_reason"
             debug_log "$kept_reason"
             continue
@@ -2330,7 +2330,7 @@ clean_external_volume_target() {
 
     if [[ "${PROTECT_DS_STORE:-false}" != "true" ]]; then
         local finder_rc=0
-        clean_ds_store_tree "$volume" "${volume_name} volume, .DS_Store" \
+        clean_ds_store_tree "$volume" "${volume_name} 卷, .DS_Store" \
             "$metadata_scan_errors" "${metadata_exclusions[@]}" || finder_rc=$?
         if [[ $finder_rc -ne 0 ]]; then
             stop_section_spinner
@@ -2388,11 +2388,11 @@ clean_external_volume_target() {
         local size_human
         size_human=$(bytes_to_human "$((total_size * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} External volume cleanup${NC} · ${YELLOW}${volume_name}, $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 外接卷清理${NC} · ${YELLOW}${volume_name}, $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} External volume cleanup${NC} · ${line_color}${volume_name}, $(colorize_human_size "${size_human}")"
+            echo -e "  ${line_color}${ICON_SUCCESS}${NC} 外接卷清理${NC} · ${line_color}${volume_name}, $(colorize_human_size "${size_human}")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size"
         note_activity
@@ -2441,8 +2441,8 @@ _clean_ardia_browser_caches() {
     [[ ${#targets[@]} -gt 0 ]] || return 0
     local _MOLE_DEV_PROCESS_GUARD_UNKNOWN_REASON="process or cache path state unknown"
     local rc=0
-    _dev_safe_clean_process_guarded _ardia_cache_owner_state "Ardia" "Ardia cache" \
-        "${targets[@]}" "Ardia cache" || rc=$?
+    _dev_safe_clean_process_guarded _ardia_cache_owner_state "Ardia" "Ardia 缓存" \
+        "${targets[@]}" "Ardia 缓存" || rc=$?
     [[ $rc -le 1 ]] || return "$rc"
 }
 
@@ -2450,17 +2450,17 @@ _clean_ardia_browser_caches() {
 clean_browsers() {
     # Refusal reason for the browser process guards below.
     local _MOLE_CLEAN_GUARD_REASON=""
-    safe_clean ~/Library/Caches/com.apple.Safari/* "Safari cache"
+    safe_clean ~/Library/Caches/com.apple.Safari/* "Safari 缓存"
     # Chrome/Chromium. The Caches root holds the live HTTP disk cache, so it
     # waits for Chrome to quit like the Application Support leaves below; an
     # empty or whitelisted root is not worth a deferral. Ask before sizing:
     # walking a running Brave's 1.1GB root took 2s only to defer it.
     if mole_cleanup_targets_exist "$HOME/Library/Caches/Google/Chrome"/*; then
         if mole_clean_process_guard is_google_chrome_running "Chrome started"; then
-            _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome cache" \
-                ~/Library/Caches/Google/Chrome/* "Chrome cache" || true
+            _user_safe_clean_process_guarded is_google_chrome_running "Chrome" "Chrome 缓存" \
+                ~/Library/Caches/Google/Chrome/* "Chrome 缓存" || true
         else
-            mole_report_guard_stop "Chrome cache" mole_defer_cleanup_family "Chrome"
+            mole_report_guard_stop "Chrome 缓存" mole_defer_cleanup_family "Chrome"
         fi
     fi
     # Do not clean Chromium Service Worker ScriptCache. Even when the browser is
@@ -2495,53 +2495,53 @@ clean_browsers() {
     elif [[ $chrome_state -eq 0 && "$chrome_support_has_targets" == "true" ]]; then
         mole_defer_cleanup_family "Chrome"
     elif [[ "$chrome_support_has_targets" == "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Chrome profile caches · skipped (process state unknown)"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} Chrome 配置缓存 · 已跳过（进程状态未知）"
         note_activity
     fi
     local _chrome_profile
     for _chrome_profile in "$HOME/Library/Application Support/Google/Chrome"/*/; do
         clean_service_worker_cache "Chrome" "${_chrome_profile%/}/Service Worker/CacheStorage"
     done
-    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/crx_cache/* "GoogleUpdater CRX cache"
-    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/*.old "GoogleUpdater old files"
+    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/crx_cache/* "GoogleUpdater CRX 缓存"
+    safe_clean ~/Library/Application\ Support/Google/GoogleUpdater/*.old "GoogleUpdater 旧文件"
     # Chromium's Caches root holds its live HTTP disk cache like Chrome's.
     if mole_cleanup_targets_exist "$HOME/Library/Caches/Chromium"/*; then
         if mole_clean_process_guard is_chromium_running "Chromium started"; then
-            _user_safe_clean_process_guarded is_chromium_running "Chromium" "Chromium cache" \
-                ~/Library/Caches/Chromium/* "Chromium cache" || true
+            _user_safe_clean_process_guarded is_chromium_running "Chromium" "Chromium 缓存" \
+                ~/Library/Caches/Chromium/* "Chromium 缓存" || true
         else
-            mole_report_guard_stop "Chromium cache" mole_defer_cleanup_family "Chromium"
+            mole_report_guard_stop "Chromium 缓存" mole_defer_cleanup_family "Chromium"
         fi
     fi
-    safe_clean ~/Library/Caches/com.microsoft.edgemac/* "Edge cache"
+    safe_clean ~/Library/Caches/com.microsoft.edgemac/* "Edge 缓存"
     _clean_ardia_browser_caches || return $?
     # Arc Browser.
     if [[ -d ~/Library/Application\ Support/Arc ]]; then
-        safe_clean ~/Library/Caches/company.thebrowser.Browser/* "Arc cache"
+        safe_clean ~/Library/Caches/company.thebrowser.Browser/* "Arc 缓存"
         local _arc_profile
         if mole_clean_process_guard _arc_process_state "Arc started"; then
-            safe_clean ~/Library/Application\ Support/Arc/*/Code\ Cache/* "Arc code cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/GPUCache/* "Arc GPU cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/DawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/*/GraphiteDawnCache/* "Arc Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/ShaderCache/* "Arc shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/GraphiteDawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/Crashpad/completed/* "Arc crash reports"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/Code\ Cache/* "Arc code cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GPUCache/* "Arc GPU cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/DawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GraphiteDawnCache/* "Arc Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/ShaderCache/* "Arc shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GrShaderCache/* "Arc GR shader cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GraphiteDawnCache/* "Arc Dawn cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/component_crx_cache/* "Arc component CRX cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/extensions_crx_cache/* "Arc extensions CRX cache"
-            safe_clean ~/Library/Application\ Support/Arc/User\ Data/Crashpad/completed/* "Arc crash reports"
+            safe_clean ~/Library/Application\ Support/Arc/*/Code\ Cache/* "Arc 代码缓存"
+            safe_clean ~/Library/Application\ Support/Arc/*/GPUCache/* "Arc GPU 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/*/DawnCache/* "Arc Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/*/GrShaderCache/* "Arc GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Arc/*/GraphiteDawnCache/* "Arc Graphite Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/ShaderCache/* "Arc 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Arc/GrShaderCache/* "Arc GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Arc/GraphiteDawnCache/* "Arc Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/Crashpad/completed/* "Arc 崩溃报告"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/Code\ Cache/* "Arc 代码缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GPUCache/* "Arc GPU 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/DawnCache/* "Arc Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GrShaderCache/* "Arc GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/*/GraphiteDawnCache/* "Arc Graphite Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/ShaderCache/* "Arc 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GrShaderCache/* "Arc GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/GraphiteDawnCache/* "Arc Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/component_crx_cache/* "Arc 组件 CRX 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/extensions_crx_cache/* "Arc 扩展 CRX 缓存"
+            safe_clean ~/Library/Application\ Support/Arc/User\ Data/Crashpad/completed/* "Arc 崩溃报告"
         else
-            mole_report_guard_stop "Arc profile caches" debug_log "Arc is running, skipping Arc profile caches"
+            mole_report_guard_stop "Arc 配置缓存" debug_log "Arc is running, skipping Arc 配置缓存"
         fi
         for _arc_profile in "$HOME/Library/Application Support/Arc"/*/; do
             clean_service_worker_cache "Arc" "${_arc_profile%/}/Service Worker/CacheStorage"
@@ -2556,7 +2556,7 @@ clean_browsers() {
     # Chromium caches live under ~/Library/Caches/Dia/User Data (HTTP and code)
     # and ~/Library/Application Support/Dia/User Data (GPU and CRX).
     # Only the observed cache leaves are listed below, not Arc's full layout.
-    safe_clean ~/Library/Caches/company.thebrowser.dia/* "Dia cache"
+    safe_clean ~/Library/Caches/company.thebrowser.dia/* "Dia 缓存"
     if [[ -d ~/Library/Application\ Support/Dia ]]; then
         local _dia_profile
         local _dia_process_state=2
@@ -2568,19 +2568,21 @@ clean_browsers() {
             fi
         fi
         if [[ $_dia_process_state -eq 1 ]]; then
-            safe_clean ~/Library/Caches/Dia/User\ Data/*/Cache/* "Dia HTTP cache"
-            safe_clean ~/Library/Caches/Dia/User\ Data/*/Code\ Cache/* "Dia code cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GraphiteDawnCache/* "Dia Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GPUPersistentCache/* "Dia GPU cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/component_crx_cache/* "Dia component CRX cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/extensions_crx_cache/* "Dia extensions CRX cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnGraphiteCache/* "Dia Dawn Graphite cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnWebGPUCache/* "Dia Dawn WebGPU cache"
-            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/GPUCache/* "Dia GPU cache"
+            safe_clean ~/Library/Caches/Dia/User\ Data/*/Cache/* "Dia HTTP 缓存"
+            safe_clean ~/Library/Caches/Dia/User\ Data/*/Code\ Cache/* "Dia 代码缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GraphiteDawnCache/* "Dia Graphite Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/GPUPersistentCache/* "Dia GPU 缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/component_crx_cache/* "Dia 组件 CRX 缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/extensions_crx_cache/* "Dia 扩展 CRX 缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnGraphiteCache/* "Dia Dawn Graphite 缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/DawnWebGPUCache/* "Dia Dawn WebGPU 缓存"
+            safe_clean ~/Library/Application\ Support/Dia/User\ Data/*/GPUCache/* "Dia GPU 缓存"
         else
-            local _dia_skip_reason="Dia running"
+            local _dia_skip_reason="Dia 正在运行"
             [[ $_dia_process_state -gt 1 ]] && _dia_skip_reason="process state unknown"
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Dia Application Support cache · skipped ($_dia_skip_reason)"
+            local _dia_skip_reason_ui="$_dia_skip_reason"
+            [[ "$_dia_skip_reason" == "process state unknown" ]] && _dia_skip_reason_ui="进程状态未知"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} Dia Application Support 缓存 · 已跳过 ($_dia_skip_reason_ui)"
             note_activity
         fi
         for _dia_profile in "$HOME/Library/Application Support/Dia/User Data"/*/; do
@@ -2591,27 +2593,27 @@ clean_browsers() {
     if [[ -d ~/Library/Application\ Support/BraveSoftware ]]; then
         if mole_cleanup_targets_exist "$HOME/Library/Caches/BraveSoftware/Brave-Browser"/*; then
             if mole_clean_process_guard is_brave_browser_running "Brave started"; then
-                _user_safe_clean_process_guarded is_brave_browser_running "Brave" "Brave cache" \
-                    ~/Library/Caches/BraveSoftware/Brave-Browser/* "Brave cache" || true
+                _user_safe_clean_process_guarded is_brave_browser_running "Brave" "Brave 缓存" \
+                    ~/Library/Caches/BraveSoftware/Brave-Browser/* "Brave 缓存" || true
             else
-                mole_report_guard_stop "Brave cache" mole_defer_cleanup_family "Brave"
+                mole_report_guard_stop "Brave 缓存" mole_defer_cleanup_family "Brave"
             fi
         fi
         local _brave_profile
         if mole_clean_process_guard is_brave_browser_running "Brave started"; then
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Application\ Cache/* "Brave app cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Code\ Cache/* "Brave code cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GPUCache/* "Brave GPU cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/DawnCache/* "Brave Dawn cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GrShaderCache/* "Brave GR shader cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GraphiteDawnCache/* "Brave Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/component_crx_cache/* "Brave component CRX cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/ShaderCache/* "Brave shader cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GrShaderCache/* "Brave GR shader cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GraphiteDawnCache/* "Brave Dawn cache"
-            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/Crashpad/completed/* "Brave crash reports"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Application\ Cache/* "Brave 应用缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/Code\ Cache/* "Brave 代码缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GPUCache/* "Brave GPU 缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/DawnCache/* "Brave Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GrShaderCache/* "Brave GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/*/GraphiteDawnCache/* "Brave Graphite Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/component_crx_cache/* "Brave 组件 CRX 缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/ShaderCache/* "Brave 着色器缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GrShaderCache/* "Brave GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/GraphiteDawnCache/* "Brave Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/BraveSoftware/Brave-Browser/Crashpad/completed/* "Brave 崩溃报告"
         else
-            mole_report_guard_stop "Brave profile caches" debug_log "Brave is running, skipping Brave profile caches"
+            mole_report_guard_stop "Brave 配置缓存" debug_log "Brave is running, skipping Brave 配置缓存"
         fi
         for _brave_profile in "$HOME/Library/Application Support/BraveSoftware/Brave-Browser"/*/; do
             clean_service_worker_cache "Brave" "${_brave_profile%/}/Service Worker/CacheStorage"
@@ -2621,37 +2623,37 @@ clean_browsers() {
     if [[ -d ~/Library/Application\ Support/net.imput.helium ]]; then
         if mole_cleanup_targets_exist "$HOME/Library/Caches/net.imput.helium"/*; then
             if mole_clean_process_guard is_helium_browser_running "Helium started"; then
-                _user_safe_clean_process_guarded is_helium_browser_running "Helium" "Helium cache" \
-                    ~/Library/Caches/net.imput.helium/* "Helium cache" || true
+                _user_safe_clean_process_guarded is_helium_browser_running "Helium" "Helium 缓存" \
+                    ~/Library/Caches/net.imput.helium/* "Helium 缓存" || true
             else
-                mole_report_guard_stop "Helium cache" mole_defer_cleanup_family "Helium"
+                mole_report_guard_stop "Helium 缓存" mole_defer_cleanup_family "Helium"
             fi
         fi
         local _helium_profile
         if mole_clean_process_guard is_helium_browser_running "Helium started"; then
-            safe_clean ~/Library/Application\ Support/net.imput.helium/*/GPUCache/* "Helium GPU cache"
-            safe_clean ~/Library/Application\ Support/net.imput.helium/component_crx_cache/* "Helium component cache"
-            safe_clean ~/Library/Application\ Support/net.imput.helium/extensions_crx_cache/* "Helium extensions cache"
-            safe_clean ~/Library/Application\ Support/net.imput.helium/GrShaderCache/* "Helium shader cache"
-            safe_clean ~/Library/Application\ Support/net.imput.helium/GraphiteDawnCache/* "Helium Dawn cache"
-            safe_clean ~/Library/Application\ Support/net.imput.helium/ShaderCache/* "Helium shader cache"
-            safe_clean ~/Library/Application\ Support/net.imput.helium/*/Application\ Cache/* "Helium app cache"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/*/GPUCache/* "Helium GPU 缓存"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/component_crx_cache/* "Helium 组件缓存"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/extensions_crx_cache/* "Helium 扩展缓存"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/GrShaderCache/* "Helium 着色器缓存"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/GraphiteDawnCache/* "Helium Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/ShaderCache/* "Helium 着色器缓存"
+            safe_clean ~/Library/Application\ Support/net.imput.helium/*/Application\ Cache/* "Helium 应用缓存"
             for _helium_profile in "$HOME/Library/Application Support/net.imput.helium"/*/; do
                 [[ -d "$_helium_profile" ]] || continue
                 clean_service_worker_cache "Helium" "${_helium_profile%/}/Service Worker/CacheStorage" \
                     _helium_service_worker_delete_guard_allows
             done
         else
-            mole_report_guard_stop "Helium profile caches" debug_log "Helium is running, skipping Helium profile caches"
+            mole_report_guard_stop "Helium 配置缓存" debug_log "Helium is running, skipping Helium 配置缓存"
         fi
     fi
     # Yandex Browser.
     if [[ -d ~/Library/Application\ Support/Yandex ]]; then
-        safe_clean ~/Library/Caches/Yandex/YandexBrowser/* "Yandex cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/ShaderCache/* "Yandex shader cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GrShaderCache/* "Yandex GR shader cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GraphiteDawnCache/* "Yandex Dawn cache"
-        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/*/GPUCache/* "Yandex GPU cache"
+        safe_clean ~/Library/Caches/Yandex/YandexBrowser/* "Yandex 缓存"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/ShaderCache/* "Yandex 着色器缓存"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GrShaderCache/* "Yandex GR 着色器缓存"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/GraphiteDawnCache/* "Yandex Dawn 缓存"
+        safe_clean ~/Library/Application\ Support/Yandex/YandexBrowser/*/GPUCache/* "Yandex GPU 缓存"
     fi
     local firefox_state=0
     _firefox_process_state || firefox_state=$?
@@ -2666,69 +2668,69 @@ clean_browsers() {
     elif [[ $firefox_state -eq 1 ]]; then
         _clean_firefox_caches_guarded || true
     elif [[ "$firefox_cache_targets" == "true" || "$firefox_profile_cache_targets" == "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Firefox caches · skipped (process state unknown)"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} Firefox 缓存 · 已跳过（进程状态未知）"
         note_activity
     fi
-    safe_clean ~/Library/Caches/com.operasoftware.Opera/* "Opera cache"
+    safe_clean ~/Library/Caches/com.operasoftware.Opera/* "Opera 缓存"
     # Vivaldi Browser.
     if [[ -d ~/Library/Application\ Support/Vivaldi ]]; then
-        safe_clean ~/Library/Caches/com.vivaldi.Vivaldi/* "Vivaldi cache"
+        safe_clean ~/Library/Caches/com.vivaldi.Vivaldi/* "Vivaldi 缓存"
         local _vivaldi_profile
         if mole_clean_process_guard _vivaldi_process_state "Vivaldi started"; then
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/Code\ Cache/* "Vivaldi code cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/GPUCache/* "Vivaldi GPU cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/DawnCache/* "Vivaldi Dawn cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/GrShaderCache/* "Vivaldi GR shader cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/*/GraphiteDawnCache/* "Vivaldi Graphite Dawn cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/ShaderCache/* "Vivaldi shader cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/GrShaderCache/* "Vivaldi GR shader cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/GraphiteDawnCache/* "Vivaldi Dawn cache"
-            safe_clean ~/Library/Application\ Support/Vivaldi/Crashpad/completed/* "Vivaldi crash reports"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/Code\ Cache/* "Vivaldi 代码缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/GPUCache/* "Vivaldi GPU 缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/DawnCache/* "Vivaldi Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/GrShaderCache/* "Vivaldi GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/*/GraphiteDawnCache/* "Vivaldi Graphite Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/ShaderCache/* "Vivaldi 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/GrShaderCache/* "Vivaldi GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/GraphiteDawnCache/* "Vivaldi Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/Vivaldi/Crashpad/completed/* "Vivaldi 崩溃报告"
         else
-            mole_report_guard_stop "Vivaldi profile caches" debug_log "Vivaldi is running, skipping Vivaldi profile caches"
+            mole_report_guard_stop "Vivaldi 配置缓存" debug_log "Vivaldi is running, skipping Vivaldi 配置缓存"
         fi
         for _vivaldi_profile in "$HOME/Library/Application Support/Vivaldi"/*/; do
             clean_service_worker_cache "Vivaldi" "${_vivaldi_profile%/}/Service Worker/CacheStorage"
         done
     fi
-    safe_clean ~/Library/Caches/Comet/* "Comet cache"
-    safe_clean ~/Library/Caches/com.kagi.kagimacOS/* "Orion cache"
-    safe_clean ~/Library/Caches/zen/* "Zen cache"
+    safe_clean ~/Library/Caches/Comet/* "Comet 缓存"
+    safe_clean ~/Library/Caches/com.kagi.kagimacOS/* "Orion 缓存"
+    safe_clean ~/Library/Caches/zen/* "Zen 缓存"
     clean_chrome_old_versions || return $?
     clean_edge_old_versions || return $?
     clean_edge_updater_old_versions || return $?
     clean_brave_old_versions || return $?
     # QQ Browser 3 (Chromium-based).
     if [[ -d ~/Library/Application\ Support/QQBrowser3 ]]; then
-        safe_clean ~/Library/Caches/com.tencent.QQBrowser3/* "QQ Browser cache"
+        safe_clean ~/Library/Caches/com.tencent.QQBrowser3/* "QQ Browser 缓存"
         if mole_clean_process_guard _qqbrowser_process_state "QQ Browser started"; then
-            safe_clean ~/Library/Application\ Support/QQBrowser3/*/Code\ Cache/* "QQ Browser code cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/*/GPUCache/* "QQ Browser GPU cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/ShaderCache/* "QQ Browser shader cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/GrShaderCache/* "QQ Browser GR shader cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/GraphiteDawnCache/* "QQ Browser Dawn cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/component_crx_cache/* "QQ Browser component cache"
-            safe_clean ~/Library/Application\ Support/QQBrowser3/Crashpad/completed/* "QQ Browser crash reports"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/*/Code\ Cache/* "QQ Browser 代码缓存"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/*/GPUCache/* "QQ Browser GPU 缓存"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/ShaderCache/* "QQ Browser 着色器缓存"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/GrShaderCache/* "QQ Browser GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/GraphiteDawnCache/* "QQ Browser Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/component_crx_cache/* "QQ Browser 组件缓存"
+            safe_clean ~/Library/Application\ Support/QQBrowser3/Crashpad/completed/* "QQ Browser 崩溃报告"
         else
-            mole_report_guard_stop "QQ Browser profile caches" debug_log "QQ Browser is running, skipping QQ Browser profile caches"
+            mole_report_guard_stop "QQ Browser 配置缓存" debug_log "QQ Browser is running, skipping QQ Browser 配置缓存"
         fi
     fi
     # BrowserOS (Chromium-based agentic browser).
     if [[ -d ~/Library/Application\ Support/BrowserOS || -d ~/Library/Caches/BrowserOS ]]; then
         if mole_clean_process_guard _browseros_process_state "BrowserOS started"; then
-            safe_clean ~/Library/Caches/BrowserOS/*/Cache/* "BrowserOS HTTP cache"
-            safe_clean ~/Library/Caches/BrowserOS/*/Code\ Cache/* "BrowserOS code cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/*/GPUCache/* "BrowserOS GPU cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnGraphiteCache/* "BrowserOS Dawn Graphite cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnWebGPUCache/* "BrowserOS Dawn WebGPU cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/ShaderCache/* "BrowserOS shader cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/GrShaderCache/* "BrowserOS GR shader cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/GraphiteDawnCache/* "BrowserOS Dawn cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/GPUPersistentCache/* "BrowserOS GPU persistent cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/component_crx_cache/* "BrowserOS component cache"
-            safe_clean ~/Library/Application\ Support/BrowserOS/Crashpad/completed/* "BrowserOS crash reports"
+            safe_clean ~/Library/Caches/BrowserOS/*/Cache/* "BrowserOS HTTP 缓存"
+            safe_clean ~/Library/Caches/BrowserOS/*/Code\ Cache/* "BrowserOS 代码缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/*/GPUCache/* "BrowserOS GPU 缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnGraphiteCache/* "BrowserOS Dawn Graphite 缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/*/DawnWebGPUCache/* "BrowserOS Dawn WebGPU 缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/ShaderCache/* "BrowserOS 着色器缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/GrShaderCache/* "BrowserOS GR 着色器缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/GraphiteDawnCache/* "BrowserOS Dawn 缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/GPUPersistentCache/* "BrowserOS GPU 持久缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/component_crx_cache/* "BrowserOS 组件缓存"
+            safe_clean ~/Library/Application\ Support/BrowserOS/Crashpad/completed/* "BrowserOS 崩溃报告"
         else
-            mole_report_guard_stop "BrowserOS profile caches" debug_log "BrowserOS is running, skipping BrowserOS profile caches"
+            mole_report_guard_stop "BrowserOS 配置缓存" debug_log "BrowserOS is running, skipping BrowserOS 配置缓存"
         fi
     fi
 }
@@ -2763,7 +2765,7 @@ clean_cloud_storage() {
     elif mole_cleanup_targets_exist \
         "$HOME/Library/Caches/com.getdropbox.dropbox" \
         "$HOME/Library/Caches"/com.dropbox.*; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Dropbox cache · skipped (process state unknown)"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} Dropbox 缓存 · 已跳过（进程状态未知）"
         note_activity
     fi
     local google_drive_state=0
@@ -2776,14 +2778,14 @@ clean_cloud_storage() {
         _user_safe_clean_process_guarded \
             _google_drive_process_state \
             "Google Drive" \
-            "Google Drive cache" \
+            "Google Drive 缓存" \
             ~/Library/Caches/com.google.GoogleDrive \
-            "Google Drive cache" || true
+            "Google Drive 缓存" || true
     elif mole_cleanup_targets_exist "$HOME/Library/Caches/com.google.GoogleDrive"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Google Drive cache · skipped (process state unknown)"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} Google Drive 缓存 · 已跳过（进程状态未知）"
         note_activity
     fi
-    safe_clean ~/Library/Caches/com.baidu.netdisk "Baidu Netdisk cache"
+    safe_clean ~/Library/Caches/com.baidu.netdisk "Baidu Netdisk 缓存"
     local baidu_code="$HOME/Library/Containers/com.baidu.netdisk/Data/Library/Application Support/baidunetdisk/Code Cache"
     if has_full_disk_access && [[ -d "$baidu_code/js" || -d "$baidu_code/wasm" ]]; then
         local _MOLE_DEV_PROCESS_GUARD_UNKNOWN_REASON="process or cache path state unknown"
@@ -2791,12 +2793,12 @@ clean_cloud_storage() {
         # session storage, IndexedDB and other app data outside these leaves.
         local baidu_rc=0
         _dev_safe_clean_process_guarded _baidu_netdisk_code_cache_process_state \
-            "Baidu Netdisk" "Baidu Netdisk code cache" \
-            "$baidu_code/js" "$baidu_code/wasm" "Baidu Netdisk code cache" || baidu_rc=$?
+            "Baidu Netdisk" "Baidu Netdisk 代码缓存" \
+            "$baidu_code/js" "$baidu_code/wasm" "Baidu Netdisk 代码缓存" || baidu_rc=$?
         [[ $baidu_rc -le 1 ]] || return "$baidu_rc"
     fi
-    safe_clean ~/Library/Caches/com.alibaba.teambitiondisk "Alibaba Cloud cache"
-    safe_clean ~/Library/Caches/com.box.desktop "Box cache"
+    safe_clean ~/Library/Caches/com.alibaba.teambitiondisk "Alibaba Cloud 缓存"
+    safe_clean ~/Library/Caches/com.box.desktop "Box 缓存"
     local onedrive_state=0
     _onedrive_process_state || onedrive_state=$?
     if [[ $onedrive_state -eq 0 ]]; then
@@ -2807,11 +2809,11 @@ clean_cloud_storage() {
         _user_safe_clean_process_guarded \
             _onedrive_process_state \
             "OneDrive" \
-            "OneDrive cache" \
+            "OneDrive 缓存" \
             ~/Library/Caches/com.microsoft.OneDrive \
-            "OneDrive cache" || true
+            "OneDrive 缓存" || true
     elif mole_cleanup_targets_exist "$HOME/Library/Caches/com.microsoft.OneDrive"; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} OneDrive cache · skipped (process state unknown)"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} OneDrive 缓存 · 已跳过（进程状态未知）"
         note_activity
     fi
 }
@@ -2823,26 +2825,26 @@ clean_office_applications() {
     if [[ "${MO_DEBUG:-0}" == "1" ]]; then
         echo "[DEBUG] Cleaning office application caches..." >&2
     fi
-    safe_clean ~/Library/Caches/com.microsoft.Word "Microsoft Word cache"
+    safe_clean ~/Library/Caches/com.microsoft.Word "Microsoft Word 缓存"
     if [[ "${MO_DEBUG:-0}" == "1" ]]; then
         echo "[DEBUG] Cleaning Word container cache..." >&2
     fi
-    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Caches/* "Microsoft Word container cache"
-    safe_clean ~/Library/Containers/com.microsoft.Word/Data/tmp/* "Microsoft Word temp files"
-    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Logs/* "Microsoft Word container logs"
-    safe_clean ~/Library/Caches/com.microsoft.Excel "Microsoft Excel cache"
+    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Caches/* "Microsoft Word 容器缓存"
+    safe_clean ~/Library/Containers/com.microsoft.Word/Data/tmp/* "Microsoft Word 临时文件"
+    safe_clean ~/Library/Containers/com.microsoft.Word/Data/Library/Logs/* "Microsoft Word 容器日志"
+    safe_clean ~/Library/Caches/com.microsoft.Excel "Microsoft Excel 缓存"
     if [[ "${MO_DEBUG:-0}" == "1" ]]; then
         echo "[DEBUG] Cleaning Excel container cache..." >&2
     fi
-    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Caches/* "Microsoft Excel container cache"
-    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/tmp/* "Microsoft Excel temp files"
-    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Logs/* "Microsoft Excel container logs"
-    safe_clean ~/Library/Caches/com.microsoft.Powerpoint "Microsoft PowerPoint cache"
-    safe_clean ~/Library/Caches/com.microsoft.Outlook/* "Microsoft Outlook cache"
-    safe_clean ~/Library/Caches/com.apple.iWork.* "Apple iWork cache"
-    safe_clean ~/Library/Caches/com.kingsoft.wpsoffice.mac "WPS Office cache"
-    safe_clean ~/Library/Caches/org.mozilla.thunderbird/* "Thunderbird cache"
-    safe_clean ~/Library/Caches/com.apple.mail/* "Apple Mail cache"
+    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Caches/* "Microsoft Excel 容器缓存"
+    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/tmp/* "Microsoft Excel 临时文件"
+    safe_clean ~/Library/Containers/com.microsoft.Excel/Data/Library/Logs/* "Microsoft Excel 容器日志"
+    safe_clean ~/Library/Caches/com.microsoft.Powerpoint "Microsoft PowerPoint 缓存"
+    safe_clean ~/Library/Caches/com.microsoft.Outlook/* "Microsoft Outlook 缓存"
+    safe_clean ~/Library/Caches/com.apple.iWork.* "Apple iWork 缓存"
+    safe_clean ~/Library/Caches/com.kingsoft.wpsoffice.mac "WPS Office 缓存"
+    safe_clean ~/Library/Caches/org.mozilla.thunderbird/* "Thunderbird 缓存"
+    safe_clean ~/Library/Caches/com.apple.mail/* "Apple Mail 缓存"
 }
 
 # Virtualization caches.
@@ -2855,13 +2857,13 @@ clean_utm_caches() {
         "$HOME/Library/Containers/com.utmapp.UTM/Data/tmp"/* || return 0
     local _MOLE_CLEAN_GUARD_REASON=""
     if ! mole_clean_process_guard _utm_process_state "UTM started"; then
-        mole_report_guard_stop "UTM caches" debug_log "Skipping UTM caches while UTM is running"
+        mole_report_guard_stop "UTM 缓存" debug_log "Skipping UTM 缓存 while UTM is running"
         return 0
     fi
 
-    safe_clean ~/Library/Caches/com.utmapp.UTM/* "UTM app cache"
-    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/Library/Caches/* "UTM sandbox cache"
-    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/tmp/* "UTM temporary files"
+    safe_clean ~/Library/Caches/com.utmapp.UTM/* "UTM 应用缓存"
+    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/Library/Caches/* "UTM sandbox 缓存"
+    safe_clean ~/Library/Containers/com.utmapp.UTM/Data/tmp/* "UTM 临时文件"
 }
 
 clean_tart_caches() {
@@ -2882,9 +2884,9 @@ clean_tart_caches() {
 
     if is_path_whitelisted "$cache_root"; then
         if [[ "${DRY_RUN:-false}" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart caches · would skip (whitelist)"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart 缓存 · 将跳过（白名单）"
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart caches · skipped (whitelist)"
+            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart 缓存 · 已跳过（白名单）"
         fi
         note_activity
         return 0
@@ -2894,7 +2896,7 @@ clean_tart_caches() {
     mole_pgrep_any -x "tart" || tart_state=$?
     if [[ $tart_state -ne 1 ]]; then
         if [[ $tart_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart caches · skipped (process state unknown)"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart 缓存 · 已跳过（进程状态未知）"
             note_activity
         else
             mole_defer_cleanup_family "Tart"
@@ -2906,9 +2908,9 @@ clean_tart_caches() {
         if [[ -n "$cache_size_kb" ]]; then
             local cache_size_human
             cache_size_human=$(bytes_to_human "$((cache_size_kb * 1024))")
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart caches · would prune items older than ${MOLE_ORPHAN_AGE_DAYS} days (${cache_size_human})"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart 缓存 · 将清理早于 ${MOLE_ORPHAN_AGE_DAYS} 天 (${cache_size_human})"
         else
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart caches · would prune items older than ${MOLE_ORPHAN_AGE_DAYS} days"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Tart 缓存 · 将清理早于 ${MOLE_ORPHAN_AGE_DAYS} 天"
         fi
         echo -e "    ${GRAY}tart prune --entries caches --older-than ${MOLE_ORPHAN_AGE_DAYS}${NC}"
         note_activity
@@ -2916,7 +2918,7 @@ clean_tart_caches() {
     fi
 
     if [[ -t 1 ]]; then
-        start_section_spinner "Pruning Tart caches..."
+        start_section_spinner "正在清理 Tart 缓存..."
     fi
     local prune_succeeded=false
     local prune_rc=0
@@ -2925,7 +2927,7 @@ clean_tart_caches() {
     if [[ $tart_state -ne 1 ]]; then
         [[ -t 1 ]] && stop_section_spinner
         if [[ $tart_state -eq 2 ]]; then
-            echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart caches · stopped (process state unknown)"
+            echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart 缓存 · 已停止（进程状态未知）"
             note_activity
         else
             mole_defer_cleanup_family "Tart"
@@ -2942,12 +2944,12 @@ clean_tart_caches() {
     if mole_rc_signal "$prune_rc"; then
         # Ctrl-C while tart holds the terminal reaches only the child.
         debug_log "Tart caches: owner command interrupted (exit $prune_rc)"
-        _mole_record_clean_cancellation "$prune_rc" "Tart caches"
+        _mole_record_clean_cancellation "$prune_rc" "Tart 缓存"
         return "$prune_rc"
     fi
 
     if [[ "$prune_succeeded" != "true" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart caches · prune failed"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} Tart 缓存 · 清理失败"
         debug_log "tart prune failed for cache-only ${MOLE_ORPHAN_AGE_DAYS}-day policy"
         note_activity
         return 0
@@ -2972,10 +2974,10 @@ clean_tart_caches() {
     fi
 
     if [[ "$reclaimed_known" == "true" ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart caches · pruned, $(bytes_to_human "$((reclaimed_kb * 1024))") reclaimed"
+        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart 缓存 · 已清理，$(bytes_to_human "$((reclaimed_kb * 1024))") 已回收"
         mole_add_cleaned_row 0 "$reclaimed_kb"
     else
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart caches · pruned"
+        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Tart 缓存 · 已清理"
     fi
     note_activity
     if [[ $post_rc -ne 0 ]]; then
@@ -2985,12 +2987,12 @@ clean_tart_caches() {
 
 clean_virtualization_tools() {
     stop_section_spinner
-    safe_clean ~/Library/Caches/com.vmware.fusion "VMware Fusion cache"
-    safe_clean ~/Library/Caches/com.parallels.* "Parallels cache"
+    safe_clean ~/Library/Caches/com.vmware.fusion "VMware Fusion 缓存"
+    safe_clean ~/Library/Caches/com.parallels.* "Parallels 缓存"
     clean_utm_caches
-    safe_clean ~/VirtualBox\ VMs/.cache "VirtualBox cache"
-    safe_clean ~/Library/Caches/lima/download/by-url-sha256/* "Lima download cache"
-    safe_clean ~/.vagrant.d/tmp/* "Vagrant temporary files"
+    safe_clean ~/VirtualBox\ VMs/.cache "VirtualBox 缓存"
+    safe_clean ~/Library/Caches/lima/download/by-url-sha256/* "Lima 下载缓存"
+    safe_clean ~/.vagrant.d/tmp/* "Vagrant 临时文件"
     clean_tart_caches
 }
 
@@ -3073,10 +3075,10 @@ app_support_dir_has_regenerable_cache_markers() {
 clean_application_support_logs() {
     if [[ ! -d "$HOME/Library/Application Support" ]] || ! ls "$HOME/Library/Application Support" > /dev/null 2>&1; then
         note_activity
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} Skipped: No permission to access Application Support"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} 已跳过: 没有权限访问 Application Support"
         return 0
     fi
-    start_section_spinner "Scanning Application Support..."
+    start_section_spinner "正在扫描 Application Support..."
     local total_size_bytes=0
     local total_size_partial=false
     local cleaned_count=0
@@ -3175,7 +3177,7 @@ clean_application_support_logs() {
                         app_label="${app_label:0:21}..."
                     fi
                     stop_section_spinner
-                    start_section_spinner "Scanning Application Support... $app_count/$total_apps [$app_label, bulk clean]"
+                    start_section_spinner "正在扫描 Application Support... $app_count/$total_apps [$app_label, 批量清理]"
                     if [[ "$DRY_RUN" == "true" ]]; then
                         if declare -f record_dry_run_cleanup_target > /dev/null 2>&1; then
                             mole_record_user_sink_dry_run_target "$candidate" 0 1 false || continue
@@ -3231,7 +3233,7 @@ clean_application_support_logs() {
                                 app_label="${app_label:0:21}..."
                             fi
                             stop_section_spinner
-                            start_section_spinner "Scanning Application Support... $app_count/$total_apps [$app_label, $candidate_item_count items]"
+                            start_section_spinner "正在扫描 Application Support... $app_count/$total_apps [$app_label, $candidate_item_count 项]"
                             last_progress_update=$current_time
                         fi
                     fi
@@ -3270,7 +3272,7 @@ clean_application_support_logs() {
                         container_label="${container_label:0:21}..."
                     fi
                     stop_section_spinner
-                    start_section_spinner "Scanning Application Support... group [$container_label, bulk clean]"
+                    start_section_spinner "正在扫描 Application Support... group [$container_label, 批量清理]"
                     if [[ "$DRY_RUN" == "true" ]]; then
                         if declare -f record_dry_run_cleanup_target > /dev/null 2>&1; then
                             mole_record_user_sink_dry_run_target "$candidate" 0 1 false || continue
@@ -3322,7 +3324,7 @@ clean_application_support_logs() {
                                 container_label="${container_label:0:21}..."
                             fi
                             stop_section_spinner
-                            start_section_spinner "Scanning Application Support... group [$container_label, $candidate_item_count items]"
+                            start_section_spinner "正在扫描 Application Support... group [$container_label, $candidate_item_count 项]"
                             last_progress_update=$current_time
                         fi
                     fi
@@ -3356,17 +3358,17 @@ clean_application_support_logs() {
         local total_size_kb=$(((total_size_bytes + 1023) / 1024))
         if [[ "$DRY_RUN" == "true" ]]; then
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Application Support logs/caches${NC} · ${YELLOW}at least $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Application Support 日志/缓存${NC} · ${YELLOW}至少 $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
             else
-                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Application Support logs/caches${NC} · $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+                echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Application Support 日志/缓存${NC} · $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
             fi
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size_kb")
             if [[ "$total_size_partial" == "true" ]]; then
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Application Support logs/caches${NC} · ${line_color}at least $(colorize_human_size "${size_human}")"
+                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Application Support 日志/缓存${NC} · ${line_color}至少 $(colorize_human_size "${size_human}")"
             else
-                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Application Support logs/caches${NC} · $(colorize_human_size "${size_human}")"
+                echo -e "  ${line_color}${ICON_SUCCESS}${NC} Application Support 日志/缓存${NC} · $(colorize_human_size "${size_human}")"
             fi
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size_kb"
@@ -3503,11 +3505,11 @@ clean_cached_device_firmware() {
         local size_human
         size_human=$(bytes_to_human "$((total_size_kb * 1024))")
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Cached device firmware${NC} · ${YELLOW}${cleaned_count} files, $(colorize_human_size "$size_human") ${YELLOW}dry${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 已缓存的设备固件${NC} · ${YELLOW}${cleaned_count} 个文件， $(colorize_human_size "$size_human") ${YELLOW}预览${NC}"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size_kb")
-            echo -e "  ${line_color}${ICON_SUCCESS}${NC} Cached device firmware${NC} · ${line_color}${cleaned_count} files, $(colorize_human_size "${size_human}")"
+            echo -e "  ${line_color}${ICON_SUCCESS}${NC} 已缓存的设备固件${NC} · ${line_color}${cleaned_count} 个文件， $(colorize_human_size "${size_human}")"
         fi
         mole_add_cleaned_row "$cleaned_count" "$total_size_kb"
         note_activity
@@ -3900,9 +3902,9 @@ report_agent_worktree_candidates() {
         owner="${owner##*/}"
         [[ "$container" == */.codex/worktrees ]] && owner="Codex"
         [[ "$container" == */.t3/worktrees ]] && owner="T3 Code"
-        mole_review_row "AI agent worktrees" "$container" "$(bytes_to_human "$((size_kb * 1024))")" "$owner"
+        mole_review_row "AI 代理 worktree" "$container" "$(bytes_to_human "$((size_kb * 1024))")" "$owner"
         note_activity
-        start_section_spinner "Scanning large files..."
+        start_section_spinner "正在扫描大文件..."
     }
 
     local container rc=0
@@ -3944,17 +3946,20 @@ docker_df_review_segment() {
     fi
     local label="$type"
     case "$type" in
-        "Build Cache") label="Build cache" ;;
-        "Local Volumes") label="Volumes" ;;
+        "Build Cache") label="构建缓存" ;;
+        "Local Volumes") label="卷" ;;
+        "Images") label="镜像" ;;
+        "Containers") label="容器" ;;
+        "Volumes") label="卷" ;;
     esac
     if [[ "$contradicts" == "true" ]]; then
-        printf '%s %s, %s/%s in use\n' "$label" "$size" "$active" "$total"
+        printf '%s %s，%s/%s 正在使用\n' "$label" "$size" "$active" "$total"
         return 0
     fi
     local amount="${reclaimable%% (*}"
     amount="${amount%% *}"
     case "$amount" in
-        *MB | *GB | *TB | *PB) printf '%s %s, %s reclaimable\n' "$label" "$size" "$amount" ;;
+        *MB | *GB | *TB | *PB) printf '%s %s，%s 可回收\n' "$label" "$size" "$amount" ;;
         *) printf '%s %s\n' "$label" "$size" ;;
     esac
 }
@@ -4183,7 +4188,7 @@ check_large_file_candidates() {
         _lp_dir=""
     fi
 
-    start_section_spinner "Scanning large files..."
+    start_section_spinner "正在扫描大文件..."
     local body_rc=0
     if [[ -n "$_lp_dir" && ${#_lp_paths[@]} -gt 0 ]]; then
         _large_prefetch_run || body_rc=$?
@@ -4302,15 +4307,15 @@ _check_large_file_candidates_body() {
                 local fact
                 fact=$(mole_count_label "$count" build)
                 if [[ -n "$first" ]]; then
-                    local -a months=(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)
+                    local -a months=(1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月)
                     local from="${months[$((10#${first:5:2} - 1))]}"
                     local to="${months[$((10#${last:5:2} - 1))]}"
                     if [[ "${first:0:4}" != "${last:0:4}" ]]; then
-                        fact+=", $from ${first:0:4} to $to ${last:0:4}"
+                        fact+="，$from ${first:0:4} 至 $to ${last:0:4}"
                     elif [[ "${first:0:7}" != "${last:0:7}" ]]; then
-                        fact+=", $from to $to"
+                        fact+="，$from 至 $to"
                     else
-                        fact+=", $to"
+                        fact+="，$to"
                     fi
                 fi
                 printf '%s' "$fact"
@@ -4325,7 +4330,7 @@ _check_large_file_candidates_body() {
                     [[ -n "$store" ]] && stores+=("${store##*/}")
                 done < <(printf '%s\n' "$listing" | sed 's#.*/##' | sort -t v -k 2 -n)
                 [[ ${#stores[@]} -gt 1 ]] || return 1
-                printf '%s stores' "$(mole_join_names "${stores[@]}")"
+                printf '%s 个存储' "$(mole_join_names "${stores[@]}")"
                 ;;
             *) return 1 ;;
         esac
@@ -4341,7 +4346,7 @@ _check_large_file_candidates_body() {
         stop_section_spinner
         mole_review_row "$label" "$path" "$size_human" "$fact"
         found_any=true
-        start_section_spinner "Scanning large files..."
+        start_section_spinner "正在扫描大文件..."
     }
 
     # Pass a _large_dir_fact kind as $4 ("date" on rows where staleness
@@ -4407,16 +4412,16 @@ _check_large_file_candidates_body() {
 
     # The du probes below (Mail, backups, package stores) take seconds in
     # total; keep loading feedback on screen between rows.
-    start_section_spinner "Scanning large files..."
+    start_section_spinner "正在扫描大文件..."
 
-    _report_large_or_stop "Mail data" "$HOME/Library/Mail" || return $?
-    _report_large_or_stop "Mail downloads" "$HOME/Library/Mail Downloads" || return $?
+    _report_large_or_stop "邮件数据" "$HOME/Library/Mail" || return $?
+    _report_large_or_stop "邮件下载" "$HOME/Library/Mail Downloads" || return $?
 
     # Conductor workspaces and archived chats are authored state, not caches.
     # Report occupied space only; age or a missing worktree registration does
     # not establish that local changes, commits, or context are disposable.
-    _report_large_or_stop "Conductor workspaces" "$HOME/Conductor/workspaces" || return $?
-    _report_large_or_stop "Conductor archived contexts" "$HOME/Conductor/archived-contexts" || return $?
+    _report_large_or_stop "Conductor 工作区" "$HOME/Conductor/workspaces" || return $?
+    _report_large_or_stop "Conductor 已归档上下文" "$HOME/Conductor/archived-contexts" || return $?
 
     local installer_path
     for installer_path in /Applications/Install\ macOS*.app; do
@@ -4436,12 +4441,12 @@ _check_large_file_candidates_body() {
             if [[ "$installer_kb" -gt 0 ]]; then
                 local installer_human
                 installer_human=$(bytes_to_human "$((installer_kb * 1024))")
-                _report_large_review_row "macOS installer" "$installer_human" "$installer_path"
+                _report_large_review_row "macOS 安装器" "$installer_human" "$installer_path"
             fi
         fi
     done
 
-    _report_large_or_stop "macOS updates cache" "$HOME/Library/Updates" || return $?
+    _report_large_or_stop "macOS 更新缓存" "$HOME/Library/Updates" || return $?
 
     local network_mount_rc=0
     [[ "${SYSTEM_CLEAN:-false}" == "true" ]] || mole_network_volume_mounted || network_mount_rc=$?
@@ -4471,7 +4476,7 @@ _check_large_file_candidates_body() {
             stop_section_spinner
             printf '%s\n' "$snapshot_rows"
             found_any=true
-            start_section_spinner "Scanning large files..."
+            start_section_spinner "正在扫描大文件..."
         fi
     fi
 
@@ -4507,10 +4512,10 @@ _check_large_file_candidates_body() {
             done <<< "$docker_output"
             if [[ -n "$docker_detail" ]]; then
                 stop_section_spinner
-                mole_review_row "Docker storage" "" "" "$docker_detail"
+                mole_review_row "Docker 存储" "" "" "$docker_detail"
                 found_any=true
                 docker_reported=true
-                start_section_spinner "Scanning large files..."
+                start_section_spinner "正在扫描大文件..."
             fi
         fi
     fi
@@ -4518,45 +4523,45 @@ _check_large_file_candidates_body() {
     # Developer tools already cleaned or previewed every DerivedData project
     # this run, so a second row here would count the same bytes twice.
     if [[ "${_MOLE_DERIVED_DATA_COVERED:-false}" != "true" ]]; then
-        _report_large_or_stop "Xcode DerivedData" "$HOME/Library/Developer/Xcode/DerivedData" "" projects || return $?
+        _report_large_or_stop "Xcode 派生数据" "$HOME/Library/Developer/Xcode/DerivedData" "" projects || return $?
     fi
     # Archives hold the dSYMs that symbolicate crashes from shipped builds, so
     # the build count and month range separate releases still worth keeping
     # from repeated export attempts left behind on one afternoon.
-    _report_large_or_stop "Xcode archives" "$HOME/Library/Developer/Xcode/Archives" "" archives || return $?
-    _report_large_or_stop "Simulator data" "$HOME/Library/Developer/CoreSimulator/Devices" "" simulators || return $?
+    _report_large_or_stop "Xcode 归档" "$HOME/Library/Developer/Xcode/Archives" "" archives || return $?
+    _report_large_or_stop "模拟器数据" "$HOME/Library/Developer/CoreSimulator/Devices" "" simulators || return $?
     if [[ "$docker_reported" != "true" ]]; then
-        _report_large_or_stop "Docker Desktop data" "$HOME/Library/Containers/com.docker.docker/Data" || return $?
+        _report_large_or_stop "Docker Desktop 数据" "$HOME/Library/Containers/com.docker.docker/Data" || return $?
     fi
     # Device backups reach 100GB+ with millions of small files; the default
     # 3s du budget times out cold and silently drops the most valuable row,
     # so give this probe the hint-scan budget instead.
-    _report_large_or_stop "iOS backups" "$HOME/Library/Application Support/MobileSync/Backup" "$MOLE_TIMEOUT_HINT_SCAN_SEC" "date" || return $?
-    _report_large_or_stop "LM Studio models" "$HOME/.lmstudio/models" || return $?
+    _report_large_or_stop "iOS 备份" "$HOME/Library/Application Support/MobileSync/Backup" "$MOLE_TIMEOUT_HINT_SCAN_SEC" "date" || return $?
+    _report_large_or_stop "LM Studio 模型" "$HOME/.lmstudio/models" || return $?
     local orbstack_data
     for orbstack_data in "$HOME"/Library/Group\ Containers/*dev.orbstack/data "$HOME/OrbStack"; do
-        _report_large_or_stop "OrbStack data" "$orbstack_data" || return $?
+        _report_large_or_stop "OrbStack 数据" "$orbstack_data" || return $?
     done
-    _report_large_or_stop "Lima data" "$HOME/.lima" || return $?
-    _report_large_or_stop "Colima VM data" "$HOME/.colima/_lima" || return $?
-    _report_large_or_stop "Maven local repository" "$HOME/.m2/repository" || return $?
-    _report_large_or_stop "Ivy local repository" "$HOME/.ivy2/cache" || return $?
-    _report_large_or_stop "NuGet packages" "$HOME/.nuget/packages" || return $?
+    _report_large_or_stop "Lima 数据" "$HOME/.lima" || return $?
+    _report_large_or_stop "Colima 虚拟机数据" "$HOME/.colima/_lima" || return $?
+    _report_large_or_stop "Maven 本地仓库" "$HOME/.m2/repository" || return $?
+    _report_large_or_stop "Ivy 本地仓库" "$HOME/.ivy2/cache" || return $?
+    _report_large_or_stop "NuGet 软件包" "$HOME/.nuget/packages" || return $?
     local deno_module_cache=""
     if deno_module_cache=$(mole_deno_cache_root 2> /dev/null); then
-        _report_large_or_stop "Deno module cache" "$deno_module_cache" || return $?
+        _report_large_or_stop "Deno 模块缓存" "$deno_module_cache" || return $?
     fi
     local pnpm_store
     while IFS= read -r pnpm_store; do
-        _report_large_or_stop "pnpm store" "$pnpm_store" "" stores || return $?
+        _report_large_or_stop "pnpm 存储" "$pnpm_store" "" stores || return $?
     done < <(_mole_pnpm_review_paths)
-    _report_large_or_stop "Conda packages" "$HOME/.conda/pkgs" || return $?
-    _report_large_or_stop "Anaconda packages" "$HOME/anaconda3/pkgs" || return $?
+    _report_large_or_stop "Conda 软件包" "$HOME/.conda/pkgs" || return $?
+    _report_large_or_stop "Anaconda 软件包" "$HOME/anaconda3/pkgs" || return $?
     # ~/.gradle/caches holds modules-2, the dependency store builds resolve
     # from, so it is surfaced for review like ~/.m2 rather than deleted. The
     # row measures the whole folder, including the build-cache slices that
     # clean_dev_jvm resets.
-    _report_large_or_stop "Gradle caches" "$HOME/.gradle/caches" || return $?
+    _report_large_or_stop "Gradle 缓存" "$HOME/.gradle/caches" || return $?
 
     # E5RT caches stay protected. This row measures occupied space only;
     # neither the current build nor older build subdirectories are deleted.
@@ -4577,7 +4582,7 @@ _check_large_file_candidates_body() {
                 [[ -d "$compiled_path" && ! -L "$compiled_path" && ! -L "${compiled_path%/*}" ]] || continue
                 compiled_timeout=$(_mole_timeout_with_deadline "$MOLE_TIMEOUT_HINT_SCAN_SEC" "$compiled_deadline") || break
                 compiled_owner="${compiled_path%/*}"
-                _report_large_or_stop "Compiled model cache (${compiled_owner##*/})" "$compiled_path" "$compiled_timeout" "" exact || {
+                _report_large_or_stop "已编译模型缓存（${compiled_owner##*/})" "$compiled_path" "$compiled_timeout" "" exact || {
                     compiled_rc=$?
                     break
                 }
@@ -4599,29 +4604,29 @@ _check_large_file_candidates_body() {
     # remove what is unused; Mole never deletes them.
     local android_avd_root="$HOME/.android/avd"
     [[ "${ANDROID_AVD_HOME:-}" == /* ]] && android_avd_root="$ANDROID_AVD_HOME"
-    _report_large_or_stop "Android emulators" "$android_avd_root" "" "date" || return $?
+    _report_large_or_stop "Android 模拟器" "$android_avd_root" "" "date" || return $?
     local android_sdk_root="$HOME/Library/Android/sdk"
     if [[ "${ANDROID_HOME:-}" == /* ]]; then
         android_sdk_root="$ANDROID_HOME"
     elif [[ "${ANDROID_SDK_ROOT:-}" == /* ]]; then
         android_sdk_root="$ANDROID_SDK_ROOT"
     fi
-    _report_large_or_stop "Android system images" "$android_sdk_root/system-images" || return $?
+    _report_large_or_stop "Android 系统镜像" "$android_sdk_root/system-images" || return $?
     local hf_root="$HOME/.cache/huggingface"
     [[ "${HF_HOME:-}" == /* ]] && hf_root="$HF_HOME"
-    _report_large_or_stop "Hugging Face cache" "$hf_root" || return $?
+    _report_large_or_stop "Hugging Face 缓存" "$hf_root" || return $?
     local mise_installs="$HOME/.local/share/mise/installs"
     [[ "${MISE_DATA_DIR:-}" == /* ]] && mise_installs="$MISE_DATA_DIR/installs"
     local mise_tool_dir
     for mise_tool_dir in "$mise_installs"/*; do
         [[ -d "$mise_tool_dir" && ! -L "$mise_tool_dir" ]] || continue
-        _report_large_or_stop "mise ${mise_tool_dir##*/} installs" "$mise_tool_dir" || return $?
+        _report_large_or_stop "mise ${mise_tool_dir##*/} 安装" "$mise_tool_dir" || return $?
     done
     # FVM keeps one full Flutter SDK per installed version; `fvm list` shows
     # which ones projects still pin and `fvm remove` owns removal.
     local fvm_versions="$HOME/fvm/versions"
     [[ "${FVM_CACHE_PATH:-}" == /* ]] && fvm_versions="$FVM_CACHE_PATH/versions"
-    _report_large_or_stop "FVM Flutter SDKs" "$fvm_versions" || return $?
+    _report_large_or_stop "FVM Flutter SDK" "$fvm_versions" || return $?
 
     # JetBrains keeps one data dir per IDE version (GoLand2025.1, ...). After
     # an upgrade the previous version's dir lingers forever with plugins and
@@ -4632,7 +4637,7 @@ _check_large_file_candidates_body() {
     local jb_stale
     while IFS= read -r jb_stale; do
         [[ -n "$jb_stale" ]] || continue
-        _report_large_or_stop "JetBrains old version data" "$jetbrains_support/$jb_stale" || return $?
+        _report_large_or_stop "JetBrains 旧版本数据" "$jetbrains_support/$jb_stale" || return $?
     done < <(jetbrains_stale_version_dirs "$jetbrains_support")
 
     # Cache folders no installed IDE uses add up across IDEs and versions, so
@@ -4642,9 +4647,9 @@ _check_large_file_candidates_body() {
     # The plugin folders of IDEs from 2019 and earlier get the same row: only
     # a review, since an IDE Mole cannot find may still use its folder.
     local jb_unused_rc=0
-    _report_large_unused_jetbrains_dirs "Unused JetBrains caches" \
+    _report_large_unused_jetbrains_dirs "未使用的 JetBrains 缓存" \
         "$HOME/Library/Caches/JetBrains" jetbrains_unused_cache_dirs || jb_unused_rc=$?
-    [[ $jb_unused_rc -ne 0 ]] || _report_large_unused_jetbrains_dirs "Old JetBrains plugins" \
+    [[ $jb_unused_rc -ne 0 ]] || _report_large_unused_jetbrains_dirs "旧版 JetBrains 插件" \
         "$HOME/Library/Application Support" jetbrains_legacy_plugin_dirs || jb_unused_rc=$?
     if [[ $jb_unused_rc -ne 0 ]]; then
         _mole_record_clean_cancellation "$jb_unused_rc"
@@ -4674,9 +4679,9 @@ clean_apple_silicon_caches() {
     if [[ "${IS_M_SERIES:-false}" != "true" ]]; then
         return 0
     fi
-    start_section "Apple Silicon updates"
-    safe_clean /Library/Apple/usr/share/rosetta/rosetta_update_bundle "Rosetta 2 cache"
-    safe_clean ~/Library/Caches/com.apple.rosetta.update "Rosetta 2 user cache"
-    safe_clean ~/Library/Caches/com.apple.amp.mediasevicesd "Apple Silicon media service cache"
+    start_section "Apple Silicon 更新"
+    safe_clean /Library/Apple/usr/share/rosetta/rosetta_update_bundle "Rosetta 2 缓存"
+    safe_clean ~/Library/Caches/com.apple.rosetta.update "Rosetta 2 用户缓存"
+    safe_clean ~/Library/Caches/com.apple.amp.mediasevicesd "Apple Silicon 媒体服务缓存"
     end_section
 }

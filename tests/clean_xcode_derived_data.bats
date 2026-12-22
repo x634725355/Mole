@@ -44,7 +44,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"3 projects"* ]] || return 1
-    [[ "$output" == *"Xcode DerivedData"* ]] || return 1
+    [[ "$output" == *"Xcode 派生数据"* ]] || return 1
     [[ "$output" == *"COUNTERS:3:"*":1"* ]]
 }
 
@@ -117,7 +117,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"DEFER:Xcode"* ]] || return 1
-    [[ "$output" != *"Xcode DerivedData · skipped"* ]]
+    [[ "$output" != *"Xcode 派生数据 · skipped"* ]]
 }
 
 @test "clean_xcode_derived_data keeps build output when pgrep fails" {
@@ -140,7 +140,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
 
@@ -163,7 +163,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"skipped (process state unknown)"* ]]
+    [[ "$output" == *"已跳过（进程状态未知）"* ]]
 }
 
 @test "clean_xcode_derived_data reports completed removals before a tooling race stops it" {
@@ -213,8 +213,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode DerivedData · 1 project"* ]] || return 1
-    [[ "$output" != *"Xcode DerivedData · stopped"* ]]
+    [[ "$output" == *"Xcode 派生数据 · 1 project"* ]] || return 1
+    [[ "$output" != *"Xcode 派生数据 · stopped"* ]]
 }
 
 @test "clean_xcode_derived_data rechecks tooling after the size probe" {
@@ -247,7 +247,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Xcode DerivedData · stopped"* ]] || return 1
+    [[ "$output" != *"Xcode 派生数据 · stopped"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
 
@@ -392,8 +392,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode DerivedData · 1 project, 7168 bytes"* ]] || return 1
-    # The whitelisted project stays on disk, so Large files keeps its row.
+    [[ "$output" == *"Xcode 派生数据 · 1 project, 7168 bytes"* ]] || return 1
+    # The whitelisted project stays on disk, so 大文件 keeps its row.
     [[ "$output" == *"COVERED="* && "$output" != *"COVERED=true"* ]] || return 1
     [[ "$output" != *"928768 bytes"* ]]
 }
@@ -427,7 +427,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Xcode DerivedData"* ]] || return 1
+    [[ "$output" != *"Xcode 派生数据"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REGISTER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_ACTIVITY"* ]]
 }
@@ -463,7 +463,7 @@ EOF
     }
     [[ "$output" == *"DEFER:Xcode"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REGISTER"* ]] || return 1
-    [[ "$output" != *"Xcode DerivedData · 1 project"* ]]
+    [[ "$output" != *"Xcode 派生数据 · 1 project"* ]]
 }
 
 @test "clean_xcode_derived_data marks DerivedData covered only when every project is in its row" {

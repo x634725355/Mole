@@ -88,8 +88,8 @@ def check_menu(columns):
             time.sleep(.3)
             # Paste as one write: the menu must not drain query characters.
             os.write(master, b'UaL studio\r')
-            frame = receive(b'Esc Clear')
-            # Wait for Enter to apply (editing frames also show Esc Clear).
+            frame = receive(b'Esc 清除')
+            # Wait for Enter to apply (editing frames also show Esc 清除).
             if b'Enter Save' not in frame:
                 frame += receive(b'Enter Save')
             assert '(1/5; 0 selected)' in plain(frame), plain(frame)

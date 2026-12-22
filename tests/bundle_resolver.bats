@@ -3,7 +3,7 @@
 load helpers/common
 
 # Tests for lib/core/bundle_resolver.sh. Validates the filesystem-fallback path:
-# we cannot rely on Spotlight indexing a fake /Applications under a tmpdir,
+# we cannot rely on Spotlight 索引 a fake /Applications under a tmpdir,
 # so each test forces the Spotlight path to miss (no binary or empty result)
 # and asserts the filesystem scan finds the app.
 

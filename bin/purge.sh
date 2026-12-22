@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；需要管理员权限时它会自行请求。' >&2
     exit 1
 fi
 
@@ -169,7 +169,7 @@ perform_purge() {
     # Show scanning with spinner below the title line
     if [[ -t 1 ]]; then
         # Print title ONCE with newline; spinner occupies the line below
-        printf '%s\n' "${PURPLE_BOLD}Purge Project Artifacts${NC}"
+        printf '%s\n' "${PURPLE_BOLD}清除构建产物${NC}"
 
         # Capture terminal width in parent (most reliable before forking)
         local _parent_cols=80
@@ -216,11 +216,11 @@ perform_purge() {
 
                 # Write directly to /dev/tty: \033[2K clears entire current line, \r goes to start
                 if [[ -n "$last_path" ]]; then
-                    printf '\r\033[2K%s %sScanning %s%s' \
+                    printf '\r\033[2K%s %s正在扫描 %s%s' \
                         "${BLUE}${spin_char}${NC}" \
                         "${GRAY}" "$last_path" "${NC}" > /dev/tty 2> /dev/null
                 else
-                    printf '\r\033[2K%s %sScanning...%s' \
+                    printf '\r\033[2K%s %s正在扫描...%s' \
                         "${BLUE}${spin_char}${NC}" \
                         "${GRAY}" "${NC}" > /dev/tty 2> /dev/null
                 fi
@@ -232,7 +232,7 @@ perform_purge() {
         ) &
         monitor_pid=$!
     else
-        echo -e "${PURPLE_BOLD}Purge Project Artifacts${NC}"
+        echo -e "${PURPLE_BOLD}清除构建产物${NC}"
     fi
 
     local PURGE_SCAN_FAILURE_STATUS=1
@@ -253,7 +253,7 @@ perform_purge() {
             ;;
         completed | incomplete) ;;
         *)
-            log_error "Unknown purge outcome: $purge_outcome"
+            log_error "未知的清除结果: $purge_outcome"
             return 1
             ;;
     esac
@@ -261,7 +261,7 @@ perform_purge() {
     # Final summary (matching clean.sh format)
     echo ""
 
-    local summary_heading="Purge complete"
+    local summary_heading="清除完成"
     local -a summary_details=()
     local total_size_cleaned=0
     local total_items_cleaned=0
@@ -277,33 +277,33 @@ perform_purge() {
     fi
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        summary_heading="Dry run complete - no changes made"
+        summary_heading="预览完成 - 未做任何更改"
     fi
     if [[ "$purge_outcome" == "incomplete" ]]; then
-        summary_heading="Purge incomplete"
-        [[ "${MOLE_DRY_RUN:-0}" == "1" ]] && summary_heading="Dry run incomplete - no changes made"
+        summary_heading="清除未完成"
+        [[ "${MOLE_DRY_RUN:-0}" == "1" ]] && summary_heading="预览未完成 - 未做任何更改"
     fi
 
     if [[ $total_items_cleaned -gt 0 ]]; then
         local freed_size_human
         freed_size_human=$(bytes_to_human_kb "$total_size_cleaned")
 
-        local summary_line="Estimated space freed: $(colorize_human_size "$freed_size_human")"
+        local summary_line="预计释放空间: $(colorize_human_size "$freed_size_human")"
         if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-            summary_line="Would free approximately: $(colorize_human_size "$freed_size_human")"
+            summary_line="大约将释放: $(colorize_human_size "$freed_size_human")"
         fi
         if [[ ${PURGE_UNKNOWN_SIZE_COUNT:-0} -gt 0 ]]; then
-            summary_line+=" + ${PURGE_UNKNOWN_SIZE_COUNT} unmeasured"
+            summary_line+=" + ${PURGE_UNKNOWN_SIZE_COUNT} 项未测量"
         fi
-        [[ $total_items_cleaned -gt 0 ]] && summary_line+=" | Items: $total_items_cleaned"
-        summary_line+=" | Free: $(get_free_space)"
+        [[ $total_items_cleaned -gt 0 ]] && summary_line+=" | 项目: $total_items_cleaned"
+        summary_line+=" | 可用: $(get_free_space)"
         summary_details+=("$summary_line")
     else
-        summary_details+=("No artifacts were removed.")
-        summary_details+=("Free space: $(get_free_space)")
+        summary_details+=("未移除任何构建产物。")
+        summary_details+=("可用空间: $(get_free_space)")
     fi
     if [[ "$purge_outcome" == "incomplete" ]]; then
-        summary_details+=("Some artifacts were skipped or could not be processed.")
+        summary_details+=("部分构建产物已跳过或无法处理。")
     fi
 
     # Log session end
@@ -316,19 +316,19 @@ perform_purge() {
 
 # Show help message
 show_help() {
-    echo -e "${PURPLE_BOLD}Mole Purge${NC}, Clean old project build artifacts"
+    echo -e "${PURPLE_BOLD}Mole 清除构建产物${NC}，清理旧的项目构建产物"
     echo ""
-    echo -e "${YELLOW}Usage:${NC} mo purge [options]"
+    echo -e "${YELLOW}用法:${NC} mo purge [选项]"
     echo ""
-    echo -e "${YELLOW}Options:${NC}"
-    echo "  --paths         Edit custom scan directories"
-    echo "  --dry-run       Preview purge actions without making changes"
-    echo "  --include-empty Show zero-size project artifact directories"
-    echo "  --yes           Confirm unattended cleanup of eligible artifacts"
-    echo "  --debug         Enable debug logging"
-    echo "  -h, --help      Show this help message"
+    echo -e "${YELLOW}选项:${NC}"
+    echo "  --paths         编辑自定义扫描目录"
+    echo "  --dry-run       预览清除操作，不实际更改"
+    echo "  --include-empty 显示大小为零的项目构建产物目录"
+    echo "  --yes           确认无人值守清理符合条件的构建产物"
+    echo "  --debug         启用调试日志"
+    echo "  -h, --help      显示此帮助信息"
     echo ""
-    echo -e "${YELLOW}Default Paths:${NC}"
+    echo -e "${YELLOW}默认路径:${NC}"
     for path in "${DEFAULT_PURGE_SEARCH_PATHS[@]}"; do
         echo "  * $path"
     done
@@ -361,8 +361,8 @@ main() {
                 export MOLE_PURGE_INCLUDE_EMPTY=1
                 ;;
             *)
-                echo "Unknown option: $arg" >&2
-                echo "Use 'mo purge --help' for usage information" >&2
+                echo "未知选项: $arg" >&2
+                echo "运行 'mo purge --help' 查看用法" >&2
                 exit 1
                 ;;
         esac
@@ -370,7 +370,7 @@ main() {
 
     start_purge
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No project artifacts will be removed"
+        echo -e "${YELLOW}${ICON_DRY_RUN} 预览模式${NC}，不会移除任何项目构建产物"
         printf '\n'
     fi
     hide_cursor

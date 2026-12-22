@@ -27,7 +27,7 @@ func TestStatusViewFitsShortViewport(t *testing.T) {
 				view := m.View().Content
 				got := lipgloss.Height(view)
 				t.Logf("frame=%d terminal=%d", got, height)
-				if !strings.Contains(stripANSI(view), "Network") && !strings.Contains(stripANSI(view), "Terminal too small") {
+				if !strings.Contains(stripANSI(view), "网络") && !strings.Contains(stripANSI(view), "终端窗口太小") {
 					t.Fatal("neither dashboard nor resize guidance visible")
 				}
 				for line := range strings.SplitSeq(view, "\n") {
@@ -40,7 +40,7 @@ func TestStatusViewFitsShortViewport(t *testing.T) {
 				}
 				grown, _ := m.Update(tea.WindowSizeMsg{Width: width, Height: 100})
 				restored := grown.(model).View().Content
-				if countCoreRows(restored) != 20 || lipgloss.Height(restored) != 100 || !strings.Contains(stripANSI(restored), "Network") || strings.Contains(restored, "Terminal too small") {
+				if countCoreRows(restored) != 20 || lipgloss.Height(restored) != 100 || !strings.Contains(stripANSI(restored), "网络") || strings.Contains(restored, "终端窗口太小") {
 					t.Fatal("tall resize did not recover")
 				}
 				if got > height {
@@ -52,7 +52,7 @@ func TestStatusViewFitsShortViewport(t *testing.T) {
 }
 
 // countCoreRows counts CPU card rows (Core1, Core2, ...).
-var coreRowPattern = regexp.MustCompile(`Core[0-9]+`)
+var coreRowPattern = regexp.MustCompile(`核[0-9]+`)
 
 func countCoreRows(view string) int {
 	return len(coreRowPattern.FindAllString(stripANSI(view), -1))
@@ -73,7 +73,7 @@ func TestStatusViewDrawsNoKeyHintFooter(t *testing.T) {
 			if !strings.Contains(view, "CPU") {
 				t.Fatalf("width %d: dashboard not rendered", width)
 			}
-			for _, hint := range []string{"Esc/Q Quit", "K Cat", "C Cores"} {
+			for _, hint := range []string{"Esc/Q 退出", "K Cat", "C Cores"} {
 				if strings.Contains(view, hint) {
 					t.Fatalf("width %d cat hidden %v: footer hint %q still drawn", width, catHidden, hint)
 				}
@@ -129,7 +129,7 @@ func TestStatusRendererShowsHeightFallback(t *testing.T) {
 			if hasCPU != (height == 60) {
 				t.Fatalf("unexpected CPU visibility at height %d: %q", height, plain)
 			}
-			if strings.Contains(plain, "Terminal too small") != (height == 10) {
+			if strings.Contains(plain, "终端窗口太小") != (height == 10) {
 				t.Fatalf("unexpected resize guidance at height %d: %q", height, plain)
 			}
 		})

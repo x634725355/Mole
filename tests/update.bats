@@ -139,7 +139,7 @@ chmod +x "\$prefix/mole.next" "\$config/bin/analyze-go" "\$config/bin/status-go"
 mv "\$prefix/mole.next" "\$prefix/mole"
 printf 'CHANNEL=stable\nINSTALL_RECEIPT=%s\n' "\${MOLE_INSTALL_RECEIPT:-}" > "\$config/install_channel"
 rm -f "\$config/.helper_install_incomplete"
-echo "Updated to latest version, \${MOLE_VERSION#V}"
+echo "已更新到最新版本, \${MOLE_VERSION#V}"
 INSTALLER
 	exit 0
 fi
@@ -207,7 +207,7 @@ mv "\$prefix/mole.next" "\$prefix/mole"
 printf 'CHANNEL=nightly\nCOMMIT_HASH=%s\nINSTALL_RECEIPT=%s\n' \
 	"\${MOLE_INSTALL_COMMIT:0:7}" "\${MOLE_INSTALL_RECEIPT:-}" > "\$config/install_channel"
 rm -f "\$config/.helper_install_incomplete"
-echo "Updated to latest version, \${MOLE_VERSION#V}"
+echo "已更新到最新版本, \${MOLE_VERSION#V}"
 INSTALLER
 	exit 0
 fi
@@ -269,7 +269,7 @@ mv "$prefix/mole.next" "$prefix/mole"
 printf 'CHANNEL=nightly\nCOMMIT_HASH=%s\nINSTALL_RECEIPT=%s\n' \
 	"${MOLE_INSTALL_COMMIT:0:7}" "${MOLE_INSTALL_RECEIPT:-}" > "$config/install_channel"
 rm -f "$config/.helper_install_incomplete"
-echo "Updated to latest version, ${MOLE_VERSION#V}"
+echo "已更新到最新版本, ${MOLE_VERSION#V}"
 INSTALLER
 	exit 0
 fi
@@ -329,8 +329,8 @@ SCRIPT
 		"$manual_bin/mo" update
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Mole installation needs repair"* ]] || return 1
-	[[ "$output" == *"missing analyze-go"* ]] || return 1
+	[[ "$output" == *"Mole 安装需要修复"* ]] || return 1
+	[[ "$output" == *"缺少 analyze-go"* ]] || return 1
 	[ -f "$installer_args_log" ]
 	if grep -q -- "--update" "$installer_args_log"; then
 		return 1
@@ -411,10 +411,10 @@ SCRIPT
 		"$manual_bin/mo" update
 
 	[ "$status" -eq 1 ] || return 1
-	[[ "$output" == *"Unable to check for updates"* ]] || return 1
+	[[ "$output" == *"无法检查更新"* ]] || return 1
 	[[ "$output" == *"https://github.com"* ]] || return 1
 	# The bounded retry must not run behind a blank screen.
-	[[ "$output" == *"Checking for updates"* ]] || return 1
+	[[ "$output" == *"正在检查更新"* ]] || return 1
 	# Two endpoints per round, three bounded rounds.
 	[ "$(wc -l < "$curl_attempt_log" | tr -d ' ')" -eq 6 ] || return 1
 	# One git tag lookup per round once both HTTP endpoints fail.
@@ -466,8 +466,8 @@ SCRIPT
 
 	# Round one is done but the resolver has not finished: the label must already
 	# be visible, and the final verdict must not be.
-	[[ "$mid_output" == *"Checking for updates"* ]] || return 1
-	[[ "$mid_output" != *"Unable to check for updates"* ]]
+	[[ "$mid_output" == *"正在检查更新"* ]] || return 1
+	[[ "$mid_output" != *"无法检查更新"* ]]
 }
 
 @test "mo update targets the invoked manual install, not another Homebrew mole in PATH" {
@@ -536,7 +536,7 @@ SCRIPT
 		"$manual_bin/mo" update --nightly
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Already on latest nightly, e31d46f"* ]] || return 1
+	[[ "$output" == *"已是最新 nightly，e31d46f"* ]] || return 1
 	[ ! -e "$installer_args_log" ]
 	grep -q "api.github.com/repos/tw93/mole/commits/main" "$curl_url_log"
 	if grep -q "raw.githubusercontent.com/tw93/mole/main/install.sh" "$curl_url_log"; then
@@ -575,7 +575,7 @@ SCRIPT
 		"$manual_bin/mo" update --nightly
 
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"Already on latest nightly, e31d46f"* ]] || return 1
+	[[ "$output" == *"已是最新 nightly，e31d46f"* ]] || return 1
 	[ ! -e "$installer_args_log" ] || return 1
 	[ ! -e "$git_poison_log" ] || return 1
 	grep -qF 'ls-remote https://github.com/tw93/mole.git refs/heads/main' "$git_args_log" || return 1
@@ -707,7 +707,7 @@ INNER
 		"$manual_bin/mo" update --nightly
 
 	[ "$status" -eq 1 ] || return 1
-	[[ "$output" == *"Unable to resolve latest nightly commit"* ]] || return 1
+	[[ "$output" == *"无法解析最新 nightly 提交"* ]] || return 1
 	[[ "$output" == *"mo update --nightly --force"* ]] || return 1
 	[ ! -e "$installer_args_log" ] || return 1
 	grep -qF 'ls-remote https://github.com/tw93/mole.git refs/heads/main' "$git_args_log" || return 1
@@ -748,7 +748,7 @@ INNER
 		elapsed=$((SECONDS - start))
 
 		[ "$status" -eq 1 ] || return 1
-		[[ "$output" == *"Unable to resolve latest nightly commit"* ]] || return 1
+		[[ "$output" == *"无法解析最新 nightly 提交"* ]] || return 1
 		[ ! -e "$installer_args_log" ] || return 1
 		[ "$elapsed" -lt 5 ] || return 1
 	done
@@ -917,7 +917,7 @@ SCRIPT
 	chmod u+w "$manual_bin"
 
 	[ "$status" -eq 1 ] || return 1
-	[[ "$output" == *"Admin access cannot be handed to the installer"* ]] || return 1
+	[[ "$output" == *"当前环境无法把管理员权限交给安装程序"* ]] || return 1
 	[[ "$output" == *"sudo -v && mo update"* ]] || return 1
 	[ ! -e "$installer_args_log" ] || return 1
 	[ "$(cat "$sudo_count")" -ge 2 ] || return 1
@@ -1031,7 +1031,7 @@ EOF
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"Already on latest version, 9.9.9"* ]] || return 1
+	[[ "$output" == *"已是最新版本，9.9.9"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_DIRECT_MO"* ]]
 }
 
@@ -1079,18 +1079,18 @@ run_with_timeout() {
 	esac
 }
 update_via_homebrew "9.9.9" > "$HOME/update.out" 2>&1
-grep -F -e "Already on latest version" -e "Updated to" "$HOME/update.out"
+grep -F -e "已是最新版本" -e "已更新到" "$HOME/update.out"
 EOF
 
 	[ "$status" -eq 0 ] || {
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"Already on latest version, 9.9.9"* ]] || {
+	[[ "$output" == *"已是最新版本，9.9.9"* ]] || {
 		echo "$output"
 		return 1
 	}
-	[[ "$output" != *"Updated to"* ]]
+	[[ "$output" != *"已更新到"* ]]
 }
 
 @test "Ctrl-C stops a Homebrew update at once even with a timeout binary installed (#2121)" {
@@ -1200,7 +1200,7 @@ EOF
 		"$fake_brew_bin/mo" update
 
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Homebrew upgrade failed"* ]] || return 1
+	[[ "$output" == *"Homebrew 升级失败"* ]] || return 1
 	[[ "$output" == *"Please update to Xcode 27.0 (or delete it)."* ]] || return 1
 	[[ "$output" == *"https://developer.apple.com/download/all/"* ]]
 }
@@ -1222,9 +1222,9 @@ EOF
 		"$fake_brew_bin/mo" update
 
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Homebrew upgrade failed"* ]] || return 1
+	[[ "$output" == *"Homebrew 升级失败"* ]] || return 1
 	[[ "$output" == *"The upgrade command was interrupted"* ]] || return 1
-	[[ "$output" != *"Updated to latest version"* ]]
+	[[ "$output" != *"已更新到最新版本"* ]]
 }
 
 @test "mo update does not report the latest version when brew update failed" {
@@ -1247,10 +1247,10 @@ EOF
 		"$fake_brew_bin/mo" update
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" != *"Already on latest version"* ]] || return 1
-	[[ "$output" == *"Could not refresh Homebrew"* ]] || return 1
+	[[ "$output" != *"已是最新版本"* ]] || return 1
+	[[ "$output" == *"无法刷新 Homebrew"* ]] || return 1
 	[[ "$output" == *"Failed to download https://formulae.brew.sh/api/formula.jws.json"* ]] || return 1
-	[[ "$output" == *"then run mo update again"* ]] || return 1
+	[[ "$output" == *"然后再次运行 mo update"* ]] || return 1
 	# The stale-launcher repair still runs (it starts with brew --prefix).
 	grep -qx -- '--prefix' "$brew_log"
 }
@@ -1275,9 +1275,9 @@ EOF
 		"$fake_brew_bin/mo" update
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" != *"Updated to latest version"* ]] || return 1
-	[[ "$output" == *"Updated to 9.9.9"* ]] || return 1
-	[[ "$output" == *"may not be the latest version"* ]] || return 1
+	[[ "$output" != *"已更新到最新版本"* ]] || return 1
+	[[ "$output" == *"已更新到 9.9.9"* ]] || return 1
+	[[ "$output" == *"可能不是最新版本"* ]] || return 1
 	[[ "$output" == *"Failed to download https://formulae.brew.sh/api/formula.jws.json"* ]]
 }
 
@@ -1300,9 +1300,9 @@ EOF
 		"$fake_brew_bin/mo" update
 
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Homebrew upgrade failed"* ]] || return 1
+	[[ "$output" == *"Homebrew 升级失败"* ]] || return 1
 	[[ "$output" == *"Error: simulated upgrade failure"* ]] || return 1
-	[[ "$output" != *"Already on latest version"* ]]
+	[[ "$output" != *"已是最新版本"* ]]
 }
 
 make_self_heal_curl_stub() {
@@ -1403,7 +1403,7 @@ done
 if [[ -n "$out" ]]; then
 	cat > "$out" <<'INSTALLER'
 #!/usr/bin/env bash
-echo "Updated to latest version, ${MOLE_VERSION#V}"
+echo "已更新到最新版本, ${MOLE_VERSION#V}"
 exit 0
 INSTALLER
 	exit 0
@@ -1442,9 +1442,9 @@ SCRIPT
 		"$manual_bin/mo" update
 
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Retrying with a direct reinstall"* ]] || return 1
-	[[ "$output" == *"Update failed"* ]] || return 1
-	[[ "$output" != *"Updated to latest version"* ]] || return 1
+	[[ "$output" == *"正在从 GitHub 直接重新安装"* ]] || return 1
+	[[ "$output" == *"更新失败"* ]] || return 1
+	[[ "$output" != *"已更新到最新版本"* ]] || return 1
 	[ "$("$manual_bin/mole" --version | awk 'NF {print $NF; exit}')" = "0.0.1" ]
 }
 
@@ -1464,9 +1464,9 @@ SCRIPT
 		"$manual_bin/mo" update --nightly
 
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Retrying with a direct reinstall"* ]] || return 1
-	[[ "$output" == *"Nightly update failed"* ]] || return 1
-	[[ "$output" != *"Updated to latest version"* ]] || return 1
+	[[ "$output" == *"正在从 GitHub 直接重新安装"* ]] || return 1
+	[[ "$output" == *"Nightly 更新失败"* ]] || return 1
+	[[ "$output" != *"已更新到最新版本"* ]] || return 1
 	grep -qFx 'COMMIT_HASH=deadbee' "$manual_config/install_channel"
 }
 
@@ -1497,8 +1497,8 @@ SCRIPT
 
 	[ "$status" -eq 0 ] || return 1
 	grep -q -- "--update" "$installer_args_log" || return 1
-	[[ "$output" == *"Retrying with a direct reinstall"* ]] || return 1
-	[[ "$output" == *"Updated to latest version, $current_version"* ]] || return 1
+	[[ "$output" == *"正在从 GitHub 直接重新安装"* ]] || return 1
+	[[ "$output" == *"已更新到 最新版本，${current_version}"* || "$output" == *"已更新到最新版本, ${current_version}"* ]] || return 1
 	[ "$(cat "$heal_log")" = "V$current_version|$manual_bin|$manual_config" ] || return 1
 	grep -Fq "] [update] REBUILT " "$HOME/Library/Logs/mole/operations.log" || return 1
 	grep -Fq "(updated to $current_version)" "$HOME/Library/Logs/mole/operations.log" || return 1
@@ -1530,8 +1530,8 @@ SCRIPT
 		"$manual_bin/mo" update
 
 	[ "$status" -ne 0 ] || return 1
-	[[ "$output" == *"Retrying with a direct reinstall"* ]] || return 1
-	[[ "$output" == *"Update failed"* ]] || return 1
+	[[ "$output" == *"正在从 GitHub 直接重新安装"* ]] || return 1
+	[[ "$output" == *"更新失败"* ]] || return 1
 	[[ "$output" == *"MOLE_VERSION=V$current_version"* ]] || return 1
 	[[ "$output" == *"--prefix $manual_bin"* ]] || return 1
 	[[ "$output" == *"--config $manual_config"* ]]
@@ -1629,8 +1629,8 @@ SCRIPT
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"Retrying with a direct reinstall"* ]] || return 1
-	[[ "$output" == *"Updated to nightly build, abc1234"* ]] || return 1
+	[[ "$output" == *"正在从 GitHub 直接重新安装"* ]] || return 1
+	[[ "$output" == *"已更新到 nightly 构建，abc1234"* ]] || return 1
 	grep -Fq "(updated to abc1234" "$HOME/Library/Logs/mole/operations.log" || return 1
 	[ "$(cat "$heal_log")" = "main|$manual_bin|$manual_config" ] || return 1
 	grep -qFx 'CHANNEL=nightly' "$manual_config/install_channel" || return 1
@@ -1829,14 +1829,14 @@ INSTALLER
 }
 
 [[ "$(get_latest_commit_from_github)" == "$expected_commit" ]] || exit 1
-_update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly build" "$expected_commit"
+_update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly 构建" "$expected_commit"
 INNER
 
 	[ "$status" -eq 0 ] || {
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"Updated to nightly build, def5678"* ]]
+	[[ "$output" == *"已更新到 nightly 构建，def5678"* ]]
 }
 
 @test "nightly self-heal accepts a fresh receipt without reusing a stale commit when HEAD is unknown" {
@@ -1874,15 +1874,15 @@ INSTALLER
 }
 
 # A GitHub API rate limit leaves the expected commit empty. The verified
-# reinstall must still report success instead of "Nightly update failed".
-_update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly build" ""
+# reinstall must still report success instead of "Nightly 更新失败".
+_update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly 构建" ""
 INNER
 
 	[ "$status" -eq 0 ] || {
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"Updated to nightly build"* ]] || return 1
+	[[ "$output" == *"已更新到 nightly 构建"* ]] || return 1
 	[[ "$output" != *"deadbee"* ]] || return 1
 	run grep -q '^COMMIT_HASH=' "$HOME/unknown-head-self-heal/config/install_channel"
 	[ "$status" -eq 1 ]
@@ -1904,7 +1904,7 @@ curl() {
 	printf '%s\n' '#!/usr/bin/env bash' 'exit 0'
 }
 
-if _update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly build" ""; then
+if _update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly 构建" ""; then
 	exit 1
 fi
 exit 0
@@ -1914,7 +1914,7 @@ INNER
 		echo "$output"
 		return 1
 	}
-	[[ "$output" != *"Updated to nightly build"* ]]
+	[[ "$output" != *"已更新到 nightly 构建"* ]]
 }
 
 @test "nightly self-heal bounds the installed binary version probe" {
@@ -1950,7 +1950,7 @@ printf 'CHANNEL=nightly\nCOMMIT_HASH=fee1bad\nINSTALL_RECEIPT=%s\n' "$MOLE_INSTA
 INSTALLER
 }
 
-if _update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly build" ""; then
+if _update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly 构建" ""; then
 	exit 1
 fi
 exit 0
@@ -1991,7 +1991,7 @@ INSTALLER
 
 # The registry claims success but no binary exists at the install path.
 # Success asserted from installer output alone is the V1.47.1 shape.
-if _update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly build" ""; then
+if _update_self_heal_reinstall 0 main "$HOME/bin" "$HOME/config" "$HOME/bin/mole" "nightly 构建" ""; then
 	exit 1
 fi
 exit 0
@@ -2001,7 +2001,7 @@ INNER
 		echo "$output"
 		return 1
 	}
-	[[ "$output" != *"Updated to nightly build"* ]]
+	[[ "$output" != *"已更新到 nightly 构建"* ]]
 }
 
 @test "update sudo predicate agrees with the installer's needs_sudo" {
@@ -2250,7 +2250,7 @@ _main_menu_controls_line false true
 SCRIPT
  [ "$status" -eq 0 ]
  [[ "$output" == *'T TouchID'* ]] || return 1
- [[ "$output" == *'U Update'* ]] || return 1
+ [[ "$output" == *'U 更新'* ]] || return 1
 }
 
 @test "notification retry expires after an hour and version changes bypass the daily cache" {
@@ -2541,7 +2541,7 @@ msg="$HOME/.cache/mole/update_message"
 # throttle never hides a lookup.
 check_for_updates
 sleep 1
-[[ "$(cat "$msg")" == 'New nightly commit bbbbbbb available, run mo update --nightly' ]] || { echo "new commit: $(cat "$msg")"; exit 1; }
+[[ "$(cat "$msg")" == '发现新的 nightly 提交 bbbbbbb，请运行 mo update --nightly' ]] || { echo "new commit: $(cat "$msg")"; exit 1; }
 CLOCK=190000
 LATEST=$INSTALLED
 check_for_updates
@@ -2779,7 +2779,7 @@ _update_self_heal_reinstall() { touch "$HOME/heal"; return 1; }
 update_mole
 EOF
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"curl error: 18"* ]] || return 1
+	[[ "$output" == *"curl 错误: 18"* ]] || return 1
 	[ "$(grep -c '/V2.0.0/install.sh' "$HOME/attempts")" -eq 3 ]
 	[ ! -e "$HOME/staged" ]
 	[ ! -e "$HOME/ran" ]

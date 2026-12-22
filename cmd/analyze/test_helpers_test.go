@@ -32,7 +32,7 @@ func skipIfFinderUnavailable(t *testing.T) {
 	output, err := cmd.CombinedOutput()
 	text := strings.ToLower(string(output))
 	if ctx.Err() == context.DeadlineExceeded {
-		t.Skip("Skipping Finder-dependent test, Finder probe timed out")
+		t.Skip("Skipping Finder-dependent test, Finder probe 超时")
 	}
 	if strings.Contains(text, "connection invalid") || strings.Contains(text, "can’t get application \"finder\"") || strings.Contains(text, "can't get application \"finder\"") {
 		t.Skipf("Skipping Finder-dependent test, Finder probe indicates unavailable session: %s", strings.TrimSpace(string(output)))

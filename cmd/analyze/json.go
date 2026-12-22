@@ -52,7 +52,7 @@ type jsonErrorOutput struct {
 
 // errJSONTargetsFailed reports that a multi-path run already wrote an error
 // line for each failed target; runJSONMode exits 1 without repeating them.
-var errJSONTargetsFailed = errors.New("one or more paths failed to scan")
+var errJSONTargetsFailed = errors.New("一个或多个路径扫描失败")
 
 func runJSONMode(targets []string, isOverview bool) {
 	if err := writeJSONResults(os.Stdout, targets, isOverview); err != nil {
@@ -80,10 +80,10 @@ func writeJSONResults(w io.Writer, targets []string, isOverview bool) error {
 			failed = true
 			record = jsonErrorOutput{Path: target, Error: err.Error()}
 		default:
-			return fmt.Errorf("failed to scan directory: %w", err)
+			return fmt.Errorf("扫描目录失败: %w", err)
 		}
 		if err := encoder.Encode(record); err != nil {
-			return fmt.Errorf("failed to encode JSON: %w", err)
+			return fmt.Errorf("编码 JSON 失败: %w", err)
 		}
 	}
 	if failed {
@@ -95,7 +95,7 @@ func writeJSONResults(w io.Writer, targets []string, isOverview bool) error {
 func performScanForJSON(path string, isOverview bool) jsonOutput {
 	result, err := performScanForJSONE(path, isOverview)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to scan directory: %v\n", err)
+		fmt.Fprintf(os.Stderr, "扫描目录失败: %v\n", err)
 		os.Exit(1)
 	}
 	return result
@@ -120,7 +120,7 @@ func performScanForJSONE(path string, isOverview bool) (jsonOutput, error) {
 func performDirectoryScanForJSON(path string) jsonOutput {
 	result, err := performDirectoryScanForJSONE(path)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to scan directory: %v\n", err)
+		fmt.Fprintf(os.Stderr, "扫描目录失败: %v\n", err)
 		os.Exit(1)
 	}
 	return result

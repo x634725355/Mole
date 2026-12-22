@@ -351,7 +351,7 @@ scan_purge_targets() {
 	[[ "$unit" == "$ROOT" ]] && return 124
 	printf '%s\n' "$unit" >> "$HOME/cancel-1666-units"
 	[[ "$unit" == "$ROOT/b" ]] && return 130
-	# The peer is still running when b is cancelled.
+	# The peer 仍在运行 when b is cancelled.
 	sleep 1
 	return 0
 }

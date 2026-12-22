@@ -62,7 +62,7 @@ func TestGoBackClearsSelectionAndPreventsSilentChildDelete(t *testing.T) {
 			t.Fatalf("goBack() path = %q, want %q", m.path, root)
 		}
 		if len(m.multiSelected) != 0 || len(m.largeMultiSelected) != 0 {
-			t.Fatalf("goBack() left stale selection: entries=%v large=%v", m.multiSelected, m.largeMultiSelected)
+			t.Fatalf("goBack() left 选择已过期: entries=%v large=%v", m.multiSelected, m.largeMultiSelected)
 		}
 
 		// Backspace must not enter delete confirm and Enter must not delete keep.txt.
@@ -121,7 +121,7 @@ func TestGoBackClearsSelectionAndPreventsSilentChildDelete(t *testing.T) {
 			t.Fatalf("expected overview mode after goBack, got path %q", m.path)
 		}
 		if len(m.multiSelected) != 0 || len(m.largeMultiSelected) != 0 {
-			t.Fatalf("goBack() to overview left stale selection: entries=%v large=%v", m.multiSelected, m.largeMultiSelected)
+			t.Fatalf("goBack() to overview left 选择已过期: entries=%v large=%v", m.multiSelected, m.largeMultiSelected)
 		}
 
 		updated, _ = m.updateKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
@@ -156,7 +156,7 @@ func TestGoBackClearsSelectionAndPreventsSilentChildDelete(t *testing.T) {
 		updated, _ = m.goBack()
 		m = updated.(model)
 		if len(m.multiSelected) != 0 {
-			t.Fatalf("goBack() left stale selection: %v", m.multiSelected)
+			t.Fatalf("goBack() left 选择已过期: %v", m.multiSelected)
 		}
 
 		updated, _ = m.updateKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
@@ -164,7 +164,7 @@ func TestGoBackClearsSelectionAndPreventsSilentChildDelete(t *testing.T) {
 		if !m.deleteConfirm || m.deleteTarget == nil || m.deleteTarget.Path != child {
 			t.Fatalf("expected visible delete target %q, got confirm=%v target=%+v", child, m.deleteConfirm, m.deleteTarget)
 		}
-		if !strings.Contains(m.View().Content, "Move to Trash:") {
+		if !strings.Contains(m.View().Content, "移到废纸篓:") {
 			t.Fatalf("expected visible Move to Trash confirmation bar, got:\n%s", m.View().Content)
 		}
 	})
@@ -251,7 +251,7 @@ func TestDeleteConfirmPrunesStaleSelectionAndRequiresVisibleTarget(t *testing.T)
 		if len(m.multiSelected) != 0 {
 			t.Fatalf("stale-only selection must be pruned, got %v", m.multiSelected)
 		}
-		if strings.Contains(m.View().Content, "Move to Trash:") {
+		if strings.Contains(m.View().Content, "移到废纸篓:") {
 			t.Fatalf("unexpected Move to Trash prompt in view:\n%s", m.View().Content)
 		}
 
@@ -259,7 +259,7 @@ func TestDeleteConfirmPrunesStaleSelectionAndRequiresVisibleTarget(t *testing.T)
 		updated, cmd := m.updateKey(tea.KeyPressMsg{Code: tea.KeyEnter})
 		m = updated.(model)
 		if m.deleting {
-			t.Fatalf("Enter after pruned stale selection unexpectedly started deletion (cmd=%v)", cmd != nil)
+			t.Fatalf("Enter after pruned 选择已过期 unexpectedly started deletion (cmd=%v)", cmd != nil)
 		}
 	})
 
@@ -277,7 +277,7 @@ func TestDeleteConfirmPrunesStaleSelectionAndRequiresVisibleTarget(t *testing.T)
 		if len(m.multiSelected) != 1 || !m.multiSelected[visiblePath] || m.multiSelected[stalePath] {
 			t.Fatalf("expected only %q in multiSelected, got %v", visiblePath, m.multiSelected)
 		}
-		if !strings.Contains(m.View().Content, "Move to Trash:") {
+		if !strings.Contains(m.View().Content, "移到废纸篓:") {
 			t.Fatalf("expected visible Move to Trash prompt, got:\n%s", m.View().Content)
 		}
 	})
@@ -329,8 +329,8 @@ func TestDeleteConfirmPrunesStaleSelectionAndRequiresVisibleTarget(t *testing.T)
 		if m.deleting || cmd != nil {
 			t.Fatalf("Enter in deleteConfirm must not delete non-visible path: deleting=%v cmd=%v", m.deleting, cmd != nil)
 		}
-		if m.status != "Nothing to move to Trash" {
-			t.Fatalf("status = %q, want %q", m.status, "Nothing to move to Trash")
+		if m.status != "没有可移到废纸篓的项" {
+			t.Fatalf("status = %q, want %q", m.status, "没有可移到废纸篓的项")
 		}
 	})
 }
@@ -400,11 +400,11 @@ func TestEnterUncachedDirClearsParentRowsAndScanFailureCannotDeleteParent(t *tes
 		if strings.Contains(view, "keep.bin") {
 			t.Fatalf("parent file leaked into failed child view:\n%s", view)
 		}
-		if !strings.Contains(view, "Scan failed:") {
+		if !strings.Contains(view, "扫描失败:") {
 			t.Fatalf("expected scan error in view, got:\n%s", view)
 		}
-		if strings.Contains(view, "Empty directory") {
-			t.Fatalf("failed scan must not render as Empty directory:\n%s", view)
+		if strings.Contains(view, "空目录") {
+			t.Fatalf("failed scan must not render as 空目录:\n%s", view)
 		}
 
 		updated, _ = m.updateKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
@@ -440,7 +440,7 @@ func TestEnterUncachedDirClearsParentRowsAndScanFailureCannotDeleteParent(t *tes
 		if strings.Contains(view, "keep.bin") {
 			t.Fatalf("parent file leaked into failed child view:\n%s", view)
 		}
-		if !strings.Contains(view, "Scan failed:") {
+		if !strings.Contains(view, "扫描失败:") {
 			t.Fatalf("expected scan error in view, got:\n%s", view)
 		}
 
@@ -478,7 +478,7 @@ func TestEnterUncachedDirClearsParentRowsAndScanFailureCannotDeleteParent(t *tes
 		if strings.Contains(view, "old.bin") {
 			t.Fatalf("stale cached row stayed visible after its refresh failed:\n%s", view)
 		}
-		if !strings.Contains(view, "Scan failed:") || !strings.Contains(view, "Total: unknown") {
+		if !strings.Contains(view, "扫描失败:") || !strings.Contains(view, "合计: 未知") {
 			t.Fatalf("expected scan error and unknown total after failed refresh, got:\n%s", view)
 		}
 		updated, _ = m.updateKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
@@ -535,10 +535,10 @@ func TestEnterUncachedDirClearsParentRowsAndScanFailureCannotDeleteParent(t *tes
 		if strings.Contains(view, "keep.bin") {
 			t.Fatalf("parent file leaked into real unreadable child view:\n%s", view)
 		}
-		if !strings.Contains(view, "Scan failed:") {
+		if !strings.Contains(view, "扫描失败:") {
 			t.Fatalf("expected Scan failed in view, got:\n%s", view)
 		}
-		if !strings.Contains(view, "Total: unknown") {
+		if !strings.Contains(view, "合计: 未知") {
 			t.Fatalf("expected unknown total after failed scan, got:\n%s", view)
 		}
 		// The renderer clips each line at the terminal width, so the reason

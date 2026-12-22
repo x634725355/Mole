@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；需要管理员权限时它会自行请求。' >&2
     exit 1
 fi
 
@@ -219,7 +219,7 @@ show_critical_disk_analyze_hint() {
     [[ $free_kb -lt $MOLE_DISK_CRITICAL_FREE_KB ]] || return 0
     local used_percent=$(((total_kb - free_kb) * 100 / total_kb))
     [[ $used_percent -ge $MOLE_DISK_CRITICAL_PERCENT ]] || return 0
-    printf '\n%s\n' "${YELLOW}${ICON_REVIEW}${NC} Disk still ${used_percent}% full, run ${GRAY}mo analyze${NC} to see the biggest folders"
+    printf '\n%s\n' "${YELLOW}${ICON_REVIEW}${NC} 磁盘仍占用 ${used_percent}%，运行 ${GRAY}mo analyze${NC} 查看最大的文件夹"
 }
 
 # shellcheck disable=SC2329
@@ -263,7 +263,7 @@ append_dry_run_cleanup_target() {
 
     if [[ -n "${CLEAN_PREVIEW_LEDGER_FILE:-}" && -f "$CLEAN_PREVIEW_LEDGER_FILE" && ! -L "$CLEAN_PREVIEW_LEDGER_FILE" ]]; then
         printf '%s\0%s\0%s\0%s\0%s\0%s\0' \
-            "$identity" "$size_kb" "$item_count" "$size_known" "${CURRENT_SECTION:-Uncategorized}" "$path" \
+            "$identity" "$size_kb" "$item_count" "$size_known" "${CURRENT_SECTION:-未分类}" "$path" \
             >> "$CLEAN_PREVIEW_LEDGER_FILE"
         return 0
     fi
@@ -275,7 +275,7 @@ append_dry_run_cleanup_target() {
         if [[ "$size_known" == "true" ]]; then
             echo "$path  # $(bytes_to_human "$((size_kb * 1024))")" >> "$EXPORT_LIST_FILE"
         else
-            echo "$path  # size unknown" >> "$EXPORT_LIST_FILE"
+            echo "$path  # 大小未知" >> "$EXPORT_LIST_FILE"
         fi
     fi
 }
@@ -502,14 +502,14 @@ emit_deduplicated_dry_run_ledger() {
 
 write_clean_preview_header() {
     cat > "$EXPORT_LIST_FILE" << EOF
-# Mole Cleanup Preview - $(date '+%Y-%m-%d %H:%M:%S')
+# Mole 清理预览 - $(date '+%Y-%m-%d %H:%M:%S')
 #
-# How to protect files:
-# 1. Run mo clean --whitelist and press Enter to save your selections
-# 2. Append paths below to ~/.config/mole/whitelist, one per line
-# A saved file replaces optional defaults; built-in safety protections still apply.
+# 如何保护文件：
+# 1. 运行 mo clean --whitelist，按 Enter 保存所选
+# 2. 将下方路径逐行追加到 ~/.config/mole/whitelist
+# 保存后的文件会替换可选默认规则；内置安全保护仍然生效。
 #
-# Example:
+# 示例：
 #   /Users/*/Library/Caches/com.example.app
 #
 
@@ -548,17 +548,17 @@ render_clean_preview_from_ledger() {
             [[ "$size_kb" =~ ^[0-9]+$ ]] || size_kb=0
             [[ "$count" =~ ^[0-9]+$ && "$count" -gt 0 ]] || count=1
             local item_note=""
-            [[ "$count" -gt 1 ]] && item_note=", $count items"
+            [[ "$count" -gt 1 ]] && item_note="，$count 项"
             # A row inside another measured candidate stays visible, so the
             # user can still copy it into the whitelist, but its bytes and
             # items are already in the ancestor's row.
             if [[ -n "$covered_by" ]]; then
-                item_note+=", counted under $covered_by"
+                item_note+="，已计入 $covered_by"
             fi
             if [[ "$size_known" == "true" ]]; then
                 echo "$path  # $(bytes_to_human "$((size_kb * 1024))")$item_note" >> "$EXPORT_LIST_FILE"
             else
-                echo "$path  # size unknown$item_note" >> "$EXPORT_LIST_FILE"
+                echo "$path  # 大小未知$item_note" >> "$EXPORT_LIST_FILE"
                 [[ -n "$covered_by" ]] || unknown_size_count=$((unknown_size_count + 1))
             fi
             [[ -z "$covered_by" ]] || continue
@@ -619,7 +619,7 @@ prompt_for_system_clean() {
     local prompt_attempt=0
     mole_report_program_status blocked permission
     while true; do
-        echo -ne "${PURPLE}${ICON_ARROW}${NC} System caches need sudo. ${GREEN}Enter${NC} continue, ${GRAY}Space${NC} skip: "
+        echo -ne "${PURPLE}${ICON_ARROW}${NC} 系统缓存需要 sudo。${GREEN}Enter${NC} 继续，${GRAY}Space${NC} 跳过: "
 
         local choice
         choice=$(read_clean_sudo_choice)
@@ -627,27 +627,27 @@ prompt_for_system_clean() {
         # ESC aborts, Space skips, Enter (or any typed key, e.g. someone who
         # starts typing their password) proceeds to authentication.
         if [[ "$choice" == "QUIT" ]]; then
-            echo -e " ${GRAY}Canceled${NC}"
+            echo -e " ${GRAY}已取消${NC}"
             CLEAN_STATUS_ON_SUCCESS=idle
             exit 0
         fi
 
         if [[ "$choice" == "SPACE" ]]; then
-            echo -e " ${GRAY}Skipped${NC}"
+            echo -e " ${GRAY}已跳过${NC}"
             echo ""
             SYSTEM_CLEAN=false
             break
         elif [[ "$choice" == "ENTER" ]]; then
             printf "\r\033[K" # Clear the prompt line
             mole_report_program_status blocked auth
-            if ensure_sudo_session "System cleanup requires admin access"; then
+            if ensure_sudo_session "系统清理需要管理员权限"; then
                 SYSTEM_CLEAN=true
-                echo -e "${GREEN}${ICON_SUCCESS}${NC} Admin access granted"
+                echo -e "${GREEN}${ICON_SUCCESS}${NC} 已获得管理员权限"
                 echo ""
             else
                 SYSTEM_CLEAN=false
                 echo ""
-                echo -e "${YELLOW}Authentication failed${NC}, continuing with user-level cleanup"
+                echo -e "${YELLOW}认证失败${NC}，继续进行用户级清理"
             fi
             break
         elif [[ "$choice" == CHAR:* ]]; then
@@ -658,23 +658,23 @@ prompt_for_system_clean() {
             typed_password="${typed_password}${password_remainder}"
 
             printf "\r\033[K" # Clear the prompt line
-            if ensure_sudo_session_with_password "$typed_password" "System cleanup requires admin access"; then
+            if ensure_sudo_session_with_password "$typed_password" "系统清理需要管理员权限"; then
                 SYSTEM_CLEAN=true
-                echo -e "${GREEN}${ICON_SUCCESS}${NC} Admin access granted"
+                echo -e "${GREEN}${ICON_SUCCESS}${NC} 已获得管理员权限"
                 echo ""
             else
                 unset typed_password password_remainder
                 # Direct first-key input can miss on a typo, first-char backspace,
                 # or pasted escape wrapper while sudo -S hides stderr; hand off to
                 # native sudo -v for standard retries, Touch ID, and real errors.
-                if ensure_sudo_session "System cleanup requires admin access"; then
+                if ensure_sudo_session "系统清理需要管理员权限"; then
                     SYSTEM_CLEAN=true
-                    echo -e "${GREEN}${ICON_SUCCESS}${NC} Admin access granted"
+                    echo -e "${GREEN}${ICON_SUCCESS}${NC} 已获得管理员权限"
                     echo ""
                 else
                     SYSTEM_CLEAN=false
                     echo ""
-                    echo -e "${YELLOW}Authentication failed${NC}, continuing with user-level cleanup"
+                    echo -e "${YELLOW}认证失败${NC}，继续进行用户级清理"
                 fi
             fi
             unset typed_password password_remainder
@@ -684,12 +684,12 @@ prompt_for_system_clean() {
             drain_pending_input 0.05
             if [[ $prompt_attempt -ge 2 ]]; then
                 SYSTEM_CLEAN=false
-                echo -e " ${GRAY}Skipped${NC}"
+                echo -e " ${GRAY}已跳过${NC}"
                 echo ""
                 break
             fi
             printf "\r\033[K"
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Press Enter to continue, or Space to skip"
+            echo -e "${YELLOW}${ICON_WARNING}${NC} 按 Enter 继续，或按 Space 跳过"
         fi
     done
     mole_report_program_status working
@@ -793,7 +793,7 @@ end_section() {
         if [[ -t 1 && "${MO_DEBUG:-}" != "1" ]] && is_ansi_supported 2> /dev/null; then
             IDLE_SECTION_PENDING=1
         else
-            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Nothing to clean"
+            echo -e "  ${GREEN}${ICON_SUCCESS}${NC} 无需清理"
         fi
     else
         IDLE_SECTION_PENDING=0
@@ -953,7 +953,7 @@ _safe_clean_spinner_label() {
     local path="$4"
     local item_name="${path%/}"
     item_name="${item_name##*/}"
-    printf -v _MOLE_SAFE_CLEAN_LABEL 'Cleaning %s %d/%d' "$description" "$index" "$total"
+    printf -v _MOLE_SAFE_CLEAN_LABEL '正在清理 %s %d/%d' "$description" "$index" "$total"
     [[ -n "$item_name" ]] || return 0
     if [[ "$item_name" == *[[:cntrl:]]* ]]; then
         item_name=$(mole_terminal_safe_text "$item_name")
@@ -1066,7 +1066,7 @@ _safe_clean_impl() {
     if [[ ${#targets[@]} -gt 20 && -t 1 ]]; then
         show_scan_feedback=true
         # Updates a running section spinner in place instead of restarting it.
-        start_section_spinner "Scanning ${#targets[@]} items..."
+        start_section_spinner "正在扫描 ${#targets[@]} 项..."
     fi
 
     local _perf_scan_start
@@ -1164,7 +1164,7 @@ _safe_clean_impl() {
     if [[ ${#existing_paths[@]} -gt 10 ]]; then
         show_spinner=true
         local total_paths=${#existing_paths[@]}
-        if [[ -t 1 ]]; then start_section_spinner "Scanning ${description}..."; fi
+        if [[ -t 1 ]]; then start_section_spinner "正在扫描 ${description}..."; fi
     fi
 
     local cleaning_spinner_started=false
@@ -1189,7 +1189,7 @@ _safe_clean_impl() {
         # Mostly files share one measurement process instead of per-file subshells.
         if [[ $dir_count -lt 5 && ${#existing_paths[@]} -gt 20 ]]; then
             if [[ -t 1 && "$show_spinner" == "false" ]]; then
-                start_section_spinner "Scanning ${description}..."
+                start_section_spinner "正在扫描 ${description}..."
                 show_spinner=true
             fi
 
@@ -1340,7 +1340,7 @@ _safe_clean_impl() {
         elif [[ -n "$delete_guard" && -t 1 ]]; then
             # The preview still asks the owner guard about every item, about
             # 70ms each, which left VS Code logs silent for 0.7s.
-            start_section_spinner "Checking ${description}..."
+            start_section_spinner "正在检查 ${description}..."
             cleaning_spinner_started=true
         fi
         idx=0
@@ -1638,13 +1638,13 @@ _safe_clean_impl() {
         # missing, and deduplicated targets have been dropped.
         local count_note=""
         if [[ $total_count -gt 1 ]]; then
-            count_note="$total_count items, "
+            count_note="$total_count 项，"
         fi
 
         if [[ "$DRY_RUN" == "true" ]]; then
             local size_display
             size_display=$(colorize_human_size "$size_human")
-            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description${NC} · ${count_note}${size_display} ${YELLOW}dry${NC}"
+            echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} $description${NC} · ${count_note}${size_display} ${YELLOW}预览${NC}"
         else
             local line_color
             line_color=$(cleanup_result_color_kb "$total_size_kb")
@@ -1732,9 +1732,15 @@ refuse_cleanup_without_write_access() {
     done
     [[ -n "$refused_target" ]] || return 0
 
-    printf 'mo clean cannot remove files from this shell: writing to %s was refused (%s).\n' "$(mole_tilde_path "$refused_target")" "$refused_reason" >&2
-    printf 'Nothing was removed.' >&2
-    [[ "$refused_reason" == "Read-only file system" ]] || printf ' If this shell runs in a sandbox, run mo clean in your own terminal.' >&2
+    local refused_reason_ui="$refused_reason"
+    case "$refused_reason" in
+        "Operation not permitted") refused_reason_ui="操作不被允许" ;;
+        "Permission denied") refused_reason_ui="权限被拒绝" ;;
+        "Read-only file system") refused_reason_ui="只读文件系统" ;;
+    esac
+    printf '此 shell 中 mo clean 无法删除文件：写入 %s 被拒绝（%s）。\n' "$(mole_tilde_path "$refused_target")" "$refused_reason_ui" >&2
+    printf '未删除任何内容。' >&2
+    [[ "$refused_reason" == "Read-only file system" ]] || printf ' 如果此 shell 运行在沙箱中，请在你自己的终端运行 mo clean。' >&2
     printf '\n' >&2
     return 1
 }
@@ -1764,43 +1770,43 @@ start_cleanup() {
     # Both system and external-volume previews publish the same candidate ledger.
     if [[ "$DRY_RUN" == "true" ]]; then
         prepare_clean_preview_file || {
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Unable to create a safe cleanup preview file" >&2
+            echo -e "${YELLOW}${ICON_WARNING}${NC} 无法安全创建清理预览文件" >&2
             return 1
         }
         write_clean_preview_header
     fi
     if [[ -n "$EXTERNAL_VOLUME_TARGET" ]]; then
-        echo -e "${PURPLE_BOLD}Clean External Volume${NC}"
+        echo -e "${PURPLE_BOLD}清理外接卷${NC}"
         echo -e "${GRAY}${EXTERNAL_VOLUME_TARGET}${NC}"
         echo ""
 
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "${YELLOW}Dry Run Mode${NC}, Preview only, no deletions"
+            echo -e "${YELLOW}预览模式${NC}，仅预览，不删除"
             echo ""
         fi
         SYSTEM_CLEAN=false
         return 0
     fi
 
-    echo -e "${PURPLE_BOLD}Clean Your Mac${NC}"
+    echo -e "${PURPLE_BOLD}清理你的 Mac${NC}"
     echo ""
 
     if [[ "$DRY_RUN" != "true" && -t 0 ]]; then
-        echo -e "${GRAY}${ICON_WARNING} Use --dry-run to preview, --whitelist to manage protected paths${NC}"
+        echo -e "${GRAY}${ICON_WARNING} 用 --dry-run 预览，用 --whitelist 管理受保护路径${NC}"
     fi
 
     if [[ "$DRY_RUN" == "true" ]]; then
-        echo -e "${YELLOW}Dry Run Mode${NC}, Preview only, no deletions"
+        echo -e "${YELLOW}预览模式${NC}，仅预览，不删除"
         echo ""
 
         # Preview system section when sudo is already cached (no password prompt).
         if adopt_sudo_session; then
             SYSTEM_CLEAN=true
-            echo -e "${GREEN}${ICON_SUCCESS}${NC} Admin access available, system preview included"
+            echo -e "${GREEN}${ICON_SUCCESS}${NC} 已有管理员权限，包含系统预览"
             echo ""
         else
             SYSTEM_CLEAN=false
-            echo -e "${GRAY}${ICON_WARNING} System caches need sudo, run ${NC}sudo -v && mo clean --dry-run${GRAY} for full preview${NC}"
+            echo -e "${GRAY}${ICON_WARNING} 系统缓存需要 sudo，运行 ${NC}sudo -v && mo clean --dry-run${GRAY} 以完整预览${NC}"
             echo ""
         fi
         return
@@ -1809,22 +1815,22 @@ start_cleanup() {
     if [[ -t 0 ]]; then
         if adopt_sudo_session; then
             SYSTEM_CLEAN=true
-            echo -e "${GREEN}${ICON_SUCCESS}${NC} Admin access already available"
+            echo -e "${GREEN}${ICON_SUCCESS}${NC} 已有管理员权限"
             echo ""
         else
             prompt_for_system_clean
         fi
     else
         echo ""
-        echo "Running in non-interactive mode"
+        echo "正在以非交互模式运行"
         if adopt_sudo_session; then
             SYSTEM_CLEAN=true
-            echo "  ${ICON_LIST} System-level cleanup enabled, sudo session active"
+            echo "  ${ICON_LIST} 已启用系统级清理，sudo 会话有效"
         else
             SYSTEM_CLEAN=false
-            echo "  ${ICON_LIST} System-level cleanup skipped, requires sudo"
+            echo "  ${ICON_LIST} 已跳过系统级清理，需要 sudo"
         fi
-        echo "  ${ICON_LIST} User-level cleanup will proceed automatically"
+        echo "  ${ICON_LIST} 用户级清理将自动继续"
         echo ""
     fi
 }
@@ -1851,10 +1857,10 @@ perform_cleanup() {
     if [[ -z "$EXTERNAL_VOLUME_TARGET" && "${MOLE_TEST_MODE:-0}" == "1" ]]; then
         test_mode_enabled=true
         if [[ "$DRY_RUN" == "true" ]]; then
-            echo -e "${YELLOW}Dry Run Mode${NC}, Preview only, no deletions"
+            echo -e "${YELLOW}预览模式${NC}，仅预览，不删除"
             echo ""
         fi
-        echo -e "${GREEN}${ICON_LIST}${NC} User app cache"
+        echo -e "${GREEN}${ICON_LIST}${NC} 用户应用缓存"
         if [[ ${#WHITELIST_PATTERNS[@]} -gt 0 ]]; then
             local -a expanded_defaults
             expanded_defaults=()
@@ -1871,11 +1877,11 @@ perform_cleanup() {
                 done
                 [[ "$is_default" == "false" ]] && has_custom=true && break
             done
-            [[ "$has_custom" == "true" ]] && echo -e "${GREEN}${ICON_SUCCESS}${NC} Protected items found"
+            [[ "$has_custom" == "true" ]] && echo -e "${GREEN}${ICON_SUCCESS}${NC} 发现受保护项"
         fi
         if [[ "$DRY_RUN" == "true" ]]; then
             echo ""
-            echo -e "Potential space: $(colorize_human_size "0.00GB")"
+            echo -e "可释放空间: $(colorize_human_size "0.00GB")"
         fi
         total_items=1
         files_cleaned=0
@@ -1887,14 +1893,15 @@ perform_cleanup() {
             initial_free_space_kb=""
         fi
         initial_free_space_display=$(format_free_space_kb "$initial_free_space_kb")
-        echo -e "${BLUE}${ICON_ADMIN}${NC} $(detect_architecture) | Free space: $initial_free_space_display"
+        [[ "$initial_free_space_display" == "Unknown" ]] && initial_free_space_display="未知"
+        echo -e "${BLUE}${ICON_ADMIN}${NC} $(detect_architecture) | 可用空间: $initial_free_space_display"
     fi
 
     if [[ "$test_mode_enabled" == "true" ]]; then
-        local summary_heading="Test mode complete"
+        local summary_heading="测试模式完成"
         local -a summary_details
         summary_details=()
-        summary_details+=("Test mode - no actual cleanup performed")
+        summary_details+=("测试模式 - 未执行实际清理")
         print_summary_block "$summary_heading" "${summary_details[@]}"
         printf '\n'
         return 0
@@ -1932,14 +1939,14 @@ perform_cleanup() {
 
         if [[ $custom_count -gt 0 || $predefined_count -gt 0 ]]; then
             local summary=""
-            [[ $predefined_count -gt 0 ]] && summary+="$predefined_count core"
+            [[ $predefined_count -gt 0 ]] && summary+="$predefined_count 条核心"
             [[ $custom_count -gt 0 && $predefined_count -gt 0 ]] && summary+=" + "
-            [[ $custom_count -gt 0 ]] && summary+="$custom_count custom"
-            summary+=" patterns active"
+            [[ $custom_count -gt 0 ]] && summary+="$custom_count 条自定义"
+            summary+="规则生效"
 
             # One line: listing every pattern on each preview pushed the
             # cleanup rows a screen down. mo clean --whitelist shows them.
-            echo -e "${BLUE}${ICON_ADMIN}${NC} Whitelist: $summary"
+            echo -e "${BLUE}${ICON_ADMIN}${NC} 白名单: $summary"
         fi
     fi
 
@@ -1948,7 +1955,7 @@ perform_cleanup() {
         has_full_disk_access || fda_status=$?
         if [[ $fda_status -eq 1 ]]; then
             echo ""
-            echo -e "${GRAY}${ICON_REVIEW}${NC} ${GRAY}Grant Full Disk Access to your terminal in System Settings for best results${NC}"
+            echo -e "${GRAY}${ICON_REVIEW}${NC} ${GRAY}请在系统设置中为终端授予完全磁盘访问权限，以获得最佳效果${NC}"
         fi
     fi
 
@@ -1973,7 +1980,7 @@ perform_cleanup() {
         if mole_rc_timeout_or_signal "$pending_clean_cancel"; then
             return "$pending_clean_cancel"
         fi
-        local step_name="${1:-cleanup step}"
+        local step_name="${1:-清理步骤}"
         local _perf_step_start
         debug_timer_start _perf_step_start
         local step_rc=0
@@ -2002,7 +2009,7 @@ perform_cleanup() {
     # final summary instead of returning from perform_cleanup with no output.
     run_clean_sections() {
         if [[ -n "$EXTERNAL_VOLUME_TARGET" ]]; then
-            start_section "External volume"
+            start_section "外接卷"
             _run_cleanup_step --required \
                 clean_external_volume_target "$EXTERNAL_VOLUME_TARGET" || return $?
             end_section
@@ -2011,7 +2018,7 @@ perform_cleanup() {
 
             # ===== 1. System =====
             if [[ "$SYSTEM_CLEAN" == "true" ]]; then
-                start_section "System"
+                start_section "系统"
                 _run_cleanup_step clean_deep_system || return $?
                 _run_cleanup_step clean_local_snapshots || return $?
                 end_section
@@ -2021,28 +2028,28 @@ perform_cleanup() {
                 flush_idle_section_slot
                 echo ""
                 for warning in "${WHITELIST_WARNINGS[@]}"; do
-                    echo -e "  ${GRAY}${ICON_WARNING}${NC} Whitelist: $warning"
+                    echo -e "  ${GRAY}${ICON_WARNING}${NC} 白名单: $warning"
                 done
             fi
 
             # ===== 2. User essentials =====
-            start_section "User essentials"
+            start_section "用户基础项"
             _run_cleanup_step clean_user_essentials || return $?
             _run_cleanup_step clean_finder_metadata || return $?
             end_section
 
             # ===== 3. App caches (merged sandboxed and standard app caches) =====
-            start_section "App caches"
+            start_section "应用缓存"
             _run_cleanup_step clean_app_caches || return $?
             end_section
 
             # ===== 4. Browsers =====
-            start_section "Browsers"
+            start_section "浏览器"
             _run_cleanup_step clean_browsers || return $?
             end_section
 
             # ===== 5. Cloud & Office =====
-            start_section "Cloud & Office"
+            start_section "云盘与办公"
             local _perf_cloud_office_start
             debug_timer_start _perf_cloud_office_start
             local cloud_office_rc=0
@@ -2054,23 +2061,23 @@ perform_cleanup() {
                     _mole_record_clean_cancellation "$cloud_office_rc"
                     return "$cloud_office_rc"
                 else
-                    log_warning "Cloud & Office cleanup failed with exit code $cloud_office_rc"
+                    log_warning "云盘与办公清理失败，退出码 $cloud_office_rc"
                 fi
             fi
             end_section
 
             # ===== 6. Developer tools (merged CLI and GUI tooling) =====
-            start_section "Developer tools"
+            start_section "开发工具"
             _run_cleanup_step clean_developer_tools || return $?
             end_section
 
             # ===== 7. Apps & utilities =====
-            start_section "Apps & utilities"
+            start_section "应用与工具"
             _run_cleanup_step clean_user_gui_applications || return $?
             end_section
 
             # ===== 8. Virtualization =====
-            start_section "Virtualization"
+            start_section "虚拟化"
             _run_cleanup_step clean_virtualization_tools || return $?
             end_section
 
@@ -2080,7 +2087,7 @@ perform_cleanup() {
             end_section
 
             # ===== 10. App leftovers =====
-            start_section "App leftovers"
+            start_section "应用残留"
             _run_cleanup_step clean_orphaned_app_data || return $?
             _run_cleanup_step clean_orphaned_system_services || return $?
             # No stale-LaunchServices step here. An earlier note said
@@ -2099,7 +2106,7 @@ perform_cleanup() {
             # ===== 12. Device backups & firmware =====
             # iOS backups are reported once, in the Large files section; a second
             # row here used a different size formatter and confused users.
-            start_section "Device backups & firmware"
+            start_section "设备备份与固件"
             _run_cleanup_step clean_cached_device_firmware || return $?
             end_section
 
@@ -2109,12 +2116,12 @@ perform_cleanup() {
             end_section
 
             # ===== 14. Large files =====
-            start_section "Large files"
+            start_section "大文件"
             _run_cleanup_step check_large_file_candidates || return $?
             end_section
 
             # ===== 15. Project artifacts =====
-            start_section "Project artifacts"
+            start_section "项目产物"
             _run_cleanup_step show_project_artifact_hint_notice || return $?
             end_section
         fi
@@ -2128,7 +2135,7 @@ perform_cleanup() {
 
     if [[ "$DRY_RUN" == "true" ]]; then
         # Writing the detailed list took 0.8s for 267 items with nothing on screen.
-        if [[ -t 1 ]]; then start_section_spinner "Preparing summary..."; fi
+        if [[ -t 1 ]]; then start_section_spinner "正在准备摘要..."; fi
         render_clean_preview_from_ledger
         stop_section_spinner
     fi
@@ -2137,29 +2144,29 @@ perform_cleanup() {
     local summary_status="success"
     if mole_rc_timeout "$cleanup_cancel_rc"; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            summary_heading="Dry run cancelled"
+            summary_heading="预览已取消"
         else
-            summary_heading="Cleanup cancelled"
+            summary_heading="清理已取消"
         fi
         summary_status="warning"
     elif [[ $cleanup_cancel_rc -ge 128 ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            summary_heading="Dry run interrupted"
+            summary_heading="预览已中断"
         else
-            summary_heading="Cleanup interrupted"
+            summary_heading="清理已中断"
         fi
         summary_status="warning"
     elif [[ $cleanup_cancel_rc -ne 0 ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            summary_heading="Dry run incomplete"
+            summary_heading="预览未完成"
         else
-            summary_heading="Cleanup incomplete"
+            summary_heading="清理未完成"
         fi
         summary_status="warning"
     elif [[ "$DRY_RUN" == "true" ]]; then
-        summary_heading="Dry run complete - no changes made"
+        summary_heading="预览完成 - 未做任何更改"
     else
-        summary_heading="Cleanup complete"
+        summary_heading="清理完成"
     fi
 
     local -a summary_details=()
@@ -2169,20 +2176,20 @@ perform_cleanup() {
         local cancel_reason=""
         if mole_rc_timeout "$cleanup_cancel_rc"; then
             if [[ -n "$cancel_source" ]]; then
-                cancel_reason="Cancelled: $cancel_source timed out (exit $cleanup_cancel_rc)."
+                cancel_reason="已取消：$cancel_source 超时（退出码 ${cleanup_cancel_rc}）。"
             else
-                cancel_reason="Cancelled: a scan or size check timed out (exit $cleanup_cancel_rc)."
+                cancel_reason="已取消：扫描或大小检查超时（退出码 ${cleanup_cancel_rc}）。"
             fi
         elif [[ $cleanup_cancel_rc -ge 128 ]]; then
             if [[ -n "$cancel_source" ]]; then
-                cancel_reason="Cancelled: $cancel_source was interrupted (exit $cleanup_cancel_rc)."
+                cancel_reason="已取消：$cancel_source 被中断（退出码 ${cleanup_cancel_rc}）。"
             else
-                cancel_reason="Cancelled: a cleanup step was interrupted (exit $cleanup_cancel_rc)."
+                cancel_reason="已取消：清理步骤被中断（退出码 ${cleanup_cancel_rc}）。"
             fi
         else
-            cancel_reason="A required cleanup step failed (exit $cleanup_cancel_rc)."
+            cancel_reason="必需的清理步骤失败（退出码 ${cleanup_cancel_rc}）。"
         fi
-        summary_details+=("${GRAY}${ICON_WARNING}${NC} $cancel_reason Remaining cleanup was skipped.")
+        summary_details+=("${GRAY}${ICON_WARNING}${NC} $cancel_reason 其余清理已跳过。")
         log_warning_to_file "$cancel_reason Section: ${CURRENT_SECTION:-unknown}."
     fi
 
@@ -2198,7 +2205,7 @@ perform_cleanup() {
         # Refuse it (or a replacement volume) instead of reporting that disk.
         if [[ -n "$target" ]] && ! _mole_path_matches_identity \
             "$target" "$free_space_parent" "$free_space_parent_id" "$free_space_volume_id"; then
-            printf 'Free space: Unknown\n'
+            printf '可用空间: 未知\n'
             return 0
         fi
 
@@ -2213,7 +2220,10 @@ perform_cleanup() {
         if [[ "$DRY_RUN" != "true" && "$initial_kb" =~ ^[0-9]+$ && "$final_kb" =~ ^[0-9]+$ && "$initial_kb" -ne "$final_kb" ]]; then
             delta_note=" ($(format_free_space_delta_kb "$((final_kb - initial_kb))"))"
         fi
-        printf 'Free space: %s%s\n' "$(format_free_space_kb "$final_kb")" "$delta_note"
+        local free_space_display
+        free_space_display=$(format_free_space_kb "$final_kb")
+        [[ "$free_space_display" == "Unknown" ]] && free_space_display="未知"
+        printf '可用空间: %s%s\n' "$free_space_display" "$delta_note"
     }
 
     # One df row after a real cleanup feeds the Free space line and the
@@ -2237,18 +2247,18 @@ perform_cleanup() {
             else
                 potential_label="$freed_size_human"
             fi
-            local stats="Potential space: $(colorize_human_size "$potential_label")"
+            local stats="可释放空间: $(colorize_human_size "$potential_label")"
             [[ $files_cleaned -gt 0 ]] && stats+=" · $(mole_count_label "$files_cleaned" item)"
             summary_details+=("$stats")
 
             {
                 echo ""
                 echo "# ============================================"
-                echo "# Summary"
+                echo "# 摘要"
                 echo "# ============================================"
-                echo "# Potential cleanup: ${potential_label}"
-                echo "# Items: $files_cleaned"
-                echo "# Categories: $total_items"
+                echo "# 可释放空间: ${potential_label}"
+                echo "# 项数: $files_cleaned"
+                echo "# 分类: $total_items"
             } >> "$EXPORT_LIST_FILE"
 
         else
@@ -2256,12 +2266,12 @@ perform_cleanup() {
                 if [[ $total_size_cleaned -gt 0 ]]; then
                     freed_size_human="${freed_size_human}+"
                 else
-                    freed_size_human="Partially measured"
+                    freed_size_human="部分已测量"
                 fi
             fi
             # The free-space line below carries the measured disk change, so
             # this line stays the bytes Mole itself removed (#1023).
-            local summary_line="Removed: $(colorize_human_size "$freed_size_human")"
+            local summary_line="已释放空间: $(colorize_human_size "$freed_size_human")"
 
             if [[ $files_cleaned -gt 0 ]]; then
                 summary_line+=" · $(mole_count_label "$files_cleaned" item)"
@@ -2279,14 +2289,14 @@ perform_cleanup() {
             summary_status="info"
             if [[ ${#DEFERRED_CLEANUP_FAMILIES[@]} -gt 0 || ${MOLE_CLEAN_REMOVAL_TIMEOUTS:-0} -gt 0 ]]; then
                 if [[ "$DRY_RUN" == "true" ]]; then
-                    summary_details+=("No additional reclaimable space detected.")
+                    summary_details+=("未发现更多可释放空间。")
                 else
-                    summary_details+=("No additional space freed.")
+                    summary_details+=("未再释放空间。")
                 fi
             elif [[ "$DRY_RUN" == "true" ]]; then
-                summary_details+=("No significant reclaimable space detected, system already clean.")
+                summary_details+=("未发现明显可释放空间，系统已干净。")
             else
-                summary_details+=("System was already clean; no additional space freed.")
+                summary_details+=("系统原本已干净，未再释放空间。")
             fi
         fi
         local free_space_line
@@ -2298,9 +2308,9 @@ perform_cleanup() {
     if [[ "$DRY_RUN" == "true" &&
         ($total_size_cleaned -gt 0 || "$DRY_RUN_TOTAL_PARTIAL" == "true" || $files_cleaned -gt 0 || "$EXPORT_LIST_FILE" == /dev/null) ]]; then
         if publish_clean_preview_file; then
-            summary_details+=("Detailed file list: ${GRAY}$CLEAN_PREVIEW_FINAL_FILE${NC}")
+            summary_details+=("详细文件列表: ${GRAY}$CLEAN_PREVIEW_FINAL_FILE${NC}")
         else
-            summary_details+=("Cleanup preview file could not be written safely")
+            summary_details+=("无法安全写入清理预览文件")
         fi
     elif [[ "$DRY_RUN" == "true" ]]; then
         publish_clean_preview_file || true
@@ -2312,7 +2322,7 @@ perform_cleanup() {
         debug_log "Deferred while active: $deferred_families"
         # A family skipped during preview can become eligible before cleanup (#2039).
         if [[ "$DRY_RUN" == "true" ]]; then
-            summary_details+=("Skipped in this preview · $deferred_families")
+            summary_details+=("本次预览已跳过 · $deferred_families")
         fi
     fi
 
@@ -2399,7 +2409,7 @@ run_cloud_and_office_cleanup() {
     fi
 
     if _mole_clean_section_budget_spent; then
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Cloud & Office · ${GRAY}time limit reached, skipped remaining items${NC}"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 云盘与办公 · ${GRAY}已达时限，跳过剩余项${NC}"
         note_activity
     fi
 
@@ -2424,7 +2434,7 @@ main() {
             "--external")
                 shift
                 if [[ $# -eq 0 ]]; then
-                    echo "Missing path for --external" >&2
+                    echo "--external 缺少路径" >&2
                     exit 1
                 fi
                 EXTERNAL_VOLUME_TARGET=$(validate_external_volume_target "$1") || exit 1
@@ -2435,18 +2445,18 @@ main() {
                 exit 0
                 ;;
             "--select" | "--categories" | "--exclude")
-                echo "mo clean $1 was removed in this release." >&2
-                echo "Use 'mo clean --dry-run' to preview cleanup and 'mo clean --whitelist' to protect paths." >&2
+                echo "此版本已移除 mo clean ${1}。" >&2
+                echo "请用 'mo clean --dry-run' 预览清理，用 'mo clean --whitelist' 保护路径。" >&2
                 exit 1
                 ;;
             -*)
-                echo "Unknown option for mo clean: $1" >&2
-                echo "Run 'mo clean --help' for usage." >&2
+                echo "mo clean 的未知选项: $1" >&2
+                echo "请运行 'mo clean --help' 查看用法。" >&2
                 exit 1
                 ;;
             *)
-                echo "Unexpected argument for mo clean: $1" >&2
-                echo "Run 'mo clean --help' for usage." >&2
+                echo "mo clean 的意外参数: $1" >&2
+                echo "请运行 'mo clean --help' 查看用法。" >&2
                 exit 1
                 ;;
         esac

@@ -270,7 +270,7 @@ _batch_scan_app_details
 MOLE_DRY_RUN=1 MOLE_TEST_MODE=1 _batch_preview_and_confirm <<< '' > "$HOME/default.out"
 sed $'s/\033\\[[0-9;]*m//g' "$HOME/default.out" > "$HOME/default.txt"
 grep -Fq 'Personal data kept, press D to choose:' "$HOME/default.txt" || exit 1
-if grep -Fq 'Personal data to remove' "$HOME/default.txt"; then exit 1; fi
+if grep -Fq '选择要移除的个人数据' "$HOME/default.txt"; then exit 1; fi
 # The key hint lives on the heading; the old stray line is gone.
 if grep -Fq 'D choose personal data' "$HOME/default.txt"; then exit 1; fi
 if grep -Fq 'including personal data' "$HOME/default.out"; then exit 1; fi
@@ -319,15 +319,15 @@ SH
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
     local confirmed="${plain##*Files to be removed:}"
-    local apps_part="${confirmed%%Personal data to remove, press D to choose:*}"
-    local data_part="${confirmed#*Personal data to remove, press D to choose:}"
+    local apps_part="${confirmed%%选择要移除的个人数据, press D to choose:*}"
+    local data_part="${confirmed#*选择要移除的个人数据, press D to choose:}"
     # The cache stays beside the app; the chosen data moves under its heading.
-    [[ "$confirmed" == *"Personal data to remove, press D to choose:"* ]] || { echo "$output"; return 1; }
+    [[ "$confirmed" == *"选择要移除的个人数据, press D to choose:"* ]] || { echo "$output"; return 1; }
     [[ "$apps_part" == *"Caches/com.example.app"* ]] || { echo "$output"; return 1; }
     [[ "$apps_part" != *"Application Support/Example"* ]] || { echo "$output"; return 1; }
     [[ "$data_part" == *"Application Support/Example"* ]] || { echo "$output"; return 1; }
     [[ "$confirmed" != *"Personal data kept"* ]] || { echo "$output"; return 1; }
-    [[ "$confirmed" == *"Remove 1 app, "*", including personal data"* ]] || { echo "$output"; return 1; }
+    [[ "$confirmed" == *"Remove 1 app, "*"，含个人数据"* ]] || { echo "$output"; return 1; }
 }
 
 @test "a default uninstall starts with the app's own identifier data selected and nothing matched by name" {
@@ -429,7 +429,7 @@ IFS='|' read -r _ _ _ _ result _ <<< "${app_details[0]}"
 [[ "$(decode_file_list "$result" Gemini)" != *"$lib/WebKit/$id"* ]] || exit 1
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Personal data to remove"* && "$output" == *"Personal data kept"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"选择要移除的个人数据"* && "$output" == *"Personal data kept"* ]] || { echo "$output"; return 1; }
 }
 
 @test "the Antigravity extension directory is offered as personal data, not removed by default (#2165)" {
@@ -547,7 +547,7 @@ SH
     local kept="${output##*Personal data kept:}"
     [[ "$kept" == *"group.com.example.one"* && "$kept" == *"GOOGLE/Chrome"* && "$kept" == *"Application Support/DIA"* ]] || { echo "$output"; return 1; }
     [[ "$kept" != *"Application Support/One"* && "$kept" != *"com.example.two.plist"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *", including personal data"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"，含个人数据"* ]] || { echo "$output"; return 1; }
 }
 
 @test "--with-data holds back CrossOver, Whisky and OpenEmu game libraries" {

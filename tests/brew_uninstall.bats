@@ -487,7 +487,7 @@ total_size_cleaned=0
 # Simulate 'Enter' for confirmation
 printf '\n' | MOLE_TEST_MODE=1 batch_uninstall_applications
 
-grep -q "ENSURE_SUDO:Admin required for Homebrew casks: BrewApp" "$HOME/brew_calls.log"
+grep -q "ENSURE_SUDO:Homebrew cask 需要管理员权限: BrewApp" "$HOME/brew_calls.log"
 grep -q "uninstall --cask brew-app-cask" "$HOME/brew_calls.log" || exit 1
 ! grep -q -- "--zap" "$HOME/brew_calls.log" || exit 1
 [[ $(wc -l < "$HOME/inventory.trace") -ge 2 ]] || exit 1
@@ -625,9 +625,9 @@ total_size_cleaned=0
 
 printf '\n' | MOLE_TEST_MODE=1 batch_uninstall_applications
 
-grep -q "ENSURE_SUDO:Admin required for Homebrew casks: BrewPreAuth" "$HOME/order.log"
+grep -q "ENSURE_SUDO:Homebrew cask 需要管理员权限: BrewPreAuth" "$HOME/order.log"
 grep -q "BREW_CALL:uninstall --cask brew-preauth-cask" "$HOME/order.log"
-[[ "$(sed -n '1p' "$HOME/order.log")" == "ENSURE_SUDO:Admin required for Homebrew casks: BrewPreAuth" ]] || exit 1
+[[ "$(sed -n '1p' "$HOME/order.log")" == "ENSURE_SUDO:Homebrew cask 需要管理员权限: BrewPreAuth" ]] || exit 1
 [[ $(wc -l < "$HOME/inventory.trace") -ge 2 ]] || exit 1
 EOF
 

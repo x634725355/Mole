@@ -8,7 +8,7 @@ set -euo pipefail
 
 # User state and installed tools must never run with inherited root privileges.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; mo slim only changes apps you own.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；mo slim 只会更改你拥有的应用。' >&2
     exit 1
 fi
 
@@ -100,18 +100,18 @@ SLIM_FAILED_NAMES=()
 SLIM_FAILED_REASONS=()
 
 show_slim_help() {
-    echo "Usage: mo slim [OPTIONS]"
+    echo "用法: mo slim [选项]"
     echo ""
-    echo "Remove the Intel code from universal apps on Apple Silicon."
-    echo "Each app is slimmed on a copy that must pass code signing and Gatekeeper"
-    echo "checks before it replaces the original, which moves to the Trash."
-    echo "App updates bring the Intel code back."
-    echo "Apps protected by ~/.config/mole/whitelist are skipped."
+    echo "从 Apple Silicon 上的通用应用中移除 Intel 代码。"
+    echo "每个应用都会先在副本上精简，副本必须通过代码签名和 Gatekeeper"
+    echo "检查后才会替换原应用，原应用会移到废纸篓。"
+    echo "应用更新后 Intel 代码会重新出现。"
+    echo "受 ~/.config/mole/whitelist 保护的应用会被跳过。"
     echo ""
-    echo "Options:"
-    echo "  --dry-run, -n     List apps and reclaimable space without changes"
-    echo "  --debug           Show why apps were skipped"
-    echo "  -h, --help        Show this help message"
+    echo "选项:"
+    echo "  --dry-run, -n     列出应用和可回收空间，不实际更改"
+    echo "  --debug           显示应用被跳过的原因"
+    echo "  -h, --help        显示此帮助信息"
 }
 
 slim_app_roots() {
@@ -214,61 +214,61 @@ slim_app_prefers_rosetta() {
 slim_skip_reason() {
     local app="$1" check_running="${2:-true}"
     if is_path_whitelisted "$app"; then
-        echo "whitelisted"
+        echo "已在白名单中"
         return
     fi
     [[ -L "$app" ]] && {
-        echo "symlink"
+        echo "符号链接"
         return
     }
     [[ -d "$app/Contents" ]] || {
-        echo "not an app bundle"
+        echo "不是应用包"
         return
     }
     [[ -d "$app/Contents/_MASReceipt" ]] && {
-        echo "App Store app"
+        echo "App Store 应用"
         return
     }
     local owner uid="${_SLIM_UID:-$(id -u)}"
     owner=$("$STAT_BSD" -f %u "$app" 2> /dev/null || echo "")
     [[ "$owner" == "$uid" ]] || {
-        echo "not owned by you"
+        echo "不属于你"
         return
     }
     local parent="${app%/*}"
     [[ -n "$parent" ]] || parent="/"
     [[ -w "$parent" ]] || {
-        echo "folder not writable"
+        echo "文件夹不可写"
         return
     }
     local bundle_id
     bundle_id=$(slim_plist_value "$app/Contents/Info.plist" CFBundleIdentifier || echo "")
     [[ -n "$bundle_id" ]] || {
-        echo "no bundle identifier"
+        echo "没有 bundle 标识符"
         return
     }
     [[ "$bundle_id" == com.apple.* ]] && {
-        echo "Apple app"
+        echo "Apple 应用"
         return
     }
     if should_protect_path "$app" || should_protect_from_uninstall "$bundle_id" ||
         official_uninstaller_vendor "$bundle_id" "" "$app" > /dev/null; then
-        echo "protected app"
+        echo "受保护的应用"
         return
     fi
     slim_app_prefers_rosetta "$bundle_id" && {
-        echo "set to open using Rosetta"
+        echo "已设为使用 Rosetta 打开"
         return
     }
     # Recursive ownership walk last so App Store, Apple, Rosetta, and protected
     # apps are skipped on cheap bundle metadata without scanning every file.
     local uname="${_SLIM_UNAME:-$(id -un)}"
     if [[ -n "$(find "$app" ! -user "$uname" -print -quit 2> /dev/null)" ]]; then
-        echo "contains files owned by another user"
+        echo "包含其他用户拥有的文件"
         return
     fi
     if [[ "$check_running" == true ]] && slim_app_is_running "$app"; then
-        echo "still running"
+        echo "仍在运行"
         return
     fi
     return 0
@@ -651,7 +651,7 @@ print_slim_list() {
         printf '  %s\n' "$(slim_display_row "${SLIM_APP_NAMES[i]}" "${SLIM_APP_BYTES[i]}" "$name_width")"
         total=$((total + SLIM_APP_BYTES[i]))
     done
-    printf '\n%s apps, %s of Intel code\n' "${#SLIM_APP_PATHS[@]}" "$(bytes_to_human "$total")"
+    printf '\n%s 个应用，%s Intel 代码\n' "${#SLIM_APP_PATHS[@]}" "$(bytes_to_human "$total")"
 }
 
 record_slim_failure() {
@@ -697,23 +697,23 @@ slim_verify_copy() {
 
     while IFS=$'\t' read -r rel _bytes; do
         slim_is_thin_arm "$copy/$rel" || {
-            echo "Apple Silicon code missing"
+            echo "缺少 Apple Silicon 代码"
             return 1
         }
     done < "$plan_file"
 
     run_with_timeout "$SLIM_VERIFY_TIMEOUT_SEC" codesign --verify --deep --strict "$copy" > /dev/null 2>&1 < /dev/null || {
-        echo "code signature check failed"
+        echo "代码签名检查失败"
         return 1
     }
     local copy_team
     copy_team=$(slim_signing_team "$copy") || copy_team=""
     [[ "$copy_team" == "$team" ]] || {
-        echo "signing team changed"
+        echo "签名团队已变化"
         return 1
     }
     run_with_timeout "$SLIM_VERIFY_TIMEOUT_SEC" spctl --assess --type execute "$copy" > /dev/null 2>&1 < /dev/null || {
-        echo "Gatekeeper check failed"
+        echo "Gatekeeper 检查失败"
         return 1
     }
     return 0
@@ -735,7 +735,7 @@ slim_one_app() {
 
     local reason identity
     if ! load_mole_whitelist "$HOME"; then
-        record_slim_failure "$app" "whitelist unavailable"
+        record_slim_failure "$app" "白名单不可用"
         return 0
     fi
     # The Rosetta snapshot only speeds up the scan. "Open using Rosetta" may be
@@ -748,14 +748,14 @@ slim_one_app() {
     fi
     identity=$(mole_deletion_identity "$app") || identity=""
     if [[ "$identity" != "$planned_identity" ]]; then
-        record_slim_failure "$app" "changed since scan"
+        record_slim_failure "$app" "扫描后已变化"
         return 0
     fi
     # A signature that is already broken cannot prove the copy is intact.
     local verify_out has_detritus=false
     if ! verify_out=$(run_with_timeout "$SLIM_VERIFY_TIMEOUT_SEC" codesign --verify --deep --strict "$app" 2>&1 < /dev/null); then
         if [[ "$verify_out" != *"detritus not allowed"* ]]; then
-            record_slim_failure "$app" "code signature already invalid"
+            record_slim_failure "$app" "代码签名原本就无效"
             return 0
         fi
         has_detritus=true
@@ -763,13 +763,13 @@ slim_one_app() {
 
     local stage
     stage=$(mktemp -d "$SLIM_WORK_DIR/app.XXXXXX") || {
-        record_slim_failure "$app" "no staging folder"
+        record_slim_failure "$app" "无法创建暂存文件夹"
         return 0
     }
     local copy="$stage/${app##*/}"
     if ! ditto --clone "$app" "$copy" 2> /dev/null; then
         slim_discard_stage "$stage"
-        record_slim_failure "$app" "copy failed"
+        record_slim_failure "$app" "复制失败"
         return 0
     fi
 
@@ -781,7 +781,7 @@ slim_one_app() {
         /usr/bin/xattr -rsd com.apple.ResourceFork "$copy" 2> /dev/null || true
         if ! run_with_timeout "$SLIM_VERIFY_TIMEOUT_SEC" codesign --verify --deep --strict "$copy" > /dev/null 2>&1 < /dev/null; then
             slim_discard_stage "$stage"
-            record_slim_failure "$app" "code signature already invalid"
+            record_slim_failure "$app" "代码签名原本就无效"
             return 0
         fi
     fi
@@ -790,7 +790,7 @@ slim_one_app() {
     while IFS=$'\t' read -r rel _bytes; do
         if ! slim_thin_file "$copy/$rel"; then
             slim_discard_stage "$stage"
-            record_slim_failure "$app" "could not remove Intel code from ${rel##*/}"
+            record_slim_failure "$app" "无法从 ${rel##*/} 移除 Intel 代码"
             return 0
         fi
     done < "$plan_file"
@@ -805,19 +805,19 @@ slim_one_app() {
     # reload is unknown, never permission to replace the original.
     if ! load_mole_whitelist "$HOME"; then
         slim_discard_stage "$stage"
-        record_slim_failure "$app" "whitelist unavailable"
+        record_slim_failure "$app" "白名单不可用"
         return 0
     fi
     if is_path_whitelisted "$app"; then
         slim_discard_stage "$stage"
-        record_slim_failure "$app" "whitelisted"
+        record_slim_failure "$app" "已在白名单中"
         return 0
     fi
 
     # The app may have started while the copy was checked.
     if slim_app_is_running "$app"; then
         slim_discard_stage "$stage"
-        record_slim_failure "$app" "still running"
+        record_slim_failure "$app" "仍在运行"
         return 0
     fi
 
@@ -831,17 +831,17 @@ slim_one_app() {
     MOLE_DELETE_MODE=trash mole_delete "$app" false "$planned_identity" || delete_rc=$?
     local swap_failed=""
     if [[ $delete_rc -ne 0 || -e "$app" ]]; then
-        swap_failed="could not move the original to Trash"
+        swap_failed="无法将原应用移到废纸篓"
     elif ! mv "$copy" "$app" 2> /dev/null; then
-        swap_failed="original is in the Trash, drag it back to ${app%/*}"
+        swap_failed="原应用已在废纸篓中，请把它拖回 ${app%/*}"
     fi
     if [[ -n "$swap_failed" ]]; then
         [[ -z "$swap_signal" ]] || trap '' INT TERM
-        [[ "$swap_failed" == "could not move"* ]] && slim_discard_stage "$stage"
+        [[ "$swap_failed" == "无法将原应用"* ]] && slim_discard_stage "$stage"
         record_slim_failure "$app" "$swap_failed"
         slim_install_signal_traps
         [[ -z "$swap_signal" ]] || kill -s "$swap_signal" $$
-        [[ "$swap_failed" == "could not move"* ]] && mole_rc_timeout_or_signal "$delete_rc" && return "$delete_rc"
+        [[ "$swap_failed" == "无法将原应用"* ]] && mole_rc_timeout_or_signal "$delete_rc" && return "$delete_rc"
         return 0
     fi
 
@@ -877,7 +877,7 @@ select_slim_apps() {
 
     MOLE_SELECTION_RESULT=""
     local rc=0
-    paginated_multi_select "Select apps to slim" "${rows[@]}" || rc=$?
+    paginated_multi_select "选择要精简的应用" "${rows[@]}" || rc=$?
     unset MOLE_MENU_META_SIZEKB MOLE_MENU_FILTER_NAMES
     [[ $rc -eq 0 && -n "$MOLE_SELECTION_RESULT" ]]
 }
@@ -887,11 +887,11 @@ confirm_slim_selection() {
     local idx total=0 running=false tag
     local _SLIM_PS_COMMS=""
     _SLIM_PS_COMMS=$(ps -axww -o comm= 2> /dev/null || true)
-    echo -e "\n${PURPLE_BOLD}Apps to slim:${NC}"
+    echo -e "\n${PURPLE_BOLD}将要精简的应用:${NC}"
     for idx in "${indices[@]}"; do
         tag=""
         if slim_app_is_running "${SLIM_APP_PATHS[idx]}"; then
-            tag=" ${YELLOW}[Running]${NC}"
+            tag=" ${YELLOW}[运行中]${NC}"
             running=true
         fi
         printf '%b%s%b\n' "${BLUE}${ICON_CONFIRM}${NC} " "$(mole_terminal_safe_text "${SLIM_APP_NAMES[idx]}")" \
@@ -899,11 +899,10 @@ confirm_slim_selection() {
         total=$((total + SLIM_APP_BYTES[idx]))
     done
     echo ""
-    echo -e "${GRAY}Originals move to the Trash. App updates bring the Intel code back.${NC}"
-    [[ "$running" == false ]] || echo -e "${GRAY}Running apps are skipped, quit them before you confirm.${NC}"
-    local app_text="apps"
-    [[ ${#indices[@]} -gt 1 ]] || app_text="app"
-    echo -ne "${PURPLE}${ICON_ARROW}${NC} Slim ${#indices[@]} ${app_text}, $(bytes_to_human "$total")  ${GREEN}Enter${NC} confirm, ${GRAY}ESC${NC} cancel: "
+    echo -e "${GRAY}原应用会移到废纸篓。应用更新后 Intel 代码会重新出现。${NC}"
+    [[ "$running" == false ]] || echo -e "${GRAY}正在运行的应用会被跳过，确认前请先退出它们。${NC}"
+    local app_text="个应用"
+    echo -ne "${PURPLE}${ICON_ARROW}${NC} 精简 ${#indices[@]} ${app_text}，$(bytes_to_human "$total")  ${GREEN}Enter${NC} 确认，${GRAY}ESC${NC} 取消: "
 
     local confirm
     if ! IFS= read -r -s -n1 confirm; then
@@ -925,9 +924,8 @@ show_slim_summary() {
     local i name
 
     if [[ $total_slimmed -gt 0 ]]; then
-        local app_text="apps"
-        [[ $total_slimmed -gt 1 ]] || app_text="app"
-        local line="Slimmed ${total_slimmed} ${app_text}, freed ${GREEN}$(bytes_to_human "$total_freed_bytes")${NC}: "
+        local app_text="个应用"
+        local line="已精简 ${total_slimmed} ${app_text}，释放 ${GREEN}$(bytes_to_human "$total_freed_bytes")${NC}: "
         for ((i = 0; i < ${#SLIM_DONE_NAMES[@]}; i++)); do
             if ((i > 0 && i % 3 == 0)); then
                 details+=("$line")
@@ -958,26 +956,26 @@ show_slim_summary() {
         done
         names=$(mole_terminal_safe_text "$names")
         label=$(mole_terminal_safe_text "$reason")
-        label="$(printf '%s' "${label:0:1}" | /usr/bin/tr '[:lower:]' '[:upper:]')${label:1}"
+        if [[ "${label:0:1}" =~ [a-z] ]]; then
+            label="$(printf '%s' "${label:0:1}" | /usr/bin/tr '[:lower:]' '[:upper:]')${label:1}"
+        fi
         details+=("${ICON_LIST} ${label//\\/\\\\}: ${YELLOW}${names//\\/\\\\}${NC}")
-        if [[ "$reason" == "still running" ]]; then
-            local them="them"
-            [[ "$names" == *", "* ]] || them="it"
-            details+=("${GRAY}${ICON_REVIEW} Quit ${them}, then run mo slim again${NC}")
+        if [[ "$reason" == "仍在运行" ]]; then
+            details+=("${GRAY}${ICON_REVIEW} 请先退出这些应用，然后再次运行 mo slim${NC}")
         fi
     done
 
-    [[ ${#details[@]} -gt 0 ]] || details+=("No apps were slimmed")
+    [[ ${#details[@]} -gt 0 ]] || details+=("没有精简任何应用")
 
-    local title="Slim complete"
-    [[ $total_failed -eq 0 ]] || title="Slim incomplete"
+    local title="精简完成"
+    [[ $total_failed -eq 0 ]] || title="精简未完成"
     print_summary_block "$title" "${details[@]}"
     printf '\n'
 }
 
 slim_preflight() {
     if ! slim_host_is_apple_silicon; then
-        printf 'mo slim needs an Apple Silicon Mac; on an Intel Mac the Intel code is the code that runs.\n' >&2
+        printf 'mo slim 需要 Apple Silicon Mac；在 Intel Mac 上，Intel 代码就是正在运行的代码。\n' >&2
         return "$SLIM_EXIT_UNSUPPORTED"
     fi
     load_mole_whitelist "$HOME" || return 1
@@ -996,8 +994,8 @@ main() {
             "--debug") export MO_DEBUG=1 ;;
             "--dry-run" | "-n") export MOLE_DRY_RUN=1 ;;
             *)
-                echo "Unknown option: $arg" >&2
-                echo "Use 'mo slim --help' for supported options." >&2
+                echo "未知选项: $arg" >&2
+                echo "运行 'mo slim --help' 查看支持的选项。" >&2
                 exit 1
                 ;;
         esac
@@ -1008,17 +1006,17 @@ main() {
     [[ $rc -eq 0 ]] || return 1
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No apps will be changed"
+        echo -e "${YELLOW}${ICON_DRY_RUN} 预览模式${NC}，不会更改任何应用"
         printf '\n'
     fi
 
-    [[ -t 1 ]] && start_inline_spinner "Scanning apps..."
+    [[ -t 1 ]] && start_inline_spinner "正在扫描应用..."
     local collect_rc=0
     collect_slim_candidates || collect_rc=$?
     [[ -t 1 ]] && stop_inline_spinner
 
     if [[ $collect_rc -ne 0 ]]; then
-        echo -e "${GREEN}${ICON_SUCCESS}${NC} No apps with Intel code to remove"
+        echo -e "${GREEN}${ICON_SUCCESS}${NC} 没有可移除 Intel 代码的应用"
         return 0
     fi
 
@@ -1026,7 +1024,7 @@ main() {
     if [[ "${MOLE_DRY_RUN:-0}" == "1" || ! -t 0 || ! -t 1 ]]; then
         print_slim_list
         if [[ "${MOLE_DRY_RUN:-0}" != "1" ]]; then
-            printf 'Run mo slim in a terminal to choose apps.\n'
+            printf '请在终端中运行 mo slim 以选择应用。\n'
         fi
         return 0
     fi
@@ -1053,7 +1051,7 @@ main() {
         [[ ${#indices[@]} -le 1 ]] || prefix="[$current/${#indices[@]}] "
         before=$total_slimmed
         failed_before=${#SLIM_FAILED_REASONS[@]}
-        [[ -t 1 ]] && start_inline_spinner "${prefix}Slimming ${name}..."
+        [[ -t 1 ]] && start_inline_spinner "${prefix}正在精简 ${name}..."
         slim_one_app "$idx" || slim_rc=$?
         [[ -t 1 ]] && stop_inline_spinner
         if [[ -t 1 && -n "$prefix" ]]; then

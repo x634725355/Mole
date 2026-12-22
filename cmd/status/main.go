@@ -26,14 +26,14 @@ const (
 
 var (
 	// Command-line flags
-	jsonOutput       = flag.Bool("json", false, "output metrics as JSON instead of TUI")
-	procCPUThreshold = flag.Float64("proc-cpu-threshold", 100, "alert when a process stays above this CPU percent")
-	procCPUWindow    = flag.Duration("proc-cpu-window", 5*time.Minute, "continuous duration a process must exceed the CPU threshold")
-	procCPUAlerts    = flag.Bool("proc-cpu-alerts", true, "enable persistent high-CPU process alerts")
+	jsonOutput       = flag.Bool("json", false, "以 JSON 输出指标，而不是打开 TUI")
+	procCPUThreshold = flag.Float64("proc-cpu-threshold", 100, "进程持续超过此 CPU 百分比时告警")
+	procCPUWindow    = flag.Duration("proc-cpu-window", 5*time.Minute, "进程须连续超过 CPU 阈值的时长")
+	procCPUAlerts    = flag.Bool("proc-cpu-alerts", true, "启用持续高 CPU 进程告警")
 
 	// Watch mode: stream NDJSON (one snapshot per line) from a single warm collector.
-	watchMode     = flag.Bool("watch", false, "stream metrics continuously as newline-delimited JSON instead of the one-shot TUI/JSON")
-	watchInterval = flag.String("interval", "", "with --watch, collection interval (e.g. 1s, 2s); defaults to 1s")
+	watchMode     = flag.Bool("watch", false, "以 NDJSON 持续输出指标，而不是一次性 TUI/JSON")
+	watchInterval = flag.String("interval", "", "配合 --watch 的采集间隔（例如 1s、2s）；默认 1s")
 )
 
 func shouldUseJSONOutput(forceJSON bool, stdout *os.File) bool {
@@ -173,10 +173,10 @@ func processWatchOptionsFromFlags() ProcessWatchOptions {
 
 func validateFlags() error {
 	if *procCPUThreshold < 0 {
-		return fmt.Errorf("--proc-cpu-threshold must be >= 0")
+		return fmt.Errorf("--proc-cpu-threshold 必须 >= 0")
 	}
 	if *procCPUWindow <= 0 {
-		return fmt.Errorf("--proc-cpu-window must be > 0")
+		return fmt.Errorf("--proc-cpu-window 必须 > 0")
 	}
 	return nil
 }
@@ -260,7 +260,7 @@ func (m model) View() tea.View {
 
 func (m model) renderView() string {
 	if !m.schedule.hasSnapshot {
-		return "Loading..."
+		return "加载中..."
 	}
 
 	termWidth := m.width
@@ -403,11 +403,11 @@ func runJSONMode() {
 // printed and exit 0. A snapshot with no core metrics, or an encoding error, fails.
 func writeJSONSnapshot(stdout, stderr io.Writer, data MetricsSnapshot, err error) int {
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "status: collect failed: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "status: 采集失败: %v\n", err)
 	}
 	if !hasCoreMetrics(data) {
 		if err == nil {
-			_, _ = fmt.Fprintln(stderr, "status: collect failed: no metrics collected")
+			_, _ = fmt.Fprintln(stderr, "status: 采集失败: 未采集到指标")
 		}
 		return 1
 	}
@@ -415,7 +415,7 @@ func writeJSONSnapshot(stdout, stderr io.Writer, data MetricsSnapshot, err error
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")
 	if err := encoder.Encode(data); err != nil {
-		_, _ = fmt.Fprintf(stderr, "error encoding JSON: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "JSON 编码失败: %v\n", err)
 		return 1
 	}
 	return 0
@@ -440,7 +440,7 @@ func runTUIMode() {
 	// Lip Gloss already adapts the ANSI styles to the terminal's color profile.
 	p := tea.NewProgram(newModel(), tea.WithColorProfile(colorprofile.TrueColor))
 	if _, err := p.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "system status error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "系统状态错误: %v\n", err)
 		os.Exit(1)
 	}
 }
@@ -452,10 +452,10 @@ func parseWatchInterval(raw string) (time.Duration, error) {
 
 	d, err := time.ParseDuration(raw)
 	if err != nil {
-		return 0, fmt.Errorf("invalid --interval %q (want e.g. 1s, 2s): %w", raw, err)
+		return 0, fmt.Errorf("无效的 --interval %q（例如 1s、2s）: %w", raw, err)
 	}
 	if d <= 0 {
-		return 0, fmt.Errorf("invalid --interval %q (must be > 0)", raw)
+		return 0, fmt.Errorf("无效的 --interval %q（必须 > 0）", raw)
 	}
 	return d, nil
 }
@@ -463,24 +463,23 @@ func parseWatchInterval(raw string) (time.Duration, error) {
 // usageText is the help every other Mole subcommand prints by hand. The Go flag
 // package would otherwise render "Usage of /usr/local/bin/status-go:", naming a
 // bundled binary the user never typed, so the text is written out here instead.
-const usageText = `Usage: mo status [OPTIONS]
+const usageText = `用法: mo status [选项]
 
-Monitor system health. Without options it opens the interactive dashboard, and
-switches to a single JSON snapshot when stdout is not a terminal.
+监控系统健康。不带选项时打开交互式仪表盘；若 stdout 不是终端，则输出一份 JSON 快照。
 
-Options:
-  --json                          Output one metrics snapshot as JSON
-  --watch                         Stream snapshots as newline-delimited JSON
-  --interval DURATION             With --watch, collection interval (default 1s)
-  --proc-cpu-alerts               Enable high-CPU process alerts (default true)
-  --proc-cpu-threshold PERCENT    Alert above this CPU percent (default 100)
-  --proc-cpu-window DURATION      Time above the threshold before alerting (default 5m)
-  -h, --help                      Show this help message
+选项:
+  --json                          输出一份 JSON 指标快照
+  --watch                         以 NDJSON 持续输出快照
+  --interval 时长                 配合 --watch，采集间隔（默认 1s）
+  --proc-cpu-alerts               启用高 CPU 进程告警（默认 true）
+  --proc-cpu-threshold 百分比     超过此 CPU 百分比时告警（默认 100）
+  --proc-cpu-window 时长          超过阈值持续多久后告警（默认 5m）
+  -h, --help                      显示此帮助信息
 
-Examples:
-  mo status                       Interactive dashboard
-  mo status --json                One machine-readable snapshot
-  mo status --watch --interval 2s Continuous NDJSON stream
+示例:
+  mo status                       交互式仪表盘
+  mo status --json                一份机器可读快照
+  mo status --watch --interval 2s 持续 NDJSON 流
 `
 
 // parseArgs applies Mole's CLI conventions to the flag package: help goes to
@@ -497,21 +496,21 @@ func parseArgs(args []string, stdout, stderr io.Writer) (int, bool) {
 	err := flag.CommandLine.Parse(args)
 	// Parse stops at the first non-flag, so anything left over was never read.
 	if err == nil && flag.CommandLine.NArg() > 0 {
-		err = fmt.Errorf("unexpected argument: %s", flag.CommandLine.Arg(0))
+		err = fmt.Errorf("意外参数: %s", flag.CommandLine.Arg(0))
 	}
 	switch {
 	case errors.Is(err, flag.ErrHelp):
 		_, _ = fmt.Fprint(stdout, usageText)
 		return 0, false
 	case err != nil:
-		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'mo status --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, localizeCLIError(err))
+		_, _ = fmt.Fprintln(stderr, "请运行 'mo status --help' 查看用法")
 		return 1, false
 	}
 
 	if err := validateFlags(); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
-		_, _ = fmt.Fprintln(stderr, "Use 'mo status --help' for usage information")
+		_, _ = fmt.Fprintln(stderr, "请运行 'mo status --help' 查看用法")
 		return 1, false
 	}
 	return 0, true
@@ -541,7 +540,7 @@ func main() {
 		interval, err := parseWatchInterval(*watchInterval)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
-			fmt.Fprintln(os.Stderr, "Use 'mo status --help' for usage information")
+			fmt.Fprintln(os.Stderr, "请运行 'mo status --help' 查看用法")
 			os.Exit(1)
 		}
 		runWatchMode(interval)

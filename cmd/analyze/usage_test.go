@@ -39,7 +39,7 @@ func TestParseArgsHelpGoesToStdout(t *testing.T) {
 			if stderr.Len() != 0 {
 				t.Errorf("stderr = %q, want empty: help is data, not an error", stderr.String())
 			}
-			if !strings.HasPrefix(stdout.String(), "Usage: mo analyze") {
+			if !strings.HasPrefix(stdout.String(), "用法: mo analyze") {
 				t.Errorf("stdout = %q, want it to start with the mo analyze usage line", stdout.String())
 			}
 		})
@@ -79,7 +79,7 @@ func TestParseArgsUnknownFlagExitsOne(t *testing.T) {
 	if stdout.Len() != 0 {
 		t.Errorf("stdout = %q, want empty: errors go to stderr", stdout.String())
 	}
-	if !strings.Contains(stderr.String(), "not defined") {
+	if !strings.Contains(stderr.String(), "未定义的选项") {
 		t.Errorf("stderr = %q, want it to name the offending flag", stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "mo analyze --help") {
@@ -156,7 +156,7 @@ func TestParseArgsDashPathWithoutDoubleDashIsAFlag(t *testing.T) {
 	if keepGoing || code != 1 {
 		t.Fatalf("parseArgs = (%d, %v), want (1, false)", code, keepGoing)
 	}
-	if !strings.Contains(stderr.String(), "not defined") {
+	if !strings.Contains(stderr.String(), "未定义的选项") {
 		t.Errorf("stderr = %q, want it to name the unknown flag", stderr.String())
 	}
 }

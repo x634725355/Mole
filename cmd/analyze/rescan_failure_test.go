@@ -95,7 +95,7 @@ func reselectDuringRescan(t *testing.T, m *model) {
 func assertFailedRescanSafe(t *testing.T, m model) {
 	t.Helper()
 	if len(m.multiSelected) != 0 || len(m.largeMultiSelected) != 0 {
-		t.Fatalf("stale selections: entries=%v large=%v", m.multiSelected, m.largeMultiSelected)
+		t.Fatalf("选择已过期s: entries=%v large=%v", m.multiSelected, m.largeMultiSelected)
 	}
 	for _, large := range []bool{false, true} {
 		m.showLargeFiles = large
@@ -162,11 +162,11 @@ func TestManualRefreshFailureClearsStaleRowsAndCache(t *testing.T) {
 		if strings.Contains(view, "stale.bin") {
 			t.Fatalf("stale row stayed visible after failed manual refresh:\n%s", view)
 		}
-		if !strings.Contains(view, "Scan failed:") {
+		if !strings.Contains(view, "扫描失败:") {
 			t.Fatalf("expected Scan failed in View() after manual refresh failure, got:\n%s", view)
 		}
-		if !strings.Contains(view, "Total: unknown") {
-			t.Fatalf("expected Total: unknown in View(), got:\n%s", view)
+		if !strings.Contains(view, "合计: 未知") {
+			t.Fatalf("expected 合计: 未知 in View(), got:\n%s", view)
 		}
 	})
 
@@ -187,10 +187,10 @@ func TestManualRefreshFailureClearsStaleRowsAndCache(t *testing.T) {
 		assertFailedRescanSafe(t, m)
 
 		view := m.View().Content
-		if !strings.Contains(view, "Scan failed:") {
+		if !strings.Contains(view, "扫描失败:") {
 			t.Fatalf("expected Scan failed in View() even with prior filter, got:\n%s", view)
 		}
-		if strings.Contains(view, "No matches for") {
+		if strings.Contains(view, "没有匹配") {
 			t.Fatalf("stale filter hid Scan failed error:\n%s", view)
 		}
 	})
@@ -254,7 +254,7 @@ func TestPostDeleteRescanFailureClearsStaleRows(t *testing.T) {
 			if strings.Contains(view, "sibling.bin") {
 				t.Fatalf("remaining stale row stayed visible after post-delete rescan failure:\n%s", view)
 			}
-			if !strings.Contains(view, "Scan failed:") {
+			if !strings.Contains(view, "扫描失败:") {
 				t.Fatalf("expected Scan failed in View(), got:\n%s", view)
 			}
 		})

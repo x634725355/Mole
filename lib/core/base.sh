@@ -480,23 +480,23 @@ mole_file_openable() {
 
 # One factual cause and one next action for an exclusion list that cannot be read.
 mole_report_unreadable_whitelist() {
-    local file="$1" label="${2:-whitelist}" reason="${3:-file}"
+    local file="$1" label="${2:-白名单}" reason="${3:-file}"
     case "$reason" in
         directory)
-            printf 'Cannot access your %s directory: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops so nothing you protected is cleaned by mistake. Run: chmod u+rx %q\n' "$file" >&2
+            printf '无法访问你的%s目录: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf '  Mole 已停止，以免误删你保护的内容。请运行: chmod u+rx %q\n' "$file" >&2
             ;;
         invalid)
-            printf 'Cannot read your %s: invalid path or broken link: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops so nothing you protected is cleaned by mistake. Restore this path or its link target before retrying.\n' >&2
+            printf '无法读取你的%s: 路径无效或链接已损坏: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf '  Mole 已停止，以免误删你保护的内容。请先恢复该路径或其链接目标，然后重试。\n' >&2
             ;;
         unknown)
-            printf 'Cannot inspect your %s path: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops because absence could not be verified. Check access to this path before retrying.\n' >&2
+            printf '无法检查你的%s路径: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf '  Mole 已停止，因为无法确认该路径是否存在。请先检查该路径的访问权限，然后重试。\n' >&2
             ;;
         *)
-            printf 'Cannot read your %s: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
-            printf '  Mole stops so nothing you protected is cleaned by mistake. Run: chmod u+r %q\n' "$file" >&2
+            printf '无法读取你的%s: %s\n' "$label" "${file//[[:cntrl:]]/?}" >&2
+            printf '  Mole 已停止，以免误删你保护的内容。请运行: chmod u+r %q\n' "$file" >&2
             ;;
     esac
 }
@@ -507,10 +507,10 @@ mole_report_unreadable_whitelist() {
 # Inspect parents first so an inaccessible directory names the right repair,
 # and a broken symlink never authorizes defaults or a legacy-list fallback.
 mole_whitelist_file_state() {
-    local file="$1" label="${2:-whitelist}" problem="" probe_rc=0
+    local file="$1" label="${2:-白名单}" problem="" probe_rc=0
     if [[ ! -x /usr/bin/perl ]]; then
-        printf 'Cannot inspect your %s: the system Perl runtime is unavailable.\n' "$label" >&2
-        printf '  Mole stops so nothing you protected is cleaned by mistake. Restore /usr/bin/perl before retrying.\n' >&2
+        printf '无法检查你的%s: 系统 Perl 运行时不可用。\n' "$label" >&2
+        printf '  Mole 已停止，以免误删你保护的内容。请先恢复 /usr/bin/perl，然后重试。\n' >&2
         return 2
     fi
     problem=$(/usr/bin/perl -e '
@@ -1305,14 +1305,19 @@ bytes_to_human() {
 # Convert kilobytes to human-readable format
 # Args: $1 - size in KB
 # Returns: formatted string
-# "1 item", "3 items": a count with its noun, singular for exactly one.
+# Chinese count labels have no plural form. Callers may still pass the old
+# English nouns; map those to the Chinese measure words used in summaries.
 mole_count_label() {
     local count="${1:-0}" noun="$2"
-    if [[ "$count" == "1" ]]; then
-        printf '%s %s' "$count" "$noun"
-    else
-        printf '%s %ss' "$count" "$noun"
-    fi
+    case "$noun" in
+        item | items) noun="项" ;;
+        dir | dirs) noun="个目录" ;;
+        project | projects) noun="个项目" ;;
+        simulator | simulators) noun="个模拟器" ;;
+        build | builds) noun="个构建" ;;
+        "root scan" | "root scans") noun="次根目录扫描" ;;
+    esac
+    printf '%s %s' "$count" "$noun"
 }
 
 bytes_to_human_kb() {
@@ -1872,7 +1877,7 @@ mktemp_file() {
     local error_msg
     # Add .XXXXXX suffix to work with both BSD and GNU mktemp
     if ! error_msg=$(mktemp "$(mole_temp_path_template "$prefix")" 2>&1); then
-        echo "Error: Failed to create temporary file: $error_msg" >&2
+        echo "错误: 无法创建临时文件: $error_msg" >&2
         return 1
     fi
     temp="$error_msg"
@@ -1963,7 +1968,7 @@ start_section() {
 # Shows "Nothing to tidy" if no activity was recorded
 end_section() {
     if [[ "${TRACK_SECTION:-0}" == "1" && "${SECTION_ACTIVITY:-0}" == "0" ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} Nothing to tidy"
+        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} 无需清理"
     fi
     TRACK_SECTION=0
 }
@@ -1980,7 +1985,7 @@ note_activity() {
 # stop/start cycle blanks the line for a frame and reads as flicker.
 # Usage: start_section_spinner "message"
 start_section_spinner() {
-    local message="${1:-Scanning...}"
+    local message="${1:-正在扫描...}"
     if [[ -t 1 ]]; then
         if declare -F update_inline_spinner_message > /dev/null 2>&1 &&
             update_inline_spinner_message "$message"; then
@@ -2058,9 +2063,9 @@ update_progress_if_needed() {
         # Update the spinner text in place; restarting it here blinked the
         # line on every progress tick.
         if [[ -n "$label" ]]; then
-            start_section_spinner "Scanning ${label}, $completed/$total..."
+            start_section_spinner "正在扫描 ${label}，$completed/$total..."
         else
-            start_section_spinner "Scanning items... $completed/$total"
+            start_section_spinner "正在扫描项目... $completed/$total"
         fi
 
         # Update the last_update_time variable
@@ -2220,13 +2225,41 @@ _dev_process_delete_guard_allows() {
     return 0
 }
 
+# Display text for a compared cleanup-guard reason. Callers keep matching the
+# English sentinel; only the printed row is localized.
+mole_clean_guard_reason_ui() {
+    case "${1:-}" in
+        "process state unknown") printf '%s' "进程状态未知" ;;
+        "process or cache path state unknown") printf '%s' "进程或缓存路径状态未知" ;;
+        "cache path state unknown") printf '%s' "缓存路径状态未知" ;;
+        "cache path changed") printf '%s' "缓存路径已变化" ;;
+        "owner cleanup failed") printf '%s' "所属工具清理失败" ;;
+        "updater state unknown") printf '%s' "更新程序状态未知" ;;
+        "open-file check unavailable") printf '%s' "无法检查打开的文件" ;;
+        "staging entry changed") printf '%s' "暂存项已变化" ;;
+        "staging files opened") printf '%s' "暂存文件正被打开" ;;
+        "open files") printf '%s' "文件正被打开" ;;
+        "inventory unknown") printf '%s' "清单未知" ;;
+        "inventory interrupted") printf '%s' "清单检查被中断" ;;
+        "active version changed") printf '%s' "当前版本已变化" ;;
+        "active version unknown") printf '%s' "当前版本未知" ;;
+        "retention changed") printf '%s' "保留规则已变化" ;;
+        "symlinked module root") printf '%s' "模块根目录是符号链接" ;;
+        "process state changed") printf '%s' "进程状态已变化" ;;
+        "runtime state changed") printf '%s' "运行时状态已变化" ;;
+        "daemon pointer changed") printf '%s' "守护进程指针已变化" ;;
+        "simulator device no longer shut down") printf '%s' "模拟器设备已不再关闭" ;;
+        *) printf '%s' "${1:-}" ;;
+    esac
+}
+
 _dev_report_process_guard_stop() {
     local display_name="$1"
     local family="$2"
     local reason="$3"
 
     if [[ "$reason" == "process state unknown" || "$reason" == "process or cache path state unknown" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${reason})"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · 已停止 ($(mole_clean_guard_reason_ui "$reason"))"
         note_activity
     else
         mole_defer_cleanup_family "$family"
@@ -2293,7 +2326,7 @@ mole_report_guard_stop() {
     local display_name="$1"
     shift
     if [[ "$_MOLE_CLEAN_GUARD_REASON" == "process state unknown" ]]; then
-        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · stopped (${_MOLE_CLEAN_GUARD_REASON})"
+        echo -e "  ${GRAY}${ICON_WARNING}${NC} ${display_name} · 已停止 ($(mole_clean_guard_reason_ui "$_MOLE_CLEAN_GUARD_REASON"))"
         note_activity
     else
         "$@"

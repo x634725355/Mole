@@ -344,10 +344,10 @@ EOF
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"No databases compacted"* ]] || return 1
+	[[ "$output" == *"没有压缩任何数据库"* ]] || return 1
 	[[ "$output" == *"100 MB safety limit"* ]] || return 1
 	[[ "$output" == *"Messages/chat.db"* ]] || return 1
-	[[ "$output" != *"All databases already optimized"* ]] || return 1
+	[[ "$output" != *"所有数据库均已优化"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SQLITE"* ]] || return 1
 }
 

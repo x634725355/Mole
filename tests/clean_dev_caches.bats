@@ -132,7 +132,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI cache"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存"* ]] || return 1
     [ "$(grep -cFx 'config clear-cache --help' "$trace")" -eq 1 ] || return 1
     [ "$(grep -cFx 'config clear-cache' "$trace")" -eq 1 ] || return 1
 }
@@ -159,7 +159,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI cache · would clean"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · would clean"* ]] || return 1
     [ "$(grep -cFx 'config clear-cache --help' "$trace")" -eq 1 ] || return 1
     run grep -qFx 'config clear-cache' "$trace"
     [ "$status" -eq 1 ] || return 1
@@ -189,12 +189,12 @@ EOF
     run env HOME="$HOME" PATH="$HOME/bin:/usr/bin:/bin" PROJECT_ROOT="$PROJECT_ROOT" \
         GH_TRACE="$trace" /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"OPLOG:REMOVED|$HOME/.cache/gh|owner command: GitHub CLI cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"OPLOG:REMOVED|$HOME/.cache/gh|owner command: GitHub CLI 缓存"* ]] || { echo "$output"; return 1; }
 
     run env HOME="$HOME" PATH="$HOME/bin:/usr/bin:/bin" PROJECT_ROOT="$PROJECT_ROOT" \
         GH_TRACE="$trace" GH_CLEAR_RC=1 /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI cache · stopped (owner cleanup failed)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"GitHub CLI 缓存 · stopped (owner cleanup failed)"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
 }
 
@@ -217,7 +217,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI cache · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · skipped (whitelist)"* ]] || return 1
     [ ! -e "$trace" ] || return 1
 }
 
@@ -242,7 +242,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI cache · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · skipped (whitelist)"* ]] || return 1
     [ ! -e "$trace" ] || return 1
 }
 
@@ -420,8 +420,8 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "$(grep -cFx 'config clear-cache' "$trace")" -eq 1 ] || return 1
-    [[ "$output" == *"GitHub CLI cache · stopped (owner cleanup failed)"* ]] || return 1
-    [[ "$output" == *"SAFE:Google Cloud logs"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · stopped (owner cleanup failed)"* ]] || return 1
+    [[ "$output" == *"SAFE:Google Cloud 日志"* ]] || return 1
 }
 
 @test "clean_dev_cloud keeps the AWS CLI credential cache" {
@@ -436,7 +436,7 @@ clean_dev_cloud
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SAFE:"*"|Google Cloud logs"* ]] || return 1
+    [[ "$output" == *"SAFE:"*"|Google Cloud 日志"* ]] || return 1
     [[ "$output" != *"/.aws/"* && "$output" != *"AWS CLI"* ]] || return 1
 }
 
@@ -465,8 +465,8 @@ clean_dev_cloud
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN=Kubernetes cache|$kube_cache/discovery"* ]] || return 1
-    [[ "$output" == *"CLEAN=Kubernetes cache|$kube_cache/http"* ]] || return 1
+    [[ "$output" == *"CLEAN=Kubernetes 缓存|$kube_cache/discovery"* ]] || return 1
+    [[ "$output" == *"CLEAN=Kubernetes 缓存|$kube_cache/http"* ]] || return 1
     [[ "$output" != *"oidc-login"* && "$output" != *"kubelogin"* ]] || return 1
     [[ "$output" != *"aws-iam-authenticator"* ]] || return 1
     rm -rf "$test_home"
@@ -496,7 +496,7 @@ clean_dev_cicd
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN=SonarQube cache|$sonar_home/cache/engine"* ]] || return 1
+    [[ "$output" == *"CLEAN=SonarQube 缓存|$sonar_home/cache/engine"* ]] || return 1
     [[ "$output" != *"$sonar_home/ssl"* ]] || return 1
     rm -rf "$test_home"
 }
@@ -523,8 +523,8 @@ clean_dev_shell
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN=Oh My Zsh cache|$test_home/.oh-my-zsh/cache/plugin-data"* ]] || return 1
-    [[ "$output" == *"CLEAN=Oh My Zsh cache|$test_home/.oh-my-zsh/cache/grep-alias"* ]] || return 1
+    [[ "$output" == *"CLEAN=Oh My Zsh 缓存|$test_home/.oh-my-zsh/cache/plugin-data"* ]] || return 1
+    [[ "$output" == *"CLEAN=Oh My Zsh 缓存|$test_home/.oh-my-zsh/cache/grep-alias"* ]] || return 1
     [[ "$output" != *"completions"* ]] || return 1
     rm -rf "$test_home"
 }
@@ -632,8 +632,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"pnpm cache|/tmp/pnpm-store"* ]] || return 1
-    [[ "$output" != *"Orphaned pnpm store"* ]] || return 1
+    [[ "$output" == *"pnpm 缓存|/tmp/pnpm-store"* ]] || return 1
+    [[ "$output" != *"Orphaned pnpm 存储"* ]] || return 1
 }
 
 @test "clean_pnpm_stores prunes each distinct store from installed majors" {
@@ -702,8 +702,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"CACHE:pnpm cache|$HOME/Library/pnpm/store/v11"* ]] || return 1
-    [[ "$output" == *"CACHE:pnpm cache|$HOME/.local/share/pnpm/store/v10"* ]] || return 1
+    [[ "$output" == *"CACHE:pnpm 缓存|$HOME/Library/pnpm/store/v11"* ]] || return 1
+    [[ "$output" == *"CACHE:pnpm 缓存|$HOME/.local/share/pnpm/store/v10"* ]] || return 1
     [[ "$output" == *"PRUNE_V11"* ]] || return 1
     [[ "$output" == *"PRUNE_V10"* ]] || return 1
 }
@@ -837,7 +837,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"CACHE:pnpm cache|$HOME/Library/pnpm/store/v10"* ]] || return 1
+    [[ "$output" == *"CACHE:pnpm 缓存|$HOME/Library/pnpm/store/v10"* ]] || return 1
     [[ "$output" == *"PRUNE_STANDALONE"* ]] || return 1
     [[ $(grep -cxF "BIN:$HOME/Library/pnpm/pnpm" <<< "$output") -eq 1 ]]
 }
@@ -918,10 +918,10 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"npm cache directory|$HOME/.npm/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
     [[ "$output" != *"$HOME/.npm/_npx/"* ]] || return 1
-    [[ "$output" == *"npm logs|$HOME/.npm/_logs/*"* ]] || return 1
-    [[ "$output" == *"npm prebuilds|$HOME/.npm/_prebuilds/*"* ]]
+    [[ "$output" == *"npm 日志|$HOME/.npm/_logs/*"* ]] || return 1
+    [[ "$output" == *"npm 预构建|$HOME/.npm/_prebuilds/*"* ]]
 }
 
 # Berry archives are installed dependencies for Plug'n'Play projects, unlike
@@ -946,7 +946,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"$HOME/.yarn/berry/cache/"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Yarn v1 cache|$HOME/Library/Caches/Yarn/*"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Yarn v1 缓存|$HOME/Library/Caches/Yarn/*"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"|$HOME/.yarn/cache/"* ]]
 }
 
@@ -1136,7 +1136,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Gradle targets · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Gradle targets · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:Gradle"* ]] || return 1
 }
 
@@ -1220,8 +1220,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"SAFE_CLEAN:Gradle build cache|"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN:Gradle notifications cache|"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Gradle build 缓存|"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Gradle notifications 缓存|"* ]] || return 1
     [[ "$output" == *"SAFE_CLEAN:"*".gradle/daemon/8.14"* ]] || return 1
     [[ "$output" == *"SAFE_CLEAN:"*".gradle/workers/worker-1"* ]] || return 1
     rm -rf "$HOME/.gradle"
@@ -1340,7 +1340,7 @@ clean_conda_metadata_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"conda index/tarball/log caches · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"conda 索引/压缩包/日志缓存 · skipped (whitelist)"* ]] || return 1
     [[ "$output" != *"conda called"* ]]
 }
 
@@ -1366,11 +1366,11 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"npm cache directory|$HOME/.npm/_cacache/*"* ]] || return 1
-    [[ "$output" == *"npm cache directory (custom path)|/tmp/mole-custom-npm-cache/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm 缓存目录 (custom path)|/tmp/mole-custom-npm-cache/_cacache/*"* ]] || return 1
     [[ "$output" != *"/_npx/"* ]] || return 1
-    [[ "$output" == *"npm logs (custom path)|/tmp/mole-custom-npm-cache/_logs/*"* ]] || return 1
-    [[ "$output" == *"npm prebuilds (custom path)|/tmp/mole-custom-npm-cache/_prebuilds/*"* ]]
+    [[ "$output" == *"npm 日志 (custom path)|/tmp/mole-custom-npm-cache/_logs/*"* ]] || return 1
+    [[ "$output" == *"npm 预构建 (custom path)|/tmp/mole-custom-npm-cache/_prebuilds/*"* ]]
 }
 
 @test "clean_dev_npm preserves installed npx packages in default and custom caches (#1870)" {
@@ -1532,7 +1532,7 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"npm cache directory|$HOME/.npm/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
     [[ "$output" != *"(custom path)"* ]]
 }
 
@@ -1558,7 +1558,7 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"npm cache directory|$HOME/.npm/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
     [[ "$output" != *"(custom path)"* ]]
 }
 
@@ -1581,9 +1581,9 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Bun cache|$HOME/.bun/install/cache/*"* ]] || return 1
-    [[ "$output" != *"bun cache|bun cache bun pm cache rm"* ]] || return 1
-    [[ "$output" != *"Orphaned bun cache"* ]]
+    [[ "$output" == *"Bun 缓存|$HOME/.bun/install/cache/*"* ]] || return 1
+    [[ "$output" != *"bun 缓存|bun 缓存 bun pm cache rm"* ]] || return 1
+    [[ "$output" != *"孤立的 bun 缓存"* ]]
 }
 
 @test "clean_dev_npm uses bun cache command for default bun cache path" {
@@ -1618,9 +1618,9 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"bun cache|bun cache "*" _bun_pm_cache_rm"* ]] || return 1
-    [[ "$output" != *"Bun cache|$HOME/.bun/install/cache/*"* ]] || return 1
-    [[ "$output" != *"Orphaned bun cache"* ]]
+    [[ "$output" == *"bun 缓存|bun 缓存 "*" _bun_pm_cache_rm"* ]] || return 1
+    [[ "$output" != *"Bun 缓存|$HOME/.bun/install/cache/*"* ]] || return 1
+    [[ "$output" != *"孤立的 bun 缓存"* ]]
 }
 
 @test "clean_dev_npm cleans orphaned default bun cache when custom path is configured" {
@@ -1655,8 +1655,8 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"bun cache|bun cache "*" _bun_pm_cache_rm"* ]] || return 1
-    [[ "$output" == *"Orphaned bun cache|$HOME/.bun/install/cache/*"* ]]
+    [[ "$output" == *"bun 缓存|bun 缓存 "*" _bun_pm_cache_rm"* ]] || return 1
+    [[ "$output" == *"孤立的 bun 缓存|$HOME/.bun/install/cache/*"* ]]
 }
 
 @test "clean_dev_npm treats default bun cache path with trailing slash as same path" {
@@ -1691,8 +1691,8 @@ clean_dev_npm
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"bun cache|bun cache "*" _bun_pm_cache_rm"* ]] || return 1
-    [[ "$output" != *"Orphaned bun cache"* ]]
+    [[ "$output" == *"bun 缓存|bun 缓存 "*" _bun_pm_cache_rm"* ]] || return 1
+    [[ "$output" != *"孤立的 bun 缓存"* ]]
 }
 
 @test "clean_dev_npm keeps the bun cache when the bun cache command fails or times out" {
@@ -1732,7 +1732,7 @@ mkdir -p "$(dirname "$LOG_FILE")"
 : > "$LOG_FILE"
 clean_dev_npm
 echo "RM_RC=$BUN_RM_RC"
-grep -c 'bun cache timed out and was skipped: .*bun pm cache rm$' "$LOG_FILE" | sed 's/^/TIMEOUT_LOGGED=/' || true
+grep -c 'bun 缓存 超时 and was skipped: .*bun pm cache rm$' "$LOG_FILE" | sed 's/^/TIMEOUT_LOGGED=/' || true
 EOF
 
         [ "$status" -eq 0 ] || { echo "rc=$rm_rc $output"; return 1; }
@@ -1742,7 +1742,7 @@ EOF
         [[ $rm_rc -eq 124 ]] && logged=1
         [[ "$output" == *"TIMEOUT_LOGGED=$logged"* ]] || { echo "rc=$rm_rc $output"; return 1; }
         # The default root is no longer bun's, so it is still an orphan.
-        [[ "$output" == *"Orphaned bun cache|$HOME/.bun/install/cache/*"* ]] || { echo "rc=$rm_rc $output"; return 1; }
+        [[ "$output" == *"孤立的 bun 缓存|$HOME/.bun/install/cache/*"* ]] || { echo "rc=$rm_rc $output"; return 1; }
     done
 }
 
@@ -1794,7 +1794,7 @@ for case_spec in "fail 1" "relative/cache 1" "/ 1" "$HOME/custom-bun-cache 0" "$
     echo 0 > "$HOME/bun-probe.count"
     out=$(clean_bun_cache 2>&1) || { echo "RC:$case_spec:$?"; exit 1; }
     rm_runs=$(grep -c '^BUN_RM$' "$HOME/bun-rm.trace" || true)
-    orphan=$(printf '%s\n' "$out" | grep -c '^SAFE_CLEAN:Orphaned bun cache$' || true)
+    orphan=$(printf '%s\n' "$out" | grep -c '^SAFE_CLEAN:孤立的 bun 缓存$' || true)
     label="${QUERY##*/}"
     echo "CASE=${label:-root}:$OWNER_STATE RM=$rm_runs ORPHAN=$orphan"
 done
@@ -1956,15 +1956,15 @@ for BUN_RM_RC in 130 143 1 124 243; do
     MOLE_CLEAN_CANCEL_SOURCE=""
     rc=0
     clean_dev_npm > "$HOME/bun-case.out" || rc=$?
-    fallback=$(grep -c '^SAFE_CLEAN:Bun cache$' "$HOME/bun-case.out" || true)
+    fallback=$(grep -c '^SAFE_CLEAN:Bun 缓存$' "$HOME/bun-case.out" || true)
     printf 'BUN=%s RC=%s CANCEL=%s SOURCE=%s FALLBACK=%s\n' \
         "$BUN_RM_RC" "$rc" "$MOLE_CLEAN_CANCEL_STATUS" "$MOLE_CLEAN_CANCEL_SOURCE" "$fallback"
 done
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"BUN=130 RC=130 CANCEL=130 SOURCE=bun cache FALLBACK=0"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"BUN=143 RC=143 CANCEL=143 SOURCE=bun cache FALLBACK=0"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"BUN=130 RC=130 CANCEL=130 SOURCE=bun 缓存 FALLBACK=0"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"BUN=143 RC=143 CANCEL=143 SOURCE=bun 缓存 FALLBACK=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"BUN=1 RC=0 CANCEL=0 SOURCE= FALLBACK=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"BUN=124 RC=0 CANCEL=0 SOURCE= FALLBACK=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"BUN=243 RC=0 CANCEL=0 SOURCE= FALLBACK=0"* ]] || { echo "$output"; return 1; }
@@ -2027,10 +2027,10 @@ EOF
     _run_clean_dev_docker "$test_home"
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker build cache and dangling images · "*"864.6MB"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · "*"864.6MB"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"OPLOG:REMOVED|docker builder prune|owner command: 852.6MB"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"OPLOG:REMOVED|docker image prune|owner command: 12.0MB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"BUILDX:Docker BuildX cache"*"RC=0 CANCEL=0 FREED_KB=844336"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"BUILDX:Docker BuildX 缓存"*"RC=0 CANCEL=0 FREED_KB=844336"* ]] || { echo "$output"; return 1; }
     local calls
     calls=$(cat "$test_home/docker.calls")
     [[ "$calls" == *"builder prune -f --filter until=168h"$'\n'"BUILDX_BUILDER=desktop-linux"* ]] || { echo "$calls"; return 1; }
@@ -2084,13 +2084,13 @@ EOF
     _docker_prune_fake
     _run_clean_dev_docker "$HOME/docker-prune-dry" DRY_RUN=true
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker build cache and dangling images · would prune, build cache unused for 7 days"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · would prune, build cache unused for 7 days"* ]] || { echo "$output"; return 1; }
     [[ "$(cat "$HOME/docker-prune-dry/docker.calls")" != *"prune"* ]] || { cat "$HOME/docker-prune-dry/docker.calls"; return 1; }
 
     # The preview names only the prunes the real run would make.
     _run_clean_dev_docker "$HOME/docker-prune-dry-noctx" DRY_RUN=true DOCKER_TEST_CONTEXT=FAIL
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker build cache and dangling images · would prune dangling images"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · would prune dangling images"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"build cache unused"* ]] || { echo "$output"; return 1; }
 
     local test_home="$HOME/docker-prune-whitelist"
@@ -2107,7 +2107,7 @@ log_operation() { echo "OPLOG:$2|$3|$4"; }
 clean_dev_docker
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker build cache and dangling images · skipped (whitelist)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · skipped (whitelist)"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"OPLOG:SKIPPED|$test_home/Library/Containers/com.docker.docker/Data|whitelist"* ]] || { echo "$output"; return 1; }
     [[ "$(cat "$test_home/docker.calls")" != *"prune"* ]] || { cat "$test_home/docker.calls"; return 1; }
 }
@@ -2116,8 +2116,8 @@ EOF
     _docker_prune_fake
     _run_clean_dev_docker "$HOME/docker-prune-timeout" DOCKER_TEST_BUILDER_RC=124
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"WARN:Docker build cache and dangling images: docker builder prune timed out and was skipped"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker build cache and dangling images · "*"12.0MB"*"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"WARN:Docker 构建缓存和悬空镜像: docker builder prune 超时 and was skipped"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · "*"12.0MB"*"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
 
     _run_clean_dev_docker "$HOME/docker-prune-signal" DOCKER_TEST_BUILDER_RC=130
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -2141,7 +2141,7 @@ clean_dev_docker
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Docker BuildX cache|$HOME/.docker/buildx/cache/*"* ]]
+    [[ "$output" == *"Docker BuildX 缓存|$HOME/.docker/buildx/cache/*"* ]]
 }
 
 @test "clean_dev_docker reports OrbStack data without deleting disk images" {
@@ -2163,7 +2163,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"OrbStack container data · 4M"* ]] || return 1
-    [[ "$output" == *"Docker BuildX cache|$HOME/.docker/buildx/cache/*"* ]] || return 1
+    [[ "$output" == *"Docker BuildX 缓存|$HOME/.docker/buildx/cache/*"* ]] || return 1
     [[ "$output" != *"data.img.raw"* ]] || return 1
     [[ "$output" != *"swap.img"* ]]
 }
@@ -2196,7 +2196,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" != *"OrbStack container data"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"BUILDX:Docker BuildX cache"*"TIMEOUT RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"BUILDX:Docker BuildX 缓存"*"TIMEOUT RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"SIGNAL RC=130 CANCEL=130"* ]] || { echo "$output"; return 1; }
     [[ "$(printf '%s\n' "$output" | grep -c 'BUILDX:')" -eq 1 ]]
 }
@@ -2303,7 +2303,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Codex runtimes · manual review (1M)"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Codex CLI runtimes|$HOME/.cache/codex-runtimes/codex-primary-runtime"* ]]
+    [[ "$output" != *"SAFE_CLEAN:Codex CLI 运行时|$HOME/.cache/codex-runtimes/codex-primary-runtime"* ]]
 }
 
 @test "clean_codex_runtimes keeps the review row and the run when sizing times out" {
@@ -2479,8 +2479,8 @@ clean_codex_runtimes
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SAFE_CLEAN:Codex CLI runtimes|$HOME/.cache/codex-runtimes/incomplete-old"* ]] || return 1
-    [[ "$output" != *"SAFE_CLEAN:Codex CLI runtimes|$HOME/.cache/codex-runtimes/codex-primary-runtime"* ]]
+    [[ "$output" == *"SAFE_CLEAN:Codex CLI 运行时|$HOME/.cache/codex-runtimes/incomplete-old"* ]] || return 1
+    [[ "$output" != *"SAFE_CLEAN:Codex CLI 运行时|$HOME/.cache/codex-runtimes/codex-primary-runtime"* ]]
 }
 
 @test "clean_codex_runtimes skips all runtimes while Codex is running" {
@@ -2651,7 +2651,7 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SAFE_CLEAN:Codex Desktop stale update staging|$staging_root/stale"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Codex Desktop 过期更新暂存|$staging_root/stale"* ]] || return 1
     [[ "$output" != *"$staging_root/fresh"* ]] || return 1
     [[ "$output" != *"$HOME/.codex"* ]] || return 1
     [[ "$output" != *"$HOME/Library/Application Support/Codex"* ]] || return 1
@@ -3053,7 +3053,7 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SAFE_CLEAN:true|Codex Desktop stale update staging|$staging_root/stale"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:true|Codex Desktop 过期更新暂存|$staging_root/stale"* ]] || return 1
 }
 
 @test "clean_dev_mise respects MISE_CACHE_DIR and only targets cache" {
@@ -3070,7 +3070,7 @@ clean_dev_mise
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"mise cache|/tmp/mise-cache/*"* ]] || return 1
+    [[ "$output" == *"mise 缓存|/tmp/mise-cache/*"* ]] || return 1
     [[ "$output" != *".local/share/mise"* ]]
 }
 
@@ -3084,8 +3084,8 @@ clean_dev_other_langs
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"PHP Composer cache (legacy)|"* ]] || return 1
-    [[ "$output" == *"PHP Composer cache|"* ]]
+    [[ "$output" == *"PHP Composer 缓存（旧版）|"* ]] || return 1
+    [[ "$output" == *"PHP Composer 缓存|"* ]]
 }
 
 @test "PyInstaller cleanup keeps non-bincache state" {
@@ -3109,7 +3109,7 @@ clean_pyinstaller_bincache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN=PyInstaller binary cache|$cache_root/bincache00py311"* ]] || return 1
+    [[ "$output" == *"CLEAN=PyInstaller binary 缓存|$cache_root/bincache00py311"* ]] || return 1
     [[ "$output" != *"$cache_root/hooks"* ]] || return 1
     [[ "$output" != *"$cache_root/config.json"* ]]
 }
@@ -3153,7 +3153,7 @@ EOF
         /bin/mv "$cache_root-original" "$cache_root"
     fi
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary cache · stopped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"PyInstaller binary 缓存 · stopped (process state unknown)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN="* ]]
 }
 
@@ -3213,7 +3213,7 @@ clean_pyinstaller_bincache
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary cache · stopped (process or cache path state unknown)"* ]] || return 1
+    [[ "$output" == *"PyInstaller binary 缓存 · stopped (process or cache path state unknown)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN="* ]] || return 1
     [ -f "$outside_root/bincache00py314/private-data" ]
 }
@@ -3243,8 +3243,8 @@ clean_clang_module_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN=Clang module cache|$cache_root/module-cache"* ]] || return 1
-    [[ "$output" == *"CLEAN=Clang module cache|$cache_root/.locks"* ]] || return 1
+    [[ "$output" == *"CLEAN=Clang module 缓存|$cache_root/module-cache"* ]] || return 1
+    [[ "$output" == *"CLEAN=Clang module 缓存|$cache_root/.locks"* ]] || return 1
     [[ "$output" != *"$cache_root/redirected"* ]] || return 1
     [ -d "$outside_root/private-data" ]
 }
@@ -3267,7 +3267,7 @@ note_activity() { :; }
 later_step() { LATER=ran; }
 safe_clean() {
     local description="${!#}"
-    if [[ "$description" == "Clang module cache" ]]; then
+    if [[ "$description" == "Clang module 缓存" ]]; then
         printf 'CLEAN:%s\n' "$1" >> "$CLANG_TRACE"
     fi
     return 0
@@ -3330,12 +3330,12 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Rust cargo cache|$HOME/.local/share/mise/cargo/registry/cache/*"* ]] || return 1
+    [[ "$output" == *"Rust cargo 缓存|$HOME/.local/share/mise/cargo/registry/cache/*"* ]] || return 1
     # registry/src keeps offline builds working after registry/cache is emptied.
     [[ "$output" != *"/registry/src"* ]] || return 1
     # Cargo owns age-aware GC for git checkouts; Mole must not sweep the store.
     [[ "$output" != *"/cargo/git"* ]] || return 1
-    [[ "$output" == *"Rustup downloads cache|$HOME/.local/share/mise/rustup/downloads/*"* ]] || return 1
+    [[ "$output" == *"Rustup 下载缓存|$HOME/.local/share/mise/rustup/downloads/*"* ]] || return 1
     [[ "$output" != *"/registry/index/"* ]] || return 1
     [[ "$output" != *"/.cargo/"* ]] || return 1
     [[ "$output" != *"/.rustup/"* ]] || return 1
@@ -3361,8 +3361,8 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust cargo cache · stopped (cache path leaves CARGO_HOME)"* ]] || return 1
-    [[ "$output" != *"DELETE=Rust cargo cache"* ]] || return 1
+    [[ "$output" == *"Rust cargo 缓存 · stopped (cache path leaves CARGO_HOME)"* ]] || return 1
+    [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ -d "$outside_root/crate-data" ]]
 }
 
@@ -3391,10 +3391,10 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Rust cargo cache|$HOME/.cargo/registry/cache/*"* ]] || return 1
+    [[ "$output" == *"Rust cargo 缓存|$HOME/.cargo/registry/cache/*"* ]] || return 1
     [[ "$output" != *"/registry/src"* ]] || return 1
     [[ "$output" != *"/.cargo/git"* ]] || return 1
-    [[ "$output" == *"Rustup downloads cache|$HOME/.rustup/downloads/*"* ]] || return 1
+    [[ "$output" == *"Rustup 下载缓存|$HOME/.rustup/downloads/*"* ]] || return 1
     [[ "$output" != *"/registry/index/"* ]] || return 1
 }
 
@@ -3414,10 +3414,10 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"DEFER=Rust"* ]] || return 1
-    [[ "$output" != *"DELETE=Rust cargo cache"* ]] || return 1
+    [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ "$output" != *"DELETE=Rust crate sources"* ]] || return 1
     [[ "$output" != *"DELETE=Cargo git cache"* ]] || return 1
-    [[ "$output" == *"DELETE=Rustup downloads cache"* ]]
+    [[ "$output" == *"DELETE=Rustup 下载缓存"* ]]
 }
 
 @test "clean_dev_rust fails closed when process state is unknown" {
@@ -3436,10 +3436,10 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"Rust dependency cache · stopped (process state unknown)"* ]] || return 1
-    [[ "$output" != *"DELETE=Rust cargo cache"* ]] || return 1
+    [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ "$output" != *"DELETE=Rust crate sources"* ]] || return 1
     [[ "$output" != *"DELETE=Cargo git cache"* ]] || return 1
-    [[ "$output" == *"DELETE=Rustup downloads cache"* ]]
+    [[ "$output" == *"DELETE=Rustup 下载缓存"* ]]
 }
 
 @test "clean_dev_rust rechecks cargo at the deletion boundary" {
@@ -3500,11 +3500,11 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust cargo cache · stopped (process or cache path state unknown)"* ]] || {
+    [[ "$output" == *"Rust cargo 缓存 · stopped (process or cache path state unknown)"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$output" != *"DELETE=Rust cargo cache"* ]] || return 1
+    [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ -d "$outside_root/private-data" ]]
 }
 
@@ -3549,7 +3549,7 @@ safe_remove() {
 clean_rust_dependency_cache_root \
     "$HOME/bound-cargo" \
     "$HOME/bound-cargo/registry/cache" \
-    "Rust cargo cache"
+    "Rust cargo 缓存"
 EOF
 
     [ "$status" -eq 0 ] || {
@@ -3558,7 +3558,7 @@ EOF
     }
     [[ -f "$cache_root-original/crate/inside-marker" ]] || return 1
     [[ -f "$outside_root/crate/outside-marker" ]] || return 1
-    [[ "$output" != *"Rust cargo cache ·"* ]]
+    [[ "$output" != *"Rust cargo 缓存 ·"* ]]
 }
 
 @test "resolve_tool_home rejects relative and traversal env values" {
@@ -3782,10 +3782,10 @@ clean_dev_ruby
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"rbenv download cache|"* ]] || return 1
-    [[ "$output" == *"gem spec cache|"* ]] || return 1
-    [[ "$output" == *"gem package cache|"* ]] || return 1
-    [[ "$output" == *"Ruby Bundler cache|"* ]]
+    [[ "$output" == *"rbenv 下载缓存|"* ]] || return 1
+    [[ "$output" == *"gem 规格缓存|"* ]] || return 1
+    [[ "$output" == *"gem 软件包缓存|"* ]] || return 1
+    [[ "$output" == *"Ruby Bundler 缓存|"* ]]
 }
 
 @test "clean_dev_perl clears the CPAN build tree but keeps the source store" {
@@ -3801,7 +3801,7 @@ clean_dev_perl
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"CPAN build artifacts|"* ]] || return 1
+    [[ "$output" == *"CPAN 构建产物|"* ]] || return 1
     [[ "$output" != *"/.cpan/sources"* ]]
 }
 
@@ -3815,7 +3815,7 @@ clean_dev_other_langs
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Ruby Bundler cache"* ]]
+    [[ "$output" != *"Ruby Bundler 缓存"* ]]
 }
 
 @test "clean_dev_python keeps downloaded model weights and run artifacts" {
@@ -3849,8 +3849,8 @@ EOF
     [[ "$output" != *"/.cache/tensorflow"* ]] || return 1
     [[ "$output" != *"/.cache/wandb"* ]] || return 1
     # The rebuildable linter and type-checker caches next to them still go.
-    [[ "$output" == *"Ruff cache"* ]] || return 1
-    [[ "$output" == *"MyPy cache"* ]]
+    [[ "$output" == *"Ruff 缓存"* ]] || return 1
+    [[ "$output" == *"MyPy 缓存"* ]]
 }
 
 @test "clean_dev_go refuses a symlinked module root but still clears the build cache" {
@@ -3892,11 +3892,11 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module cache · stopped (symlinked module root)"* ]] || {
+    [[ "$output" == *"Go module 缓存 · stopped (symlinked module root)"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Go build cache"* ]] || return 1
+    [[ "$output" == *"Go build 缓存"* ]] || return 1
     # Nothing may be handed to the owner command for the symlinked root, and
     # the physical directory the link points at must survive.
     ! grep -q -- " -modcache" "$trace" || return 1
@@ -3954,7 +3954,7 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module cache · stopped (symlinked module root)"* ]] || {
+    [[ "$output" == *"Go module 缓存 · stopped (symlinked module root)"* ]] || {
         echo "$output"
         return 1
     }
@@ -3994,7 +3994,7 @@ should_protect_path() { return 1; }
 go_cache_process_state() { return 1; }
 note_activity() { :; }
 cd /
-clean_go_cache_root "$GO_BUILD_ROOT" GOCACHE -cache "Go build cache"
+clean_go_cache_root "$GO_BUILD_ROOT" GOCACHE -cache "Go build 缓存"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -4084,8 +4084,8 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module cache · would clean"* ]] || return 1
-    [[ "$output" == *"Go build cache · would clean"* ]] || return 1
+    [[ "$output" == *"Go module 缓存 · would clean"* ]] || return 1
+    [[ "$output" == *"Go build 缓存 · would clean"* ]] || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOMODCACHE=$module_root go clean -n -modcache" "$trace" || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -n -cache" "$trace" || return 1
     rm -f "$trace"
@@ -4127,7 +4127,7 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SKIP=Go module cache|$module_root"* ]] || return 1
+    [[ "$output" == *"SKIP=Go module 缓存|$module_root"* ]] || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -cache" "$trace" || return 1
     [[ "$(cat "$trace")" != *" -modcache"* ]] || return 1
     rm -f "$trace"
@@ -4168,14 +4168,14 @@ EOF
         GO_MODULE_ROOT="$module_root" GO_BUILD_ROOT="$build_root" \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"OPLOG:REMOVED|$module_root|owner command: Go module cache"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"OPLOG:REMOVED|$build_root|owner command: Go build cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"OPLOG:REMOVED|$module_root|owner command: Go module 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"OPLOG:REMOVED|$build_root|owner command: Go build 缓存"* ]] || { echo "$output"; return 1; }
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" GO_DRY_RUN=true \
         GO_MODULE_ROOT="$module_root" GO_BUILD_ROOT="$build_root" \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go build cache · would clean"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Go build 缓存 · would clean"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
     rm -rf "$module_root" "$build_root"
 }
@@ -4204,7 +4204,7 @@ EOF
 @test "clean_dev_go skips a timed-out owner cleanup without cancelling" {
     # A timed-out `go clean` is an owner command timeout, so like every
     # clean_tool_cache owner it skips this cache instead of stopping all later
-    # cleanup. The build cache still runs and mole.log names what timed out.
+    # cleanup. The build cache still runs and mole.log names what 超时.
     local module_root="$HOME/go-module-timeout"
     local build_root="$HOME/go-build-timeout"
     local trace="$HOME/go-clean-timeout.trace"
@@ -4248,9 +4248,9 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"rc=0"* ]] || return 1
     [[ "$output" == *"CANCEL=0"* ]] || return 1
-    [[ "$output" == *"Go module cache · stopped (timed out)"* ]] || return 1
+    [[ "$output" == *"Go module 缓存 · stopped (超时)"* ]] || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -cache" "$trace" || return 1
-    grep -qF "Go module cache timed out after" "$HOME/Library/Logs/mole/mole.log" || return 1
+    grep -qF "Go module 缓存 超时 after" "$HOME/Library/Logs/mole/mole.log" || return 1
     rm -f "$trace"
     rm -rf "$module_root" "$build_root"
 }
@@ -4397,7 +4397,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"rc=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CANCEL=0"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module cache · stopped (owner cleanup failed)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Go module 缓存 · stopped (owner cleanup failed)"* ]] || { echo "$output"; return 1; }
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -cache" "$trace" || return 1
     rm -f "$trace"
     rm -rf "$module_root" "$build_root"
@@ -4438,7 +4438,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"rc=130"* ]] || return 1
     [[ "$output" == *"CANCEL=130"* ]] || return 1
-    [[ "$output" == *"SOURCE=Go module cache"* ]] || return 1
+    [[ "$output" == *"SOURCE=Go module 缓存"* ]] || return 1
     rm -rf "$module_root"
 }
 
@@ -4532,11 +4532,11 @@ _run_go_cache_clean_bound() {
     ln -s "$GO_OUTSIDE_ROOT" "$GO_CACHE_ROOT"
     _original_run_go_cache_clean_bound "$@"
 }
-clean_go_cache_root "$GO_CACHE_ROOT" GOCACHE -cache "Go build cache"
+clean_go_cache_root "$GO_CACHE_ROOT" GOCACHE -cache "Go build 缓存"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go build cache · stopped (cache path state unknown)"* ]] || return 1
+    [[ "$output" == *"Go build 缓存 · stopped (cache path state unknown)"* ]] || return 1
     [ ! -e "$trace" ] || return 1
     [ -d "$outside_root/private" ] || return 1
     rm -f "$cache_root"
@@ -4583,11 +4583,11 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Poetry artifacts cache|$HOME/Library/Caches/pypoetry/artifacts/"* ]] || {
+    [[ "$output" == *"Poetry 产物缓存|$HOME/Library/Caches/pypoetry/artifacts/"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Poetry package cache|$HOME/Library/Caches/pypoetry/cache/"* ]] || return 1
+    [[ "$output" == *"Poetry 软件包缓存|$HOME/Library/Caches/pypoetry/cache/"* ]] || return 1
     [[ "$output" != *"pypoetry/virtualenvs"* ]] || {
         echo "$output"
         return 1
@@ -4612,7 +4612,7 @@ EOF
     }
     [[ "$output" != *"Deno"* ]] || return 1
     [[ "$output" != *"Caches/deno"* ]] || return 1
-    [[ "$output" == *"Zig cache"* ]]
+    [[ "$output" == *"Zig 缓存"* ]]
 }
 
 @test "clean_dev_other_langs keeps the NuGet global packages folder" {
@@ -4635,12 +4635,12 @@ EOF
         return 1
     }
     [[ "$output" != *".nuget"* ]] || return 1
-    [[ "$output" == *"NuGet HTTP cache|"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"NuGet HTTP 缓存|"* ]] || { echo "$output"; return 1; }
     local nuget_lines
     nuget_lines=$(printf '%s\n' "$output" | grep 'NuGet') || return 1
     [[ "$nuget_lines" == *"/.local/share/NuGet/"* ]] || return 1
     [[ "$(printf '%s\n' "$nuget_lines" | grep -vc '^NuGet [A-Za-z]* cache|')" == 0 ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Zig cache"* ]]
+    [[ "$output" == *"Zig 缓存"* ]]
 }
 
 @test "clean_nuget_http_cache clears NuGet's download caches only while no .NET process runs" {
@@ -4746,8 +4746,8 @@ EOF
     [[ "$output" == *"LINKED_LOCAL kept kept kept kept kept kept kept kept kept"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"LINKED_SHARE kept kept kept kept kept kept kept kept kept"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"LINKED_CACHES kept kept kept kept gone kept kept kept kept"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *$'SAFE PHP Composer cache\nROW NuGet HTTP cache\nLANGS rc=130'* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"ROW NuGet plugins cache"* && "$output" != *"SAFE Bazel cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *$'SAFE PHP Composer 缓存\nROW NuGet HTTP 缓存\nLANGS rc=130'* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"ROW NuGet plugins 缓存"* && "$output" != *"SAFE Bazel 缓存"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_arduino_staging_cache clears downloaded archives only while Arduino is not running (#2259)" {
@@ -4845,7 +4845,7 @@ clean_project_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"$HOME/Code/flutter_app/.dart_tool|$HOME/Code/flutter_app/build|Flutter build cache · flutter_app|"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"$HOME/Code/flutter_app/.dart_tool|$HOME/Code/flutter_app/build|Flutter build 缓存 · flutter_app|"* ]] || { echo "$output"; return 1; }
 }
 
 @test "project cache processing stops after a Python size timeout" {
@@ -5019,7 +5019,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP extension cache|$profile/extensions_crx_cache/candidate"* ]]
+    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP 扩展缓存|$profile/extensions_crx_cache/candidate"* ]]
 }
 
 @test "clean_playwright_mcp_caches cleans idle profile cache leaves and keeps sign-ins" {
@@ -5046,7 +5046,7 @@ clean_playwright_mcp_caches
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SAFE_CLEAN:Playwright MCP cache|"*"$root/mcp-chrome-idle/Default/Cache/data"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Playwright MCP 缓存|"*"$root/mcp-chrome-idle/Default/Cache/data"* ]] || return 1
     [[ "$output" == *"$root/mcp-chrome-idle/Default/Code Cache/data"* ]] || return 1
     [[ "$output" == *"$root/mcp-chrome-idle/Default/GPUCache/data"* ]] || return 1
     [[ $(grep -c "SAFE_CLEAN:" <<< "$output") -eq 1 ]] || return 1
@@ -5149,7 +5149,7 @@ report_agent_worktree_candidates
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"AI agent worktrees"* ]] || return 1
+    [[ "$output" == *"AI 代理 worktree"* ]] || return 1
     [[ "$output" == *"GB"* ]] || return 1
     [[ "$output" == *".claude/worktrees"* ]] || return 1
     # Report only: the worktree must still exist afterwards.
@@ -5204,7 +5204,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     local rows
-    rows=$(grep -c "AI agent worktrees" <<< "$output" || true)
+    rows=$(grep -c "AI 代理 worktree" <<< "$output" || true)
     [ "$rows" -eq 1 ]
 }
 
@@ -5217,7 +5217,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     local rows
-    rows=$(grep -c "AI agent worktrees" <<< "$output" || true)
+    rows=$(grep -c "AI 代理 worktree" <<< "$output" || true)
     [ "$rows" -eq 1 ]
 }
 
@@ -5229,7 +5229,7 @@ EOF
     _worktree_hint_run "$test_home"
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"AI agent worktrees"*".codex/worktrees"* ]] || return 1
+    [[ "$output" == *"AI 代理 worktree"*".codex/worktrees"* ]] || return 1
     # Report only: the worktree must still exist afterwards.
     [ -f "$test_home/.codex/worktrees/topic/repo/file" ]
 }
@@ -5242,7 +5242,7 @@ EOF
     _worktree_hint_run "$test_home"
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"AI agent worktrees"*".t3/worktrees"* ]] || return 1
+    [[ "$output" == *"AI 代理 worktree"*".t3/worktrees"* ]] || return 1
     [[ "$output" == *"T3 Code"* ]] || return 1
     # Report only: the worktree must still exist afterwards.
     [ -f "$test_home/.t3/worktrees/project/topic/file" ]
@@ -5328,7 +5328,7 @@ EOF
     _worktree_hint_run "$test_home" 124
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" != *"AI agent worktrees"* ]] || return 1
+    [[ "$output" != *"AI 代理 worktree"* ]] || return 1
     [[ "$output" == *"RC=0 CANCEL=none"* ]]
 }
 
@@ -5339,7 +5339,7 @@ EOF
     _worktree_hint_run "$test_home" 130
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" != *"AI agent worktrees"* ]] || return 1
+    [[ "$output" != *"AI 代理 worktree"* ]] || return 1
     [[ "$output" == *"RC=130 CANCEL=130"* ]]
 }
 
@@ -5381,7 +5381,7 @@ EOF
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"SAFE_CLEAN:Codex Desktop stale update staging|"*"/superseded"* ]] || return 1
+	[[ "$output" == *"SAFE_CLEAN:Codex Desktop 过期更新暂存|"*"/superseded"* ]] || return 1
 	[[ "$output" != *"/pending"* ]] || return 1
 }
 
@@ -5631,7 +5631,7 @@ EOF
     [[ "$output" != *"/new/"* ]] || return 1
     [[ "$output" != *"/completed/"* ]] || return 1
     [[ "$output" != *"settings.dat"* ]] || return 1
-    [[ "$output" == *"Cleaned 1 stale Codex crash reports"* ]]
+    [[ "$output" == *"Cleaned 1 stale Codex 崩溃报告"* ]]
 }
 
 @test "clean_codex_crashpad_pending defers while Codex or its crash handler runs" {
@@ -5692,7 +5692,7 @@ EOF
         return 1
     }
     [[ "$output" != *"UNEXPECTED_DELETE"* ]] || return 1
-    [[ "${output%%---open-files---*}" == *"skipped (process state unknown)"* ]] || return 1
+    [[ "${output%%---open-files---*}" == *"已跳过（进程状态未知）"* ]] || return 1
     [[ "${output##*---open-files---}" == *"skipped (reports in use)"* ]] || return 1
     [[ -f "$pending/stale.dmp" ]]
 }
@@ -5770,7 +5770,7 @@ EOF
     [[ "$output" != *"slow cache"* ]] || return 1
     [[ "$output" == *"ACTIVITIES=1"* ]] || return 1
     [[ "$output" == *"CANCEL=0"* ]] || return 1
-    grep -qF "WARNING: slow cache timed out and was skipped: owner_timeout" \
+    grep -qF "WARNING: slow cache 超时 and was skipped: owner_timeout" \
         "$HOME/Library/Logs/mole/mole.log"
 }
 
@@ -5853,7 +5853,7 @@ EOF
 }
 
 @test "an interrupted owner command stops the next pnpm store before its probe or prune" {
-    # Ctrl-C while `pnpm store prune` holds the terminal reaches only the
+    # Ctrl-C while `pnpm 存储 prune` holds the terminal reaches only the
     # child. Whichever store runs first is interrupted; the other one must
     # not even be probed.
     local test_home="$HOME/pnpm-cancel-home"
@@ -6084,7 +6084,7 @@ EOF
     if grep -q 'UNEXPECTED_GENERATION_DELETE' "$trace"; then
         return 1
     fi
-    [[ "$output" == *"Nix store garbage"* ]]
+    [[ "$output" == *"Nix 存储垃圾"* ]]
 }
 
 @test "clean_dev_nix dry run runs no Nix command" {
@@ -6104,7 +6104,7 @@ clean_dev_nix
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ ! -s "$trace" ] || { cat "$trace"; return 1; }
-    [[ "$output" == *"Nix store garbage · would clean"* ]]
+    [[ "$output" == *"Nix 存储垃圾 · would clean"* ]]
 }
 
 @test "clean_dev_npm runs npm cache clean under the owner-command timeout" {
@@ -6132,7 +6132,7 @@ npm() {
 clean_dev_npm
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    grep -qx 'TIMEOUT:77:npm cache clean --force' "$trace" || { cat "$trace"; return 1; }
+    grep -qx 'TIMEOUT:77:npm 缓存 clean --force' "$trace" || { cat "$trace"; return 1; }
     grep -qx 'NPM:cache clean --force' "$trace"
 }
 
@@ -6200,7 +6200,7 @@ EOF
     grep -qx 'TIMEOUT:15:pip3 cache dir' "$trace" || { cat "$trace"; return 1; }
     grep -qx 'PIP3:cache dir' "$trace" || { cat "$trace"; return 1; }
     ! grep -q 'PIP3:--version' "$trace" || { cat "$trace"; return 1; }
-    grep -qx "CLEAN:pip cache:$HOME/pip-cache" "$trace"
+    grep -qx "CLEAN:pip 缓存:$HOME/pip-cache" "$trace"
 }
 
 @test "clean_conda_metadata_caches probes conda info --json once without --version" {
@@ -6231,7 +6231,7 @@ EOF
     grep -qx 'TIMEOUT:15:conda info --json' "$trace" || { cat "$trace"; return 1; }
     grep -qx 'CONDA:info --json' "$trace" || { cat "$trace"; return 1; }
     ! grep -q 'CONDA:--version' "$trace" || { cat "$trace"; return 1; }
-    grep -qx "CLEAN:conda index/tarball/log caches:$HOME/conda-pkgs" "$trace"
+    grep -qx "CLEAN:conda 索引/压缩包/日志缓存:$HOME/conda-pkgs" "$trace"
 }
 
 
@@ -6273,7 +6273,7 @@ echo LOCK_BOUNDED
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *LOCK_BOUNDED* ]] || return 1
-    [[ "$output" != *"uv cache"* ]] || return 1
+    [[ "$output" != *"uv 缓存"* ]] || return 1
 }
 
 @test "owner cache root validation propagates signals before any mutation" {
@@ -6499,9 +6499,9 @@ for DRY_RUN in false true; do
         out=$(clean_micromamba_caches) || rc=$?
         if [[ "$PROBE_MODE" == protected ]]; then
             if [[ "$DRY_RUN" == true ]]; then
-                [[ "$out" == *"micromamba index/tarball caches · would skip (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
+                [[ "$out" == *"micromamba 索引/压缩包缓存 · would skip (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
             else
-                [[ "$out" == *"micromamba index/tarball caches · skipped (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
+                [[ "$out" == *"micromamba 索引/压缩包缓存 · skipped (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
             fi
         fi
         if [[ "$PROBE_MODE" == signal ]]; then
@@ -6614,13 +6614,13 @@ EOF
     block=$(printf '%s\n' "$output" | sed -n '/^== running$/,/^owner=/p')
     [[ "$block" == *"DEFER:micromamba"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== unknown$/,/^owner=/p')
-    [[ "$block" == *"micromamba index/tarball caches · stopped (process state unknown)"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"micromamba 索引/压缩包缓存 · stopped (process state unknown)"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== started$/,/^owner=/p')
-    [[ "$block" == *"owner=0"* && "$block" != *"micromamba index/tarball caches"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"owner=0"* && "$block" != *"micromamba 索引/压缩包缓存"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== idle$/,/^owner=/p')
-    [[ "$block" == *"micromamba index/tarball caches"* && "$block" == *"owner=1"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"micromamba 索引/压缩包缓存"* && "$block" == *"owner=1"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== dryrun$/,/^owner=/p')
-    [[ "$block" == *"micromamba index/tarball caches · would clean"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"micromamba 索引/压缩包缓存 · would clean"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_dev_python stops before micromamba when conda is interrupted" {
@@ -6736,7 +6736,7 @@ EOF
     local failures=0
     for route in shared go; do
         description="Fixture cache"
-        [[ "$route" != go ]] || description="Go build cache"
+        [[ "$route" != go ]] || description="Go build 缓存"
         case_home="$BATS_TEST_TMPDIR/$route-after-size"
         mkdir -p "$case_home/go-build-fixture"
         run env HOME="$case_home" PROJECT_ROOT="$PROJECT_ROOT" SUDO_USER= \
@@ -6861,7 +6861,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local first="${output%%--running*}" rest="${output#*--running}"
-    [[ "$first" == *"CLEAN:"*"/instrumentsAb12.ktrace|Instruments unsaved traces"* ]] || { echo "$output"; return 1; }
+    [[ "$first" == *"CLEAN:"*"/instrumentsAb12.ktrace|Instruments 未保存跟踪"* ]] || { echo "$output"; return 1; }
     [[ "$first" != *"instruments-x"* && "$first" != *"notinstruments"* && "$first" != *"nested"* ]] || { echo "$output"; return 1; }
     [[ "$first" != *"instrumentsFresh1"* && "$first" != *"instrumentsLinked2"* ]] || { echo "$output"; return 1; }
     [[ "$rest" != *"CLEAN:"* ]] || { echo "$output"; return 1; }
@@ -6976,7 +6976,7 @@ EOF
     local log_calls=""
     log_calls=$(cat "$test_home/pnpm.log")
     [[ "$log_calls" != *"--version"* ]] || { echo "$log_calls"; return 1; }
-    [[ "$output" == *"CLEANED=pnpm cache|$test_home/store"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEANED=pnpm 缓存|$test_home/store"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"SIG_RC=130"* ]] || { echo "$output"; return 1; }
 }
 

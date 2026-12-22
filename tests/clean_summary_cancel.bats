@@ -95,7 +95,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"LATER_SECTION"* ]] || return 1
     [[ "$output" == *"Dry run complete"* ]] || return 1
-    [[ "$output" != *"Dry run cancelled"* ]] || return 1
+    [[ "$output" != *"预览已取消"* ]] || return 1
 }
 
 @test "dry run lists each deferred family once in the summary (#2039)" {
@@ -111,7 +111,7 @@ EOF
     MOLE_DRY_RUN=0 MOLE_TEST_DEFER_DEVELOPER_TOOLS=1 run_perform_cleanup_with 0
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup complete"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"清理完成"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"Skipped in this preview"* ]] || { echo "$output"; return 1; }
 }
 
@@ -119,8 +119,8 @@ EOF
     run_perform_cleanup_with 124
 
     [ "$status" -eq 124 ]
-    [[ "$output" == *"Cleanup cancelled"* ]] || return 1
-    [[ "$output" == *"timed out (exit 124)"* ]] || return 1
+    [[ "$output" == *"清理已取消"* ]] || return 1
+    [[ "$output" == *"超时 (exit 124)"* ]] || return 1
     [[ "$output" == *"Remaining cleanup was skipped"* ]]
 }
 
@@ -128,8 +128,8 @@ EOF
     run_perform_cleanup_with 124
 
     [ "$status" -eq 124 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cancelled: clean_user_essentials timed out (exit 124)."* ]] || return 1
-    grep -qF "WARNING: Cancelled: clean_user_essentials timed out (exit 124). Section: User essentials." \
+    [[ "$output" == *"Cancelled: clean_user_essentials 超时 (exit 124)."* ]] || return 1
+    grep -qF "WARNING: Cancelled: clean_user_essentials 超时 (exit 124). Section: User essentials." \
         "$HOME/Library/Logs/mole/mole.log"
 }
 
@@ -158,9 +158,9 @@ perform_cleanup
 EOF
 
     [ "$status" -eq 124 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cancelled: Slow owner cache timed out (exit 124)."* ]] || return 1
-    [[ "$output" != *"clean_app_caches timed out"* ]] || return 1
-    grep -qF "WARNING: Cancelled: Slow owner cache timed out (exit 124). Section: App caches." \
+    [[ "$output" == *"Cancelled: Slow owner cache 超时 (exit 124)."* ]] || return 1
+    [[ "$output" != *"clean_app_caches 超时"* ]] || return 1
+    grep -qF "WARNING: Cancelled: Slow owner cache 超时 (exit 124). Section: 应用缓存." \
         "$HOME/Library/Logs/mole/mole.log"
 }
 
@@ -168,7 +168,7 @@ EOF
     run_perform_cleanup_with 130
 
     [ "$status" -eq 130 ]
-    [[ "$output" == *"Cleanup interrupted"* ]] || return 1
+    [[ "$output" == *"清理已中断"* ]] || return 1
     [[ "$output" == *"was interrupted (exit 130)"* ]]
 }
 
@@ -193,9 +193,9 @@ EOF
 
     [ "$status" -eq 7 ] || { echo "$output"; return 1; }
     [[ "$output" == *"EXTERNAL_SCAN_FAILED"* ]] || return 1
-    [[ "$output" == *"Cleanup incomplete"* ]] || return 1
+    [[ "$output" == *"清理未完成"* ]] || return 1
     [[ "$output" == *"failed (exit 7)"* ]] || return 1
-    [[ "$output" != *"Cleanup complete"* ]] || return 1
+    [[ "$output" != *"清理完成"* ]] || return 1
     [[ "$output" != *"system already clean"* ]] || return 1
     [[ "$output" != *"System was already clean"* ]] || return 1
 }
@@ -255,7 +255,7 @@ EOF
 @test "external Finder scan failure stops later cleanup and reports incomplete" {
     run_external_finder_scan_with 7 false
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup incomplete"* ]] || return 1
+    [[ "$output" == *"清理未完成"* ]] || return 1
     [[ "$output" == *"RC=1 CANCEL=0 FILES=0"* ]] || return 1
     [[ "$output" == *"SPINNER_STOP"* ]] || return 1
     [[ "$output" != *"REMOVE:"* && "$output" != *"PREVIEW:"* ]] || return 1
@@ -264,7 +264,7 @@ EOF
 @test "external Finder scan timeout stops later cleanup and reports cancellation" {
     run_external_finder_scan_with 124 false
     [ "$status" -eq 124 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup cancelled"* ]] || return 1
+    [[ "$output" == *"清理已取消"* ]] || return 1
     [[ "$output" == *"RC=124 CANCEL=124 FILES=0"* ]] || return 1
     [[ "$output" == *"SPINNER_STOP"* ]] || return 1
     [[ "$output" != *"REMOVE:"* && "$output" != *"PREVIEW:"* ]] || return 1
@@ -273,7 +273,7 @@ EOF
 @test "external Finder scan interruption stops later cleanup and reports interruption" {
     run_external_finder_scan_with 130 false
     [ "$status" -eq 130 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup interrupted"* ]] || return 1
+    [[ "$output" == *"清理已中断"* ]] || return 1
     [[ "$output" == *"RC=130 CANCEL=130 FILES=0"* ]] || return 1
     [[ "$output" != *"REMOVE:"* && "$output" != *"PREVIEW:"* ]] || return 1
 }
@@ -340,7 +340,7 @@ perform_cleanup
 EOF
 
     [ "$status" -eq 124 ] || return 1
-    [[ "$output" == *"Cleanup cancelled"* ]] || return 1
+    [[ "$output" == *"清理已取消"* ]] || return 1
     [[ "$output" == *"Remaining cleanup was skipped"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]]
 }
@@ -349,8 +349,8 @@ EOF
     run_perform_cleanup_with 0
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cleanup complete"* ]] || return 1
-    [[ "$output" != *"Cleanup cancelled"* ]]
+    [[ "$output" == *"清理完成"* ]] || return 1
+    [[ "$output" != *"清理已取消"* ]]
 }
 
 # A df on PATH that reports one volume of $1 1K blocks with $2 available, the
@@ -384,7 +384,7 @@ EOF
     use_fake_df 1953125000 97656250
     MOLE_DRY_RUN=0 run_perform_cleanup_with 0
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup complete"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"清理完成"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"mo analyze"* ]] || { echo "$output"; return 1; }
 
     # 128GB volume with 20GB free is 84% used.
@@ -411,7 +411,7 @@ EOF
 
     MOLE_DRY_RUN=0 run_perform_cleanup_with 124
     [ "$status" -eq 124 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup cancelled"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"清理已取消"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"mo analyze"* ]] || { echo "$output"; return 1; }
 
     # `mo clean --external` cleans another volume; the critical one is still
@@ -426,7 +426,7 @@ clean_external_volume_target() { return 0; }
 perform_cleanup
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup complete"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"清理完成"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"mo analyze"* ]]
 }
 
@@ -492,7 +492,7 @@ EOF
     # The full runner enables ANSI colors; assert the rendered text in either mode.
     local plain_output
     plain_output=$(printf '%s' "$output" | sed -E $'s/\033\\[[0-9;]*m//g')
-    [[ "$output" == *"Cleanup complete"* ]] || return 1
+    [[ "$output" == *"清理完成"* ]] || return 1
     [[ "$plain_output" == *"Removed: 10.74GB+ · 42 items"* ]] || return 1
     [[ "$output" == *"RECORDED=1/2"* ]] || return 1
     [[ "$output" == *"Free space:"* ]] || return 1
@@ -565,7 +565,7 @@ done
 # Force every size check to hit the sizing budget.
 get_cleanup_path_size_kb() { return 124; }
 clean_user_essentials() {
-    safe_clean "$HOME/Library/Caches/cache1374" "User app cache"
+    safe_clean "$HOME/Library/Caches/cache1374" "用户应用缓存"
 }
 perform_cleanup
 EOF
@@ -574,11 +574,11 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Cleanup complete"* ]] || return 1
-    [[ "$output" != *"Cleanup cancelled"* ]] || return 1
+    [[ "$output" == *"清理完成"* ]] || return 1
+    [[ "$output" != *"清理已取消"* ]] || return 1
     local plain_output
     plain_output=$(printf '%s' "$output" | sed -E $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain_output" == *"Removed: Partially measured"* ]] || return 1
+    [[ "$plain_output" == *"Removed: 部分已测量"* ]] || return 1
     [[ "$output" != *"size-check budget"* ]] || return 1
     [[ "$output" != *"System was already clean"* ]] || return 1
     [[ ! -e "$HOME/Library/Caches/cache1374" ]]
@@ -616,7 +616,7 @@ EOF
 
     local content
     content=$(tr -d '\r' < "$raw")
-    [[ "$content" == *"RENDER_WHILE:Preparing summary..."* ]] || { echo "$content"; return 1; }
+    [[ "$content" == *"RENDER_WHILE:正在准备摘要..."* ]] || { echo "$content"; return 1; }
     [[ "$content" == *"SUMMARY_WHILE:none"* ]] || { echo "$content"; return 1; }
 }
 

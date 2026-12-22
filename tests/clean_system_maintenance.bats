@@ -400,7 +400,7 @@ EOF
     # An hour idle, not the day-based temp window: the folder empties at every
     # restart, so its files never live a week (#1994).
     [[ "$output" == *"safe_sudo_find_delete:/private/var/folders/zz/abcdef/T/com.apple.idleassetsd:CFNetworkDownload_*.tmp:60m"* ]] || return 1
-    [[ "$output" == *"SUCCESS:Stale wallpaper downloads"* ]] || return 1
+    [[ "$output" == *"SUCCESS:过期壁纸下载"* ]] || return 1
 }
 
 @test "clean_deep_system adds the rows its privileged sweeps print to the run totals (#2092)" {
@@ -454,8 +454,8 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local row
-    for row in "System caches" "System crash reports" "System logs" "Third-party system logs" \
-        "Stale wallpaper downloads" "System diagnostic logs" "Power logs" "Memory exception reports"; do
+    for row in "系统缓存" "系统崩溃报告" "系统日志" "第三方系统日志" \
+        "过期壁纸下载" "系统诊断日志" "电源日志" "内存异常报告"; do
         [[ "$output" == *"SUCCESS:$row"* ]] || { echo "MISSING:$row"; return 1; }
     done
     # Eight rows: 4 + 5 + 3 + (1 + 2 + 1) + 2 + (2 + 1) + 6 + 1 = 28 files and
@@ -510,7 +510,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"safe_sudo_find_delete:/private/var/folders/zz/abcdef/T/com.apple.idleassetsd:CFNetworkDownload_*.tmp"* ]] || return 1
-    [[ "$output" != *"SUCCESS:Stale wallpaper downloads"* ]] || return 1
+    [[ "$output" != *"SUCCESS:过期壁纸下载"* ]] || return 1
 }
 
 @test "clean_deep_system does not report third-party adobe log success when no old files exist" {
@@ -564,7 +564,7 @@ cat "$CALL_LOG"
 EOF2
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"SUCCESS:Third-party system logs"* ]] || return 1
+    [[ "$output" != *"SUCCESS:第三方系统日志"* ]] || return 1
     [[ "$output" == *"safe_sudo_find_delete:/Library/Logs/Adobe:*"* ]] || return 1
     [[ "$output" == *"safe_sudo_find_delete:/Library/Logs/CreativeCloud:*"* ]] || return 1
     [[ "$output" != *"safe_sudo_remove:/Library/Logs/adobegc.log"* ]]
@@ -627,7 +627,7 @@ EOF3
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"safe_sudo_find_delete:/Library/Logs/Adobe:*"* ]] || return 1
-    [[ "$output" != *"SUCCESS:Third-party system logs"* ]]
+    [[ "$output" != *"SUCCESS:第三方系统日志"* ]]
 }
 
 @test "clean_time_machine_failed_backups exits when tmutil has no destinations" {
@@ -684,7 +684,7 @@ clean_local_snapshots
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Time Machine local snapshots · "*"2"*"macOS removes them when space runs low"* ]] || return 1
+    [[ "$output" == *"Time Machine 本地快照 · "*"2"*"空间不足时 macOS 会移除它们"* ]] || return 1
     [[ "$output" != *"tmutil"* ]]
 }
 
@@ -708,7 +708,7 @@ clean_local_snapshots
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Time Machine local snapshots"* ]]
+    [[ "$output" != *"Time Machine 本地快照"* ]]
 }
 
 @test "clean_local_snapshots reports backup app snapshots without Time Machine (#1916)" {
@@ -737,11 +737,11 @@ clean_local_snapshots
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"APFS snapshots · "*"3"*"from com.synology.activebackup and com.bombich.ccc, deleted files keep using space until removed"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"APFS 快照 · "*"3"*"from com.synology.activebackup and com.bombich.ccc, deleted files keep using space until removed"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"ACTIVITY"* ]] || { echo "$output"; return 1; }
     # No Time Machine configured: no Time Machine probe and no Time Machine row.
     [[ "$output" != *"UNEXPECTED_TM_PROBE"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Time Machine local snapshots"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Time Machine 本地快照"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_local_snapshots still reports backup app snapshots during a Time Machine backup (#1916)" {
@@ -767,8 +767,8 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"Time Machine snapshots · skipped (backup in progress)"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"APFS snapshots · "*"1"*"from com.synology.activebackup"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Time Machine local snapshots"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"APFS 快照 · "*"1"*"from com.synology.activebackup"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Time Machine 本地快照"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_local_snapshots prints both rows when Time Machine is configured and idle (#1916)" {
@@ -794,10 +794,10 @@ clean_local_snapshots
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Time Machine local snapshots · "*"2"*"macOS removes them when space runs low"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"APFS snapshots · "*"1"*"from com.synology.activebackup"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Time Machine 本地快照 · "*"2"*"空间不足时 macOS 会移除它们"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"APFS 快照 · "*"1"*"from com.synology.activebackup"* ]] || { echo "$output"; return 1; }
     # An idle Time Machine changes the spinner text in place, no stop between.
-    [[ "$output" == *"START:Checking Time Machine status..."$'\n'"START:Checking local snapshots..."* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"START:正在检查 Time Machine 状态..."$'\n'"START:正在检查本地快照..."* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_local_snapshots lists backup app snapshots when Time Machine status is unknown (#1916)" {
@@ -823,8 +823,8 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"Time Machine snapshots · skipped (status unknown)"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"APFS snapshots · "*"1"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Time Machine local snapshots"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"APFS 快照 · "*"1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Time Machine 本地快照"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_local_snapshots stops before listing when the Time Machine probe is interrupted (#1916)" {
@@ -1003,7 +1003,7 @@ EOF
         [ "$status" -eq 0 ] || { echo "$mounts: $output"; return 1; }
         if [[ "$mounts" == local ]]; then
             grep -qFx "listlocalsnapshots /" "$review_home/tmutil.calls" || { echo "$output"; return 1; }
-            [[ "$output" == *"APFS snapshots · "*"from com.synology.activebackup"* ]] || { echo "$output"; return 1; }
+            [[ "$output" == *"APFS 快照 · "*"from com.synology.activebackup"* ]] || { echo "$output"; return 1; }
         else
             [[ ! -e "$review_home/tmutil.calls" ]] || { cat "$review_home/tmutil.calls"; return 1; }
             [[ "$output" != *"snapshot"* ]] || { echo "$output"; return 1; }
@@ -1093,7 +1093,7 @@ rm -f "$HOME/.cache/mole/brew_last_cleanup"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Homebrew cleanup"* ]]
+    [[ "$output" == *"Homebrew 清理"* ]]
 }
 
 @test "clean_homebrew runs cleanup even when the download cache is small" {
@@ -1135,7 +1135,7 @@ rm -f "$HOME/.cache/mole/brew_last_cleanup"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Homebrew cleanup"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Homebrew 清理"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_homebrew shows and counts the size Homebrew reports freeing (#2047)" {
@@ -1175,8 +1175,8 @@ printf 'TOTALS=%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_items"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Homebrew cleanup"*"88.5MB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Homebrew cleanup · 1 item"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Homebrew 清理"*"88.5MB"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Homebrew 清理 · 1 item"* ]] || { echo "$output"; return 1; }
     # 88.5MB in Homebrew's decimal units is 88,500,000 bytes, 86,426 KB.
     [[ "$output" == *"TOTALS=1:86426:1"* ]] || { echo "$output"; return 1; }
 }
@@ -1218,7 +1218,7 @@ clean_homebrew
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Homebrew cleanup"*"88.5MB"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Homebrew 清理"*"88.5MB"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_homebrew logs a successful cleanup in operations.log (#2056)" {
@@ -1314,7 +1314,7 @@ rm -f "$HOME/.cache/mole/brew_last_cleanup"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"timed out"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"超时"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_homebrew stops on an interrupted cleanup after restoring active links" {
@@ -1772,7 +1772,7 @@ cat "$calls"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Homebrew cleanup · would free 411.6MB"* ]] || return 1
+    [[ "$output" == *"Homebrew 清理 · would free 411.6MB"* ]] || return 1
     [[ "$output" == *"    openjdk 26.0.2.1 · 397.6MB"* ]] || return 1
     [[ "$output" == *"    ~/Library/Caches/Homebrew/bootsnap/d2fe · 14MB"* ]] || return 1
     [[ "$output" != *"wimlib"* ]] || return 1
@@ -1832,7 +1832,7 @@ EOF
     [[ "$output" != *"UNEXPECTED_CLEANUP_PREVIEW"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_AUTOREMOVE_PREVIEW"* ]] || return 1
     [[ "$output" != *"CALL:brew"* ]] || return 1
-    [[ "$output" != *"Homebrew cleanup"* ]] || return 1
+    [[ "$output" != *"Homebrew 清理"* ]] || return 1
     [[ "$output" != *"would cleanup"* ]]
 }
 
@@ -1858,7 +1858,7 @@ clean_homebrew
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Homebrew cleanup preview timed out · run "* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Homebrew 清理预览 超时 · run "* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"brew cleanup --dry-run"*" manually"* ]]
 }
 
@@ -1912,7 +1912,7 @@ execute_optimization saved_state_cleanup
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"App saved states optimized"* ]]
+    [[ "$output" == *"应用保存状态已优化"* ]]
 }
 
 @test "opt_saved_state_cleanup reports a removal failure" {
@@ -1970,7 +1970,7 @@ execute_optimization cache_refresh
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"QuickLook thumbnails refreshed"* ]]
+    [[ "$output" == *"已刷新快速查看缩略图"* ]]
 }
 
 @test "get_path_size_kb returns zero for missing directory" {
@@ -2158,7 +2158,7 @@ cat "$CALL_LOG"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"SUCCESS:Memory exception reports"* ]]
+    [[ "$output" != *"SUCCESS:内存异常报告"* ]]
 }
 
 @test "clean_deep_system uses one broad diagnostic log scan" {
@@ -2295,7 +2295,7 @@ clean_deep_system
 SCRIPT
     [ "$status" -eq 0 ]
     [[ "$output" == *"GUARDED_CLONE_CLEANUP"* ]] || return 1
-    [[ "$output" == *"SUCCESS:Browser code signature caches"* ]] || return 1
+    [[ "$output" == *"SUCCESS:浏览器代码签名缓存"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_PARENT_REMOVAL"* ]]
 }
 
@@ -2315,7 +2315,7 @@ log_success() { echo "SUCCESS:$1"; }
 clean_deep_system
 SCRIPT
     [ "$status" -eq 0 ]
-    [[ "$output" != *"SUCCESS:Browser code signature caches"* ]]
+    [[ "$output" != *"SUCCESS:浏览器代码签名缓存"* ]]
 }
 
 @test "clean_deep_system cleans CleanMyMac-observed rebuildable system caches" {
@@ -2357,7 +2357,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"safe_sudo_remove:/Library/Caches/com.apple.iconservices.store"* ]] || return 1
-    [[ "$output" == *"SUCCESS:Rebuildable system caches, 1 item"* ]]
+    [[ "$output" == *"SUCCESS:可重建的系统缓存, 1 item"* ]]
 }
 
 @test "clean_deep_system does not report an absent rebuildable system cache" {
@@ -2388,7 +2388,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"UNEXPECTED_REMOVE:/Library/Caches/com.apple.iconservices.store"* ]] || return 1
-    [[ "$output" != *"SUCCESS:Rebuildable system caches"* ]]
+    [[ "$output" != *"SUCCESS:可重建的系统缓存"* ]]
 }
 
 @test "is_rebuildable_gpu_cache_dir only allows C GPU cache shards" {
@@ -2484,7 +2484,7 @@ EOF
     [[ "$output" != *"/private/var/folders/test/a/T/com.example.App/com.apple.metal"* ]] || return 1
     [[ "$output" != *"not-a-gpu-cache"* ]] || return 1
     [[ "$output" != *"-mtime +1"* ]] || return 1
-    [[ "$output" == *"SUCCESS:Accessible rebuildable GPU caches, 3 items"* ]]
+    [[ "$output" == *"SUCCESS:可访问的可重建 GPU 缓存, 3 items"* ]]
 }
 
 @test "clean_deep_system skips EDR/security-agent GPU caches (CrowdStrike Falcon tamper)" {
@@ -2540,7 +2540,7 @@ EOF
     # EDR agent caches must never be touched (tamper alert -> corporate malware report).
     [[ "$output" != *"com.crowdstrike"* ]] || return 1
     [[ "$output" != *"com.sentinelone"* ]] || return 1
-    [[ "$output" == *"SUCCESS:Accessible rebuildable GPU caches, 1 item"* ]] || return 1
+    [[ "$output" == *"SUCCESS:可访问的可重建 GPU 缓存, 1 item"* ]] || return 1
 }
 
 @test "opt_network_stack_optimize skips when network is healthy" {
@@ -2571,7 +2571,7 @@ execute_optimization network_stack_optimize
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Network stack already optimal"* ]]
+    [[ "$output" == *"网络栈已是最佳状态"* ]]
 }
 
 @test "opt_network_stack_optimize skips when VPN is active" {
@@ -2596,7 +2596,7 @@ execute_optimization network_stack_optimize
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Network stack refresh skipped, active VPN detected"* ]] || return 1
+    [[ "$output" == *"已跳过网络栈刷新，检测到活动 VPN"* ]] || return 1
     [[ "$output" != *"unexpected-route"* ]] || return 1
     [[ "$output" != *"unexpected-sudo"* ]]
 }
@@ -2654,8 +2654,8 @@ execute_optimization network_stack_optimize
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Network routing table refreshed"* ]] || return 1
-    [[ "$output" == *"ARP cache cleared"* ]]
+    [[ "$output" == *"已刷新网络路由表"* ]] || return 1
+    [[ "$output" == *"已清除 ARP 缓存"* ]]
 }
 
 @test "opt_disk_permissions_repair skips when permissions are fine" {
@@ -2676,7 +2676,7 @@ execute_optimization disk_permissions_repair
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"User directory permissions already optimal"* ]]
+    [[ "$output" == *"用户目录权限已是最佳状态"* ]]
 }
 
 @test "opt_disk_permissions_repair calls diskutil when needed" {
@@ -2713,7 +2713,7 @@ execute_optimization disk_permissions_repair
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"User directory permissions repaired"* ]]
+    [[ "$output" == *"已修复用户目录权限"* ]]
 }
 
 @test "opt_spotlight_index_optimize skips when search is fast" {
@@ -2752,7 +2752,7 @@ execute_optimization spotlight_index_optimize
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Spotlight index already optimal"* ]]
+    [[ "$output" == *"Spotlight 索引已是最佳状态"* ]]
 }
 
 @test "software_update_pending_or_unknown fails closed and trusts only an empty RecommendedUpdates array" {
@@ -3058,7 +3058,7 @@ EOF
     [[ "$output" != *"==>"* ]]
 }
 
-# Homebrew service logs. A fake prefix under the test HOME stands in for
+# Homebrew service 日志. A fake prefix under the test HOME stands in for
 # /opt/homebrew (or /usr/local): `brew --prefix` answers it, lsof is a shell
 # function behind a pass-through run_with_timeout, and the real /opt/homebrew
 # is never read.
@@ -3134,7 +3134,7 @@ EOF2
         "printf 'p611\nf5\nn%s\n' \"\$HOME/brew-prefix/var/log/nginx/error.log\"; return 1"
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Homebrew service logs"*"4 items"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Homebrew service 日志"*"4 items"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"$log_root/php-fpm.log  #"* ]] || return 1
     [[ "$output" == *"$log_root/nginx/access.log  #"* ]] || return 1
     [[ "$output" == *"$log_root/redis.log.1  #"* ]] || return 1
@@ -3182,14 +3182,14 @@ EOF2
         "printf 'lsof: WARNING: can not stat\n'; return 1"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ -f "$log_root/php-fpm.log" && -f "$log_root/nginx/access.log" ]] || return 1
-    [[ "$output" != *"Homebrew service logs"* ]] || return 1
+    [[ "$output" != *"Homebrew service 日志"* ]] || return 1
 
     # A name lsof reports under another spelling matches no candidate, so
     # nothing can be ruled idle.
     run_brew_service_log_cleanup true \
         "printf 'p611\nf5\nn/OPT/HOMEBREW/var/log/nginx/error.log\n'; return 1"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Homebrew service logs"* ]] || return 1
+    [[ "$output" != *"Homebrew service 日志"* ]] || return 1
 
     # No complete process view at all.
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF2'

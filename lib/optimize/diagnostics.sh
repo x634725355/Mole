@@ -94,7 +94,7 @@ opt_diag_family_label() {
     case "$1" in
         cloudshell) printf '%s\n' "CloudShell / AliEntSafe" ;;
         syspolicyd) printf '%s\n' "syspolicyd" ;;
-        spotlight) printf '%s\n' "Spotlight indexing" ;;
+        spotlight) printf '%s\n' "Spotlight 索引" ;;
         *) printf '%s\n' "$1" ;;
     esac
 }
@@ -102,13 +102,13 @@ opt_diag_family_label() {
 opt_diag_family_note() {
     case "$1" in
         cloudshell)
-            printf '%s\n' "External enterprise agent pressure detected. Mole will not terminate enterprise security processes; restart or policy checks must happen outside Mole."
+            printf '%s\n' "检测到外部企业代理占用。Mole 不会结束企业安全进程；重启或策略检查需在 Mole 之外完成。"
             ;;
         syspolicyd)
-            printf '%s\n' "Gatekeeper and code-signature assessment activity is elevated."
+            printf '%s\n' "Gatekeeper 与代码签名评估活动偏高。"
             ;;
         spotlight)
-            printf '%s\n' "Metadata indexing or import work is consuming CPU."
+            printf '%s\n' "元数据索引或导入正在占用 CPU。"
             ;;
         *)
             printf '%s\n' ""
@@ -263,18 +263,18 @@ opt_diag_detach_candidates() {
         safe_mount_path=$(mole_terminal_safe_text "$mount_path")
         if run_with_timeout 15 hdiutil detach "$mount_path" > /dev/null 2>&1; then # 15s: hdiutil detach, see lib/core/timeouts.sh
             detached=$((detached + 1))
-            printf '  %b Detached %s\n' "${GREEN}${ICON_SUCCESS}${NC}" "$safe_mount_path"
+            printf '  %b 已推出 %s\n' "${GREEN}${ICON_SUCCESS}${NC}" "$safe_mount_path"
         else
             failed=$((failed + 1))
-            printf '  %b Failed to detach %s\n' "${YELLOW}${ICON_WARNING}${NC}" "$safe_mount_path"
+            printf '  %b 无法推出 %s\n' "${YELLOW}${ICON_WARNING}${NC}" "$safe_mount_path"
         fi
     done <<< "$candidates"
 
     if [[ $detached -gt 1 ]]; then
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} Detached ${detached} mounted images"
+        echo -e "  ${GRAY}${ICON_REVIEW}${NC} 已推出 ${detached} 个已挂载映像"
     fi
     if [[ $failed -gt 1 ]]; then
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} ${failed} mounted images still need manual review"
+        echo -e "  ${GRAY}${ICON_REVIEW}${NC} 仍有 ${failed} 个已挂载映像需要手动检查"
     fi
 }
 
@@ -290,9 +290,9 @@ opt_diag_offer_detach_candidates() {
     done <<< "$candidates"
 
     if [[ "$count" -eq 1 ]]; then
-        echo -e "  ${GRAY}${ICON_LIST}${NC} Mounted image adds assessment overhead:"
+        echo -e "  ${GRAY}${ICON_LIST}${NC} 已挂载映像会增加评估开销:"
     else
-        echo -e "  ${GRAY}${ICON_LIST}${NC} Mounted images add assessment overhead:"
+        echo -e "  ${GRAY}${ICON_LIST}${NC} 已挂载映像会增加评估开销:"
     fi
     while IFS=$'\t' read -r image_path mount_path; do
         [[ -z "$mount_path" ]] && continue
@@ -303,19 +303,19 @@ opt_diag_offer_detach_candidates() {
     done <<< "$candidates"
 
     if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} Would offer detach for ${count} mounted image(s)"
+        echo -e "  ${YELLOW}${ICON_DRY_RUN}${NC} 将询问是否推出 ${count} 个已挂载映像"
         return 0
     fi
 
     if [[ ! -t 1 ]]; then
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} Review these mounted images and detach any you no longer need"
+        echo -e "  ${GRAY}${ICON_REVIEW}${NC} 请检查这些已挂载映像，并推出不再需要的映像"
         return 0
     fi
 
-    echo -ne "  ${GRAY}${ICON_REVIEW}${NC} ${YELLOW}Detach now?${NC} ${GRAY}Enter confirm / Space cancel${NC}: "
+    echo -ne "  ${GRAY}${ICON_REVIEW}${NC} ${YELLOW}现在推出？${NC} ${GRAY}Enter 确认 / 空格取消${NC}: "
     local key=""
     if ! key=$(read_key); then
-        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}mo optimize --whitelist${GRAY}${NC}"
+        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} 仍保持挂载，可通过 ${NC}mo optimize --whitelist${GRAY} 加入白名单${NC}"
         return 0
     fi
 
@@ -323,7 +323,7 @@ opt_diag_offer_detach_candidates() {
         echo ""
         opt_diag_detach_candidates "$candidates"
     else
-        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} Kept mounted, whitelist via ${NC}mo optimize --whitelist${GRAY}${NC}"
+        echo -e "\n  ${GRAY}${ICON_WARNING}${NC} 仍保持挂载，可通过 ${NC}mo optimize --whitelist${GRAY} 加入白名单${NC}"
     fi
 }
 
@@ -353,7 +353,7 @@ run_optimize_diagnostics() {
     threshold=$MOLE_OPTIMIZE_DIAG_CPU_THRESHOLD_DEFAULT
 
     echo ""
-    echo -e "${BLUE}Performance diagnosis${NC}"
+    echo -e "${BLUE}性能诊断${NC}"
 
     # Only families that name a cause: Gatekeeper assessment (with its
     # mounted-image offer below), Spotlight indexing and an enterprise agent.
@@ -402,18 +402,18 @@ run_optimize_diagnostics() {
     [[ -n "$vm_out" || -n "$runaway_out" ]] && extra_findings=1
 
     if [[ -z "$primary_family" && "$extra_findings" -eq 0 ]]; then
-        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} No sustained high-CPU bottleneck detected"
+        echo -e "  ${GREEN}${ICON_SUCCESS}${NC} 未检测到持续的高 CPU 瓶颈"
     fi
     [[ -n "$vm_out" ]] && printf '%s\n' "$vm_out"
     [[ -n "$runaway_out" ]] && printf '%s\n' "$runaway_out"
 
     if [[ -n "$primary_family" ]]; then
         label=$(opt_diag_family_label "$primary_family")
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} Likely bottleneck: ${label} · ~${primary_avg}% CPU"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} 可能的瓶颈: ${label} · 约 ${primary_avg}% CPU"
         echo -e "  ${GRAY}${ICON_REVIEW}${NC} $(opt_diag_family_note "$primary_family")"
 
         if [[ $sustained_count -gt 1 ]]; then
-            echo -e "  ${GRAY}${ICON_LIST}${NC} Additional sustained pressure:"
+            echo -e "  ${GRAY}${ICON_LIST}${NC} 其他持续占用:"
             while IFS=$'\t' read -r family avg label; do
                 [[ -z "$family" || "$family" == "$primary_family" ]] && continue
                 echo -e "    ${GRAY}${label}${NC} ~${avg}%"
@@ -436,10 +436,10 @@ run_optimize_diagnostics() {
         detach_count=$(printf '%s\n' "$detach_candidates" | awk 'NF { count++ } END { print count + 0 }')
 
         if [[ -n "$spctl_status" ]]; then
-            echo -e "  ${GRAY}${ICON_LIST}${NC} Gatekeeper status: ${spctl_status}"
+            echo -e "  ${GRAY}${ICON_LIST}${NC} Gatekeeper 状态: ${spctl_status}"
         fi
         if [[ "$managed_count" -gt 0 && "$managed_count" == "$coresim_count" && "$detach_count" -eq 0 ]]; then
-            echo -e "  ${GRAY}${ICON_ADMIN}${NC} Only system-managed CoreSimulator images are mounted, informational only, not a detach target"
+            echo -e "  ${GRAY}${ICON_ADMIN}${NC} 当前仅挂载系统管理的 CoreSimulator 映像，仅供参考，不是推出目标"
         fi
 
         opt_diag_offer_detach_candidates "$detach_candidates"
@@ -553,8 +553,8 @@ opt_diag_memory_pressure() {
     # field after the size. 256MB floor: when pressure is spread across
     # mid-size processes there is no 1GB offender, and a 1GB cutoff then
     # named nobody (observed at 97% swap).
-    local line="${YELLOW}${ICON_WARNING}${NC} Memory is tight"
-    local plain="  Memory is tight"
+    local line="${YELLOW}${ICON_WARNING}${NC} 内存紧张"
+    local plain="  内存紧张"
     local cols="${COLUMNS:-$(tput cols 2> /dev/null || echo 80)}"
     [[ "$cols" =~ ^[0-9]+$ ]] || cols=80
     local holder_kb holder_count holder_name item shown=0
@@ -585,7 +585,7 @@ opt_diag_memory_pressure() {
              }' |
         sort -t $'\t' -k1,1nr |
         head -3)
-    [[ "$shown" -gt 0 ]] || line+=", spread across many small processes"
+    [[ "$shown" -gt 0 ]] || line+="，分散在许多小进程中"
     echo -e "$line"
 }
 
@@ -621,14 +621,14 @@ opt_diag_idle_vm() {
 
     if [[ "$running" == "0" ]]; then
         if command -v docker > /dev/null 2>&1; then
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Virtual machine holding ${vm_gb} with no running containers (likely Docker Desktop)"
-            echo -e "  ${GRAY}${ICON_REVIEW}${NC} If this is Docker Desktop, quitting it reclaims all of it; it reserves memory even when idle"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 虚拟机占用 ${vm_gb}，且没有正在运行的容器（很可能是 Docker Desktop）"
+            echo -e "  ${GRAY}${ICON_REVIEW}${NC} 如果这是 Docker Desktop，退出后可收回全部占用；即使空闲它也会预留内存"
         else
-            echo -e "  ${YELLOW}${ICON_WARNING}${NC} Virtual machine holding ${vm_gb}"
-            echo -e "  ${GRAY}${ICON_REVIEW}${NC} Check Docker Desktop, UTM, or other virtualization tools for reclaimable memory"
+            echo -e "  ${YELLOW}${ICON_WARNING}${NC} 虚拟机占用 ${vm_gb}"
+            echo -e "  ${GRAY}${ICON_REVIEW}${NC} 请检查 Docker Desktop、UTM 或其他虚拟化工具，看是否有可回收内存"
         fi
     else
-        echo -e "  ${GRAY}${ICON_LIST}${NC} Virtual machine using ${vm_gb}${running:+ (${running} containers running)}"
+        echo -e "  ${GRAY}${ICON_LIST}${NC} 虚拟机正在使用 ${vm_gb}${running:+（${running} 个容器正在运行）}"
     fi
     return 0
 }
@@ -648,8 +648,8 @@ opt_diag_runaway_process() {
     local found=1 pid comm cpu_hours run_hours pct
     while IFS=$'\t' read -r pid comm cpu_hours run_hours pct; do
         [[ -n "$pid" ]] || continue
-        echo -e "  ${YELLOW}${ICON_WARNING}${NC} ${comm} has burned ${cpu_hours}h CPU over ${run_hours}h of runtime (~${pct}% sustained)"
-        echo -e "  ${GRAY}${ICON_REVIEW}${NC} Sustained for its whole lifetime; if it is not doing real work: ${NC}kill -TERM ${pid}${NC}"
+        echo -e "  ${YELLOW}${ICON_WARNING}${NC} ${comm} 在 ${run_hours} 小时运行中累计占用 ${cpu_hours} 小时 CPU（约 ${pct}% 持续占用）"
+        echo -e "  ${GRAY}${ICON_REVIEW}${NC} 整个生命周期都持续占用；如果它没有在做实际工作: ${NC}kill -TERM ${pid}${NC}"
         found=0
     done < <(opt_diag_get_proctime_sample | head -400 |
         awk -v floor="$pct_floor" -v minh="$min_hours" "$MOLE_OPT_DIAG_TIME_AWK"'

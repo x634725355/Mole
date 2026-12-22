@@ -842,7 +842,7 @@ func saveCacheToDiskWithOptions(publication *scanPublication, path string, resul
 		return err
 	}
 	if result.directory.Inode != 0 && !result.directory.matches(current) {
-		return fmt.Errorf("directory changed during scan")
+		return fmt.Errorf("扫描期间目录已更改")
 	}
 
 	// Recursive measurements and disk snapshots stay bounded. A shortened

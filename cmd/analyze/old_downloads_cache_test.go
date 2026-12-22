@@ -37,14 +37,14 @@ func TestOldDownloadsOverviewIgnoresWholeDirectoryCache(t *testing.T) {
 	}
 
 	insights := createInsightEntries()
-	if len(insights) != 1 || insights[0].Path != downloads || insights[0].Name != "Old Downloads (90d+)" {
-		t.Fatalf("expected the Old Downloads insight, got %+v", insights)
+	if len(insights) != 1 || insights[0].Path != downloads || insights[0].Name != "旧下载 (90天+)" {
+		t.Fatalf("expected the 旧下载 (90天+) insight, got %+v", insights)
 	}
 	checkJSON := func(t *testing.T) {
 		t.Helper()
 		result := performOverviewScanForJSONWithEntries("/", insights, insights)
 		if len(result.Entries) != 1 || result.Entries[0].Size != oldSize || result.Entries[0].ScanStatus != scanComplete {
-			t.Errorf("JSON Old Downloads row = %+v, want %d bytes (complete)", result.Entries, oldSize)
+			t.Errorf("JSON 旧下载 (90天+) row = %+v, want %d bytes (complete)", result.Entries, oldSize)
 		}
 	}
 	t.Run("cold JSON", checkJSON)
@@ -74,10 +74,10 @@ func TestOldDownloadsOverviewIgnoresWholeDirectoryCache(t *testing.T) {
 			m.hydrateOverviewEntries()
 			index := slices.IndexFunc(m.entries, func(entry dirEntry) bool { return entry.Path == downloads })
 			if index < 0 {
-				t.Fatal("Old Downloads row missing from the TUI")
+				t.Fatal("旧下载 (90天+) row missing from the TUI")
 			}
 			if size := m.entries[index].Size; size != -1 {
-				t.Errorf("hydrated Old Downloads size = %d, want pending", size)
+				t.Errorf("hydrated 旧下载 (90天+) size = %d, want pending", size)
 			}
 			measured := scanOverviewPathCmd(downloads, index, newScanPublication(context.Background(), nil))().(overviewSizeMsg)
 			if measured.Err != nil || measured.Size != oldSize {
@@ -104,7 +104,7 @@ func TestOverviewPrefetchSkipsOldDownloads(t *testing.T) {
 		t.Fatal("ordinary overview prefetch was not scheduled")
 	}
 	if m.cachePublications[downloads] != nil {
-		t.Error("Old Downloads was scheduled for a whole-folder prefetch")
+		t.Error("旧下载 (90天+) was scheduled for a whole-folder prefetch")
 	}
 }
 
@@ -139,10 +139,10 @@ func TestOldDownloadsSizeSurvivesReturnToOverview(t *testing.T) {
 	m.hydrateOverviewEntries()
 	index := slices.IndexFunc(m.entries, func(entry dirEntry) bool { return entry.Path == downloads })
 	if index < 0 {
-		t.Fatal("Old Downloads row missing from the TUI")
+		t.Fatal("旧下载 (90天+) row missing from the TUI")
 	}
 	if got := m.entries[index].Size; got != agedSize {
-		t.Errorf("Old Downloads after returning = %d, want the measured %d", got, agedSize)
+		t.Errorf("旧下载 (90天+) after returning = %d, want the measured %d", got, agedSize)
 	}
 
 	// A refresh measures every row again, Old Downloads included.
@@ -185,7 +185,7 @@ func TestOldDownloadsSizeInvalidatedByDownloadsRefresh(t *testing.T) {
 					IsOverview: true,
 					Entries: []dirEntry{
 						{Name: "Home", Path: home, Size: 1 << 20},
-						{Name: "Old Downloads", Path: downloads, Size: agedSize},
+						{Name: "旧下载 (90天+)", Path: downloads, Size: agedSize},
 					},
 				},
 			},

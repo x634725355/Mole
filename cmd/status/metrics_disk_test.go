@@ -705,7 +705,7 @@ func TestAPFSContainerUsageCorrectionThreshold(t *testing.T) {
 			}
 			used, percent, purgeable := correctAPFSDiskUsage("/Volumes/Data", total, rawUsed, total-rawUsed)
 			if used != tc.wantUsed || percent != tc.wantPercent || purgeable != 0 {
-				t.Errorf("got %d bytes, %g%%, %d purgeable; want %d bytes, %g%%, 0 purgeable",
+				t.Errorf("got %d bytes, %g%%, %d 可清除; want %d bytes, %g%%, 0 可清除",
 					used, percent, purgeable, tc.wantUsed, tc.wantPercent)
 			}
 		})
@@ -840,7 +840,7 @@ func TestCorrectAPFSDiskUsageSkipsFinderUnderTestMode(t *testing.T) {
 			}
 			// Positive trace: the diskutil tier answered instead.
 			if want := total - uint64(600000000000); used != want || purgeable != 0 {
-				t.Fatalf("used = %d purgeable = %d, want diskutil fallback %d and 0 (ran %v)", used, purgeable, want, ran)
+				t.Fatalf("used = %d 可清除 = %d, want diskutil fallback %d and 0 (ran %v)", used, purgeable, want, ran)
 			}
 		})
 	}

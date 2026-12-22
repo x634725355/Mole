@@ -102,9 +102,9 @@ assert_slim_whitelist_change() {
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" != *DELETED* && "$output" != *COPIED* ]] || { echo "$output"; return 1; }
 	if [[ "$phase" == unavailable ]]; then
-		[[ "$output" == *"slimmed=0 reason=whitelist unavailable"* ]] || { echo "$output"; return 1; }
+		[[ "$output" == *"slimmed=0 reason=白名单不可用"* ]] || { echo "$output"; return 1; }
 	else
-		[[ "$output" == *"slimmed=0 reason=whitelisted"* ]] || { echo "$output"; return 1; }
+		[[ "$output" == *"slimmed=0 reason=已在白名单中"* ]] || { echo "$output"; return 1; }
 	fi
 	[[ "$phase" == before || "$output" == *VERIFIED* ]] || return 1
 	[[ "$(lipo -archs "$app/Contents/MacOS/Fixture")" == *x86_64* ]] || return 1
@@ -316,7 +316,7 @@ slim_env() {
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" slim --help
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Usage: mo slim"* ]] || return 1
+	[[ "$output" == *"用法: mo slim"* ]] || return 1
 	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
 	[[ "$output" == *"mo slim"* ]]
 }
@@ -495,11 +495,11 @@ PLIST
 	' bash "$PROJECT_ROOT/bin/slim.sh" "$APPS_ROOT"
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Store=App Store app"* ]] || return 1
-	[[ "$output" == *"Apple=Apple app"* ]] || return 1
-	[[ "$output" == *"Rosetta=set to open using Rosetta"* ]] || return 1
+	[[ "$output" == *"Store=App Store 应用"* ]] || return 1
+	[[ "$output" == *"Apple=Apple 应用"* ]] || return 1
+	[[ "$output" == *"Rosetta=已设为使用 Rosetta 打开"* ]] || return 1
 	[[ "$output" == *"Link=symlink"* ]] || return 1
-	[[ "$output" == *"Keyboard Maestro=protected app"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"Keyboard Maestro=受保护的应用"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Plain="$'\n'* || "$output" == *"Plain=" ]]
 }
 
@@ -587,7 +587,7 @@ PLIST
 	' bash "$PROJECT_ROOT/bin/slim.sh"
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"slimmed=0 failed=Fixture (Gatekeeper check failed)"* ]] || return 1
+	[[ "$output" == *"slimmed=0 failed=Fixture (Gatekeeper 检查失败)"* ]] || return 1
 	[[ "$output" != *"app."* ]] || return 1
 	[[ "$(stat -f '%i' "$app/Contents/MacOS/Fixture")" == "$before" ]] || return 1
 	[[ "$(lipo -archs "$app/Contents/MacOS/Fixture")" == *x86_64* ]] || return 1
@@ -650,7 +650,7 @@ exec /usr/bin/codesign \"\$@\""
 	' bash "$PROJECT_ROOT/bin/slim.sh"
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"slimmed=0 failed=Fixture (code signature already invalid)"* ]] || return 1
+	[[ "$output" == *"slimmed=0 failed=Fixture (代码签名原本就无效)"* ]] || return 1
 	[[ "$output" != *"app."* ]] || return 1
 	[[ "$(lipo -archs "$app/Contents/MacOS/Fixture")" == *x86_64* ]] || return 1
 	[ -z "$(ls -A "$TRASH_DIR")" ]
@@ -994,7 +994,7 @@ SCRIPT
 
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"listed=1"* ]] || return 1
-	[[ "$output" == *"failed=Fixture (still running)"* ]] || return 1
+	[[ "$output" == *"failed=Fixture (仍在运行)"* ]] || return 1
 	[[ "$(lipo -archs "$app/Contents/MacOS/Fixture")" == *x86_64* ]] || return 1
 	[ -z "$(ls -A "$TRASH_DIR")" ]
 }
@@ -1024,7 +1024,7 @@ SCRIPT
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"listed=1"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"slimmed=0 "* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"failed=Fixture (set to open using Rosetta)"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"failed=Fixture (已设为使用 Rosetta 打开)"* ]] || { echo "$output"; return 1; }
 	[[ "$(lipo -archs "$app/Contents/MacOS/Fixture")" == *x86_64* ]] || return 1
 	[ -z "$(ls -A "$TRASH_DIR")" ]
 }
@@ -1049,7 +1049,7 @@ SCRIPT
 	' bash "$PROJECT_ROOT/bin/slim.sh" "$BATS_TEST_TMPDIR/started"
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"failed=Fixture (still running)"* ]] || return 1
+	[[ "$output" == *"failed=Fixture (仍在运行)"* ]] || return 1
 	[[ "$(lipo -archs "$app/Contents/MacOS/Fixture")" == *x86_64* ]] || return 1
 	[ -z "$(ls -A "$TRASH_DIR")" ]
 }
@@ -1075,7 +1075,7 @@ SCRIPT
 		total_slimmed=4
 		total_freed_bytes=1048576
 		SLIM_FAILED_NAMES=(Stash ScreenFlow Kaku)
-		SLIM_FAILED_REASONS=("still running" "code signature check failed" "still running")
+		SLIM_FAILED_REASONS=("仍在运行" "代码签名检查失败" "仍在运行")
 		total_failed=3
 		show_slim_summary | sed $'"'"'s/\033\\[[0-9;]*m//g'"'"'
 	' bash "$PROJECT_ROOT/bin/slim.sh"

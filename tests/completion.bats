@@ -43,7 +43,7 @@ setup() {
 @test "completion --help shows usage" {
 	run "$PROJECT_ROOT/bin/completion.sh" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Usage: mole completion"* ]] || return 1
+	[[ "$output" == *"用法: mole completion"* ]] || return 1
 	[[ "$output" == *"Auto-install"* ]]
 }
 
@@ -102,9 +102,9 @@ setup() {
 @test "completion zsh includes command descriptions" {
 	run "$PROJECT_ROOT/bin/completion.sh" zsh
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"optimize:Refresh caches and services"* ]] || return 1
-	[[ "$output" == *"clean:Free up disk space"* ]] || return 1
-	[[ "$output" == *"history:Review cleanup activity"* ]]
+	[[ "$output" == *"optimize:刷新缓存与服务"* ]] || return 1
+	[[ "$output" == *"clean:释放磁盘空间"* ]] || return 1
+	[[ "$output" == *"history:查看清理记录"* ]]
 }
 
 @test "completion zsh includes current clean, analyze, history, and purge options only" {
@@ -182,7 +182,7 @@ setup() {
 @test "completion --dry-run previews changes without writing config" {
 	run env SHELL=/bin/zsh "$PROJECT_ROOT/bin/completion.sh" --dry-run
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"DRY RUN MODE"* ]] || return 1
+	[[ "$output" == *"预览模式"* ]] || return 1
 	[ ! -f "$HOME/.zshrc" ]
 }
 
@@ -393,6 +393,6 @@ INNER
 
     run "$PROJECT_ROOT/mole" completion bash -- --dry-run
     [ "$status" -eq 1 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Usage: mo completion"* ]] || return 1
+    [[ "$output" == *"用法: mo completion"* ]] || return 1
     [[ "$output" != *"_mole_completions"* ]]
 }

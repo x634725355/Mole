@@ -8,7 +8,7 @@ set -euo pipefail
 # User state and installed tools must never run with inherited root privileges.
 # Individual maintenance operations request administrator access themselves.
 if [[ "$EUID" -eq 0 ]]; then
-    printf '%s\n' 'Run Mole without sudo; it requests administrator access when needed.' >&2
+    printf '%s\n' '请不要用 sudo 运行 Mole；需要管理员权限时它会自行请求。' >&2
     exit 1
 fi
 
@@ -25,7 +25,7 @@ if ! /bin/pwd -P > /dev/null 2>&1; then
             ;;
     esac
     if ! /bin/pwd -P > /dev/null 2>&1; then
-        printf '%s\n' 'Cannot access the current directory. Run cd ~, then retry Mole.' >&2
+        printf '%s\n' '无法访问当前目录。请先执行 cd ~，然后重试 Mole。' >&2
         exit 1
     fi
 fi
@@ -52,7 +52,7 @@ else
     while [ -L "$SOURCE" ]; do
         _mole_link_hops=$((_mole_link_hops + 1))
         if [ "$_mole_link_hops" -gt 32 ]; then
-            printf '%s\n' 'mole: too many symlink hops resolving the entrypoint' >&2
+            printf '%s\n' 'mole: 解析入口时符号链接层数过多' >&2
             exit 1
         fi
         DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
@@ -164,7 +164,7 @@ trap cleanup_temp_files EXIT INT TERM
 
 # Version and update helpers
 VERSION="1.77.0"
-MOLE_TAGLINE="Deep clean and optimize your Mac."
+MOLE_TAGLINE="深度清理并优化你的 Mac。"
 
 is_touchid_configured() {
     mole_pam_enables_touchid /etc/pam.d/sudo || mole_pam_enables_touchid /etc/pam.d/sudo_local
@@ -182,14 +182,14 @@ source "$SCRIPT_DIR/lib/manage/remove.sh"
 _main_menu_controls_line() {
     local touchid_configured="$1"
     local show_update="$2"
-    local controls="${GRAY}↑↓  |  Enter  |  M More  |  V Version"
+    local controls="${GRAY}↑↓  |  Enter  |  M 更多  |  V 版本"
     if [[ "$touchid_configured" != "true" ]]; then
         controls="${controls}  |  T TouchID"
     fi
     if [[ "$show_update" == "true" ]]; then
-        controls="${controls}  |  U Update"
+        controls="${controls}  |  U 更新"
     fi
-    controls="${controls}  |  Q Quit${NC}"
+    controls="${controls}  |  Q 退出${NC}"
     printf '%s' "$controls"
 }
 
@@ -234,11 +234,11 @@ show_main_menu() {
 
     printf '\r\033[2K\n'
 
-    printf '\r\033[2K%s\n' "$(show_menu_option 1 "Clean        Free up disk space" "$([[ $selected -eq 1 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 2 "Uninstall    Remove apps completely" "$([[ $selected -eq 2 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 3 "Optimize     Refresh caches and services" "$([[ $selected -eq 3 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 4 "Analyze      Explore disk usage" "$([[ $selected -eq 4 ]] && echo true || echo false)")"
-    printf '\r\033[2K%s\n' "$(show_menu_option 5 "Status       Monitor system health" "$([[ $selected -eq 5 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 1 "清理        释放磁盘空间" "$([[ $selected -eq 1 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 2 "卸载        彻底移除应用" "$([[ $selected -eq 2 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 3 "优化        刷新缓存与服务" "$([[ $selected -eq 3 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 4 "分析        浏览磁盘占用" "$([[ $selected -eq 4 ]] && echo true || echo false)")"
+    printf '\r\033[2K%s\n' "$(show_menu_option 5 "状态        查看系统健康" "$([[ $selected -eq 5 ]] && echo true || echo false)")"
 
     if [[ -t 0 ]]; then
         printf '\r\033[2K\n'
@@ -436,20 +436,20 @@ main() {
                     --nightly) nightly_update=true ;;
                     --help | -h)
                         cat << 'EOF'
-Usage: mo update [--force] [--nightly]
+用法: mo update [--force] [--nightly]
 
-Update Mole to the latest release.
+将 Mole 更新到最新版本。
 
-Options:
-  -f, --force       Force reinstall latest stable version
-  --nightly         Install latest unreleased main branch build
-  -h, --help        Show this help message
+选项:
+  -f, --force       强制重装最新稳定版
+  --nightly         安装尚未发布的 main 分支构建
+  -h, --help        显示此帮助信息
 EOF
                         exit 0
                         ;;
                     *)
-                        echo "Unknown update option: $arg" >&2
-                        echo "Use 'mole update [--force] [--nightly]' for supported options." >&2
+                        echo "未知更新选项: $arg" >&2
+                        echo "请运行 'mole update [--force] [--nightly]' 查看可用选项。" >&2
                         exit 1
                         ;;
                 esac
@@ -464,19 +464,19 @@ EOF
                     "--dry-run" | "-n") dry_run_remove=true ;;
                     "--help" | "-h")
                         cat << 'EOF'
-Usage: mo remove [--dry-run]
+用法: mo remove [--dry-run]
 
-Remove Mole from this Mac. Operation logs in ~/Library/Logs/mole are kept.
+从这台 Mac 移除 Mole。~/Library/Logs/mole 中的操作日志会保留。
 
-Options:
-  -n, --dry-run     Preview Mole removal
-  -h, --help        Show this help message
+选项:
+  -n, --dry-run     预览 Mole 移除，不实际更改
+  -h, --help        显示此帮助信息
 EOF
                         exit 0
                         ;;
                     *)
-                        echo "Unknown remove option: $arg" >&2
-                        echo "Use 'mole remove [--dry-run]' for supported options." >&2
+                        echo "未知移除选项: $arg" >&2
+                        echo "请运行 'mole remove [--dry-run]' 查看可用选项。" >&2
                         exit 1
                         ;;
                 esac
@@ -498,8 +498,8 @@ EOF
         *)
             # Errors belong on stderr so `mo $cmd > out` leaves the diagnostic
             # visible instead of burying it in the redirected file.
-            echo "Unknown command: ${args[0]}" >&2
-            echo "Use 'mole --help' for usage information." >&2
+            echo "未知命令: ${args[0]}" >&2
+            echo "请运行 'mole --help' 查看用法。" >&2
             exit 1
             ;;
     esac

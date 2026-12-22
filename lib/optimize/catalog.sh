@@ -29,62 +29,62 @@ _optimize_catalog_register() {
 }
 
 _optimize_catalog_register cache_refresh opt_cache_refresh \
-    "Finder Cache Refresh" "Finder Cache Refresh" \
-    "Refresh QuickLook thumbnails & icon services cache" true
+    "访达缓存刷新" "Finder Cache Refresh" \
+    "刷新快速查看缩略图和图标服务缓存" true
 _optimize_catalog_register saved_state_cleanup opt_saved_state_cleanup \
-    "App State Cleanup" "App State Cleanup" \
-    "Remove old saved application states (30+ days)" true
+    "应用状态清理" "App State Cleanup" \
+    "删除超过 30 天的应用保存状态" true
 _optimize_catalog_register fix_broken_configs opt_fix_broken_configs \
-    "Broken Config Repair" "Broken Config Repair" \
-    "Fix corrupted preferences files" true
+    "损坏配置修复" "Broken Config Repair" \
+    "修复损坏的偏好设置文件" true
 _optimize_catalog_register network_optimization opt_network_optimization \
-    "Network Cache Refresh" "Network Cache Refresh" \
-    "Refresh DNS cache" true
+    "网络缓存刷新" "Network Cache Refresh" \
+    "刷新 DNS 缓存" true
 _optimize_catalog_register sqlite_vacuum opt_sqlite_vacuum \
-    "Database Optimization" "Database Optimization" \
-    "Compress SQLite databases for Mail, Safari & Messages (skips if apps are running)" true
+    "数据库优化" "Database Optimization" \
+    "压缩邮件、Safari 和信息的 SQLite 数据库（应用正在运行时跳过）" true
 _optimize_catalog_register prevent_network_dsstore opt_prevent_network_dsstore \
-    "Prevent Finder .DS_Store" "Prevent Finder .DS_Store" \
-    "Set a persistent Finder preference to stop writing .DS_Store on SMB/AFP/NFS and USB volumes" true
+    "阻止访达写入 .DS_Store" "Prevent Finder .DS_Store" \
+    "设置持久的访达偏好，停止在 SMB/AFP/NFS 和 USB 卷上写入 .DS_Store" true
 _optimize_catalog_register legacy_overrides_audit opt_legacy_overrides_audit \
-    "Legacy Overrides" "Legacy Overrides" \
-    "Remove hidden App Nap and disk-image verification overrides left by old tweak tools" true
+    "旧版覆盖项" "Legacy Overrides" \
+    "移除旧调整工具留下的隐藏 App Nap 和磁盘映像验证覆盖项" true
 _optimize_catalog_register network_stack_optimize opt_network_stack_optimize \
-    "Network Stack Refresh" "Network Stack Refresh" \
-    "Flush routing table and ARP cache to resolve network issues" true
+    "网络栈刷新" "Network Stack Refresh" \
+    "刷新路由表和 ARP 缓存以解决网络问题" true
 _optimize_catalog_register disk_permissions_repair opt_disk_permissions_repair \
-    "Permission Repair" "Permission Repair" \
-    "Fix user directory permission issues" true
+    "权限修复" "Permission Repair" \
+    "修复用户目录权限问题" true
 _optimize_catalog_register spotlight_index_optimize opt_spotlight_index_optimize \
-    "Spotlight Optimization" "Spotlight Optimization" \
-    "Rebuild index if search is slow (smart detection)" true
+    "Spotlight 优化" "Spotlight Optimization" \
+    "搜索变慢时重建索引（智能检测）" true
 _optimize_catalog_register spotlight_orphan_rules_cleanup opt_prune_spotlight_orphan_rules \
-    "Spotlight Orphan Rules" "Spotlight Orphan Rules" \
-    "Remove Spotlight search-rule entries for apps that are no longer installed" true
+    "Spotlight 孤立规则" "Spotlight Orphan Rules" \
+    "移除已卸载应用的 Spotlight 搜索规则" true
 _optimize_catalog_register periodic_maintenance opt_periodic_maintenance \
-    "Periodic Maintenance" "Periodic Maintenance" \
-    "Run macOS daily/weekly/monthly maintenance scripts if stale" true
+    "定期维护" "Periodic Maintenance" \
+    "若已过期则运行 macOS 每日/每周/每月维护脚本" true
 _optimize_catalog_register shared_file_list_repair opt_shared_file_list_repair \
-    "Shared File Lists" "Shared File Lists" \
-    "Repair corrupted Finder favorites and recent documents" true
+    "共享文件列表" "Shared File Lists" \
+    "修复损坏的访达个人收藏和最近文稿" true
 _optimize_catalog_register disk_verify opt_disk_verify \
-    "Disk Health" "Disk Health" \
-    "Verify filesystem integrity" true
+    "磁盘健康" "Disk Health" \
+    "验证文件系统完整性" true
 _optimize_catalog_register login_items_audit opt_login_items_audit \
-    "Login Items" "Login Items Audit" \
-    "Audit login items for broken entries" true
+    "登录项" "Login Items Audit" \
+    "检查登录项中的损坏条目" true
 _optimize_catalog_register quarantine_cleanup opt_quarantine_cleanup \
-    "Quarantine Database Cleanup" "Quarantine Database Cleanup" \
-    "Clear Gatekeeper download tracking history" true
+    "隔离数据库清理" "Quarantine Database Cleanup" \
+    "清除 Gatekeeper 下载跟踪记录" true
 _optimize_catalog_register launch_agents_cleanup opt_launch_agents_cleanup \
-    "Launch Agents Cleanup" "Launch Agents Cleanup" \
-    "Report LaunchAgents whose binaries no longer exist" true
+    "启动代理清理" "Launch Agents Cleanup" \
+    "报告二进制文件已不存在的 LaunchAgents" true
 _optimize_catalog_register notification_cleanup opt_notification_cleanup \
-    "Notifications" "Notifications" \
-    "Clean old delivered notifications to reduce database bloat" true
+    "通知" "Notifications" \
+    "清理过期已送达通知以减小数据库体积" true
 _optimize_catalog_register coreduet_cleanup opt_coreduet_cleanup \
-    "Usage Data" "Usage Data" \
-    "Clean old usage tracking data" true
+    "使用数据" "Usage Data" \
+    "清理过期的使用跟踪数据" true
 
 optimize_catalog_index_for() {
     local requested_action="$1"
@@ -113,7 +113,7 @@ optimize_catalog_health_name_for() {
 optimize_catalog_validate() {
     local count=${#MOLE_OPTIMIZE_ACTIONS[@]}
     if [[ $count -eq 0 ]]; then
-        echo "Optimize task catalog is empty" >&2
+        echo "优化任务目录为空" >&2
         return 1
     fi
     if [[ ${#MOLE_OPTIMIZE_HANDLERS[@]} -ne $count ||
@@ -121,7 +121,7 @@ optimize_catalog_validate() {
         ${#MOLE_OPTIMIZE_WHITELIST_NAMES[@]} -ne $count ||
         ${#MOLE_OPTIMIZE_DESCRIPTIONS[@]} -ne $count ||
         ${#MOLE_OPTIMIZE_SAFE_VALUES[@]} -ne $count ]]; then
-        echo "Optimize task catalog fields are misaligned" >&2
+        echo "优化任务目录字段未对齐" >&2
         return 1
     fi
 
@@ -132,25 +132,25 @@ optimize_catalog_validate() {
         action=${MOLE_OPTIMIZE_ACTIONS[$index]}
         handler=${MOLE_OPTIMIZE_HANDLERS[$index]}
         if [[ ! "$action" =~ ^[a-z0-9_]+$ || ! "$handler" =~ ^opt_[a-z0-9_]+$ ]]; then
-            echo "Invalid optimize task identity: $action|$handler" >&2
+            echo "无效的优化任务标识: $action|$handler" >&2
             return 1
         fi
         if [[ -z "${MOLE_OPTIMIZE_HEALTH_NAMES[$index]}" ||
             -z "${MOLE_OPTIMIZE_WHITELIST_NAMES[$index]}" ||
             -z "${MOLE_OPTIMIZE_DESCRIPTIONS[$index]}" ]]; then
-            echo "Optimize task metadata is incomplete: $action" >&2
+            echo "优化任务元数据不完整: $action" >&2
             return 1
         fi
         if [[ "${MOLE_OPTIMIZE_SAFE_VALUES[$index]}" != "true" ]]; then
-            echo "Optimize task is not safe for automatic execution: $action" >&2
+            echo "优化任务不能自动执行: $action" >&2
             return 1
         fi
         if [[ "$seen_actions" == *"|$action|"* ]]; then
-            echo "Duplicate optimize task action: $action" >&2
+            echo "重复的优化任务动作: $action" >&2
             return 1
         fi
         if [[ "$seen_handlers" == *"|$handler|"* ]]; then
-            echo "Duplicate optimize task handler: $handler" >&2
+            echo "重复的优化任务处理函数: $handler" >&2
             return 1
         fi
         seen_actions+="$action|"

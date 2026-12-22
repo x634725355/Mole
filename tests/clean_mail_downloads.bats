@@ -2,7 +2,7 @@
 
 load helpers/common
 
-# Regression for #1344: a Mail Downloads directory that cannot be sized within
+# Regression for #1344: a 邮件下载 directory that cannot be sized within
 # the disk-verify timeout (exit 124) must be skipped as a single target, not
 # end the whole `mo clean` run at User essentials. Signal-class statuses
 # (>=128) keep their cancellation semantics.
@@ -35,7 +35,7 @@ setup() {
 }
 
 @test "mail dir sizing timeout (124) skips the target and keeps the run going" {
-    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -51,13 +51,13 @@ echo "RC=$?"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Mail Downloads · skipped (sizing unavailable)"* ]] || return 1
+    [[ "$output" == *"邮件下载 · skipped (sizing unavailable)"* ]] || return 1
     [[ "$output" == *"RC=0"* ]] || return 1
 }
 
 @test "mail dir sizing timeout (124) skips one dir and still cleans the other" {
-    mail_copy "$HOME/Library/Mail Downloads/A1" old.bin 202401010000
-    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    mail_copy "$HOME/Library/邮件下载/A1" old.bin 202401010000
+    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -69,10 +69,10 @@ stop_section_spinner() { :; }
 note_activity() { :; }
 safe_remove() { echo "REMOVE:$1"; return 0; }
 get_path_size_kb() {
-    if [[ "$1" == "$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads" ]]; then
+    if [[ "$1" == "$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载" ]]; then
         return 124
     fi
-    if [[ "$1" == "$HOME/Library/Mail Downloads" ]]; then
+    if [[ "$1" == "$HOME/Library/邮件下载" ]]; then
         echo "6000"
         return 0
     fi
@@ -83,13 +83,13 @@ echo "RC=$?"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"REMOVE:$HOME/Library/Mail Downloads/A1/old.bin"* ]] || return 1
-    [[ "$output" == *"Mail Downloads · skipped (sizing unavailable)"* ]] || return 1
+    [[ "$output" == *"REMOVE:$HOME/Library/邮件下载/A1/old.bin"* ]] || return 1
+    [[ "$output" == *"邮件下载 · skipped (sizing unavailable)"* ]] || return 1
     [[ "$output" == *"RC=0"* ]] || return 1
 }
 
 @test "mail attachment cleanup adds the removed bytes to the run totals (#2045)" {
-    mail_copy "$HOME/Library/Mail Downloads/A1" old.bin 202401010000
+    mail_copy "$HOME/Library/邮件下载/A1" old.bin 202401010000
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -101,7 +101,7 @@ stop_section_spinner() { :; }
 note_activity() { :; }
 safe_remove() { return 0; }
 get_path_size_kb() {
-    if [[ "$1" == "$HOME/Library/Mail Downloads" ]]; then
+    if [[ "$1" == "$HOME/Library/邮件下载" ]]; then
         echo "6000"
         return 0
     fi
@@ -120,7 +120,7 @@ EOF
 }
 
 @test "mail attachment sizing timeout (124) skips the file without aborting" {
-    mail_copy "$HOME/Library/Mail Downloads/B2" stuck.bin 202401010000
+    mail_copy "$HOME/Library/邮件下载/B2" stuck.bin 202401010000
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -133,7 +133,7 @@ note_activity() { :; }
 debug_log() { echo "DEBUG:$*"; }
 safe_remove() { echo "REMOVE:$1"; return 0; }
 get_path_size_kb() {
-    if [[ "$1" == "$HOME/Library/Mail Downloads" ]]; then
+    if [[ "$1" == "$HOME/Library/邮件下载" ]]; then
         echo "6000"
         return 0
     fi
@@ -150,7 +150,7 @@ EOF
 }
 
 @test "mail dir sizing signal (130) still cancels the run" {
-    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -173,14 +173,14 @@ EOF
     local fixture_home
     fixture_home=$(mktemp -d "$HOME/integration.XXXXXX")
     mkdir -p "$fixture_home/Library/Caches"
-    mkdir -p "$fixture_home/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
-    echo x > "$fixture_home/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/old.docx"
+    mkdir -p "$fixture_home/Library/Containers/com.apple.mail/Data/Library/邮件下载"
+    echo x > "$fixture_home/Library/Containers/com.apple.mail/Data/Library/邮件下载/old.docx"
 
     SHIM_DIR="$(mktemp -d "${BATS_TEST_TMPDIR:-/tmp}/mail-shim.XXXXXX")"
     cat > "$SHIM_DIR/du" << 'SHIM'
 #!/bin/bash
 for a in "$@"; do
-    if [[ "$a" == *"Mail Downloads"* ]]; then
+    if [[ "$a" == *"邮件下载"* ]]; then
         printf 'MAIL_DU\n' >> "$HOME/mail-du.trace"
         /bin/sleep 60
         exit 124
@@ -216,17 +216,17 @@ EOF
     rm -rf "$SHIM_DIR"
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cleanup complete"* ]] || return 1
-    [[ "$output" == *"Mail Downloads · skipped (sizing unavailable)"* ]] || return 1
+    [[ "$output" == *"清理完成"* ]] || return 1
+    [[ "$output" == *"邮件下载 · skipped (sizing unavailable)"* ]] || return 1
     [[ -s "$fixture_home/mail-du.trace" ]] || return 1
-    [[ -f "$fixture_home/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/old.docx" ]] || return 1
+    [[ -f "$fixture_home/Library/Containers/com.apple.mail/Data/Library/邮件下载/old.docx" ]] || return 1
 }
 
 @test "mail dir sizing hard failure (1) skips the target and keeps the run going (#1366)" {
     # On Intel with macOS 26 the protected Mail container refuses du
     # outright: rc=1 immediately, no timeout. That must skip exactly like
     # the 124 case instead of cancelling the whole run.
-    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    mkdir -p "$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -242,12 +242,12 @@ echo "RC=$?"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Mail Downloads · skipped (sizing unavailable)"* ]] || return 1
+    [[ "$output" == *"邮件下载 · skipped (sizing unavailable)"* ]] || return 1
     [[ "$output" == *"RC=0"* ]] || return 1
 }
 
 @test "mail attachment cleanup takes only copies nobody touched since Mail made them" {
-    local root="$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    local root="$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
     # Untouched month-old opening: the positive control.
     mail_copy "$root/UNTOUCHED" invoice.pdf 202401010000
     # Saved over after Mail wrote it: the modification time moved past creation.
@@ -284,7 +284,7 @@ _clean_mail_downloads
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"REMOVE:Library/Containers/com.apple.mail/Data/Library/Mail Downloads/UNTOUCHED/invoice.pdf"* ]] || {
+    [[ "$output" == *"REMOVE:Library/Containers/com.apple.mail/Data/Library/邮件下载/UNTOUCHED/invoice.pdf"* ]] || {
         echo "$output"
         return 1
     }
@@ -293,14 +293,14 @@ EOF
 }
 
 @test "mail attachment sink guard refuses a copy edited after the scan" {
-    local root="$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+    local root="$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
     mail_copy "$root/LATE" notes.pages 202401010000
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/user.sh"
-root="$HOME/Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+root="$HOME/Library/Containers/com.apple.mail/Data/Library/邮件下载"
 _mail_attachment_is_untouched_copy "$root/LATE/notes.pages" "$root" 30 && echo "BEFORE_OK"
 touch -t 202402010000 "$root/LATE/notes.pages"
 if _mail_attachment_is_untouched_copy "$root/LATE/notes.pages" "$root" 30; then
@@ -316,7 +316,7 @@ EOF
 @test "mail attachment cleanup keeps a copy edited between the scan and the real sink" {
     # The legacy root: the container copy is a com.apple.* container, which
     # should_protect_path keeps whole, so only this root reaches the sink.
-    local root="$HOME/Library/Mail Downloads"
+    local root="$HOME/Library/邮件下载"
     mail_copy "$root/EDIT" notes.pages 202401010000
     mail_copy "$root/IDLE" old.pdf 202401010000
 

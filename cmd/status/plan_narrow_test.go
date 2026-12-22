@@ -21,7 +21,7 @@ func planNarrowStatus() model {
 func TestPlanNarrowStatusReusesRenderedCards(t *testing.T) {
 	m := planNarrowStatus()
 	first := m.renderView()
-	if !strings.Contains(first, "Terminal too small") {
+	if !strings.Contains(first, "终端窗口太小") {
 		t.Fatal("did not reach the narrow fallback")
 	}
 	if !m.bodyCache.valid {
@@ -36,7 +36,7 @@ func TestPlanNarrowStatusReusesRenderedCards(t *testing.T) {
 		}
 	}
 	m.width, m.height = 120, 44
-	if view := m.renderView(); strings.Contains(view, "Terminal too small") || !strings.Contains(view, "CPU") {
+	if view := m.renderView(); strings.Contains(view, "终端窗口太小") || !strings.Contains(view, "CPU") {
 		t.Fatal("wider viewport did not restore cards")
 	}
 	m.width, m.height = 40, 10

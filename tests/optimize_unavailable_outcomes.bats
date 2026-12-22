@@ -82,7 +82,7 @@ execute_optimization login_items_audit
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Login items unavailable (snapshot timed out)"* ]] || return 1
+	[[ "$output" == *"Login items unavailable (snapshot 超时)"* ]] || return 1
 	[[ "$output" != *"Failed to inspect login items"* ]] || return 1
 }
 
@@ -148,7 +148,7 @@ execute_optimization login_items_audit
 [[ "$(cat "$HOME/probes")" == 'owner probe' ]] || exit 1
 SH
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"app inventory timed out"* ]] || return 1
+	[[ "$output" == *"app inventory 超时"* ]] || return 1
 }
 
 @test "login items audit propagates signals from every inspection stage" {

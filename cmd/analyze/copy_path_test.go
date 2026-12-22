@@ -62,7 +62,7 @@ func TestCopyKeyCopiesHighlightedPath(t *testing.T) {
 	if len(*copied) != 1 || (*copied)[0] != want {
 		t.Fatalf("clipboard = %q, want one copy of %q", *copied, want)
 	}
-	if got.status != "Copied path of second" || got.copyNotice != "Copied" {
+	if got.status != "已复制 second 的路径" || got.copyNotice != "已复制" {
 		t.Fatalf("status = %q, notice = %q", got.status, got.copyNotice)
 	}
 }
@@ -84,7 +84,7 @@ func TestCopyKeyCopiesSelectedPathsInDisplayOrder(t *testing.T) {
 	if len(*copied) != 1 || (*copied)[0] != want {
 		t.Fatalf("clipboard = %q, want %q", *copied, want)
 	}
-	if got.status != "Copied 2 paths" {
+	if got.status != "已复制 2 条路径" {
 		t.Fatalf("status = %q", got.status)
 	}
 	if len(got.multiSelected) != 3 {
@@ -113,7 +113,7 @@ func TestCopyKeyReportsFailure(t *testing.T) {
 
 	got := pressCopy(t, copyTestModel(t))
 
-	if got.status != "Copy failed: pasteboard unavailable" || got.copyNotice != "Copy failed" {
+	if got.status != "复制失败: pasteboard unavailable" || got.copyNotice != "复制失败" {
 		t.Fatalf("status = %q, notice = %q", got.status, got.copyNotice)
 	}
 }
@@ -157,19 +157,19 @@ func TestCopyHintDropsFirstOnNarrowTerminals(t *testing.T) {
 	m.height = 24
 
 	m.width = 140
-	if wide := ansi.Strip(m.View().Content); !strings.Contains(wide, "C Copy") {
+	if wide := ansi.Strip(m.View().Content); !strings.Contains(wide, "C 复制") {
 		t.Fatalf("expected the copy hint on a wide terminal:\n%s", wide)
 	}
 
-	hints := []footerHint{{"↑↓←→", 0}, {"O Open", 3}, {"P Preview", 2}, {"C Copy", 1}, {"F File", 1}, {"Q Quit", 0}}
+	hints := []footerHint{{"↑↓←→", 0}, {"O Open", 3}, {"P 预览", 2}, {"C 复制", 1}, {"F 文件", 1}, {"Q Quit", 0}}
 	full := fitFooterHints(0, hints)
 	narrow := fitFooterHints(displayWidth(full)-1, hints)
-	if strings.Contains(narrow, "C Copy") || !strings.Contains(narrow, "F File") {
+	if strings.Contains(narrow, "C 复制") || !strings.Contains(narrow, "F 文件") {
 		t.Fatalf("expected only the copy hint to drop first, got %q", narrow)
 	}
 
 	m.width = 80
-	if narrowView := ansi.Strip(m.View().Content); strings.Contains(narrowView, "C Copy") {
+	if narrowView := ansi.Strip(m.View().Content); strings.Contains(narrowView, "C 复制") {
 		t.Fatalf("expected no copy hint at 80 columns:\n%s", narrowView)
 	}
 }
@@ -183,7 +183,7 @@ func TestCopyConfirmationShowsAtEveryWidthUntilNextKey(t *testing.T) {
 
 	m = pressCopy(t, m)
 	view := ansi.Strip(m.View().Content)
-	if !strings.Contains(view, "| Copied |") {
+	if !strings.Contains(view, "| 已复制 |") {
 		t.Fatalf("expected the copy confirmation at 80 columns:\n%s", view)
 	}
 	for i, line := range strings.Split(view, "\n") {
@@ -193,7 +193,7 @@ func TestCopyConfirmationShowsAtEveryWidthUntilNextKey(t *testing.T) {
 	}
 
 	next, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyDown})
-	if view := ansi.Strip(next.(model).View().Content); strings.Contains(view, "Copied") {
+	if view := ansi.Strip(next.(model).View().Content); strings.Contains(view, "已复制") {
 		t.Fatalf("expected the next key to clear the copy confirmation:\n%s", view)
 	}
 }
@@ -245,7 +245,7 @@ func TestCopyNoticeNeverWrapsTheFullestFooter(t *testing.T) {
 			if w := displayWidth(m.footerLine()); w > 80 {
 				t.Fatalf("failed=%v selected=%d: footer is %d columns: %q", failed, selected, w, m.footerLine())
 			}
-			if !failed && !strings.Contains(m.footerLine(), "Copied") {
+			if !failed && !strings.Contains(m.footerLine(), "已复制") {
 				t.Fatalf("selected=%d: confirmation dropped at 80 columns: %q", selected, m.footerLine())
 			}
 		}

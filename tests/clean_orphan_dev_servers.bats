@@ -3,8 +3,8 @@
 load helpers/common
 
 # Orphaned dev servers need ppid 1, the current uid, >= 1h age, a known
-# dev-server command, and an abandoned working directory ("folder deleted",
-# "agent worktree", "temp folder" or "temp build"). Every candidate is a
+# dev-server command, and an abandoned working directory ("文件夹已删除",
+# "代理 worktree", "临时文件夹" or "临时构建"). Every candidate is a
 # review row only: mo clean signals no process here (maintainer 2026-12-08),
 # so dry runs and real runs print the same rows and log nothing.
 
@@ -18,11 +18,11 @@ teardown_file() {
 }
 
 # ps rows (pid ppid uid etime rss lstart(5 fields) command), UID filled at run time:
-#   701 vite in an agent worktree                 -> reported (agent worktree)
-#   702 python http.server in a deleted folder    -> reported (folder deleted)
-#   703 tilt up in a folder recreated at the path -> reported (folder deleted)
-#   704 go run binary from an ordinary folder     -> reported (temp build)
-#   705 headless emulator in /private/tmp         -> reported (temp folder)
+#   701 vite in an 代理 worktree                 -> reported (代理 worktree)
+#   702 python http.server in a deleted folder    -> reported (文件夹已删除)
+#   703 tilt up in a folder recreated at the path -> reported (文件夹已删除)
+#   704 go run binary from an ordinary folder     -> reported (临时构建)
+#   705 headless emulator in /private/tmp         -> reported (临时文件夹)
 #   710 vite in an ordinary project folder        -> kept (detached on purpose)
 #   711 vite whose parent is alive                -> kept
 #   712 vite of another user                      -> kept
@@ -31,7 +31,7 @@ teardown_file() {
 #   715 vite with no cwd record from lsof         -> kept (unknown)
 # The ordinary project folder is /usr/share rather than a folder under HOME:
 # HOME lives inside the checkout, and a checkout under .claude/worktrees
-# matches the agent worktree rule for every path in it.
+# matches the 代理 worktree rule for every path in it.
 ORDINARY_DIR=/usr/share
 make_fixtures() {
     mkdir -p "$HOME/.t3/worktrees/app/feat-x" "$HOME/recreated"
@@ -121,11 +121,11 @@ EOF
 }
 
 assert_orphan_review_rows() {
-    [[ "$output" == *"Orphaned vite"*"pid 701 · 1d · agent worktree"* ]] || return 1
-    [[ "$output" == *"Orphaned http.server"*"pid 702 · 2d · folder deleted"*"~/gone-scratchpad"* ]] || return 1
-    [[ "$output" == *"Orphaned tilt up"*"pid 703 · 3h · folder deleted"*"~/recreated"* ]] || return 1
-    [[ "$output" == *"Orphaned go run"*"pid 704 · 1d · temp build"* ]] || return 1
-    [[ "$output" == *"Orphaned headless emulator"*"6.44GB"*"pid 705 · 1d · temp folder"* ]] || return 1
+    [[ "$output" == *"Orphaned vite"*"pid 701 · 1d · 代理 worktree"* ]] || return 1
+    [[ "$output" == *"Orphaned http.server"*"pid 702 · 2d · 文件夹已删除"*"~/gone-scratchpad"* ]] || return 1
+    [[ "$output" == *"Orphaned tilt up"*"pid 703 · 3h · 文件夹已删除"*"~/recreated"* ]] || return 1
+    [[ "$output" == *"Orphaned go run"*"pid 704 · 1d · 临时构建"* ]] || return 1
+    [[ "$output" == *"Orphaned headless emulator"*"6.44GB"*"pid 705 · 1d · 临时文件夹"* ]] || return 1
     [[ "$output" != *"would stop"* ]] || return 1
     [[ "$output" != *"stopped"* ]] || return 1
     local kept
@@ -229,7 +229,7 @@ printf 'HOME RC=%s REASON=[%s]\n' "$rc" "$reason"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"VOLUMES RC=1 REASON=[]"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"HOME RC=0 REASON=[folder deleted]"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"HOME RC=0 REASON=[文件夹已删除]"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_dev_orphan_servers keeps a signal status from ps" {
@@ -424,13 +424,13 @@ EOF
         [[ "$output" != *"pid $kept "* ]] || { echo "$output"; return 1; }
     done
     # Deleted CJK directory (802) reports decoded UTF-8 path.
-    [[ "$output" == *"Orphaned http.server"*"21.0MB"*"pid 802 · 1d · folder deleted"*"~/已删-app"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Orphaned http.server"*"21.0MB"*"pid 802 · 1d · 文件夹已删除"*"~/已删-app"* ]] || { echo "$output"; return 1; }
     # Pipe path in temp dir (803) keeps columns intact with accurate MB/pid and no unbound variable.
-    [[ "$output" == *"Orphaned vite"*"41.9MB"*"pid 803 · 4h · temp folder"*"$temp_pipe"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Orphaned vite"*"41.9MB"*"pid 803 · 4h · 临时文件夹"*"$temp_pipe"* ]] || { echo "$output"; return 1; }
     # Deleted literal-backslash path (805) renders literal ~/gone\name without echo -e expanding \n.
-    [[ "$output" == *"Orphaned http.server"*"31.5MB"*"pid 805 · 2h · folder deleted"*"~/gone\\name"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Orphaned http.server"*"31.5MB"*"pid 805 · 2h · 文件夹已删除"*"~/gone\\name"* ]] || { echo "$output"; return 1; }
     # Deleted newline path (807) renders cleanly on a single review row.
-    [[ "$output" == *"Orphaned http.server"*"10.5MB"*"pid 807 · 5h · folder deleted"*"~/gone line2"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Orphaned http.server"*"10.5MB"*"pid 807 · 5h · 文件夹已删除"*"~/gone line2"* ]] || { echo "$output"; return 1; }
     [ "${#lines[@]}" -eq 4 ] || { echo "$output"; return 1; }
 }
 
@@ -463,9 +463,9 @@ ROWS
     # 811: live dir with ESC beside sibling literal ^[ dir (stat returns sibling inode -> mismatch).
     # 812: live dir with ESC and no literal ^[ sibling (stat returns ENOENT).
     # 813: live dir with FS (0x1c) + n rendered by lsof as ^\n (raw_cwd has ^\ before unescaping).
-    # 814: genuinely deleted dir with non-caret ^1 still reports folder deleted.
-    # 815: caret-ambiguous temp dir without an inode record stays unknown (never reported as temp folder).
-    # 816: caret-ambiguous temp dir WITH a confirmed matching inode still reports temp folder.
+    # 814: genuinely deleted dir with non-caret ^1 still reports 文件夹已删除.
+    # 815: caret-ambiguous temp dir without an inode record stays unknown (never reported as 临时文件夹).
+    # 816: caret-ambiguous temp dir WITH a confirmed matching inode still reports 临时文件夹.
     cat > "$test_home/lsof.txt" << LSOF
 p811
 fcwd
@@ -517,7 +517,7 @@ EOF
     for kept in 811 812 813 815; do
         [[ "$output" != *"pid $kept "* ]] || { echo "$output"; return 1; }
     done
-    [[ "$output" == *"Orphaned http.server"*"21.0MB"*"pid 814 · 2h · folder deleted"*"~/gone^1"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Orphaned vite"*"21.0MB"*"pid 816 · 4h · temp folder"*"$temp_caret"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Orphaned http.server"*"21.0MB"*"pid 814 · 2h · 文件夹已删除"*"~/gone^1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Orphaned vite"*"21.0MB"*"pid 816 · 4h · 临时文件夹"*"$temp_caret"* ]] || { echo "$output"; return 1; }
     [ "${#lines[@]}" -eq 2 ] || { echo "$output"; return 1; }
 }

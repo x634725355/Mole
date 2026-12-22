@@ -195,7 +195,7 @@ func TestJSONEntriesFromDirEntriesIncludesMetadata(t *testing.T) {
 
 func TestJSONEntriesFromDirEntriesMarksOverviewInsights(t *testing.T) {
 	entry := dirEntry{
-		Name:  "Old Downloads (90d+)",
+		Name:  "旧下载 (90天+)",
 		Path:  "/tmp/test-home/Downloads",
 		Size:  256,
 		IsDir: true,
@@ -249,8 +249,8 @@ func TestOverviewJSONTotalCountsCoveredRowsOnce(t *testing.T) {
 	sibling := filepath.Join(home, "Library-Archive")
 	rows := []dirEntry{
 		{Name: "Home", Path: home, IsDir: true},
-		{Name: "User Library", Path: library, IsDir: true},
-		{Name: "Docker Data", Path: docker, IsDir: true},
+		{Name: "用户资源库", Path: library, IsDir: true},
+		{Name: "Docker 数据", Path: docker, IsDir: true},
 		{Name: "Library Archive", Path: sibling, IsDir: true},
 	}
 	// Seed the same measurements that an overview scan would reuse.
@@ -397,7 +397,7 @@ func TestWriteJSONResultsSinglePathFailureWritesNothing(t *testing.T) {
 	if err == nil {
 		t.Fatal("writeJSONResults returned nil for a missing single path")
 	}
-	if !strings.HasPrefix(err.Error(), "failed to scan directory: ") {
+	if !strings.HasPrefix(err.Error(), "扫描目录失败: ") {
 		t.Errorf("error = %q, want the failed to scan directory prefix", err)
 	}
 	if buf.Len() != 0 {

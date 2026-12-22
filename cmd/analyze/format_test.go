@@ -88,10 +88,10 @@ func TestScanSummaryZeroMeasurement(t *testing.T) {
 		size  int64
 		want  string
 	}{
-		{scanComplete, 0, "Scanned 0 B"},
-		{scanPartial, 0, "Partial scan · unknown"},
-		{scanUnavailable, 0, "Partial scan · unknown"},
-		{scanPartial, 1, "Partial scan · 1 B+"},
+		{scanComplete, 0, "已扫描 0 B"},
+		{scanPartial, 0, "部分扫描 · 未知"},
+		{scanUnavailable, 0, "部分扫描 · 未知"},
+		{scanPartial, 1, "部分扫描 · 1 B+"},
 	} {
 		if got := scanSummary(tc.size, tc.state); got != tc.want {
 			t.Errorf("scanSummary(%d, %v) = %q, want %q", tc.size, tc.state, got, tc.want)
@@ -359,7 +359,7 @@ func TestViewHeaderKeepsSiblingOfHomeUnabbreviated(t *testing.T) {
 
 	m := newModel(sibling, false)
 	for line := range strings.SplitSeq(m.View().Content, "\n") {
-		if strings.Contains(line, "Analyze Disk") {
+		if strings.Contains(line, "分析磁盘") {
 			if !strings.Contains(line, sibling) {
 				t.Fatalf("header should show %s, got %q", sibling, line)
 			}
@@ -425,16 +425,16 @@ func TestFormatUnusedTime(t *testing.T) {
 		{"zero time", -1, ""},            // Special case: will use time.Time{}
 		{"recent file", 30, ""},          // < 90 days returns empty
 		{"just under threshold", 89, ""}, // Boundary: 89 days still empty
-		{"at 90 days", 90, ">3mo"},       // Boundary: exactly 90 days
-		{"4 months", 120, ">4mo"},
-		{"6 months", 180, ">6mo"},
-		{"11 months", 330, ">11mo"},
-		{"just under 1 year", 364, ">12mo"},
-		{"exactly 1 year", 365, ">1yr"},
-		{"18 months", 548, ">1yr"}, // Between 1 and 2 years
-		{"just under 2 years", 729, ">1yr"},
-		{"exactly 2 years", 730, ">2yr"},
-		{"3 years", 1095, ">3yr"},
+		{"at 90 days", 90, ">3月"},        // Boundary: exactly 90 days
+		{"4 months", 120, ">4月"},
+		{"6 months", 180, ">6月"},
+		{"11 months", 330, ">11月"},
+		{"just under 1 year", 364, ">12月"},
+		{"exactly 1 year", 365, ">1年"},
+		{"18 months", 548, ">1年"}, // Between 1 and 2 years
+		{"just under 2 years", 729, ">1年"},
+		{"exactly 2 years", 730, ">2年"},
+		{"3 years", 1095, ">3年"},
 	}
 
 	for _, tt := range tests {

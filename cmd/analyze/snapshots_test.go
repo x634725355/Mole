@@ -246,7 +246,7 @@ func localSnapshotMsgFromBatch(t *testing.T, cmd tea.Cmd) localSnapshotMsg {
 			return msg
 		}
 	}
-	t.Fatalf("overview refresh batch did not re-probe local snapshots")
+	t.Fatalf("overview refresh batch did not re-probe 本地快照s")
 	return localSnapshotMsg{}
 }
 
@@ -260,7 +260,7 @@ func TestOverviewViewExplainsLocalSnapshotOnlySpace(t *testing.T) {
 	}
 
 	view := m.View().Content
-	for _, want := range []string{"2 local snapshots", "snapshot-only space is not listed below"} {
+	for _, want := range []string{"2 个本地快照", "下方未列出仅快照占用的空间"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("expected overview snapshot notice %q, got:\n%s", want, view)
 		}
@@ -277,7 +277,7 @@ func TestOverviewViewUsesSingularSnapshotLabel(t *testing.T) {
 	}
 
 	view := m.View().Content
-	if !strings.Contains(view, "1 local snapshot") || strings.Contains(view, "1 local snapshots") {
+	if !strings.Contains(view, "1 个本地快照") || strings.Contains(view, "1 个本地快照s") {
 		t.Fatalf("expected singular snapshot notice, got:\n%s", view)
 	}
 }
@@ -291,7 +291,7 @@ func TestOverviewViewMarksSnapshotCountStaleAfterProbeFailure(t *testing.T) {
 		entries:            []dirEntry{{Name: "Home", Path: "/tmp/home", Size: 1, IsDir: true}},
 	}
 
-	if view := m.View().Content; !strings.Contains(view, "last successful check") {
+	if view := m.View().Content; !strings.Contains(view, "上次成功检查") {
 		t.Fatalf("expected stale snapshot notice, got:\n%s", view)
 	}
 }
@@ -303,7 +303,7 @@ func TestOverviewViewOmitsSnapshotNoticeWhenNoneDetected(t *testing.T) {
 		entries:    []dirEntry{{Name: "Home", Path: "/tmp/home", Size: 1, IsDir: true}},
 	}
 
-	if view := m.View().Content; strings.Contains(view, "local snapshot") {
+	if view := m.View().Content; strings.Contains(view, "本地快照") {
 		t.Fatalf("expected no snapshot notice, got:\n%s", view)
 	}
 }

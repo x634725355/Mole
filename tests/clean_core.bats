@@ -235,11 +235,11 @@ stop_inline_spinner() { :; }
 # A fixture cannot be chowned to root without sudo; the cache's entries
 # answer as another user's, the way `sudo bundle` leaves them.
 _mole_path_owned_by_current_user() { [[ "$1" != "$HOME/.bundle/cache/"* && -O "$1" ]]; }
-safe_clean "$HOME"/.bundle/cache/* "Ruby Bundler cache"
+safe_clean "$HOME"/.bundle/cache/* "Ruby Bundler 缓存"
 echo "MODE=$MODE FILES=$files_cleaned"
 EOF
         [ "$status" -eq 0 ] || { chmod 755 "$cache"; echo "$output"; return 1; }
-        [[ "$output" != *"Ruby Bundler cache"* ]] || { chmod 755 "$cache"; echo "$output"; return 1; }
+        [[ "$output" != *"Ruby Bundler 缓存"* ]] || { chmod 755 "$cache"; echo "$output"; return 1; }
         [[ "$output" == *"MODE=$mode FILES=0"* ]] || { chmod 755 "$cache"; echo "$output"; return 1; }
     done
     chmod 755 "$cache"
@@ -391,14 +391,14 @@ stop_section_spinner() { :; }
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
 _mole_path_owned_by_current_user() { [[ "$1" != "$HOME/.bundle/cache/"* && -O "$1" ]]; }
-safe_clean "$HOME"/.bundle/cache/* "Ruby Bundler cache"
+safe_clean "$HOME"/.bundle/cache/* "Ruby Bundler 缓存"
 echo "FILES=$files_cleaned"
 EOF
     chmod 755 "$cache"
     rm -rf "$HOME/.bundle"
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Ruby Bundler cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Ruby Bundler 缓存"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"FILES=0"* ]] || { echo "$output"; return 1; }
 }
 
@@ -1448,8 +1448,8 @@ EOF
         return 1
     }
     [[ "$output" == *"DEV=true"* ]] || return 1
-    [[ "$output" == *"Cleanup complete"* ]] || return 1
-    [[ "$output" != *"Cleanup cancelled"* ]] || return 1
+    [[ "$output" == *"清理完成"* ]] || return 1
+    [[ "$output" != *"清理已取消"* ]] || return 1
     [[ "$output" == *"time limit reached, skipped remaining items"* ]] || return 1
     [[ "$output" != *"OFFICE_SHOULD_NOT_RUN"* ]] || return 1
 }
@@ -1582,7 +1582,7 @@ EOF
         "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"Potential space:"* ]] || return 1
-    [[ "$output" == *"Cleanup preview file could not be written safely"* ]] || return 1
+    [[ "$output" == *"无法安全写入清理预览文件"* ]] || return 1
     [[ "$output" != *"Detailed file list:"* ]] || return 1
     [[ "$(cat "$preview")" == "previous preview" ]] || return 1
     [[ "$(cat "$cache")" == "cache data" ]] || return 1
@@ -1595,7 +1595,7 @@ EOF
 
     run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ]
-    [[ "$output" == *"User app cache"* ]] || return 1
+    [[ "$output" == *"用户应用缓存"* ]] || return 1
     [[ "$output" == *"Potential space"* ]] || return 1
     [ -f "$HOME/Library/Caches/TestApp/cache.tmp" ]
 }
@@ -1618,7 +1618,7 @@ EOF
 PLIST
 
     # MOLE_TEST_MODE=1 short-circuits clean into a stub that never reaches
-    # the App leftovers section, so the report assertion needs the real
+    # the 应用残留 section, so the report assertion needs the real
     # sections to run. Dry-run keeps this side-effect free.
     set_mock_host_toolchains
     run env HOME="$HOME" MOLE_TEST_MODE=0 MOLE_TEST_NO_AUTH=1 \
@@ -1743,7 +1743,7 @@ source "$PROJECT_ROOT/bin/clean.sh"
 DRY_RUN=true
 CLEAN_PREVIEW_FINAL_FILE="$HOME/ledger-preview.txt"
 prepare_clean_preview_file
-CURRENT_SECTION="Cloud & Office"
+CURRENT_SECTION="云盘与办公"
 candidate="$HOME/Library/Application Support/Cloud/cache.bin"
 mkdir -p "$(dirname "$candidate")"
 touch "$candidate"
@@ -1760,7 +1760,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"PARTIAL=true"* ]] || return 1
-    [[ "$output" == *"Cloud & Office"* ]] || return 1
+    [[ "$output" == *"云盘与办公"* ]] || return 1
     [[ "$output" == *"cache.bin  # size unknown"* ]] || return 1
 }
 
@@ -1814,9 +1814,9 @@ for engine in perl bash; do
     record_dry_run_cleanup_target "$dup_parent" 0 1 false
     record_dry_run_cleanup_target "$dup_parent" 800 1 true
     record_dry_run_cleanup_target "$newline_parent" 100 1 true
-    CURRENT_SECTION="Apps & utilities"
+    CURRENT_SECTION="应用与工具"
     record_dry_run_cleanup_target "$early_child" 900 3 true
-    CURRENT_SECTION="Developer tools"
+    CURRENT_SECTION="开发工具"
     record_dry_run_cleanup_target "$child" 3072 4 true
     record_dry_run_cleanup_target "$unknown_child" 256 2 true
     record_dry_run_cleanup_target "$dup_child" 64 1 true
@@ -2272,8 +2272,8 @@ EOF
 }
 
 @test "_clean_mail_downloads skips cleanup when size below threshold" {
-    mkdir -p "$HOME/Library/Mail Downloads"
-    echo "test" > "$HOME/Library/Mail Downloads/small.txt"
+    mkdir -p "$HOME/Library/邮件下载"
+    echo "test" > "$HOME/Library/邮件下载/small.txt"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2283,20 +2283,20 @@ _clean_mail_downloads
 EOF
 
     [ "$status" -eq 0 ]
-    [ -f "$HOME/Library/Mail Downloads/small.txt" ]
+    [ -f "$HOME/Library/邮件下载/small.txt" ]
 }
 
 @test "_clean_mail_downloads removes old attachments" {
     # One opening's folder with Mail's untouched copy inside, a month old.
-    mkdir -p "$HOME/Library/Mail Downloads/OPENING"
-    touch "$HOME/Library/Mail Downloads/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING"
+    mkdir -p "$HOME/Library/邮件下载/OPENING"
+    touch "$HOME/Library/邮件下载/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING"
 
     # The cleanup threshold uses allocated blocks; a sparse file stays below it.
-    dd if=/dev/zero of="$HOME/Library/Mail Downloads/dummy.dat" bs=1024 count=6000 2> /dev/null
+    dd if=/dev/zero of="$HOME/Library/邮件下载/dummy.dat" bs=1024 count=6000 2> /dev/null
 
-    [ -f "$HOME/Library/Mail Downloads/OPENING/old.pdf" ]
+    [ -f "$HOME/Library/邮件下载/OPENING/old.pdf" ]
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2307,18 +2307,18 @@ _clean_mail_downloads
 EOF
 
     [ "$status" -eq 0 ]
-    [ ! -f "$HOME/Library/Mail Downloads/OPENING/old.pdf" ]
+    [ ! -f "$HOME/Library/邮件下载/OPENING/old.pdf" ]
 }
 
 @test "_clean_mail_downloads uses dry-run wording and keeps attachments" {
     # One opening's folder with Mail's untouched copy inside, a month old.
-    mkdir -p "$HOME/Library/Mail Downloads/OPENING"
-    touch "$HOME/Library/Mail Downloads/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING"
+    mkdir -p "$HOME/Library/邮件下载/OPENING"
+    touch "$HOME/Library/邮件下载/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING"
 
     # The cleanup threshold uses allocated blocks; a sparse file stays below it.
-    dd if=/dev/zero of="$HOME/Library/Mail Downloads/dummy.dat" bs=1024 count=6000 2> /dev/null
+    dd if=/dev/zero of="$HOME/Library/邮件下载/dummy.dat" bs=1024 count=6000 2> /dev/null
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=true /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2331,7 +2331,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"Would clean 1 mail attachments"* ]] || return 1
     [[ "$output" != *"Cleaned 1 mail attachments"* ]] || return 1
-    [ -f "$HOME/Library/Mail Downloads/OPENING/old.pdf" ]
+    [ -f "$HOME/Library/邮件下载/OPENING/old.pdf" ]
 }
 
 @test "clean_time_machine_failed_backups detects running backup correctly" {
@@ -2546,7 +2546,7 @@ EOF
         /usr/bin/script -q "$raw" /bin/bash --noprofile --norc -c '
             source "$PROJECT_ROOT/bin/clean.sh"
             start_section "System"
-            log_success "System crash reports"
+            log_success "系统崩溃报告"
             end_section
             start_section "User essentials"
             note_activity
@@ -2556,7 +2556,7 @@ EOF
     raw_content="$(cat "$raw")"
     # The log_success row counts as activity: the section is not idle, so the
     # next header must not recycle (and eat) the row line.
-    [[ "$raw_content" == *"System crash reports"* ]] || return 1
+    [[ "$raw_content" == *"系统崩溃报告"* ]] || return 1
     [[ "$raw_content" != *$'\033[1A'* ]] || return 1
     [[ "$raw_content" != *"Nothing to clean"* ]] || return 1
 }
@@ -2567,11 +2567,11 @@ EOF
         /bin/bash --noprofile --norc -c '
             source "$PROJECT_ROOT/bin/clean.sh"
             start_section "System"
-            log_success "System crash reports"
+            log_success "系统崩溃报告"
             end_section
         '
     [ "$status" -eq 0 ]
-    [[ "$output" == *"System crash reports"* ]] || return 1
+    [[ "$output" == *"系统崩溃报告"* ]] || return 1
     [[ "$output" != *"Nothing to clean"* ]] || return 1
 }
 
@@ -2591,7 +2591,7 @@ EOF
             # Both need real bytes: zero-sized entries never reach the export list.
             dd if=/dev/zero of="$e5rt_cache/model.e5" bs=1024 count=200 2> /dev/null
             dd if=/dev/zero of="$HOME/Library/Caches/com.example.plain/junk" bs=1024 count=300 2> /dev/null
-            safe_clean "$HOME"/Library/Caches/* "User app cache"
+            safe_clean "$HOME"/Library/Caches/* "用户应用缓存"
         '
     [ "$status" -eq 0 ] || return 1
     list_content="$(cat "$export_file")"
@@ -2638,12 +2638,12 @@ EOF
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_NO_AUTH=1 \
         /bin/bash --noprofile --norc -c '
             source "$PROJECT_ROOT/bin/clean.sh"
-            start_section "Large files"
-            log_success "iOS backups"
+            start_section "大文件"
+            log_success "iOS 备份"
             end_section
         '
     [[ "$status" -eq 0 ]] || return 1
-    [[ "$output" == *"iOS backups"* ]] || return 1
+    [[ "$output" == *"iOS 备份"* ]] || return 1
     # A hint row is activity but reclaims nothing: a "0B" footer under a row
     # quoting a huge directory reads as a bug, so there must be no footer.
     [[ "$output" != *"Category total"* ]] || return 1
@@ -2655,7 +2655,7 @@ EOF
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" EXPORT_LIST_FILE="$export_file" \
         MOLE_SKIP_MAIN=1 MOLE_TEST_NO_AUTH=1 /bin/bash --noprofile --norc -c '
             source "$PROJECT_ROOT/bin/purge.sh"
-            start_section "Project artifacts"
+            start_section "项目产物"
             log_success "Project cache"
             end_section
             [[ ! -s "$EXPORT_LIST_FILE" ]] || return 1
@@ -2958,8 +2958,8 @@ SCRIPT
 
     [ "$status" -eq 1 ]
     [[ "$output" == *"writing to ~/Library/Caches was refused (Permission denied)"* ]] || return 1
-    [[ "$output" == *"Nothing was removed."* ]] || return 1
-    [[ "$output" != *"Cleanup complete"* ]] || return 1
+    [[ "$output" == *"$refused_reason"* ]] || return 1
+    [[ "$output" != *"清理完成"* ]] || return 1
     [ -f "$caches/com.example.refused/blob" ]
 }
 

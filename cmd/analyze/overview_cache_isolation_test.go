@@ -39,7 +39,7 @@ func TestFilteredInsightOverviewSizeSurvivesFullBrowse(t *testing.T) {
 
 			insights := createInsightEntries()
 			if len(insights) != 1 || insights[0].Path != backup {
-				t.Fatalf("expected iOS Backups overview row, got %v", insights)
+				t.Fatalf("expected iOS 备份 overview row, got %v", insights)
 			}
 			overviewSize := func() int64 {
 				out := performOverviewScanForJSONWithEntries("/", insights, insights)
@@ -273,7 +273,7 @@ func TestFullBrowseDoesNotOverwriteHomeAndLibraryOverviewCaches(t *testing.T) {
 	t.Run("Home", func(t *testing.T) {
 		assertProtected(t, home, homeOverviewSize, homeFullSize)
 	})
-	t.Run("User Library", func(t *testing.T) {
+	t.Run("用户资源库", func(t *testing.T) {
 		assertProtected(t, library, libOverviewSize, libFullSize)
 	})
 	t.Run("Ordinary directory still updates overviewSizeCache", func(t *testing.T) {
@@ -345,7 +345,7 @@ func TestLoadOverviewCachedMeasurementSkipsFullBrowseFallbackForHomeAndLibrary(t
 	// and measures excluded sizes instead.
 	overviewRows := []dirEntry{
 		{Name: "Home", Path: home, IsDir: true, Size: -1},
-		{Name: "User Library", Path: library, IsDir: true, Size: -1},
+		{Name: "用户资源库", Path: library, IsDir: true, Size: -1},
 	}
 	jsonOut := performOverviewScanForJSONWithEntries("/", nil, overviewRows)
 	byPath := make(map[string]int64, len(jsonOut.Entries))
@@ -356,7 +356,7 @@ func TestLoadOverviewCachedMeasurementSkipsFullBrowseFallbackForHomeAndLibrary(t
 		t.Fatalf("JSON Home overview size = %d, expected ~/Library (including CloudStorage) to be excluded", byPath[home])
 	}
 	if byPath[library] <= 0 || byPath[library] >= 256*1024 {
-		t.Fatalf("JSON User Library overview size = %d, expected CloudStorage to be excluded", byPath[library])
+		t.Fatalf("JSON 用户资源库 overview size = %d, expected CloudStorage to be excluded", byPath[library])
 	}
 
 	// Once overview_sizes.json holds genuine overview snapshots, loadOverviewCachedMeasurement returns them.
@@ -400,7 +400,7 @@ func TestTrailingSlashHomeStillIsolatesOverviewMeasurementAndTotal(t *testing.T)
 
 	total := overviewTotalSize([]dirEntry{
 		{Name: "Home", Path: home + string(os.PathSeparator), Size: 100},
-		{Name: "User Library", Path: library, Size: 500},
+		{Name: "用户资源库", Path: library, Size: 500},
 	})
 	if total != 600 {
 		t.Fatalf("overviewTotalSize with trailing-slash HOME = %d, want 600", total)

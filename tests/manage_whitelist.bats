@@ -500,8 +500,8 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go build cache|$build_root/*|compiler_cache"* ]] || return 1
-    [[ "$output" == *"Go module cache|$module_root/*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Go build 缓存|$build_root/*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Go module 缓存|$module_root/*|compiler_cache"* ]] || return 1
     [[ "$output" != *"\$HOME/go/pkg/mod"* ]]
 }
 
@@ -539,8 +539,8 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary cache|\$HOME/Library/Application Support/pyinstaller/bincache*|compiler_cache"* ]] || return 1
-    [[ "$output" == *"Clang module cache|$darwin_cache/clang/*|compiler_cache"* ]]
+    [[ "$output" == *"PyInstaller binary 缓存|\$HOME/Library/Application Support/pyinstaller/bincache*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Clang module 缓存|$darwin_cache/clang/*|compiler_cache"* ]]
 }
 
 @test "whitelist inventory resolves the GitHub CLI cache location" {
@@ -551,7 +551,7 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"GitHub CLI cache|$HOME/.cache/gh|network_tools"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存|$HOME/.cache/gh|network_tools"* ]] || return 1
 
     local xdg_cache="$HOME/custom-cache"
     run env HOME="$HOME" XDG_CACHE_HOME="$xdg_cache" PROJECT_ROOT="$PROJECT_ROOT" \
@@ -562,8 +562,8 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"GitHub CLI cache|$xdg_cache/gh|network_tools"* ]] || return 1
-    [[ "$output" != *"GitHub CLI cache|$HOME/.cache/gh|network_tools"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存|$xdg_cache/gh|network_tools"* ]] || return 1
+    [[ "$output" != *"GitHub CLI 缓存|$HOME/.cache/gh|network_tools"* ]] || return 1
 }
 
 @test "saved custom XDG GitHub CLI cache whitelist blocks the owner command" {
@@ -583,7 +583,7 @@ set -euo pipefail
 source "$PROJECT_ROOT/lib/manage/whitelist.sh"
 github_cache_pattern=""
 while IFS='|' read -r name pattern _; do
-    if [[ "$name" == "GitHub CLI cache" ]]; then
+    if [[ "$name" == "GitHub CLI 缓存" ]]; then
         github_cache_pattern="$pattern"
         break
     fi
@@ -598,7 +598,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI cache · skipped (whitelist)"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · skipped (whitelist)"* ]] || return 1
     [ ! -e "$trace" ] || return 1
 }
 
@@ -611,7 +611,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"Chrome on-device AI models|\$HOME/Library/Application Support/Google/Chrome/OptGuideOnDevice*/*|ai_ml_cache"* ]] || return 1
-    [[ "$output" == *"Chrome optimization guide models|\$HOME/Library/Application Support/Google/Chrome/optimization_guide_model_store/*|ai_ml_cache"* ]] || return 1
+    [[ "$output" == *"Chrome 优化指南模型|\$HOME/Library/Application Support/Google/Chrome/optimization_guide_model_store/*|ai_ml_cache"* ]] || return 1
     [[ "$output" == *"Chrome browser cache|\$HOME/Library/Caches/Google/Chrome/*|browser_cache"* ]] || return 1
 }
 
@@ -813,7 +813,7 @@ clean_user_essentials
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"CLEAN|User app cache|$test_home/Library/Caches/disposable-cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"CLEAN|用户应用缓存|$test_home/Library/Caches/disposable-cache"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"Library/Caches/tlrc"* ]]
 }
 
@@ -912,7 +912,7 @@ EOF
 }
 
 # Drive the real clean whitelist menu with a stubbed selector. The stub returns
-# the preselected rows, minus the Gradle build cache row when GRADLE_ACTION is
+# the preselected rows, minus the Gradle build 缓存 row when GRADLE_ACTION is
 # "uncheck". Prints the preselected state, then the real cleanup-side verdict.
 run_gradle_menu() {
     local action="$1"
@@ -927,7 +927,7 @@ paginated_multi_select() {
     local -a pre=()
     IFS=',' read -ra pre <<< "${MOLE_PRESELECTED_INDICES:-}"
     for idx in "${pre[@]}"; do
-        if [[ "${opts[$idx]}" == "Gradle build cache"* ]]; then
+        if [[ "${opts[$idx]}" == "Gradle build 缓存"* ]]; then
             echo "GRADLE_PRESELECTED" >&2
             [[ "$GRADLE_ACTION" == "uncheck" ]] && continue
         fi
@@ -953,7 +953,7 @@ EOF
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/manage/whitelist.sh"
-row=$(get_all_cache_items | grep '^Gradle build cache')
+row=$(get_all_cache_items | grep '^Gradle build 缓存')
 pattern="${row#*|}"
 pattern="${pattern%%|*}"
 pattern="${pattern/\$HOME/$HOME}"
@@ -1156,11 +1156,11 @@ pattern_for_row() {
 }
 
 rows=(
-    "pip Python package cache|pip cache"
-    "Yarn v1 package cache|Yarn v1 cache"
-    "RubyGems package cache|gem package cache"
-    "RubyGems spec cache|gem spec cache"
-    "Podman container storage temp|Container storage temp"
+    "pip Python package cache|pip 缓存"
+    "Yarn v1 package cache|Yarn v1 缓存"
+    "RubyGems package cache|gem 软件包缓存"
+    "RubyGems spec cache|gem 规格缓存"
+    "Podman container storage temp|容器存储临时文件"
 )
 
 WHITELIST_PATTERNS=()
@@ -1502,7 +1502,7 @@ load_whitelist optimize || exit 1
 SH
     chmod 644 "$legacy"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cannot read your optimize whitelist"*"$legacy"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Cannot read your 优化白名单"*"$legacy"* ]] || { echo "$output"; return 1; }
 }
 
 @test "whitelist loaders refuse higher ancestors and inaccessible symlink targets" {

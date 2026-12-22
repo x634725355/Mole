@@ -18,16 +18,16 @@ PURGE_PATHS_CONFIG="${PURGE_PATHS_CONFIG:-${PURGE_CONFIG_FILE:-$HOME/.config/mol
 # Ensure config file exists with helpful template
 ensure_config_template() {
     if [[ ! -f "$PURGE_PATHS_CONFIG" ]]; then
-        if ! write_purge_config "# Mole Purge Paths - Directories to scan for project artifacts
-# Add one path per line (supports ~ for home directory)
-# Delete all paths to use defaults
+        if ! write_purge_config "# Mole 清除路径 - 扫描项目构建产物的目录
+# 每行添加一个路径（支持用 ~ 表示主目录）
+# 删除全部路径即可使用默认值
 #
-# Example:
+# 示例:
 # ~/Documents/MyProjects
 # ~/Work/ClientA
 # ~/Work/ClientB
 "; then
-            echo -e "${YELLOW}${ICON_WARNING}${NC} Could not initialize $(mole_tilde_path "$PURGE_PATHS_CONFIG")" >&2
+            echo -e "${YELLOW}${ICON_WARNING}${NC} 无法初始化 $(mole_tilde_path "$PURGE_PATHS_CONFIG")" >&2
         fi
     fi
 }
@@ -44,11 +44,11 @@ manage_purge_paths() {
         printf '\033[2J\033[H'
     fi
 
-    echo -e "${PURPLE_BOLD}Purge Paths Configuration${NC}"
+    echo -e "${PURPLE_BOLD}清除路径配置${NC}"
     echo ""
 
     # Show current status
-    echo -e "${YELLOW}Current Scan Paths:${NC}"
+    echo -e "${YELLOW}当前扫描路径:${NC}"
 
     # Reload config
     load_purge_config
@@ -60,7 +60,7 @@ manage_purge_paths() {
             if [[ -d "$path" ]]; then
                 echo -e "  ${GREEN}${ICON_SUCCESS}${NC} $display_path"
             else
-                echo -e "  ${GRAY}${ICON_EMPTY}${NC} $display_path${GRAY}, not found${NC}"
+                echo -e "  ${GRAY}${ICON_EMPTY}${NC} $display_path${GRAY}，未找到${NC}"
             fi
         done
     fi
@@ -78,9 +78,9 @@ manage_purge_paths() {
 
     echo ""
     if [[ $custom_count -gt 0 ]]; then
-        echo -e "${GRAY}Using custom config with $custom_count paths${NC}"
+        echo -e "${GRAY}正在使用包含 $custom_count 个路径的自定义配置${NC}"
     else
-        echo -e "${GRAY}Using ${#DEFAULT_PURGE_SEARCH_PATHS[@]} default paths${NC}"
+        echo -e "${GRAY}正在使用 ${#DEFAULT_PURGE_SEARCH_PATHS[@]} 个默认路径${NC}"
     fi
 
     echo ""
@@ -89,7 +89,7 @@ manage_purge_paths() {
     # The list below is already here: a default that exists on this Mac and
     # that no configured path equals or contains gets one quiet note, rather
     # than a second block repeating the list.
-    echo -e "${YELLOW}Default Paths:${NC}"
+    echo -e "${YELLOW}默认路径:${NC}"
     local resolved_default configured_path covered
     for path in "${DEFAULT_PURGE_SEARCH_PATHS[@]}"; do
         covered=true
@@ -106,18 +106,18 @@ manage_purge_paths() {
         if [[ "$covered" == "true" ]]; then
             echo -e "  ${GRAY}-${NC} $(mole_tilde_path "$path")"
         else
-            echo -e "  ${GRAY}-${NC} $(mole_tilde_path "$path")${GRAY}, not in your config${NC}"
+            echo -e "  ${GRAY}-${NC} $(mole_tilde_path "$path")${GRAY}，不在你的配置中${NC}"
         fi
     done
 
     echo ""
-    echo -e "${YELLOW}Config File:${NC} $display_config"
+    echo -e "${YELLOW}配置文件:${NC} $display_config"
     echo ""
 
     # Open in editor
     local editor="${EDITOR:-${VISUAL:-vim}}"
-    echo -e "Opening in ${CYAN}$editor${NC}..."
-    echo -e "${GRAY}Save and exit to apply changes. Leave empty to use defaults.${NC}"
+    echo -e "正在用 ${CYAN}$editor${NC} 打开..."
+    echo -e "${GRAY}保存并退出以应用更改。留空则使用默认路径。${NC}"
     echo ""
 
     # Wait for user to read
@@ -135,8 +135,8 @@ manage_purge_paths() {
     load_purge_config
 
     echo ""
-    echo -e "${GREEN}${ICON_SUCCESS}${NC} Configuration updated"
-    echo -e "${GRAY}Run 'mo purge' to clean with new paths${NC}"
+    echo -e "${GREEN}${ICON_SUCCESS}${NC} 配置已更新"
+    echo -e "${GRAY}运行 'mo purge' 以使用新路径清理${NC}"
     echo ""
 }
 

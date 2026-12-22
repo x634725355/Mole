@@ -471,7 +471,7 @@ printf '\n' | "$PROJECT_ROOT/mole" remove --dry-run
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"DRY RUN MODE"* ]] || return 1
+    [[ "$output" == *"预览模式"* ]] || return 1
     [ -f "$HOME/.local/bin/mole" ]
     [ -f "$HOME/.local/bin/mo" ]
     [ -d "$HOME/.config/mole" ]
@@ -2056,7 +2056,7 @@ read() {
     local arg
     for arg in "$@"; do
         if [[ "$arg" == -t || "$arg" == -t* ]]; then
-            printf 'read error: 0: Input/output error\n' >&2
+            printf '读取失败: 0: Input/output error\n' >&2
             return 1
         fi
     done
@@ -2398,7 +2398,7 @@ INNER
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RC=0 DETAILS=1"* ]] || return 1
-    [[ "$output" == *"NOTES="*"|Leftovers kept (scan timed out)"* ]] || return 1
+    [[ "$output" == *"NOTES="*"|Leftovers kept (scan 超时)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DIAG"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SYSTEM"* ]] || return 1
 }
@@ -3366,7 +3366,7 @@ INNER
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RC=1"* ]] || return 1
-    [[ "$output" == *"Homebrew ownership check"* ]] || return 1
+    [[ "$output" == *"Homebrew 归属检查"* ]] || return 1
     [[ "$output" == *"nothing was removed"* ]] || return 1
     [[ "$output" == *"'TimedOut' matches a Homebrew cask brew cannot read"* ]] || return 1
     [[ "$output" == *"brew info --cask"* ]] || return 1
@@ -3534,9 +3534,9 @@ fi
 SCRIPT
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
         [[ "$output" == *"OWNERSHIP_CHANGED"* ]] || return 1
-        [[ "$output" == *"Kept (agent ownership unverified; review the plist): ~/Library/LaunchAgents/com.thirdparty.owned.plist"* ]] || return 1
-        [[ "$(printf '%s\n' "$output" | grep -cF 'Kept (agent ownership unverified; review the plist):')" -eq 1 ]] || return 1
-        [[ "$output" != *"Could not remove"* && "$output" != *"Kept $HOME/Library/LaunchAgents"* ]] || return 1
+        [[ "$output" == *"已保留（无法核验代理归属；请检查 plist）: ~/Library/LaunchAgents/com.thirdparty.owned.plist"* ]] || return 1
+        [[ "$(printf '%s\n' "$output" | grep -cF '已保留（无法核验代理归属；请检查 plist）:')" -eq 1 ]] || return 1
+        [[ "$output" != *"无法移除"* && "$output" != *"Kept $HOME/Library/LaunchAgents"* ]] || return 1
         # A dry run reports the plan the user confirmed and does not shrink it
         # for the kept row; a real run subtracts the bytes it retained.
         local plan_total
@@ -3602,10 +3602,10 @@ _batch_execute_removals
 SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"AGENT_CHANGED"* ]] || return 1
-    [[ "$output" == *"Kept (agent ownership unverified; review the plist): ~/Library/LaunchAgents/com.thirdparty.changed.plist"* ]] || return 1
+    [[ "$output" == *"已保留（无法核验代理归属；请检查 plist）: ~/Library/LaunchAgents/com.thirdparty.changed.plist"* ]] || return 1
     [[ "$(printf '%s\n' "$output" | grep -cF 'Kept (')" -eq 1 ]] || return 1
-    [[ "$output" != *"Could not remove"* && "$output" != *"Kept $HOME/Library/LaunchAgents"* ]] || return 1
-    [[ "$output" != *"macOS denied access:"* && "$output" != *"com.thirdparty.intact"* ]] || return 1
+    [[ "$output" != *"无法移除"* && "$output" != *"Kept $HOME/Library/LaunchAgents"* ]] || return 1
+    [[ "$output" != *"macOS 拒绝访问:"* && "$output" != *"com.thirdparty.intact"* ]] || return 1
 }
 
 @test "batch uninstall explains actual refusal and clears it for the next app" {
@@ -3646,8 +3646,8 @@ _batch_execute_removals
 [[ ! -e "$first" && ! -e "$second" && -d "$shared" ]] || exit 1
 SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Kept (app may be active): ~/Library/Caches/com.example.Shared"* ]] || return 1
-    [[ "$output" == *"Could not remove: ~/Library/Caches/com.example.Shared"* ]] || return 1
+    [[ "$output" == *"已保留（应用可能仍在使用）: ~/Library/Caches/com.example.Shared"* ]] || return 1
+    [[ "$output" == *"无法移除: ~/Library/Caches/com.example.Shared"* ]] || return 1
 }
 
 @test "batch uninstall dry run does not list a cache only a live app holds" {
@@ -3690,10 +3690,10 @@ SCRIPT
         [ "$status" -eq 0 ] || { echo "preview=$preview: $output"; return 1; }
         [[ "$output" == *FIGURE_OK* ]] || { echo "preview=$preview: $output"; return 1; }
         if [[ "$preview" == 1 ]]; then
-            [[ "$output" != *"Kept (app may be active)"* ]] || { echo "$output"; return 1; }
+            [[ "$output" != *"已保留（应用可能仍在使用）"* ]] || { echo "$output"; return 1; }
         else
             # Positive control: the real run still reports the row.
-            [[ "$output" == *"Kept (app may be active): ~/Library/Caches/com.example.Live"* ]] || { echo "$output"; return 1; }
+            [[ "$output" == *"已保留（应用可能仍在使用）: ~/Library/Caches/com.example.Live"* ]] || { echo "$output"; return 1; }
         fi
     done
 }
@@ -3777,7 +3777,7 @@ for root_rc in 3 7; do
 done
 EOF_CAUSES
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Sibling package receipt scan timed out (exit 124)"* && "$output" == *RECEIPT_VERDICT=3* ]] || return 1
+    [[ "$output" == *"Sibling package receipt scan 超时 (exit 124)"* && "$output" == *RECEIPT_VERDICT=3* ]] || return 1
     [[ "$output" == *"Sibling application root scan incomplete (exit 3)"* && "$output" == *ROOT_VERDICT=3* ]] || return 1
     [[ "$output" == *"Sibling application root scan failed (exit 7)"* && "$output" == *ROOT_VERDICT=2* ]] || return 1
 }
@@ -4322,7 +4322,7 @@ main "${words[@]}" < /dev/null
 EOF
         if [[ "$query" == "Postman" ]]; then
             [ "$status" -eq 1 ] || { echo "$query: $status $output"; return 1; }
-            [[ "$output" != *"No matching applications found."* ]] || { echo "$output"; return 1; }
+            [[ "$output" != *"没有找到匹配的应用。"* ]] || { echo "$output"; return 1; }
             [[ "$output" != *"BATCH_CALLED"* ]] || { echo "$output"; return 1; }
         else
             [ "$status" -eq 0 ] || { echo "$query: $status $output"; return 1; }
@@ -4619,7 +4619,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Could not remove shell completion from $HOME/.zshrc"* ]] || return 1
+    [[ "$output" == *"无法移除 shell completion from $HOME/.zshrc"* ]] || return 1
     grep -Fq '# Mole shell completion' "$HOME/.zshrc" || return 1
 }
 
@@ -4647,7 +4647,7 @@ EOF
     # shellcheck disable=SC2016
     grep -Fq 'display_app_name=$(_uninstall_display_text "$app_name")' "$PROJECT_ROOT/lib/uninstall/batch.sh" || return 1
     # shellcheck disable=SC2016
-    grep -Fq 'Uninstalling $(_uninstall_display_text "$app_name")' "$PROJECT_ROOT/lib/uninstall/batch.sh" || return 1
+    grep -Fq '正在卸载 $(_uninstall_display_text "$app_name")' "$PROJECT_ROOT/lib/uninstall/batch.sh" || return 1
     # shellcheck disable=SC2016
     grep -Fq 'running_list+="$(_uninstall_display_text "${running_at_uninstall_apps[idx]}")"' "$PROJECT_ROOT/lib/uninstall/batch.sh" || return 1
     # shellcheck disable=SC2016

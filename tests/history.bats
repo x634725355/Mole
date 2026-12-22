@@ -526,7 +526,7 @@ EOF
 }
 
 @test "mo history attributes interleaved sessions of different commands by command" {
-    # A dry-run purge started while a real clean was still running.
+    # A dry-run purge started while a real clean was 仍在运行.
     cat > "$HOME/Library/Logs/mole/operations.log" <<'EOF'
 # ========== clean session started at 2026-05-24 10:00:00 ==========
 [2026-05-24 10:00:01] [clean] REMOVED /tmp/one (1KB)
@@ -1140,7 +1140,7 @@ def write_log(ended):
         for j in range(10):
             lines.append("[2026-10-08 10:00:00] [clean run=%s] REMOVED /tmp/cache-%d-%d (1KB)" % (rid, i, j))
         if ended:
-            lines.append("# ========== clean run=%s session ended at 2026-10-08 10:00:01, 10 items, 1KB ==========" % rid)
+            lines.append("# ========== clean run=%s session ended at 2026-10-08 10:00:01, 10 项, 1KB ==========" % rid)
     with open(log, "w") as f:
         f.write("\n".join(lines) + "\n")
 

@@ -21,7 +21,7 @@ clean_dev_elixir
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Hex cache"* ]]
+    [[ "$output" == *"Hex 缓存"* ]]
 }
 
 @test "clean_dev_elixir does not clean mix archives" {
@@ -35,7 +35,7 @@ EOF
     safe_clean() { :; }
     clean_dev_elixir > /dev/null 2>&1 || true
 
-    # Verify the file still exists
+    # Verify the file 文件仍存在
     [ -f "$HOME/.mix/archives/test_tool.ez" ]
 }
 
@@ -91,7 +91,7 @@ clean_dev_ocaml
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Opam cache"* ]]
+    [[ "$output" == *"Opam 缓存"* ]]
 }
 
 @test "check_android_ndk reports multiple NDK versions" {
@@ -100,7 +100,7 @@ EOF
     [ "$status" -eq 0 ]
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"Android NDK versions · 3 · 20.0.0 and 21.0.1 besides 22.0.0"* ]] || { echo "$plain"; return 1; }
+    [[ "$plain" == *"Android NDK 版本 · 3 · 20.0.0 and 21.0.1 besides 22.0.0"* ]] || { echo "$plain"; return 1; }
 }
 
 @test "check_android_ndk silent when only one NDK" {
@@ -275,7 +275,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"iOS DeviceSupport · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"iOS DeviceSupport · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]] || return 1
     [[ -d "$ds_dir/17.0" && -d "$ds_dir/17.1" && -d "$ds_dir/17.2" ]]
 }
@@ -681,15 +681,15 @@ should_protect_path() { return 1; }
 _sim_runtime_size_kb() { echo 2; }
 safe_sudo_remove() {
     local target="$1"
-    echo "CLEAN:$target:Xcode documentation cache (old indexes)"
+    echo "CLEAN:$target:Xcode 文档缓存 (旧索引)"
 }
 clean_xcode_documentation_cache
 printf 'COUNTERS:%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_items"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"CLEAN:$doc_root/DeveloperDocumentation-16.0.index:Xcode documentation cache (old indexes)"* ]] || return 1
-    [[ "$output" != *"CLEAN:$doc_root/DeveloperDocumentation.index:Xcode documentation cache (old indexes)"* ]] || return 1
+    [[ "$output" == *"CLEAN:$doc_root/DeveloperDocumentation-16.0.index:Xcode 文档缓存 (旧索引)"* ]] || return 1
+    [[ "$output" != *"CLEAN:$doc_root/DeveloperDocumentation.index:Xcode 文档缓存 (旧索引)"* ]] || return 1
     [[ "$output" == *"COUNTERS:1:2:1"* ]]
 }
 
@@ -710,7 +710,7 @@ clean_xcode_documentation_cache
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Xcode documentation cache · skipped"* ]] || return 1
+    [[ "$output" != *"Xcode 文档缓存 · skipped"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_SUDO_REMOVE"* ]]
 }
 
@@ -826,7 +826,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode documentation cache · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Xcode 文档缓存 · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_SUDO_REMOVE"* ]]
 }
 
@@ -864,7 +864,7 @@ EOF
         return 1
     }
     [[ "$output" == *$'STATUS:blocked auth\nAUTH\nSTATUS:working'* ]] || return 1
-    [[ "$output" != *"Xcode documentation cache · stopped"* ]] || return 1
+    [[ "$output" != *"Xcode 文档缓存 · stopped"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
 
@@ -904,8 +904,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode documentation cache · removed 1 old indexes"* ]] || return 1
-    [[ "$output" != *"Xcode documentation cache · stopped"* ]]
+    [[ "$output" == *"Xcode 文档缓存 · removed 1 old indexes"* ]] || return 1
+    [[ "$output" != *"Xcode 文档缓存 · stopped"* ]]
 }
 
 @test "clean_xcode_documentation_cache does not report clean after a protected item and stop" {
@@ -947,8 +947,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode documentation cache · skipped 1 protected items"* ]] || return 1
-    [[ "$output" != *"Xcode documentation cache · stopped"* ]] || return 1
+    [[ "$output" == *"Xcode 文档缓存 · skipped 1 protected items"* ]] || return 1
+    [[ "$output" != *"Xcode 文档缓存 · stopped"* ]] || return 1
     [[ "$output" != *"already clean"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
@@ -983,13 +983,13 @@ EOF
             echo "$output"
             return 1
         }
-        [[ "$output" == *"Xcode documentation cache · removed 1 old indexes"* ]] || return 1
+        [[ "$output" == *"Xcode 文档缓存 · removed 1 old indexes"* ]] || return 1
         [[ "$output" == *"REMOVE:$doc_root/DeveloperDocumentation-15.0.index"* ]] || return 1
         [[ "$output" != *"REMOVE:$doc_root/DeveloperDocumentation-16.0.index"* ]] || return 1
         if [[ "$mode" == whitelist ]]; then
             [[ "$output" != *"skipped"* ]] || return 1
         else
-            [[ "$output" == *"Xcode documentation cache · skipped 1 protected items"* ]] || return 1
+            [[ "$output" == *"Xcode 文档缓存 · skipped 1 protected items"* ]] || return 1
         fi
     done
 }
@@ -1197,7 +1197,7 @@ clean_xcode_system_coresimulator_caches
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Xcode Simulator system cache · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Xcode Simulator system cache · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" == *"DEBUG:CoreSimulator process check failed (exit=2)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_SUDO_REMOVE"* ]] || return 1
 }
@@ -1319,7 +1319,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" != *"skipped (CoreSimulator running)"* ]] || return 1
-    [[ "$output" == *"skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_SUDO_REMOVE"* ]] || return 1
 }
 
@@ -1557,7 +1557,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" != *"Xcode XCTestDevices · skipped (Xcode or XCTest running)"* ]] || return 1
-    [[ "$output" == *"Xcode XCTestDevices · skipped (process state unknown)"* ]] || return 1
+    [[ "$output" == *"Xcode XCTestDevices · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_CLEAN"* ]] || return 1
 }
 
@@ -1582,7 +1582,7 @@ EOF
         return 1
     }
     [[ "$output" != *"UNEXPECTED_PROBE"* ]] || return 1
-    [[ "$output" != *"skipped (process state unknown)"* ]] || return 1
+    [[ "$output" != *"已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_CLEAN"* ]]
 }
@@ -1723,14 +1723,14 @@ EOF
     [ "$status" -eq 0 ]
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"Rust toolchains · 3 · 1.75.0 and nightly besides stable"* ]] || { echo "$plain"; return 1; }
+    [[ "$plain" == *"Rust 工具链 · 3 · 1.75.0 and nightly besides stable"* ]] || { echo "$plain"; return 1; }
 }
 
 @test "check_rust_toolchains silent when only one toolchain" {
     run /bin/bash -c 'HOME=$(mktemp -d) && mkdir -p "$HOME/.rustup/toolchains/stable-aarch64-apple-darwin" && source "${0%/clean/dev.sh}/core/common.sh" && source "$0" && note_activity() { :; } && rustup() { :; } && export -f rustup && check_rust_toolchains' "$PROJECT_ROOT/lib/clean/dev.sh"
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Rust toolchains"* ]]
+    [[ "$output" != *"Rust 工具链"* ]]
 }
 
 @test "clean_dev_jetbrains_toolbox cleans old versions and bypasses toolbox whitelist" {
@@ -2088,7 +2088,7 @@ clean_dev_jetbrains_logs
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"$HOME/Library/Logs/JetBrains/*|JetBrains IDE logs"* ]] || return 1
+    [[ "$output" == *"$HOME/Library/Logs/JetBrains/*|JetBrains IDE 日志"* ]] || return 1
     [[ "$output" != *"Library/Caches/JetBrains"* ]]
 }
 
@@ -2138,10 +2138,10 @@ clean_developer_tools
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"$HOME/Library/Logs/JetBrains/*|JetBrains IDE logs"* ]] || return 1
+    [[ "$output" == *"$HOME/Library/Logs/JetBrains/*|JetBrains IDE 日志"* ]] || return 1
     [[ "$output" != *"Library/Caches/JetBrains"* ]] || return 1
-    [[ "$output" == *"$HOME/Library/Caches/Homebrew/downloads/*|Homebrew cache"* ]] || return 1
-    [[ "$output" != *"$HOME/Library/Caches/Homebrew/*|Homebrew cache"* ]] || return 1
+    [[ "$output" == *"$HOME/Library/Caches/Homebrew/downloads/*|Homebrew 缓存"* ]] || return 1
+    [[ "$output" != *"$HOME/Library/Caches/Homebrew/*|Homebrew 缓存"* ]] || return 1
     [[ "$output" != *"Library/Caches/Homebrew/api"* ]] || return 1
     [[ "$output" != *"Library/Caches/Homebrew/bootsnap"* ]] || return 1
     # Every file under Homebrew's lock directory is zero bytes, so sweeping it
@@ -2262,7 +2262,7 @@ _resolve_simctl_developer_dir() {
 _run_simctl() { return 0; }
 debug_log() { :; }
 DRY_RUN=true
-start_section "Developer tools"
+start_section "开发工具"
 clean_dev_mobile
 end_section
 EOF
@@ -2271,7 +2271,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Developer tools"*"Nothing to clean"* ]]
+    [[ "$output" == *"开发工具"*"Nothing to clean"* ]]
 }
 
 @test "clean_dev_mobile probes simctl once per question and never twice for one" {
@@ -2434,14 +2434,14 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RESOLUTION_STATUS:clt-only"* ]] || return 1
     [[ "$output" != *"simctl could not be resolved"* ]] || return 1
-    [[ "$output" != *"Xcode unavailable simulators"* ]] || return 1
+    [[ "$output" != *"Xcode 不可用模拟器"* ]] || return 1
     [[ "$output" != *"ACTIVITY"* ]] || return 1
     [[ ! -e "$HOME/simctl-unavailable.log" ]] || return 1
     [[ "$output" == *"DEVICE_SUPPORT:iOS DeviceSupport"* ]] || return 1
     [[ "$output" == *"DEVICE_SUPPORT:visionOS DeviceSupport"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN_GUARDED:_coresimulator_delete_guard_allows:Simulator runtime cache"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN_GUARDED:_xcode_delete_guard_allows:Xcode Interface Builder cache"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN:Android SDK cache"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN_GUARDED:_coresimulator_delete_guard_allows:Simulator runtime 缓存"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN_GUARDED:_xcode_delete_guard_allows:Xcode Interface Builder 缓存"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Android SDK 缓存"* ]] || return 1
 }
 
 @test "clean_dev_mobile retries simctl probe on cold-boot timeout (#890)" {
@@ -2555,7 +2555,7 @@ echo "AFTER_MOBILE"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Xcode unavailable simulators · simctl probe timed out"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Xcode 不可用模拟器 · simctl probe 超时"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"DEBUG:Orphaned runtime review skipped"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"AFTER_MOBILE"* ]] || { echo "$output"; return 1; }
     # Probe plus one warm-up retry, then neither review listing runs. Later
@@ -2635,8 +2635,8 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"DEBUG:simctl probe statuses: first=124 retry=0"* ]] || return 1
-    [[ "$output" == *"Xcode unavailable simulators · simctl probe timed out"* ]] || return 1
-    [[ "$output" == *"Xcode unavailable simulators · simctl probe failed (exit=7)"* ]] || return 1
+    [[ "$output" == *"Xcode 不可用模拟器 · simctl probe 超时"* ]] || return 1
+    [[ "$output" == *"Xcode 不可用模拟器 · simctl probe failed (exit=7)"* ]] || return 1
     [[ "$output" == *"DEBUG:simctl probe statuses: first=7 retry=124"* ]] || return 1
     [[ "$output" == *"DEBUG:simctl probe first stderr: ~/Library/Developer/private [31mprobe failed[0m"* ]] || return 1
     [[ "$output" != *"$HOME/Library/Developer/private"* ]] || return 1
@@ -2847,7 +2847,7 @@ clean_dev_mobile
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Xcode unavailable simulators · would clean 1"* ]] || return 1
+    [[ "$output" == *"Xcode 不可用模拟器 · would clean 1"* ]] || return 1
     [[ -s "$HOME/simctl-single.log" ]] || return 1
     while IFS= read -r call; do
         [[ "$call" == "$developer_dir|"* ]] || return 1
@@ -3061,9 +3061,9 @@ clean_dev_mobile
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Xcode unavailable simulators · cleanup timed out"* ]] || return 1
+    [[ "$output" == *"Xcode 不可用模拟器 · cleanup 超时"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_FALLBACK"* ]] || return 1
-    [[ "$output" != *"Xcode unavailable simulators · removed"* ]] || return 1
+    [[ "$output" != *"Xcode 不可用模拟器 · removed"* ]] || return 1
 }
 
 @test "clean_dev_mobile does not bypass simctl when a device becomes busy" {
@@ -3118,9 +3118,9 @@ clean_dev_mobile
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"cleanup failed (device in use)"* ]] || return 1
+    [[ "$output" == *"cleanup failed（设备正在使用）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_FALLBACK"* ]] || return 1
-    [[ "$output" != *"Xcode unavailable simulators · removed"* ]] || return 1
+    [[ "$output" != *"Xcode 不可用模拟器 · removed"* ]] || return 1
 }
 
 @test "clean_dev_mobile never deletes from a timed-out list or reports a timed-out recount as success" {
@@ -3185,7 +3185,7 @@ printf 'DELETE_COUNT=%s\n' "$(wc -l < "$SIMCTL_SAFETY_LOG" | tr -d ' ')"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"simctl probe timed out"* ]] || return 1
+    [[ "$output" == *"simctl probe 超时"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DELETE_AFTER_LIST_TIMEOUT"* ]] || return 1
     [[ "$output" == *"cleanup completed, unable to verify remaining devices"* ]] || return 1
     [[ "$output" == *"DELETE_COUNT=1"* ]] || return 1
@@ -3307,7 +3307,7 @@ printf 'TOTALS=%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_items"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Xcode unavailable simulators · removed 1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Xcode 不可用模拟器 · removed 1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"TOTALS=1:2048:1"* ]] || { echo "$output"; return 1; }
 }
 
@@ -3362,7 +3362,7 @@ EOF
         SIMCTL_DELETED="$case_home/simctl-deleted" SIMCTL_DELETE_RC=0 \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Xcode unavailable simulators · removed 1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Xcode 不可用模拟器 · removed 1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"OPLOG:REMOVED|simctl delete unavailable|owner command"* ]] || { echo "$output"; return 1; }
 
     rm -f "$case_home/simctl-deleted"
@@ -3371,7 +3371,7 @@ EOF
         SIMCTL_DELETED="$case_home/simctl-deleted" SIMCTL_DELETE_RC=1 \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Xcode unavailable simulators cleanup failed"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Xcode 不可用模拟器 cleanup failed"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"|simctl delete unavailable|"* ]] || { echo "$output"; return 1; }
 }
 
@@ -3478,7 +3478,7 @@ clean_dev_mobile
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Xcode unavailable simulators cleanup failed (macOS denied access)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Xcode 不可用模拟器 cleanup failed（macOS 拒绝访问）"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_dev_mobile stops when simctl delete unavailable is interrupted" {
@@ -3545,12 +3545,12 @@ EOF
                 ;;
             1)
                 [[ "$output" == *"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
-                [[ "$output" == *"Xcode unavailable simulators cleanup failed"* ]] || { echo "$output"; return 1; }
+                [[ "$output" == *"Xcode 不可用模拟器 cleanup failed"* ]] || { echo "$output"; return 1; }
                 [[ "$output" == *"LATER_DEVICE_SUPPORT"* ]] || { echo "$output"; return 1; }
                 ;;
             124)
                 [[ "$output" == *"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
-                [[ "$output" == *"Xcode unavailable simulators · cleanup timed out"* ]] || { echo "$output"; return 1; }
+                [[ "$output" == *"Xcode 不可用模拟器 · cleanup 超时"* ]] || { echo "$output"; return 1; }
                 [[ "$output" == *"LATER_DEVICE_SUPPORT"* ]] || { echo "$output"; return 1; }
                 ;;
         esac

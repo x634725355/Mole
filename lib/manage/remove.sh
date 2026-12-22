@@ -77,7 +77,7 @@ _remove_completion_integration() {
     while IFS= read -r rc_file; do
         [[ -n "$rc_file" ]] || continue
         if ! target=$(mole_resolve_link_chain "$rc_file"); then
-            log_warning "Could not resolve shell completion file: $rc_file"
+            log_warning "无法解析 shell 补全文件: $rc_file"
             helper_rc=1
             continue
         fi
@@ -86,7 +86,7 @@ _remove_completion_integration() {
         [[ "$target_dir" != "$target" ]] || target_dir="."
         # Beside the target so the final mv is a rename within one file system.
         temp_file=$(mktemp "${target_dir}/.mole-completion-clean.XXXXXX") || {
-            log_warning "Could not prepare a temporary file to clean shell completion in $rc_file"
+            log_warning "无法准备临时文件以清理 $rc_file 中的 shell 补全"
             helper_rc=1
             continue
         }
@@ -106,7 +106,7 @@ _remove_completion_integration() {
             fi
         fi
         if [[ "$redirect_rc" -ne 0 || "$grep_rc" -gt 1 ]]; then
-            log_warning "Could not rewrite shell completion file: $rc_file"
+            log_warning "无法重写 shell 补全文件: $rc_file"
             rm -f "$temp_file" || true # SAFE: exact mktemp-created scratch file
             helper_rc=1
             continue
@@ -115,7 +115,7 @@ _remove_completion_integration() {
         # symlink in the chain pointing at the same file. Resolving only one
         # link used to replace an intermediate link with a plain file.
         if ! mv -f "$temp_file" "$target"; then
-            log_warning "Could not remove shell completion from $rc_file"
+            log_warning "无法从 $rc_file 移除 shell 补全"
             rm -f "$temp_file" || true # SAFE: exact mktemp-created scratch file
             helper_rc=1
             continue
@@ -124,7 +124,7 @@ _remove_completion_integration() {
             chmod "$original_mode" "$target" 2> /dev/null || true
         fi
         _remove_log_removed "$rc_file" "shell completion"
-        log_success "Removed shell completion from $rc_file"
+        log_success "已从 $rc_file 移除 shell 补全"
     done < <(_remove_completion_rc_files)
 
     local fish_file
@@ -132,9 +132,9 @@ _remove_completion_integration() {
         [[ -n "$fish_file" ]] || continue
         if rm -f "$fish_file"; then # SAFE: exact Fish completion files written by mo completion
             _remove_log_removed "$fish_file" "fish completion"
-            log_success "Removed Fish completions: $fish_file"
+            log_success "已移除 Fish 补全: $fish_file"
         else
-            log_warning "Could not remove Fish completions: $fish_file"
+            log_warning "无法移除 Fish 补全: $fish_file"
             helper_rc=1
         fi
     done < <(_remove_completion_fish_files)
@@ -167,8 +167,8 @@ remove_mole() {
     # The router loads update.sh before remove.sh; isolated helper tests may not.
     if declare -f is_nix_install > /dev/null 2>&1 && is_nix_install; then
         local review_icon="${ICON_REVIEW:-⊙}"
-        log_error "Mole was installed via Nix. Self-removal is disabled."
-        printf '%s To remove Mole: nix profile remove mole or remove from your Nix configuration\n' "$review_icon"
+        log_error "Mole 是通过 Nix 安装的。已禁用自行移除。"
+        printf '%s 若要移除 Mole: 运行 nix profile remove mole，或从 Nix 配置中删除\n' "$review_icon"
         exit 1
     fi
 
@@ -179,9 +179,9 @@ remove_mole() {
     fi
 
     if [[ -t 1 ]]; then
-        start_inline_spinner "Detecting Mole installations..."
+        start_inline_spinner "正在检测 Mole 安装..."
     else
-        echo "Detecting installations..."
+        echo "正在检测安装..."
     fi
 
     local is_homebrew=false
@@ -281,55 +281,55 @@ remove_mole() {
     local manual_count=${#manual_installs[@]}
     local alias_count=${#alias_installs[@]}
     if [[ "$is_homebrew" == "false" && ${manual_count:-0} -eq 0 && ${alias_count:-0} -eq 0 ]]; then
-        printf '%s\n\n' "${YELLOW}No Mole installation detected${NC}"
+        printf '%s\n\n' "${YELLOW}未检测到 Mole 安装${NC}"
         exit 0
     fi
 
     # Dry-run mode: show preview and exit without confirmation
     if [[ "$dry_run_mode" == "true" ]]; then
-        echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, no files will be removed"
+        echo -e "${YELLOW}${ICON_DRY_RUN} 预览模式${NC}，不会移除任何文件"
         echo ""
-        echo -e "${YELLOW}Remove Mole${NC}, would delete the following:"
+        echo -e "${YELLOW}移除 Mole${NC}，将删除以下内容:"
         if [[ "$is_homebrew" == "true" ]]; then
-            echo -e "  ${GRAY}${ICON_LIST} Would run: brew uninstall --force mole${NC}"
+            echo -e "  ${GRAY}${ICON_LIST} 将运行: brew uninstall --force mole${NC}"
         fi
         if [[ ${manual_count:-0} -gt 0 ]]; then
             for install in "${manual_installs[@]}"; do
-                [[ -f "$install" ]] && echo -e "  ${GRAY}${ICON_LIST} Would remove: ${install}${NC}"
+                [[ -f "$install" ]] && echo -e "  ${GRAY}${ICON_LIST} 将移除: ${install}${NC}"
             done
         fi
         if [[ ${alias_count:-0} -gt 0 ]]; then
             for alias in "${alias_installs[@]}"; do
-                [[ -f "$alias" ]] && echo -e "  ${GRAY}${ICON_LIST} Would remove: ${alias}${NC}"
+                [[ -f "$alias" ]] && echo -e "  ${GRAY}${ICON_LIST} 将移除: ${alias}${NC}"
             done
         fi
         local completion_rc
         while IFS= read -r completion_rc; do
             [[ -n "$completion_rc" ]] || continue
-            echo -e "  ${GRAY}${ICON_LIST} Would remove: Mole shell completion from $completion_rc${NC}"
+            echo -e "  ${GRAY}${ICON_LIST} 将移除: $completion_rc 中的 Mole shell 补全${NC}"
         done < <(_remove_completion_rc_files)
         local completion_fish
         while IFS= read -r completion_fish; do
             [[ -n "$completion_fish" ]] || continue
-            echo -e "  ${GRAY}${ICON_LIST} Would remove: $completion_fish${NC}"
+            echo -e "  ${GRAY}${ICON_LIST} 将移除: $completion_fish${NC}"
         done < <(_remove_completion_fish_files)
-        [[ -d "$HOME/.cache/mole" ]] && echo -e "  ${GRAY}${ICON_LIST} Would remove: $HOME/.cache/mole${NC}"
+        [[ -d "$HOME/.cache/mole" ]] && echo -e "  ${GRAY}${ICON_LIST} 将移除: $HOME/.cache/mole${NC}"
         if [[ -d "$remove_config_dir" ]]; then
             if [[ "$remove_config_dir" == "${HOME%/}/.config/mole" ]]; then
-                echo -e "  ${GRAY}${ICON_LIST} Would move to Trash: $remove_config_dir${NC}"
+                echo -e "  ${GRAY}${ICON_LIST} 将移到废纸篓: $remove_config_dir${NC}"
             else
-                echo "  ${ICON_LIST} $remove_config_dir (kept for manual review)"
+                echo "  ${ICON_LIST} ${remove_config_dir}（保留供手动检查）"
             fi
         fi
-        [[ -d "$HOME/Library/Logs/mole" ]] && echo "  ${ICON_LIST} $HOME/Library/Logs/mole (kept, operation history)"
+        [[ -d "$HOME/Library/Logs/mole" ]] && echo "  ${ICON_LIST} $HOME/Library/Logs/mole（保留，操作历史）"
 
-        printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} Dry run complete, no changes made"
+        printf '\n%s\n\n' "${GREEN}${ICON_SUCCESS}${NC} 预览完成，未做任何更改"
         exit 0
     fi
 
-    echo -e "${YELLOW}Remove Mole${NC}, will delete the following:"
+    echo -e "${YELLOW}移除 Mole${NC}，将删除以下内容:"
     if [[ "$is_homebrew" == "true" ]]; then
-        echo "  ${ICON_LIST} Mole via Homebrew"
+        echo "  ${ICON_LIST} 通过 Homebrew 安装的 Mole"
     fi
     for install in ${manual_installs[@]+"${manual_installs[@]}"} ${alias_installs[@]+"${alias_installs[@]}"}; do
         echo "  ${ICON_LIST} $install"
@@ -337,7 +337,7 @@ remove_mole() {
     local completion_rc
     while IFS= read -r completion_rc; do
         [[ -n "$completion_rc" ]] || continue
-        echo "  ${ICON_LIST} Mole shell completion in $completion_rc"
+        echo "  ${ICON_LIST} $completion_rc 中的 Mole shell 补全"
     done < <(_remove_completion_rc_files)
     local completion_fish
     while IFS= read -r completion_fish; do
@@ -345,24 +345,24 @@ remove_mole() {
         echo "  ${ICON_LIST} $completion_fish"
     done < <(_remove_completion_fish_files)
     if [[ "$remove_config_dir" == "${HOME%/}/.config/mole" ]]; then
-        echo "  ${ICON_LIST} ~/.config/mole (to Trash)"
+        echo "  ${ICON_LIST} ~/.config/mole（移到废纸篓）"
     elif [[ -d "$remove_config_dir" ]]; then
-        echo "  ${ICON_LIST} $remove_config_dir (kept for manual review)"
+        echo "  ${ICON_LIST} ${remove_config_dir}（保留供手动检查）"
     fi
     echo "  ${ICON_LIST} ~/.cache/mole"
-    [[ -d "$HOME/Library/Logs/mole" ]] && echo "  ${ICON_LIST} ~/Library/Logs/mole (kept, operation history)"
+    [[ -d "$HOME/Library/Logs/mole" ]] && echo "  ${ICON_LIST} ~/Library/Logs/mole（保留，操作历史）"
     # A read from a non-terminal fails and becomes an empty key, which the
     # case below treats as Enter: a script or background runner could confirm
     # removal without user consent. Only a real terminal may answer; tests
     # opt in through MOLE_TEST_MODE and drive the prompt explicitly.
     if [[ ! -t 0 && "${MOLE_TEST_MODE:-0}" != "1" ]]; then
         echo ""
-        log_error "Removal confirmation needs an interactive terminal; Mole was not removed."
-        log_info "Run mo remove from an interactive terminal, or use mo remove --dry-run to preview"
+        log_error "移除确认需要交互式终端；Mole 未被移除。"
+        log_info "请在交互式终端中运行 mo remove，或使用 mo remove --dry-run 预览"
         exit 1
     fi
 
-    echo -ne "${PURPLE}${ICON_ARROW}${NC} Press ${GREEN}Enter${NC} to confirm, ${GRAY}ESC${NC} to cancel: "
+    echo -ne "${PURPLE}${ICON_ARROW}${NC} 按 ${GREEN}Enter${NC} 确认，按 ${GRAY}ESC${NC} 取消: "
 
     drain_pending_input # Clean up any pending input before confirmation
     local key="" key_rc=0
@@ -375,8 +375,8 @@ remove_mole() {
             key=""
         else
             echo ""
-            log_error "Could not read the removal confirmation; Mole was not removed."
-            log_info "Run mo remove from an interactive terminal; nothing was changed"
+            log_error "无法读取移除确认；Mole 未被移除。"
+            log_info "请在交互式终端中运行 mo remove；未做任何更改"
             exit 1
         fi
     fi
@@ -396,21 +396,21 @@ remove_mole() {
     local has_error=false
     if [[ "$is_homebrew" == "true" ]]; then
         if [[ -z "$brew_cmd" ]]; then
-            log_error "Homebrew command not found. Please ensure Homebrew is installed and in your PATH."
-            log_warning "Manual step: brew uninstall --force mole"
+            log_error "未找到 Homebrew 命令。请确认已安装 Homebrew 并且它在 PATH 中。"
+            log_warning "手动步骤: brew uninstall --force mole"
             exit 1
         fi
 
-        log_info "Attempting to uninstall Mole via Homebrew..."
+        log_info "正在尝试通过 Homebrew 卸载 Mole..."
         local brew_uninstall_output
         if ! brew_uninstall_output=$("$brew_cmd" uninstall --force mole 2>&1); then
             has_error=true
-            log_error "Homebrew uninstallation failed:"
+            log_error "Homebrew 卸载失败:"
             printf "%s\n" "$brew_uninstall_output" | sed "s/^/${RED}  | ${NC}/" >&2
-            log_warning "Manual step: ${YELLOW}brew uninstall --force mole${NC}"
+            log_warning "手动步骤: ${YELLOW}brew uninstall --force mole${NC}"
             echo "" # Add a blank line for readability
         else
-            log_success "Mole uninstalled via Homebrew."
+            log_success "已通过 Homebrew 卸载 Mole。"
         fi
     fi
     # Aliases can be links to mole, so remove them while their target can
@@ -422,16 +422,16 @@ remove_mole() {
         fi
         if [[ ! -w "$(dirname "$install")" ]]; then
             if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
-                log_warning "Could not remove $install: admin access is unavailable in test mode"
+                log_warning "无法移除 $install: 测试模式中无法获得管理员权限"
                 has_error=true
             elif ! sudo rm -f "$install"; then
-                log_warning "Could not remove $install"
+                log_warning "无法移除 $install"
                 has_error=true
             else
                 _remove_log_removed "$install" "launcher"
             fi
         elif ! rm -f "$install"; then
-            log_warning "Could not remove $install"
+            log_warning "无法移除 $install"
             has_error=true
         else
             _remove_log_removed "$install" "launcher"
@@ -444,7 +444,7 @@ remove_mole() {
     fi
     if [[ -d "$HOME/.cache/mole" ]]; then
         if ! rm -rf "$HOME/.cache/mole"; then # SAFE: hardcoded Mole-owned dir, -d guarded
-            log_warning "Could not remove $HOME/.cache/mole"
+            log_warning "无法移除 $HOME/.cache/mole"
             has_error=true
         else
             _remove_log_removed "$HOME/.cache/mole" "cache"
@@ -468,7 +468,7 @@ remove_mole() {
         if ! mkdir -p "$HOME/.Trash" 2> /dev/null ||
             ! mv -f "$remove_config_dir" "$config_trash" 2> /dev/null; then
             has_error=true
-            log_warning "Could not move $remove_config_dir to Trash; left in place"
+            log_warning "无法将 $remove_config_dir 移到废纸篓；已留在原处"
         fi
     fi
     # ~/Library/Logs/mole stays. operations.log and deletions.log are the
@@ -477,9 +477,9 @@ remove_mole() {
 
     local final_message
     if [[ "$has_error" == "true" ]]; then
-        final_message="${YELLOW}${ICON_ERROR} Mole uninstalled with some errors, thank you for using Mole!${NC}"
+        final_message="${YELLOW}${ICON_ERROR} Mole 已卸载，但出现了一些错误，感谢使用 Mole！${NC}"
     else
-        final_message="${GREEN}${ICON_SUCCESS} Mole uninstalled successfully, thank you for using Mole!${NC}"
+        final_message="${GREEN}${ICON_SUCCESS} Mole 已成功卸载，感谢使用 Mole！${NC}"
     fi
     printf '\n%s\n\n' "$final_message"
 

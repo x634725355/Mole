@@ -555,7 +555,7 @@ func TestDuFailureKeepsDiagnosticAndPartialBytes(t *testing.T) {
 			m := model{
 				path: "/", isOverview: true, width: 80, height: 24,
 				entries: []dirEntry{
-					{Name: "Xcode Simulators", Path: root, IsDir: true, Size: -1},
+					{Name: "Xcode 模拟器", Path: root, IsDir: true, Size: -1},
 					{Name: "Pending", Path: pending, IsDir: true, Size: -1},
 				},
 				overviewScanningSet: map[string]*scanPublication{pending: {}},
@@ -564,7 +564,7 @@ func TestDuFailureKeepsDiagnosticAndPartialBytes(t *testing.T) {
 			m = updated.(model)
 			wantReason := tc.diagnostic
 			if tc.permission {
-				wantReason = "access denied"
+				wantReason = "无访问权限"
 			}
 			for _, width := range []int{60, 80, 120} {
 				m.width = width

@@ -228,9 +228,9 @@ for idx in range(1, len(chunks), 5):
     if kind == 'browse':
         lines = ansi.sub('', stderr).splitlines()
         controls = [line for line in lines if re.match(
-            r'(?:↑↓|Space Select|A All|Enter Save|Q Cancel|S |O |/ Search|h/l Page)', line)]
+            r'(?:↑↓|Space 选择|A All|Enter Save|Q Cancel|S |O |/ Search|h/l Page)', line)]
         footer = ' | '.join(controls)
-        for key in ('Space Select', 'Enter Save', 'Q Cancel'):
+        for key in ('Space 选择', 'Enter Save', 'Q Cancel'):
             assert key in footer, (columns, mode, key, controls)
         for index, line in enumerate(controls):
             assert len(line) <= columns, (columns, line)
@@ -250,11 +250,11 @@ for idx in range(1, len(chunks), 5):
         item_rows = [line for line in lines if 'App ' in line]
         assert len(item_rows) == 12 - 4 - len(controls), (columns, mode, len(item_rows), controls)
     else:
-        frame = next(frame for frame in stderr.split('\x1b[H') if 'Enter Apply' in frame)
+        frame = next(frame for frame in stderr.split('\x1b[H') if 'Enter 应用' in frame)
         lines = ansi.sub('', frame).splitlines()
-        controls = [line for line in lines if line.startswith('Enter Apply')]
+        controls = [line for line in lines if line.startswith('Enter 应用')]
         assert len(controls) == 1 and len(controls[0]) <= columns, (columns, controls)
-        assert 'Esc Clear' in controls[0], (columns, controls)
+        assert 'Esc 清除' in controls[0], (columns, controls)
         if columns >= 50:
             assert 'Backspace' in controls[0] and 'Ctrl+U Clear' in controls[0], controls
     cases += 1

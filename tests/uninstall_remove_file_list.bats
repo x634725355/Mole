@@ -1115,7 +1115,7 @@ files_cleaned=0
 total_items=0
 _batch_execute_removals > "$HOME/batch.out" 2>&1
 [[ -d "$kept/Data" ]] || { echo "container moved"; exit 1; }
-grep -Fq "macOS denied access" "$HOME/batch.out" || { cat "$HOME/batch.out"; exit 2; }
+grep -Fq "macOS 拒绝访问" "$HOME/batch.out" || { cat "$HOME/batch.out"; exit 2; }
 [[ $total_size_freed -eq $((500 - kept_kb)) ]] || { echo "freed=$total_size_freed kept=$kept_kb"; cat "$HOME/batch.out"; exit 3; }
 SCRIPT
     [ "$status" -eq 0 ] || { echo "status=$status"; echo "$output"; return 1; }

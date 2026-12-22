@@ -212,7 +212,7 @@ EOF
 
     local log_file="$HOME/Library/Logs/mole/mole.log"
     [[ -f "$log_file" ]] || return 1
-    grep -q "ERROR: $message" "$log_file"
+    grep -q "错误: $message" "$log_file"
 }
 
 @test "log_operation recreates operations log if the log directory disappears mid-session" {
@@ -1265,7 +1265,7 @@ EOF
             update_progress_if_needed 5 10 last_tick 1
             pid_after="$INLINE_SPINNER_PID"
             for _ in $(/usr/bin/seq 50); do
-                /usr/bin/grep -q "Scanning items... 5/10" "$RAW" 2> /dev/null && break
+                /usr/bin/grep -q "正在扫描项目... 5/10" "$RAW" 2> /dev/null && break
                 /bin/sleep 0.1
             done
             stop_inline_spinner
@@ -1275,7 +1275,7 @@ EOF
     raw_content="$(cat "$raw")"
     # Print the PTY capture so a failure explains itself instead of being
     # retuned blind.
-    [[ "$raw_content" == *"Scanning items... 5/10"* ]] || { cat -v "$raw"; return 1; }
+    [[ "$raw_content" == *"正在扫描项目... 5/10"* ]] || { cat -v "$raw"; return 1; }
     [[ "$raw_content" == *"PID_STABLE"* ]] || { cat -v "$raw"; return 1; }
 }
 
@@ -1296,7 +1296,7 @@ EOF
         '
     [ "$status" -eq 0 ]
     [[ "$(wc -l < "$calls" | tr -d ' ')" == "1" ]] || return 1
-    [[ "$(cat "$spins")" == "Scanning items... 1/10" ]] || return 1
+    [[ "$(cat "$spins")" == "正在扫描项目... 1/10" ]] || return 1
     [[ "$output" == "last_tick=1000000" || "$output" == "last_tick=1000001" ]]
 }
 
@@ -1324,7 +1324,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "status=$status"; return 1; }
     [[ "$output" =~ ^last_tick=[0-9]+$ ]] || return 1
     [ "${output#last_tick=}" -ge 1000100 ] || return 1
-    [[ "$(cat "$spins")" == $'Scanning items... 1/10\nScanning items... 3/10' ]]
+    [[ "$(cat "$spins")" == $'正在扫描项目... 1/10\n正在扫描项目... 3/10' ]]
 }
 
 @test "safe_clear_lines emits the same erase sequence per line to the target device" {
@@ -1846,7 +1846,7 @@ printf '%s:%s\n' \"\$rc\" \"\$MOLE_HAS_FDA\"
         printf "%s|%s|%s\n" "$(mole_count_label 1 dir)" "$(mole_count_label 0 item)" "$(mole_count_label 12 item)"
     '
     [ "$status" -eq 0 ] || return 1
-    [ "$output" = "1 dir|0 items|12 items" ]
+    [ "$output" = "1 个目录|0 项|12 项" ]
 }
 
 @test "mole_applescript_escape leaves no bare quote or trailing backslash in an AppleScript literal" {
