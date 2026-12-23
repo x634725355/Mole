@@ -159,7 +159,7 @@ clean_github_cli_cache
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI 缓存 · would clean"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · 将清理"* ]] || return 1
     [ "$(grep -cFx 'config clear-cache --help' "$trace")" -eq 1 ] || return 1
     run grep -qFx 'config clear-cache' "$trace"
     [ "$status" -eq 1 ] || return 1
@@ -189,12 +189,12 @@ EOF
     run env HOME="$HOME" PATH="$HOME/bin:/usr/bin:/bin" PROJECT_ROOT="$PROJECT_ROOT" \
         GH_TRACE="$trace" /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"OPLOG:REMOVED|$HOME/.cache/gh|owner command: GitHub CLI 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"OPLOG:REMOVED|$HOME/.cache/gh|owner command: GitHub CLI cache"* ]] || { echo "$output"; return 1; }
 
     run env HOME="$HOME" PATH="$HOME/bin:/usr/bin:/bin" PROJECT_ROOT="$PROJECT_ROOT" \
         GH_TRACE="$trace" GH_CLEAR_RC=1 /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"GitHub CLI 缓存 · stopped (owner cleanup failed)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"GitHub CLI 缓存 · 已停止 (所属工具清理失败)"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
 }
 
@@ -420,7 +420,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "$(grep -cFx 'config clear-cache' "$trace")" -eq 1 ] || return 1
-    [[ "$output" == *"GitHub CLI 缓存 · stopped (owner cleanup failed)"* ]] || return 1
+    [[ "$output" == *"GitHub CLI 缓存 · 已停止 (所属工具清理失败)"* ]] || return 1
     [[ "$output" == *"SAFE:Google Cloud 日志"* ]] || return 1
 }
 
@@ -1136,7 +1136,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Gradle targets · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Gradle 目标 · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:Gradle"* ]] || return 1
 }
 
@@ -1272,7 +1272,7 @@ EOF
     [[ "$output" != *"UNEXPECTED_DEFER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN:Gradle daemon"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN:Gradle workers"* ]] || return 1
-    [[ "$output" != *"process state unknown"* ]]
+    [[ "$output" != *"进程状态未知"* ]]
 }
 
 @test "clean_dev_jvm ignores broken-symlink-only Gradle roots while active" {
@@ -1367,10 +1367,10 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
-    [[ "$output" == *"npm 缓存目录 (custom path)|/tmp/mole-custom-npm-cache/_cacache/*"* ]] || return 1
+    [[ "$output" == *"npm 缓存目录（自定义路径）|/tmp/mole-custom-npm-cache/_cacache/*"* ]] || return 1
     [[ "$output" != *"/_npx/"* ]] || return 1
-    [[ "$output" == *"npm 日志 (custom path)|/tmp/mole-custom-npm-cache/_logs/*"* ]] || return 1
-    [[ "$output" == *"npm 预构建 (custom path)|/tmp/mole-custom-npm-cache/_prebuilds/*"* ]]
+    [[ "$output" == *"npm 日志（自定义路径）|/tmp/mole-custom-npm-cache/_logs/*"* ]] || return 1
+    [[ "$output" == *"npm 预构建（自定义路径）|/tmp/mole-custom-npm-cache/_prebuilds/*"* ]]
 }
 
 @test "clean_dev_npm preserves installed npx packages in default and custom caches (#1870)" {
@@ -1533,7 +1533,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
-    [[ "$output" != *"(custom path)"* ]]
+    [[ "$output" != *"（自定义路径）"* ]]
 }
 
 @test "clean_dev_npm treats default cache path with trailing slash as same path" {
@@ -1559,7 +1559,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"npm 缓存目录|$HOME/.npm/_cacache/*"* ]] || return 1
-    [[ "$output" != *"(custom path)"* ]]
+    [[ "$output" != *"（自定义路径）"* ]]
 }
 
 @test "clean_dev_npm cleans default bun cache when bun is unavailable" {
@@ -1732,7 +1732,7 @@ mkdir -p "$(dirname "$LOG_FILE")"
 : > "$LOG_FILE"
 clean_dev_npm
 echo "RM_RC=$BUN_RM_RC"
-grep -c 'bun 缓存 超时 and was skipped: .*bun pm cache rm$' "$LOG_FILE" | sed 's/^/TIMEOUT_LOGGED=/' || true
+grep -c 'bun 缓存 timed out and was skipped: .*bun pm cache rm$' "$LOG_FILE" | sed 's/^/TIMEOUT_LOGGED=/' || true
 EOF
 
         [ "$status" -eq 0 ] || { echo "rc=$rm_rc $output"; return 1; }
@@ -1906,7 +1906,7 @@ for OWNER_STATE in 0 1 2; do
     uv_left=kept bun_left=kept
     [[ -e "$HOME/.cache/uv/wheels-v5/w.whl" ]] || uv_left=removed
     [[ -e "$HOME/.bun/install/cache/pkg/b.tgz" ]] || bun_left=removed
-    unknown=$(printf '%s\n' "$out" | grep -c '已停止（进程状态未知）' || true)
+    unknown=$(printf '%s\n' "$out" | grep -c '已停止 (进程状态未知)' || true)
     echo "STATE=$OWNER_STATE UV=$uv_left BUN=$bun_left UNKNOWN=$unknown"
 done
 EOF
@@ -2076,7 +2076,7 @@ EOF
     # A local engine that does not answer is never started or pruned.
     _run_clean_dev_docker "$HOME/docker-prune-stopped" DOCKER_TEST_INFO_RC=1
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Docker build cache"* && "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"Docker 构建缓存"* && "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
     [[ "$(cat "$HOME/docker-prune-stopped/docker.calls")" != *"prune"* ]] || { cat "$HOME/docker-prune-stopped/docker.calls"; return 1; }
 }
 
@@ -2084,14 +2084,14 @@ EOF
     _docker_prune_fake
     _run_clean_dev_docker "$HOME/docker-prune-dry" DRY_RUN=true
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker 构建缓存和悬空镜像 · would prune, build cache unused for 7 days"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · 将清理，构建缓存已 7 天未使用"* ]] || { echo "$output"; return 1; }
     [[ "$(cat "$HOME/docker-prune-dry/docker.calls")" != *"prune"* ]] || { cat "$HOME/docker-prune-dry/docker.calls"; return 1; }
 
     # The preview names only the prunes the real run would make.
     _run_clean_dev_docker "$HOME/docker-prune-dry-noctx" DRY_RUN=true DOCKER_TEST_CONTEXT=FAIL
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Docker 构建缓存和悬空镜像 · would prune dangling images"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"build cache unused"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Docker 构建缓存和悬空镜像 · 将清理悬空镜像"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"构建缓存已"* ]] || { echo "$output"; return 1; }
 
     local test_home="$HOME/docker-prune-whitelist"
     rm -rf "$test_home"
@@ -2116,7 +2116,7 @@ EOF
     _docker_prune_fake
     _run_clean_dev_docker "$HOME/docker-prune-timeout" DOCKER_TEST_BUILDER_RC=124
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"WARN:Docker 构建缓存和悬空镜像: docker builder prune 超时 and was skipped"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"WARN:Docker 构建缓存和悬空镜像: docker builder prune timed out and was skipped"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"Docker 构建缓存和悬空镜像 · "*"12.0MB"*"RC=0 CANCEL=0"* ]] || { echo "$output"; return 1; }
 
     _run_clean_dev_docker "$HOME/docker-prune-signal" DOCKER_TEST_BUILDER_RC=130
@@ -2162,7 +2162,7 @@ clean_dev_docker
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"OrbStack container data · 4M"* ]] || return 1
+    [[ "$output" == *"OrbStack 容器数据 · 4M"* ]] || return 1
     [[ "$output" == *"Docker BuildX 缓存|$HOME/.docker/buildx/cache/*"* ]] || return 1
     [[ "$output" != *"data.img.raw"* ]] || return 1
     [[ "$output" != *"swap.img"* ]]
@@ -2278,8 +2278,8 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" != *"Codex runtimes · skipped"* ]] || return 1
-    [[ "$output" != *"Codex Desktop update staging · skipped"* ]] || return 1
+    [[ "$output" != *"Codex 运行时 · 已跳过"* ]] || return 1
+    [[ "$output" != *"Codex Desktop 更新暂存 · 已跳过"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]] || return 1
 }
 
@@ -2302,7 +2302,7 @@ clean_codex_runtimes
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Codex runtimes · manual review (1M)"* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 需手动检查 (1M)"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:Codex CLI 运行时|$HOME/.cache/codex-runtimes/codex-primary-runtime"* ]]
 }
 
@@ -2333,7 +2333,7 @@ echo "SIGNAL_RC=$rc"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Codex runtimes · manual review"$'\n'"TIMEOUT_RC=0"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Codex 运行时 · 需手动检查"$'\n'"TIMEOUT_RC=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"CANCELLED:124"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CANCELLED:130"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"SIGNAL_RC=130"* ]]
@@ -2368,7 +2368,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"SAFE_CLEAN:"*"incomplete-old"* ]] || return 1
-    [[ "$output" == *"Codex runtimes · manual review (1024KB)"* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 需手动检查 (1024KB)"* ]] || return 1
     [[ "$output" != *"5120KB"* ]] || return 1
 }
 
@@ -2402,7 +2402,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"KEPT:"*"incomplete-old"* ]] || return 1
-    [[ "$output" == *"Codex runtimes · manual review (5120KB)"* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 需手动检查 (5120KB)"* ]] || return 1
 }
 
 @test "clean_codex_runtimes dry-run does not predict retained bytes" {
@@ -2426,8 +2426,8 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"PREVIEW:"*"incomplete-old"* ]] || return 1
-    [[ "$output" == *"Codex runtimes · manual review"* ]] || return 1
-    [[ "$output" != *"manual review ("* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 需手动检查"* ]] || return 1
+    [[ "$output" != *"需手动检查 ("* ]] || return 1
 }
 
 @test "clean_codex_runtimes stops before survivor sizing when cleanup is cancelled" {
@@ -2455,7 +2455,7 @@ EOF
         [[ "$output" == *"GUARD:1"* ]] || return 1
         [[ "$output" != *"GUARD:2"* ]] || return 1
         [[ "$output" != *"UNEXPECTED_SIZE"* ]] || return 1
-        [[ "$output" != *"manual review"* ]] || return 1
+        [[ "$output" != *"需手动检查"* ]] || return 1
     done
 }
 
@@ -2503,7 +2503,7 @@ clean_codex_runtimes
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Codex runtimes · skipped"* ]] || return 1
+    [[ "$output" != *"Codex 运行时 · 已跳过"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]]
 }
 
@@ -2570,7 +2570,7 @@ clean_codex_runtimes
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Codex runtimes · 已跳过（白名单）"* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 已跳过（白名单）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]]
 }
 
@@ -2591,8 +2591,8 @@ clean_codex_runtimes
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Codex runtimes · manual review"* ]] || return 1
-    [[ "$output" == *"Codex runtimes · 已跳过（白名单）"* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 需手动检查"* ]] || return 1
+    [[ "$output" == *"Codex 运行时 · 已跳过（白名单）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]]
 }
 
@@ -2768,7 +2768,7 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"skipped (Codex running)"* ]] || return 1
+    [[ "$output" != *"Codex Desktop 更新暂存 · 已跳过"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]] || return 1
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=false /bin/bash --noprofile --norc << 'EOF'
@@ -2783,7 +2783,7 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"skipped (updater running)"* ]] || return 1
+    [[ "$output" != *"Codex Desktop 更新暂存 · 已跳过"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]] || return 1
 }
 
@@ -2810,7 +2810,7 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"skipped (files in use)"* ]] || return 1
+    [[ "$output" != *"Codex Desktop 更新暂存 · 已跳过"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]] || return 1
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=false \
@@ -2846,7 +2846,7 @@ clean_codex_desktop_staging
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"would skip (whitelist)"* ]] || return 1
+    [[ "$output" == *"将跳过（白名单）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:"* ]] || return 1
 }
 
@@ -2879,7 +2879,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"open-file check unavailable"* ]] || return 1
+    [[ "$output" == *"无法检查打开的文件"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SAFE_CLEAN"* ]]
 }
 
@@ -3153,7 +3153,7 @@ EOF
         /bin/mv "$cache_root-original" "$cache_root"
     fi
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary 缓存 · 已停止（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"PyInstaller binary 缓存 · 已停止 (进程状态未知)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN="* ]]
 }
 
@@ -3213,7 +3213,7 @@ clean_pyinstaller_bincache
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary 缓存 · stopped (process or cache path state unknown)"* ]] || return 1
+    [[ "$output" == *"PyInstaller binary 缓存 · 已停止 (进程或缓存路径状态未知)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN="* ]] || return 1
     [ -f "$outside_root/bincache00py314/private-data" ]
 }
@@ -3361,7 +3361,7 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust cargo 缓存 · stopped (cache path leaves CARGO_HOME)"* ]] || return 1
+    [[ "$output" == *"Rust cargo 缓存 · 已停止（缓存路径超出 CARGO_HOME）"* ]] || return 1
     [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ -d "$outside_root/crate-data" ]]
 }
@@ -3435,7 +3435,7 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust dependency cache · 已停止（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Rust 依赖缓存 · 已停止（进程状态未知）"* ]] || return 1
     [[ "$output" != *"DELETE=Rust cargo 缓存"* ]] || return 1
     [[ "$output" != *"DELETE=Rust crate sources"* ]] || return 1
     [[ "$output" != *"DELETE=Cargo git cache"* ]] || return 1
@@ -3500,7 +3500,7 @@ clean_dev_rust
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust cargo 缓存 · stopped (process or cache path state unknown)"* ]] || {
+    [[ "$output" == *"Rust cargo 缓存 · 已停止 (进程或缓存路径状态未知)"* ]] || {
         echo "$output"
         return 1
     }
@@ -3892,7 +3892,7 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module 缓存 · stopped (symlinked module root)"* ]] || {
+    [[ "$output" == *"Go module 缓存 · 已停止（模块根目录是符号链接）"* ]] || {
         echo "$output"
         return 1
     }
@@ -3954,7 +3954,7 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module 缓存 · stopped (symlinked module root)"* ]] || {
+    [[ "$output" == *"Go module 缓存 · 已停止 (模块根目录是符号链接)"* ]] || {
         echo "$output"
         return 1
     }
@@ -4084,8 +4084,8 @@ clean_dev_go
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module 缓存 · would clean"* ]] || return 1
-    [[ "$output" == *"Go build 缓存 · would clean"* ]] || return 1
+    [[ "$output" == *"Go module 缓存 · 将清理"* ]] || return 1
+    [[ "$output" == *"Go build 缓存 · 将清理"* ]] || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOMODCACHE=$module_root go clean -n -modcache" "$trace" || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -n -cache" "$trace" || return 1
     rm -f "$trace"
@@ -4175,7 +4175,7 @@ EOF
         GO_MODULE_ROOT="$module_root" GO_BUILD_ROOT="$build_root" \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go build 缓存 · would clean"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Go build 缓存 · 将清理"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
     rm -rf "$module_root" "$build_root"
 }
@@ -4248,9 +4248,9 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"rc=0"* ]] || return 1
     [[ "$output" == *"CANCEL=0"* ]] || return 1
-    [[ "$output" == *"Go module 缓存 · stopped (超时)"* ]] || return 1
+    [[ "$output" == *"Go module 缓存 · 已停止（超时）"* ]] || return 1
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -cache" "$trace" || return 1
-    grep -qF "Go module 缓存 超时 after" "$HOME/Library/Logs/mole/mole.log" || return 1
+    grep -qF "Go module 缓存 timed out after" "$HOME/Library/Logs/mole/mole.log" || return 1
     rm -f "$trace"
     rm -rf "$module_root" "$build_root"
 }
@@ -4397,7 +4397,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"rc=0"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"CANCEL=0"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go module 缓存 · stopped (owner cleanup failed)"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Go module 缓存 · 已停止（所属工具清理失败）"* ]] || { echo "$output"; return 1; }
     grep -qFx "env GOFLAGS=-modcacherw GOTOOLCHAIN=local GOCACHE=$build_root go clean -cache" "$trace" || return 1
     rm -f "$trace"
     rm -rf "$module_root" "$build_root"
@@ -4536,7 +4536,7 @@ clean_go_cache_root "$GO_CACHE_ROOT" GOCACHE -cache "Go build 缓存"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go build 缓存 · stopped (cache path state unknown)"* ]] || return 1
+    [[ "$output" == *"Go build 缓存 · 已停止 (缓存路径状态未知)"* ]] || return 1
     [ ! -e "$trace" ] || return 1
     [ -d "$outside_root/private" ] || return 1
     rm -f "$cache_root"
@@ -4639,7 +4639,7 @@ EOF
     local nuget_lines
     nuget_lines=$(printf '%s\n' "$output" | grep 'NuGet') || return 1
     [[ "$nuget_lines" == *"/.local/share/NuGet/"* ]] || return 1
-    [[ "$(printf '%s\n' "$nuget_lines" | grep -vc '^NuGet [A-Za-z]* cache|')" == 0 ]] || { echo "$output"; return 1; }
+    [[ "$(printf '%s\n' "$nuget_lines" | grep -vc '^NuGet .* 缓存|')" == 0 ]] || { echo "$output"; return 1; }
     [[ "$output" == *"Zig 缓存"* ]]
 }
 
@@ -4678,7 +4678,7 @@ nuget_process_state() { return "$OWNER_STATE"; }
 for OWNER_STATE in 0 1 2; do
     seed
     out=$(clean_nuget_http_cache 2>&1) || { echo "RC:$OWNER_STATE:$?"; exit 1; }
-    unknown=$(printf '%s\n' "$out" | grep -c '已停止（进程状态未知）' || true)
+    unknown=$(printf '%s\n' "$out" | grep -c '已停止 (进程状态未知)' || true)
     echo "STATE=$OWNER_STATE$(report) UNKNOWN=$unknown"
 done
 # A linked NuGet folder is never followed.
@@ -4787,7 +4787,7 @@ arduino_process_state() { return "$OWNER_STATE"; }
 for OWNER_STATE in 0 1 2; do
     seed
     out=$(clean_arduino_staging_cache 2>&1) || { echo "RC:$OWNER_STATE:$?"; exit 1; }
-    unknown=$(printf '%s\n' "$out" | grep -c '已停止（进程状态未知）' || true)
+    unknown=$(printf '%s\n' "$out" | grep -c '已停止 (进程状态未知)' || true)
     echo "STATE=$OWNER_STATE$(report) UNKNOWN=$unknown"
 done
 # Linked staging, Arduino15, or packages/libraries folders are never followed.
@@ -4913,8 +4913,8 @@ clean_dev_misc
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Chrome DevTools MCP browser cache"* ]] || return 1
-    [[ "$output" != *"Chrome DevTools MCP cache"* ]]
+    [[ "$output" == *"Chrome DevTools MCP 浏览器缓存"* ]] || return 1
+    [[ "$output" != *"Chrome DevTools MCP 缓存"* ]]
 }
 
 @test "clean_dev_misc skips Chrome DevTools MCP cache when server is running" {
@@ -4938,8 +4938,8 @@ clean_dev_misc
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Chrome DevTools MCP caches · skipped"* ]] || return 1
-    [[ "$output" != *"Chrome DevTools MCP browser cache"* ]]
+    [[ "$output" != *"Chrome DevTools MCP 缓存 · 已跳过"* ]] || return 1
+    [[ "$output" != *"Chrome DevTools MCP 浏览器缓存"* ]]
 }
 
 @test "clean_chrome_devtools_mcp_caches preserves profile state" {
@@ -4964,9 +4964,9 @@ clean_chrome_devtools_mcp_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP browser cache|$profile/Default/Cache/"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP code cache|$profile/Default/Code Cache/"* ]] || return 1
-    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP GPU cache|$profile/Default/GPUCache/"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP 浏览器缓存|$profile/Default/Cache/"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP 代码缓存|$profile/Default/Code Cache/"* ]] || return 1
+    [[ "$output" == *"SAFE_CLEAN:Chrome DevTools MCP GPU 缓存|$profile/Default/GPUCache/"* ]] || return 1
     [[ "$output" == *"SWC:Chrome DevTools MCP|$profile/Default/Service Worker/CacheStorage"* ]] || return 1
     [[ "$output" != *"Cookies"* ]] || return 1
     [[ "$output" != *"Local Storage"* ]] || return 1
@@ -4996,7 +4996,7 @@ EOF
     [[ "$output" != *"UNEXPECTED_DEFER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SWC"* ]] || return 1
-    [[ "$output" != *"process state unknown"* ]]
+    [[ "$output" != *"进程状态未知"* ]]
 }
 
 @test "clean_chrome_devtools_mcp_caches recognizes root-level cache candidates" {
@@ -5631,7 +5631,7 @@ EOF
     [[ "$output" != *"/new/"* ]] || return 1
     [[ "$output" != *"/completed/"* ]] || return 1
     [[ "$output" != *"settings.dat"* ]] || return 1
-    [[ "$output" == *"Cleaned 1 stale Codex 崩溃报告"* ]]
+    [[ "$output" == *"已清理 1 个早于 30 天的过期 Codex 崩溃报告"* ]]
 }
 
 @test "clean_codex_crashpad_pending defers while Codex or its crash handler runs" {
@@ -5693,7 +5693,7 @@ EOF
     }
     [[ "$output" != *"UNEXPECTED_DELETE"* ]] || return 1
     [[ "${output%%---open-files---*}" == *"已跳过（进程状态未知）"* ]] || return 1
-    [[ "${output##*---open-files---}" == *"skipped (reports in use)"* ]] || return 1
+    [[ "${output##*---open-files---}" == *"已跳过（报告正在使用）"* ]] || return 1
     [[ -f "$pending/stale.dmp" ]]
 }
 
@@ -5770,7 +5770,7 @@ EOF
     [[ "$output" != *"slow cache"* ]] || return 1
     [[ "$output" == *"ACTIVITIES=1"* ]] || return 1
     [[ "$output" == *"CANCEL=0"* ]] || return 1
-    grep -qF "WARNING: slow cache 超时 and was skipped: owner_timeout" \
+    grep -qF "WARNING: slow cache timed out and was skipped: owner_timeout" \
         "$HOME/Library/Logs/mole/mole.log"
 }
 
@@ -6104,7 +6104,7 @@ clean_dev_nix
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ ! -s "$trace" ] || { cat "$trace"; return 1; }
-    [[ "$output" == *"Nix 存储垃圾 · would clean"* ]]
+    [[ "$output" == *"Nix 存储垃圾 · 将清理"* ]]
 }
 
 @test "clean_dev_npm runs npm cache clean under the owner-command timeout" {
@@ -6132,7 +6132,7 @@ npm() {
 clean_dev_npm
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    grep -qx 'TIMEOUT:77:npm 缓存 clean --force' "$trace" || { cat "$trace"; return 1; }
+    grep -qx 'TIMEOUT:77:npm cache clean --force' "$trace" || { cat "$trace"; return 1; }
     grep -qx 'NPM:cache clean --force' "$trace"
 }
 
@@ -6499,7 +6499,7 @@ for DRY_RUN in false true; do
         out=$(clean_micromamba_caches) || rc=$?
         if [[ "$PROBE_MODE" == protected ]]; then
             if [[ "$DRY_RUN" == true ]]; then
-                [[ "$out" == *"micromamba 索引/压缩包缓存 · would skip (whitelist)"* ]] || { echo "ROW:$out"; exit 1; }
+                [[ "$out" == *"micromamba 索引/压缩包缓存 · 将跳过（白名单）"* ]] || { echo "ROW:$out"; exit 1; }
             else
                 [[ "$out" == *"micromamba 索引/压缩包缓存 · 已跳过（白名单）"* ]] || { echo "ROW:$out"; exit 1; }
             fi
@@ -6614,13 +6614,13 @@ EOF
     block=$(printf '%s\n' "$output" | sed -n '/^== running$/,/^owner=/p')
     [[ "$block" == *"DEFER:micromamba"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== unknown$/,/^owner=/p')
-    [[ "$block" == *"micromamba 索引/压缩包缓存 · 已停止（进程状态未知）"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"micromamba 索引/压缩包缓存 · 已停止 (进程状态未知)"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== started$/,/^owner=/p')
     [[ "$block" == *"owner=0"* && "$block" != *"micromamba 索引/压缩包缓存"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== idle$/,/^owner=/p')
     [[ "$block" == *"micromamba 索引/压缩包缓存"* && "$block" == *"owner=1"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== dryrun$/,/^owner=/p')
-    [[ "$block" == *"micromamba 索引/压缩包缓存 · would clean"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
+    [[ "$block" == *"micromamba 索引/压缩包缓存 · 将清理"* && "$block" == *"owner=0"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_dev_python stops before micromamba when conda is interrupted" {

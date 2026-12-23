@@ -309,7 +309,7 @@ slim_env() {
 	run "$PROJECT_ROOT/bin/slim.sh" --unknown-option
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Unknown option"* ]]
+	[[ "$output" == *"未知选项"* ]]
 }
 
 @test "mo slim is routed and listed in help" {
@@ -328,7 +328,7 @@ slim_env() {
 	' bash "$PROJECT_ROOT/bin/slim.sh"
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"needs an Apple Silicon Mac"* ]]
+	[[ "$output" == *"需要 Apple Silicon Mac"* ]]
 }
 
 @test "slim reads the host from /usr/sbin/sysctl, not PATH (#1804)" {
@@ -498,7 +498,7 @@ PLIST
 	[[ "$output" == *"Store=App Store 应用"* ]] || return 1
 	[[ "$output" == *"Apple=Apple 应用"* ]] || return 1
 	[[ "$output" == *"Rosetta=已设为使用 Rosetta 打开"* ]] || return 1
-	[[ "$output" == *"Link=symlink"* ]] || return 1
+	[[ "$output" == *"Link=符号链接"* ]] || return 1
 	[[ "$output" == *"Keyboard Maestro=受保护的应用"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"Plain="$'\n'* || "$output" == *"Plain=" ]]
 }
@@ -1080,13 +1080,13 @@ SCRIPT
 		show_slim_summary | sed $'"'"'s/\033\\[[0-9;]*m//g'"'"'
 	' bash "$PROJECT_ROOT/bin/slim.sh"
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Slim incomplete"* ]] || return 1
-	[[ "$output" == *"Slimmed 4 apps, freed 1.0MB: Claude, Sketch, NetNewsWire"* ]] || return 1
+	[[ "$output" == *"精简未完成"* ]] || return 1
+	[[ "$output" == *"已精简 4 个应用，释放 1.0MB: Claude, Sketch, NetNewsWire"* ]] || return 1
 	[[ "$output" == *$'\nMiaoYan\n'* ]] || return 1
-	[[ "$output" == *"Still running: Stash, Kaku"* ]] || return 1
-	[[ "$output" == *"Code signature check failed: ScreenFlow"* ]] || return 1
+	[[ "$output" == *"仍在运行: Stash, Kaku"* ]] || return 1
+	[[ "$output" == *"代码签名检查失败: ScreenFlow"* ]] || return 1
 	[[ "$output" != *".app"* ]] || return 1
-	[ "$(grep -c "Still running" <<< "$output")" -eq 1 ]
+	[ "$(grep -c "仍在运行" <<< "$output")" -eq 1 ]
 }
 
 @test "slim slice output never follows a pre-existing suffix symlink" {

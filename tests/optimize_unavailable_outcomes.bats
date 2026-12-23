@@ -37,8 +37,8 @@ execute_optimization shared_file_list_repair
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Shared file lists not readable (check directory permissions and Full Disk Access)"* ]] || return 1
-	[[ "$output" != *"Failed to scan shared file lists"* ]] || return 1
+	[[ "$output" == *"无法读取共享文件列表（请检查目录权限和完全磁盘访问权限）"* ]] || return 1
+	[[ "$output" != *"无法扫描共享文件列表"* ]] || return 1
 }
 
 # A time ceiling is a capability limit, not a failed operation: the audit
@@ -63,7 +63,7 @@ execute_optimization login_items_audit
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"time limit reached"* ]] || return 1
+	[[ "$output" == *"登录项检查未完成（已达时限；未发布结论）"* ]] || return 1
 }
 
 @test "login items audit reports unavailable when the snapshot times out" {
@@ -82,8 +82,8 @@ execute_optimization login_items_audit
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Login items unavailable (snapshot 超时)"* ]] || return 1
-	[[ "$output" != *"Failed to inspect login items"* ]] || return 1
+	[[ "$output" == *"登录项不可用（快照超时）"* ]] || return 1
+	[[ "$output" != *"无法检查登录项"* ]] || return 1
 }
 
 @test "shared file list scan keeps mixed errors and classifier failures failed" {
@@ -125,7 +125,7 @@ execute_optimization shared_file_list_repair
 [[ "$(optimize_outcome_count applied)" == 1 ]] || exit 1
 SH
 		[[ "$status" -eq 0 ]] || { echo "$scenario: $output"; return 1; }
-		[[ "$output" == *"Failed to scan shared file lists"* ]] || return 1
+		[[ "$output" == *"无法扫描共享文件列表"* ]] || return 1
 	done
 }
 
@@ -148,7 +148,7 @@ execute_optimization login_items_audit
 [[ "$(cat "$HOME/probes")" == 'owner probe' ]] || exit 1
 SH
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"app inventory 超时"* ]] || return 1
+	[[ "$output" == *"登录项检查未完成（应用清单超时；未发布结论）"* ]] || return 1
 }
 
 @test "login items audit propagates signals from every inspection stage" {
@@ -184,6 +184,6 @@ else
 fi
 SH
 		[[ "$status" -eq 0 ]] || { echo "$stage: $output"; return 1; }
-		[[ "$output" == *"interrupted"* ]] || return 1
+		[[ "$output" == *"被中断"* ]] || return 1
 	done
 }

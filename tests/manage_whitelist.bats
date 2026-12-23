@@ -358,9 +358,9 @@ source "$PROJECT_ROOT/lib/manage/whitelist.sh"
 get_all_cache_items
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Finder metadata|FINDER_METADATA|system_cache"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"访达元数据|FINDER_METADATA|system_cache"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *".DS_Store|DS_STORE|system_cache"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Finder metadata, .DS_Store"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"访达元数据, .DS_Store"* ]] || { echo "$output"; return 1; }
 }
 
 @test "save_whitelist_patterns writes the format 2 header" {
@@ -441,7 +441,7 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"LM Studio app cache|\$HOME/Library/Caches/com.lmstudio.lmstudio/*|ai_ml_cache"* ]] || return 1
+    [[ "$output" == *"LM Studio 应用缓存|\$HOME/Library/Caches/com.lmstudio.lmstudio/*|ai_ml_cache"* ]] || return 1
     [[ "$output" != *".cache/lm-studio"* ]]
 }
 
@@ -453,8 +453,8 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Codex Desktop update staging|\$HOME/Library/Caches/com.openai.codex/org.sparkle-project.Sparkle/Installation|ai_ml_cache"* ]] || return 1
-    [[ "$output" == *"Tart OCI/IPSW cache|\$HOME/.tart/cache|container_cache"* ]] || return 1
+    [[ "$output" == *"Codex Desktop 更新暂存|\$HOME/Library/Caches/com.openai.codex/org.sparkle-project.Sparkle/Installation|ai_ml_cache"* ]] || return 1
+    [[ "$output" == *"Tart OCI/IPSW 缓存|\$HOME/.tart/cache|container_cache"* ]] || return 1
 }
 
 @test "whitelist inventory offers no protection for paths Mole never deletes" {
@@ -469,7 +469,7 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Rust Cargo registry cache|\$HOME/.cargo/registry/cache/*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Rust Cargo 注册表缓存|\$HOME/.cargo/registry/cache/*|compiler_cache"* ]] || return 1
     [[ "$output" != *"registry/src"* ]] || return 1
     [[ "$output" != *"Cargo git"* ]] || return 1
     [[ "$output" != *"Deno cache"* ]] || return 1
@@ -500,8 +500,8 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Go build 缓存|$build_root/*|compiler_cache"* ]] || return 1
-    [[ "$output" == *"Go module 缓存|$module_root/*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Go 构建缓存|$build_root/*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Go 模块缓存|$module_root/*|compiler_cache"* ]] || return 1
     [[ "$output" != *"\$HOME/go/pkg/mod"* ]]
 }
 
@@ -513,7 +513,7 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Bun package cache|\$HOME/.bun/install/cache/*|package_manager"* ]]
+    [[ "$output" == *"Bun 软件包缓存|\$HOME/.bun/install/cache/*|package_manager"* ]]
 }
 
 @test "a whitelisted Bun cache entry protects the cache root bun pm cache rm would clear" {
@@ -539,8 +539,8 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"PyInstaller binary 缓存|\$HOME/Library/Application Support/pyinstaller/bincache*|compiler_cache"* ]] || return 1
-    [[ "$output" == *"Clang module 缓存|$darwin_cache/clang/*|compiler_cache"* ]]
+    [[ "$output" == *"PyInstaller 二进制缓存|\$HOME/Library/Application Support/pyinstaller/bincache*|compiler_cache"* ]] || return 1
+    [[ "$output" == *"Clang 模块缓存|$darwin_cache/clang/*|compiler_cache"* ]]
 }
 
 @test "whitelist inventory resolves the GitHub CLI cache location" {
@@ -610,9 +610,9 @@ get_all_cache_items
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Chrome on-device AI models|\$HOME/Library/Application Support/Google/Chrome/OptGuideOnDevice*/*|ai_ml_cache"* ]] || return 1
+    [[ "$output" == *"Chrome 设备端 AI 模型|\$HOME/Library/Application Support/Google/Chrome/OptGuideOnDevice*/*|ai_ml_cache"* ]] || return 1
     [[ "$output" == *"Chrome 优化指南模型|\$HOME/Library/Application Support/Google/Chrome/optimization_guide_model_store/*|ai_ml_cache"* ]] || return 1
-    [[ "$output" == *"Chrome browser cache|\$HOME/Library/Caches/Google/Chrome/*|browser_cache"* ]] || return 1
+    [[ "$output" == *"Chrome 浏览器缓存|\$HOME/Library/Caches/Google/Chrome/*|browser_cache"* ]] || return 1
 }
 
 @test "whitelist inventory omits media that clean always preserves" {
@@ -709,7 +709,7 @@ EOF
 
     run /bin/bash --noprofile --norc -c "cd '$PROJECT_ROOT'; printf 'q' | HOME='$HOME' ./mo clean --whitelist"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cancelled"* ]] || return 1
+    [[ "$output" == *"已取消"* ]] || return 1
     after_hash=$(shasum "$whitelist_file" | awk '{print $1}')
     [ "$before_hash" = "$after_hash" ]
 }
@@ -780,7 +780,7 @@ source "$PROJECT_ROOT/lib/clean/user.sh"
 load_whitelist
 all_items=$(get_all_cache_items)
 # shellcheck disable=SC2016  # Literal $HOME spelling, as the inventory prints it.
-grep -Fqx 'tlrc tldr pages cache|$HOME/Library/Caches/tlrc|package_manager' <<< "$all_items"
+grep -Fqx 'tlrc tldr 页面缓存|$HOME/Library/Caches/tlrc|package_manager' <<< "$all_items"
 is_path_whitelisted "$HOME/Library/Caches/tlrc"
 is_path_whitelisted "$HOME/Library/Caches/tlrc/pages.en"
 start_section_spinner() { :; }
@@ -912,7 +912,7 @@ EOF
 }
 
 # Drive the real clean whitelist menu with a stubbed selector. The stub returns
-# the preselected rows, minus the Gradle build 缓存 row when GRADLE_ACTION is
+# the preselected rows, minus the Gradle 构建缓存 row when GRADLE_ACTION is
 # "uncheck". Prints the preselected state, then the real cleanup-side verdict.
 run_gradle_menu() {
     local action="$1"
@@ -927,7 +927,7 @@ paginated_multi_select() {
     local -a pre=()
     IFS=',' read -ra pre <<< "${MOLE_PRESELECTED_INDICES:-}"
     for idx in "${pre[@]}"; do
-        if [[ "${opts[$idx]}" == "Gradle build 缓存"* ]]; then
+        if [[ "${opts[$idx]}" == "Gradle 构建缓存"* ]]; then
             echo "GRADLE_PRESELECTED" >&2
             [[ "$GRADLE_ACTION" == "uncheck" ]] && continue
         fi
@@ -953,7 +953,7 @@ EOF
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/manage/whitelist.sh"
-row=$(get_all_cache_items | grep '^Gradle build 缓存')
+row=$(get_all_cache_items | grep '^Gradle 构建缓存')
 pattern="${row#*|}"
 pattern="${pattern%%|*}"
 pattern="${pattern/\$HOME/$HOME}"
@@ -1044,8 +1044,8 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     # shellcheck disable=SC2016  # Literal $HOME in inventory row
-    [[ "$output" == *"Xcode device support symbols|\$HOME/Library/Developer/Xcode/* DeviceSupport/*/Symbols/System/Library/Caches/*|ide_cache"* ]] || return 1
-    [[ "$output" != *"Xcode iOS device support symbols"* ]] || return 1
+    [[ "$output" == *"Xcode 设备支持符号|\$HOME/Library/Developer/Xcode/* DeviceSupport/*/Symbols/System/Library/Caches/*|ide_cache"* ]] || return 1
+    [[ "$output" != *"Xcode iOS 设备支持符号"* ]] || return 1
 
     # Write legacy iOS-only pattern and verify migration on load
     # shellcheck disable=SC2088  # Exercise a saved literal tilde pattern.
@@ -1156,11 +1156,11 @@ pattern_for_row() {
 }
 
 rows=(
-    "pip Python package cache|pip 缓存"
-    "Yarn v1 package cache|Yarn v1 缓存"
-    "RubyGems package cache|gem 软件包缓存"
-    "RubyGems spec cache|gem 规格缓存"
-    "Podman container storage temp|容器存储临时文件"
+    "pip Python 软件包缓存|pip 缓存"
+    "Yarn v1 软件包缓存|Yarn v1 缓存"
+    "RubyGems 软件包缓存|gem 软件包缓存"
+    "RubyGems 规格缓存|gem 规格缓存"
+    "Podman 容器存储临时文件|容器存储临时文件"
 )
 
 WHITELIST_PATTERNS=()
@@ -1264,7 +1264,7 @@ control=$(clean_dev_jetbrains_toolbox)
 grep -q '^EXPOSED|.*/ch-0/241.1$' <<< "$control" || { echo "NO_CONTROL_TARGET"; exit 1; }
 
 inventory=$(get_all_cache_items)
-pattern=$(awk -F'|' '$1 ~ /^JetBrains IDEs data/ { print $2 }' <<< "$inventory")
+pattern=$(awk -F'|' '$1 ~ /^JetBrains IDE 数据/ { print $2 }' <<< "$inventory")
 [[ -n "$pattern" ]] || { echo "NO_ROW"; exit 1; }
 pattern="${pattern/\$HOME/$HOME}"
 save_whitelist_patterns clean "${pattern/#$HOME/~}"
@@ -1349,7 +1349,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=1"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cannot read your whitelist"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"无法读取你的白名单"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"$WHITELIST_PATH"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"chmod u+r"* ]] || { echo "$output"; return 1; }
 }
@@ -1392,7 +1392,7 @@ EOF
         chmod 644 "$file"
         [ "$status" -eq 0 ] || { echo "$mode: $output"; return 1; }
         [[ "$output" == *"RC=1"* ]] || { echo "$mode: $output"; return 1; }
-        [[ "$output" == *"Cannot read your"* && "$output" == *"$file"* ]] || { echo "$mode: $output"; return 1; }
+        [[ "$output" == *"无法读取你的"* && "$output" == *"$file"* ]] || { echo "$mode: $output"; return 1; }
         rm -f "$file"
     done
 }
@@ -1408,7 +1408,7 @@ EOF
     for cmd in clean purge optimize; do
         run env HOME="$HOME" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" "$cmd" --dry-run
         [ "$status" -eq 1 ] || { chmod 644 "$WHITELIST_PATH" "$HOME/.config/mole/whitelist_optimize"; echo "$cmd status=$status: $output"; return 1; }
-        [[ "$output" == *"Cannot read your"* && "$output" == *"chmod u+r"* ]] || { chmod 644 "$WHITELIST_PATH" "$HOME/.config/mole/whitelist_optimize"; echo "$cmd: $output"; return 1; }
+        [[ "$output" == *"无法读取你的"* && "$output" == *"chmod u+r"* ]] || { chmod 644 "$WHITELIST_PATH" "$HOME/.config/mole/whitelist_optimize"; echo "$cmd: $output"; return 1; }
     done
     chmod 644 "$WHITELIST_PATH" "$HOME/.config/mole/whitelist_optimize"
 }
@@ -1441,7 +1441,7 @@ SH
     local cmd failed=0
     for cmd in clean purge optimize; do
         run env HOME="$HOME" MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" "$cmd" --dry-run
-        if [[ "$status" -ne 1 || "$output" != *"Cannot access your"* || "$output" != *"chmod u+rx"* ]]; then
+        if [[ "$status" -ne 1 || "$output" != *"无法访问你的"* || "$output" != *"chmod u+rx"* ]]; then
             printf '%s status=%s %s\n' "$cmd" "$status" "$output"
             failed=1
         fi
@@ -1502,7 +1502,7 @@ load_whitelist optimize || exit 1
 SH
     chmod 644 "$legacy"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cannot read your 优化白名单"*"$legacy"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"无法读取你的优化白名单"*"$legacy"* ]] || { echo "$output"; return 1; }
 }
 
 @test "whitelist loaders refuse higher ancestors and inaccessible symlink targets" {
@@ -1534,7 +1534,7 @@ rc=0; load_whitelist optimize || rc=$?
 SH
     chmod 700 "$HOME/unsearchable-parent"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cannot inspect your"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"无法检查你的"* ]] || { echo "$output"; return 1; }
 }
 
 @test "whitelist probe errors never authorize defaults or legacy fallback" {
@@ -1559,8 +1559,8 @@ rc=0; load_whitelist optimize || rc=$?
 [[ "$rc" == 1 ]] || exit 1
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"absence could not be verified"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"invalid path or broken link"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"无法确认该路径是否存在"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"路径无效或链接已损坏"* ]] || { echo "$output"; return 1; }
 }
 
 @test "mo clean reads legacy Playwright and DeviceSupport rows the way the editor shows them (#2199)" {
@@ -1916,21 +1916,21 @@ MOLE_XCODE_DEVICE_SUPPORT_KEEP=2
 # Control: without whitelist, stale 16.0 version is offered for removal
 WHITELIST_PATTERNS=()
 control_out=$(clean_xcode_device_support "$HOME/Library/Developer/Xcode/iOS DeviceSupport" "iOS DeviceSupport")
-[[ "$control_out" == *"would remove 1 old versions"* ]] || { echo "CONTROL:$control_out"; exit 1; }
+[[ "$control_out" == *"将移除 1 个旧版本"* ]] || { echo "CONTROL:$control_out"; exit 1; }
 
 # Save the real inventory row and reload through load_mole_whitelist
 mole_go_cache_root() { return 1; }
 mole_github_cli_cache_root() { return 1; }
 mole_darwin_user_cache_root() { return 1; }
 inventory=$(get_all_cache_items)
-row_pattern=$(awk -F'|' '$1 == "Xcode device support symbols" { print $2 }' <<< "$inventory")
+row_pattern=$(awk -F'|' '$1 == "Xcode 设备支持符号" { print $2 }' <<< "$inventory")
 [[ -n "$row_pattern" ]] || exit 2
 row_pattern="${row_pattern/\$HOME/$HOME}"
 save_whitelist_patterns clean "$(mole_tilde_path "$row_pattern")"
 load_mole_whitelist "$HOME"
 
 protected_out=$(clean_xcode_device_support "$HOME/Library/Developer/Xcode/iOS DeviceSupport" "iOS DeviceSupport")
-[[ "$protected_out" != *"would remove"* ]] || { echo "PROTECTED:$protected_out"; exit 3; }
+[[ "$protected_out" != *"将移除"* ]] || { echo "PROTECTED:$protected_out"; exit 3; }
 echo "E2E_PROTECTED_OK"
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }

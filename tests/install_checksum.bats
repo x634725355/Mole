@@ -124,7 +124,7 @@ test -x "$CONFIG_DIR/bin/analyze-go"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"SUCCESS:Installed analyze"* ]]
+	[[ "$output" == *"SUCCESS:已安装 analyze"* ]]
 }
 
 @test "download_binary retries transient asset and checksum failures" {
@@ -189,7 +189,7 @@ grep -qx "$content" "$CONFIG_DIR/bin/analyze-go"
 EOF
 
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"SUCCESS:Installed analyze"* ]]
+	[[ "$output" == *"SUCCESS:已安装 analyze"* ]]
 }
 
 @test "download_binary aborts on checksum mismatch without downgrading to a source build" {
@@ -256,7 +256,7 @@ EOF
 	[[ "$output" != *"UNEXPECTED_SUCCESS"* ]] || return 1
 	[[ "$output" != *"TAMPERED_INSTALLED"* ]] || return 1
 	[[ "$output" != *"SOURCE_INSTALLED"* ]] || return 1
-	[[ "$output" == *"aborting instead of falling back"* ]]
+	[[ "$output" == *"已中止，不会回退到未校验构建"* ]]
 }
 
 @test "download_binary preserves the installed helper when verification and rebuild fail (#1193)" {
@@ -370,7 +370,7 @@ EOF
 	[ "$status" -eq 0 ]
 	[[ "$output" != *"SOURCE_BUILD_INVOKED"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUCCESS"* ]] || return 1
-	[[ "$output" == *"aborting instead of falling back"* ]]
+	[[ "$output" == *"已中止，不会回退到未校验构建"* ]]
 }
 
 @test "download_binary aborts when SHA256SUMS cannot be downloaded" {
@@ -427,7 +427,7 @@ EOF
 	[ "$status" -eq 0 ]
 	[[ "$output" != *"SOURCE_BUILD_INVOKED"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUCCESS"* ]] || return 1
-	[[ "$output" == *"aborting instead of falling back"* ]]
+	[[ "$output" == *"已中止，不会回退到未校验构建"* ]]
 }
 
 @test "download_binary verifies fallback release asset against fallback checksums" {
@@ -477,7 +477,7 @@ grep -q "fallback-binary" "$CONFIG_DIR/bin/status-go"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"SUCCESS:Installed status from V1.2.2"* ]]
+	[[ "$output" == *"SUCCESS:已从 V1.2.2 安装 status · v1.2.3 尚未发布"* ]]
 }
 
 @test "download_binary falls back to git release tag when API tag lookup fails" {
@@ -527,7 +527,7 @@ grep -q "fallback-binary" "$CONFIG_DIR/bin/status-go"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"SUCCESS:Installed status from V1.2.2"* ]]
+	[[ "$output" == *"SUCCESS:已从 V1.2.2 安装 status · v1.2.3 尚未发布"* ]]
 }
 
 @test "download_binary aborts on fallback-tag checksum mismatch without a source build" {
@@ -591,7 +591,7 @@ EOF
 	[[ "$output" != *"SOURCE_BUILD_INVOKED"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUCCESS"* ]] || return 1
 	[[ "$output" != *"BINARY_INSTALLED_ANYWAY"* ]] || return 1
-	[[ "$output" == *"aborting instead of falling back"* ]] || return 1
+	[[ "$output" == *"已中止，不会回退到未校验构建"* ]] || return 1
 }
 
 @test "install_files preserves literal shell and sed characters in config paths" {
@@ -676,7 +676,7 @@ for CONFIG_DIR in "$HOME/.config/mole" "$HOME/shared root"; do
     [[ "$rc" -eq 1 ]] || exit 1
     grep -q '^old launcher$' "$INSTALL_DIR/mole" || { echo "launcher was replaced"; exit 1; }
     grep -q '^SCRIPT_DIR=/pinned/config$' "$INSTALL_DIR/mole" || { echo "launcher lost its pin"; exit 1; }
-    [[ "$out" == *"Could not replace Mole files in $CONFIG_DIR/lib"* ]] || exit 1
+    [[ "$out" == *"无法替换 $CONFIG_DIR/lib 中的 Mole 文件"* ]] || exit 1
 done
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -764,7 +764,7 @@ EOF
 	[[ "$output" == *"HANDLED_FAILURE"* ]] || return 1
 	[[ "$output" == *"CONFIG_LIB:old lib"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"sudo -v && mo update"* ]] || return 1
-	[[ "$output" != *"SUCCESS:Installed mole"* ]] || return 1
+	[[ "$output" != *"SUCCESS:已安装 mole"* ]] || return 1
 	[[ "$output" != *"DOWNLOAD_CALLED"* ]] || return 1
 }
 
@@ -796,7 +796,7 @@ EOF
 	# verify_installation exits 1 on the mixed-version state.
 	[ "$status" -eq 1 ] || return 1
 	[[ "$output" != *"UNEXPECTED_PASS"* ]] || return 1
-	[[ "$output" == *"was not replaced"* ]] || return 1
+	[[ "$output" == *"未被替换"* ]] || return 1
 	[[ "$output" == *"1.45.0"* && "$output" == *"1.47.0"* ]] || return 1
 }
 
@@ -874,7 +874,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"OLD_RC=1"* ]] || return 1
-	[[ "$output" == *"requires macOS 12 or newer"* ]] || return 1
+	[[ "$output" == *"需要 macOS 12 或更高版本"* ]] || return 1
 	[[ "$output" == *"SUPPORTED=yes"* ]] || return 1
 }
 
@@ -977,7 +977,7 @@ EOF
 		return 1
 	}
 	[[ "$output" != *"UNEXPECTED_TEMP_ROOT_REMOVAL"* ]] || return 1
-	[[ "$output" != *"safe_rm: refusing to remove non-temp path"* ]] || return 1
+	[[ "$output" != *"safe_rm: 拒绝删除非临时路径"* ]] || return 1
 }
 
 @test "installer source temp stays removable by safe_rm when TMPDIR is unset" {
@@ -1009,7 +1009,7 @@ EOF
 		echo "$output"
 		return 1
 	}
-	[[ "$output" != *"safe_rm: refusing to remove non-temp path"* ]] || return 1
+	[[ "$output" != *"safe_rm: 拒绝删除非临时路径"* ]] || return 1
 }
 
 @test "source download mktemp template derives from TMPDIR" {
@@ -1190,7 +1190,7 @@ awk '/^report_install_lock_failure\(\)/{inside=1; next}
          if (name != "" && errors > 0 && !next_step) {print "NO_NEXT_STEP:" name; bad=1}
          name=$1; errors=0; next_step=0; next
      }
-     inside && /log_error/{errors++; if ($0 ~ /retry/) next_step=1}
+     inside && /log_error/{errors++; if ($0 ~ /重试|再试/) next_step=1}
      END{
          if (name != "" && errors > 0 && !next_step) {print "NO_NEXT_STEP:" name; bad=1}
          exit bad
@@ -1320,7 +1320,7 @@ EOF
 @test "installer source-build guidance names the main branch explicitly" {
 	run awk '
 		/^[[:space:]]*#/ { next }
-		/piping from curl:/ {
+		/通过 curl 管道:/ {
 			seen = 1
 			if ($0 !~ /\| bash -s -- main/) bad = 1
 		}
@@ -1406,13 +1406,13 @@ download_release_checksums() { printf '%s  %s\n' "$hash" "$asset" > "$2"; return
 verify_release_attestation() { return 1; }
 out="$(verify_release_asset_checksum V1.0.0 "$asset" "$file")" && rc=0 || rc=$?
 [ "$rc" -eq 1 ] || { echo "WRONG: status1 rc=$rc want 1"; exit 1; }
-[[ "$out" == *"ERROR:Release attestation verification failed"* ]] || { echo "WRONG: status1 error missing: $out"; exit 1; }
+[[ "$out" == *"ERROR:${asset} 的发布证明校验失败"* ]] || { echo "WRONG: status1 error missing: $out"; exit 1; }
 
 # cannot verify (status 2) + MOLE_REQUIRE_ATTESTATION=1 -> fatal
 verify_release_attestation() { return 2; }
 out="$(MOLE_REQUIRE_ATTESTATION=1 verify_release_asset_checksum V1.0.1 "$asset" "$file")" && rc=0 || rc=$?
 [ "$rc" -eq 1 ] || { echo "WRONG: require-gate rc=$rc want 1"; exit 1; }
-[[ "$out" == *"ERROR:MOLE_REQUIRE_ATTESTATION=1 set but gh"* ]] || { echo "WRONG: require-gate error missing: $out"; exit 1; }
+[[ "$out" == *"ERROR:已设置 MOLE_REQUIRE_ATTESTATION=1，但 gh CLI 不可用或未登录"* ]] || { echo "WRONG: require-gate error missing: $out"; exit 1; }
 
 # cannot verify (status 2) without the gate -> falls back to checksum-only
 verify_release_attestation() { return 2; }
@@ -1423,7 +1423,7 @@ out="$(verify_release_asset_checksum V1.0.2 "$asset" "$file")" && rc=0 || rc=$?
 verify_release_attestation() { return 0; }
 out="$(verify_release_asset_checksum V1.0.3 "$asset" "$file")" && rc=0 || rc=$?
 [ "$rc" -eq 0 ] || { echo "WRONG: verified rc=$rc want 0"; exit 1; }
-[[ "$out" == *"SUCCESS:Verified ${asset} · sha256 + attestation"* ]] || { echo "WRONG: verified success missing: $out"; exit 1; }
+[[ "$out" == *"SUCCESS:已校验 ${asset} · sha256 + 证明"* ]] || { echo "WRONG: verified success missing: $out"; exit 1; }
 
 rm -f "$file"
 EOF
@@ -1444,7 +1444,7 @@ stop_line_spinner() { :; }
 release_install_lock() { :; }
 
 # A path safe_rm must refuse, standing in for any future refusal.
-safe_rm() { log_error "safe_rm: refusing to remove non-temp path: $1"; return 1; }
+safe_rm() { log_error "safe_rm: 拒绝删除非临时路径: $1"; return 1; }
 INSTALL_SOURCE_TMP="/not/a/temp/path"
 trap 'cleanup_installer' EXIT
 exit 0
@@ -1453,7 +1453,7 @@ EOF
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"refusing to remove"* ]] || return 1
+	[[ "$output" == *"拒绝删除"* ]] || return 1
 }
 
 @test "the source temp dir and safe_rm agree on the temp root" {
@@ -1584,7 +1584,7 @@ EOF_INNER
 		return 1
 	}
 	[[ "$output" == *"ROOT_REFUSED"* ]] || return 1
-	[[ "$output" == *"Run Mole without sudo"* ]] || return 1
+	[[ "$output" == *"请不要用 sudo 运行 Mole"* ]] || return 1
 	[[ "$output" == *"USER_ACCEPTED"* ]] || return 1
 	# The gate must run at top level, before any install work starts.
 	run grep -Fn "refuse_root_invocation \"\${EUID:-0}\" || exit 1" "$PROJECT_ROOT/install.sh"
@@ -1753,11 +1753,11 @@ EOF2
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"ERROR:Failed to install analyze binary"* ]] || {
+	[[ "$output" == *"安装 analyze 程序失败"* ]] || {
 		echo "$output"
 		return 1
 	}
-	[[ "$output" == *"github.com did not complete"* && "$output" == *"run mo update again"* ]] || {
+	[[ "$output" == *"从 github.com 下载发布文件未完成"* && "$output" == *"请再次运行 mo update"* ]] || {
 		echo "$output"
 		return 1
 	}
@@ -1766,8 +1766,8 @@ EOF2
 @test "a failed source archive download blames the network before the tag" {
 	run awk '
 		/^[[:space:]]*#/ { next }
-		/Could not download Mole \$\{branch\} from GitHub/ { net = NR }
-		/confirm the tag exists/ { tag = NR }
+		/无法从 GitHub 下载 Mole \$\{branch\}/ { net = NR }
+		/请确认发布页上存在该标签/ { tag = NR }
 		/Check if tag exists/ { stale = 1 }
 		END { exit (!net || !tag || tag <= net || stale) }
 	' "$PROJECT_ROOT/install.sh"
@@ -1841,7 +1841,7 @@ EOF
 				return 1
 			}
 		fi
-		[[ "$output" == *"Already on 最新版本, 1.0.0"* ]] || {
+		[[ "$output" == *"已是最新版本, 1.0.0"* ]] || {
 			echo "$layout: $output"
 			return 1
 		}
@@ -1887,7 +1887,7 @@ EOF
 			echo "$layout: $output"
 			return 1
 		}
-		[[ "$output" != *"Mole is installed via Homebrew"* ]] || {
+		[[ "$output" != *"Mole 已通过 Homebrew 安装"* ]] || {
 			echo "$layout: $output"
 			return 1
 		}
@@ -1904,7 +1904,7 @@ EOF
 			echo "$layout: expected exit 1, got $status: $output"
 			return 1
 		}
-		[[ "$output" == *"Mole is installed via Homebrew"* ]] || {
+		[[ "$output" == *"Mole 已通过 Homebrew 安装"* ]] || {
 			echo "$layout: missing Homebrew refusal: $output"
 			return 1
 		}

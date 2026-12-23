@@ -787,10 +787,10 @@ EOF
     }
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"选择要移除的个人数据, press D to choose:"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$plain" == *"将移除的个人数据，按 D 选择:"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"，含个人数据"* ]] || { printf '%s\n' "$output"; return 1; }
     # The App Group container is never preselected; it stays in the kept list.
-    [[ "$output" == *"Personal data kept:"*"Group Containers/group.com.example.demo"* ]] || {
+    [[ "$output" == *"保留的个人数据:"*"Group Containers/group.com.example.demo"* ]] || {
         printf '%s\n' "$output"
         return 1
     }
@@ -805,11 +805,11 @@ EOF
     # The first preview offered the data; the confirmed one no longer does.
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    local confirmed="${plain##*Files to be removed:}"
-    [[ "$plain" == *"选择要移除的个人数据, press D to choose:"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$confirmed" != *"选择要移除的个人数据"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$confirmed" != *"including personal data"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$confirmed" == *"Personal data kept, press D to choose:"*"Application Support/Demo"* ]] || {
+    local confirmed="${plain##*将移除的文件:}"
+    [[ "$plain" == *"将移除的个人数据，按 D 选择:"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$confirmed" != *"将移除的个人数据"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$confirmed" != *"，含个人数据"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$confirmed" == *"保留的个人数据，按 D 选择:"*"Application Support/Demo"* ]] || {
         printf '%s\n' "$output"
         return 1
     }
@@ -863,7 +863,7 @@ EOF
     }
     [[ "$(grep -c "^DELETE:$fixture_home/Applications/RootOwned.app:false$" "$trace" 2> /dev/null || true)" -eq 1 ]] || return 1
     [[ "$output" != *"UNEXPECTED_SUDO"* ]] || return 1
-    [[ "$output" != *"cannot be removed safely by Mole"* ]]
+    [[ "$output" != *"Mole 无法从此位置安全移除"* ]]
 }
 
 @test "batch uninstall continues when best-effort teardown steps time out" {
@@ -961,7 +961,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Shared leftovers kept (other copies unchecked)"* ]] || return 1
+    [[ "$output" == *"已保留共享残留（未能检查其他副本）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]] || return 1
     [[ "$(grep -c "^DELETE:$HOME/Applications/Managed.app$" "$trace" 2> /dev/null || true)" -eq 1 ]] || return 1
     [[ "$(grep -c "Preferences" "$trace" 2> /dev/null || true)" -eq 0 ]]
@@ -1076,9 +1076,9 @@ EOF
     # The note belongs to this app's preview block. Printed during the scan,
     # it landed on the scan spinner line, before the preview header.
     local header_line app_line note_line
-    header_line=$(printf '%s\n' "$output" | grep -n 'Files to be removed' | head -1 | cut -d: -f1)
+    header_line=$(printf '%s\n' "$output" | grep -n '将移除的文件' | head -1 | cut -d: -f1)
     app_line=$(printf '%s\n' "$output" | grep -n ' Managed .*0B' | head -1 | cut -d: -f1)
-    note_line=$(printf '%s\n' "$output" | grep -n 'Shared leftovers kept (部分路径无法读取)' | head -1 | cut -d: -f1)
+    note_line=$(printf '%s\n' "$output" | grep -n '已保留共享残留（部分路径无法读取）' | head -1 | cut -d: -f1)
     [[ -n "$header_line" && -n "$app_line" && -n "$note_line" ]] || { echo "$output"; return 1; }
     [[ $app_line -gt $header_line && $note_line -eq $((app_line + 1)) ]] || { echo "$output"; return 1; }
     [[ "$output" != *"UNEXPECTED_"* ]] || return 1
@@ -1135,9 +1135,9 @@ EOF
     # The note belongs to this app's preview block. Printed during the scan,
     # it landed on the scan spinner line, before the preview header.
     local header_line app_line note_line
-    header_line=$(printf '%s\n' "$output" | grep -n 'Files to be removed' | head -1 | cut -d: -f1)
+    header_line=$(printf '%s\n' "$output" | grep -n '将移除的文件' | head -1 | cut -d: -f1)
     app_line=$(printf '%s\n' "$output" | grep -n ' Managed .*0B' | head -1 | cut -d: -f1)
-    note_line=$(printf '%s\n' "$output" | grep -nF 'Shared leftovers kept (cannot read /Volumes/Backups of mole-test\new)' | head -1 | cut -d: -f1)
+    note_line=$(printf '%s\n' "$output" | grep -nF '已保留共享残留（无法读取 /Volumes/Backups of mole-test\new）' | head -1 | cut -d: -f1)
     [[ -n "$header_line" && -n "$app_line" && -n "$note_line" ]] || { echo "$output"; return 1; }
     [[ $app_line -gt $header_line && $note_line -eq $((app_line + 1)) ]] || { echo "$output"; return 1; }
     [[ "$output" != *"UNEXPECTED_"* ]] || return 1
@@ -1269,7 +1269,7 @@ EOF
         return 1
     }
     [[ "$output" == *"BATCH_RC=1"* ]] || return 1
-    [[ "$output" == *"Uninstall stopped at SlowDelete: 应用移除 超时"* ]]
+    [[ "$output" == *"卸载在 SlowDelete 处停止: 应用移除 超时"* ]]
 }
 
 @test "batch uninstall rejects privileged permanent removal below a mutable parent before side effects (#1299)" {
@@ -1317,9 +1317,9 @@ EOF
     [[ -s "$fixture_home/inventory.trace" ]] || { echo "$output"; return 1; }
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"cannot be removed safely by Mole from this location"* ]] || return 1
-    [[ "$output" == *"Move it to Trash in Finder"* ]] || return 1
-    [[ "$output" == *"protected containers and app data untouched"* ]] || return 1
+    [[ "$output" == *"Mole 无法从此位置安全移除"* ]] || return 1
+    [[ "$output" == *"请在访达中将其移到废纸篓"* ]] || return 1
+    [[ "$output" == *"Mole 未改动受保护的容器和应用数据"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]]
 }
 
@@ -1365,7 +1365,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"cannot be removed safely by Mole from this location"* ]] || return 1
+    [[ "$output" == *"Mole 无法从此位置安全移除"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]]
 }
 
@@ -2048,7 +2048,7 @@ total_items=0
 
 _batch_execute_removals
 [[ $success_count -eq 0 && $failed_count -eq 1 ]] || exit 1
-[[ "${failed_items[0]}" == *"app installation set changed after preview"* ]] || exit 1
+[[ "${failed_items[0]}" == *"预览后应用安装集合已变化"* ]] || exit 1
 [[ ! -e "$HOME/teardown-ran" ]]
 EOF
 
@@ -2187,7 +2187,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Files to be removed"*"Shared leftovers kept because another copy of this app was found"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"将移除的文件"*"发现此应用的另一份副本，已保留共享残留"* ]] || { echo "$output"; return 1; }
 }
 
 @test "batch execution protects an earlier app when a later same-bundle selection changes" {
@@ -2269,7 +2269,7 @@ total_items=0
 
 _batch_execute_removals
 [[ $success_count -eq 0 && $failed_count -eq 2 ]] || exit 1
-[[ "${failed_items[0]}" == *"app installation set changed after preview"* ]] || exit 1
+[[ "${failed_items[0]}" == *"预览后应用安装集合已变化"* ]] || exit 1
 [[ "${failed_items[1]}" == *"预览后所选应用已变化"* ]] || exit 1
 [[ ! -e "$HOME/teardown-ran" ]]
 EOF
@@ -2710,7 +2710,7 @@ fi
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"requires the official CrowdStrike uninstaller"* ]] || return 1
+    [[ "$output" == *"需要使用 CrowdStrike 官方卸载程序"* ]] || return 1
     [[ "$output" != *"MOLE_DELETE"* ]]
 }
 
@@ -2762,11 +2762,11 @@ total_size_cleaned=0
 
 printf '\n' | MOLE_TEST_MODE=1 batch_uninstall_applications > "$HOME/output.log" 2>&1
 
-grep -q "Review only: ~/system/com.example.review.helper" "$HOME/output.log"
+grep -q "仅供查看: ~/system/com.example.review.helper" "$HOME/output.log"
 # The summary states the count, not the paths: they were already listed above
 # the confirmation prompt, so the path must appear exactly once in the run.
 [[ "$(grep -cF "~/system/com.example.review.helper" "$HOME/output.log")" -eq 1 ]] || exit 1
-grep -q "Kept 1 system-level path, which Mole never removes" "$HOME/output.log"
+grep -q "已保留 1 条系统级路径，Mole 不会移除它们" "$HOME/output.log"
 # Keeping system paths is the designed outcome, so the run is not "incomplete".
 ! grep -q "卸载未完成" "$HOME/output.log" || exit 1
 grep -q "卸载完成" "$HOME/output.log"
@@ -2929,9 +2929,9 @@ output=$(cat "$output_file")
 [[ -f "$HOME/Library/Preferences/com.example.TestApp.plist" ]] || { echo "WRONG: dry-run removed prefs"; cat "$output_file"; exit 1; }
 
 [[ "$output" == *"卸载预览完成"* ]] || { echo "WRONG: missing dry-run summary"; cat "$output_file"; exit 1; }
-[[ "$output" == *"Would remove 1 app"* ]] || { echo "WRONG: missing would-remove summary"; cat "$output_file"; exit 1; }
+[[ "$output" == *"将移除 1 个应用"* ]] || { echo "WRONG: missing would-remove summary"; cat "$output_file"; exit 1; }
 [[ "$output" != *"无法移除"* ]] || { echo "WRONG: dry-run reported expected leftovers"; cat "$output_file"; exit 1; }
-[[ "$output" != *"system-level path"* ]] || { echo "WRONG: dry-run reported post-removal system leftovers"; cat "$output_file"; exit 1; }
+[[ "$output" != *"系统级路径"* ]] || { echo "WRONG: dry-run reported post-removal system leftovers"; cat "$output_file"; exit 1; }
 [[ "$output" != *"卸载未完成"* ]] || { echo "WRONG: dry-run marked incomplete"; cat "$output_file"; exit 1; }
 EOF
 
@@ -3374,12 +3374,12 @@ output=$(cat "$output_file")
 [[ ! -d "$HOME/Library/Caches/TestApp" ]] || { echo "WRONG: cache preserved"; exit 1; }
 [[ ! -f "$HOME/Library/Preferences/com.example.TestApp.plist" ]] || { echo "WRONG: prefs preserved"; exit 1; }
 
-# The legacy "仍在运行" failure summary must NOT fire.
-[[ "$output" != *"仍在运行"* ]] || { echo "WRONG: legacy still-running failure surfaced"; exit 1; }
-[[ "$output" != *Failed:*TestApp* ]] || { echo "WRONG: app counted as failed"; exit 1; }
+# The legacy still-running failure summary must NOT fire.
+[[ "$output" != *"失败:"* ]] || { echo "WRONG: legacy still-running failure surfaced"; exit 1; }
+[[ "$output" != *失败:*TestApp* ]] || { echo "WRONG: app counted as failed"; exit 1; }
 
 # A friendlier warning should appear so the user knows to quit the lingering process.
-[[ "$output" == *"Still running during uninstall"* ]] || { echo "WRONG: missing running-process warning"; cat "$output_file"; exit 1; }
+[[ "$output" == *"卸载时仍在运行，文件已移除但进程仍在"* ]] || { echo "WRONG: missing running-process warning"; cat "$output_file"; exit 1; }
 [[ "$output" == *TestApp* ]] || { echo "WRONG: warning omits app name"; exit 1; }
 EOF
 
@@ -3760,7 +3760,7 @@ source "$PROJECT_ROOT/lib/uninstall/batch.sh"
 
 encoded=$(printf '/path/one\0/path/two' | base64 | tr -d '\n')
 result=$(decode_file_list "$encoded" "TestApp" 2>&1)
-[[ "$result" == *"contains null bytes"* ]] || exit 1
+[[ "$result" == *"含有空字节"* ]] || exit 1
 [[ "$result" != *"empty (sub)expression"* ]] || exit 1
 [[ "$result" != *"/path/one"* ]] || exit 1
 EOF
@@ -3881,7 +3881,7 @@ source "$PROJECT_ROOT/lib/uninstall/batch.sh"
 
 encoded=$(printf 'com.example.App\0com.example.Helper' | base64 | tr -d '\n')
 result=$(decode_bundle_id_list "$encoded" "TestApp" 2>&1)
-[[ "$result" == *"contains null bytes"* ]] || exit 1
+[[ "$result" == *"含有空字节"* ]] || exit 1
 [[ "$result" != *"empty (sub)expression"* ]] || exit 1
 [[ "$result" != *"com.example.App"* ]] || exit 1
 EOF

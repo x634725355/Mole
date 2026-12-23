@@ -129,7 +129,7 @@ cat "$EXPORT_LIST_FILE"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"PARTIAL=true TOTAL=42 ITEMS=2"* ]] || return 1
-    [[ "$output" == *"clone  # size unknown"* ]] || return 1
+    [[ "$output" == *"clone  # 大小未知"* ]] || return 1
     [[ "$output" == *"ordinary  # 43KB"* ]] || { echo "$output"; return 1; }
 }
 
@@ -457,5 +457,5 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=124"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"DEBUG: Size check 超时 after 7s: $SANDBOX/slow-dir"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"DEBUG: Size check timed out after 7s: $SANDBOX/slow-dir"* ]] || { echo "$output"; return 1; }
 }

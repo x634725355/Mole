@@ -132,7 +132,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [ "$(< "$HOME/tart-args")" = "prune --entries caches --older-than 30" ] || return 1
-    [[ "$output" == *"Tart 缓存 · pruned"* ]] || return 1
+    [[ "$output" == *"Tart 缓存 · 已清理"* ]] || return 1
     [[ "$output" != *"--entries vms"* ]] || return 1
 }
 
@@ -162,7 +162,7 @@ printf 'TOTALS=%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_items"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Tart 缓存 · 已清理"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"TOTALS=0:3072:1"* ]] || { echo "$output"; return 1; }
 }
 
@@ -190,13 +190,13 @@ EOF
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=false TART_PRUNE_RC=0 \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"OPLOG:REMOVED|$HOME/.tart/cache|owner command: Tart 缓存"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Tart 缓存 · 已清理"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"OPLOG:REMOVED|$HOME/.tart/cache|owner command: Tart caches"* ]] || { echo "$output"; return 1; }
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=false TART_PRUNE_RC=7 \
         /bin/bash --noprofile --norc "$script"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Tart 缓存 · prune failed"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Tart 缓存 · 清理失败"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"OPLOG:"* ]] || { echo "$output"; return 1; }
 }
 
@@ -229,7 +229,7 @@ EOF
 
     local oplog="$case_home/Library/Logs/mole/operations.log"
     [ "$(wc -l < "$oplog")" -eq 1 ] || { echo "Expected one operation log row"; cat "$oplog"; return 1; }
-    [[ "$(< "$oplog")" == *"] [clean] REMOVED $case_home/.tart/cache (owner command: Tart 缓存)" ]]
+    [[ "$(< "$oplog")" == *"] [clean] REMOVED $case_home/.tart/cache (owner command: Tart caches)" ]]
 }
 
 @test "clean_tart_caches stops when the native prune is interrupted" {
@@ -272,7 +272,7 @@ EOF
                 ;;
             *)
                 [[ "$output" == *"RC=0 CANCEL=0 SIZE_CALLS=1"* ]] || { echo "$output"; return 1; }
-                [[ "$output" == *"Tart 缓存 · prune failed"* ]] || { echo "$output"; return 1; }
+                [[ "$output" == *"Tart 缓存 · 清理失败"* ]] || { echo "$output"; return 1; }
                 ;;
         esac
     done
@@ -296,7 +296,7 @@ clean_tart_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"would prune items older than 30 days (2MB)"* ]] || return 1
+    [[ "$output" == *"将清理早于 30 天 (2MB)"* ]] || return 1
     [[ "$output" == *"tart prune --entries caches --older-than 30"* ]] || return 1
     [ ! -e "$HOME/tart-called" ] || return 1
 }
@@ -319,7 +319,7 @@ clean_tart_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"skipped (Tart running)"* ]] || return 1
+    [[ "$output" != *"Tart 正在运行"* ]] || return 1
     [[ "$output" != *"TART_CALLED"* ]] || return 1
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=true /bin/bash --noprofile --norc << 'EOF'
@@ -334,7 +334,7 @@ clean_tart_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"would skip (whitelist)"* ]] || return 1
+    [[ "$output" == *"将跳过（白名单）"* ]] || return 1
     [[ "$output" != *"TART_CALLED"* ]] || return 1
 }
 
@@ -414,8 +414,8 @@ clean_tart_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Tart 缓存 · prune failed"* ]] || return 1
-    [[ "$output" != *"Tart 缓存 · pruned"* ]] || return 1
+    [[ "$output" == *"Tart 缓存 · 清理失败"* ]] || return 1
+    [[ "$output" != *"Tart 缓存 · 已清理"* ]] || return 1
 }
 
 @test "clean_tart_caches is silent without Tart or a cache" {
@@ -480,7 +480,7 @@ EOF
                     [ ! -e "$case_home/tart-called" ] || return 1
                 else
                     [ -e "$case_home/tart-called" ] || return 1
-                    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
+                    [[ "$output" == *"Tart 缓存 · 已清理"* ]] || { echo "$output"; return 1; }
                 fi
             else
                 want_timeouts=0
@@ -489,12 +489,12 @@ EOF
                 fi
                 [[ "$output" == *"RC=0 CANCEL=0 TIMEOUTS=$want_timeouts"* ]] || { echo "$output"; return 1; }
                 if [[ "$phase" == "dry" ]]; then
-                    [[ "$output" == *"would prune items older than 30 days"* ]] || { echo "$output"; return 1; }
-                    [[ "$output" != *"size unknown"* ]] || { echo "$output"; return 1; }
+                    [[ "$output" == *"将清理早于 30 天"* ]] || { echo "$output"; return 1; }
+                    [[ "$output" != *"大小未知"* ]] || { echo "$output"; return 1; }
                     [ ! -e "$case_home/tart-called" ] || return 1
                 else
                     [ -e "$case_home/tart-called" ] || return 1
-                    [[ "$output" == *"Tart 缓存 · pruned"* ]] || { echo "$output"; return 1; }
+                    [[ "$output" == *"Tart 缓存 · 已清理"* ]] || { echo "$output"; return 1; }
                     [[ "$output" != *"reclaimed"* ]] || { echo "$output"; return 1; }
                 fi
             fi

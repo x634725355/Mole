@@ -43,7 +43,7 @@ printf 'COUNTERS:%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_item
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"3 projects"* ]] || return 1
+    [[ "$output" == *"3 个项目"* ]] || return 1
     [[ "$output" == *"Xcode 派生数据"* ]] || return 1
     [[ "$output" == *"COUNTERS:3:"*":1"* ]]
 }
@@ -117,7 +117,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"DEFER:Xcode"* ]] || return 1
-    [[ "$output" != *"Xcode 派生数据 · skipped"* ]]
+    [[ "$output" != *"Xcode 派生数据 · 已跳过"* ]]
 }
 
 @test "clean_xcode_derived_data keeps build output when pgrep fails" {
@@ -213,8 +213,8 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode 派生数据 · 1 project"* ]] || return 1
-    [[ "$output" != *"Xcode 派生数据 · stopped"* ]]
+    [[ "$output" == *"Xcode 派生数据 · 1 个项目"* ]] || return 1
+    [[ "$output" != *"Xcode 派生数据 · 已停止"* ]]
 }
 
 @test "clean_xcode_derived_data rechecks tooling after the size probe" {
@@ -247,7 +247,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"Xcode 派生数据 · stopped"* ]] || return 1
+    [[ "$output" != *"Xcode 派生数据 · 已停止"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
 
@@ -359,7 +359,7 @@ clean_xcode_derived_data
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"1 project"* ]]
+    [[ "$output" == *"1 个项目"* ]]
 }
 
 @test "clean_xcode_derived_data dry run sizes only eligible projects" {
@@ -392,7 +392,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Xcode 派生数据 · 1 project, 7168 bytes"* ]] || return 1
+    [[ "$output" == *"Xcode 派生数据 · 1 个项目, 7168 bytes"* ]] || return 1
     # The whitelisted project stays on disk, so 大文件 keeps its row.
     [[ "$output" == *"COVERED="* && "$output" != *"COVERED=true"* ]] || return 1
     [[ "$output" != *"928768 bytes"* ]]
@@ -463,7 +463,7 @@ EOF
     }
     [[ "$output" == *"DEFER:Xcode"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REGISTER"* ]] || return 1
-    [[ "$output" != *"Xcode 派生数据 · 1 project"* ]]
+    [[ "$output" != *"Xcode 派生数据 · 1 个项目"* ]]
 }
 
 @test "clean_xcode_derived_data marks DerivedData covered only when every project is in its row" {

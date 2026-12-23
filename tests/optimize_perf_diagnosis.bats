@@ -34,25 +34,26 @@ _mem_line() {
     _mem_line 2 40 $'8600000 com.apple.Virtualization.VirtualMachine\n2000000 /usr/local/bin/codex\n500 tiny'
     [ "$status" -eq 0 ]
     # Largest first, basename only, middle cut, decimal GB, sub-256MB noise out.
-    [ "$output" = "◎ Memory is tight · com.app…n.VirtualMachine 8.81GB · codex 2.05GB" ] || { echo "$output"; return 1; }
+    [ "$output" = "◎ 内存紧张 · com.app…n.VirtualMachine 8.81GB · codex 2.05GB" ] || { echo "$output"; return 1; }
 }
 
 @test "memory pressure counts a low free figure when the level is unreadable" {
     _mem_line unknown 8 $'100 tiny'
     [ "$status" -eq 0 ]
-    [ "$output" = "◎ Memory is tight，分散在许多小进程中" ] || { echo "$output"; return 1; }
+    [ "$output" = "◎ 内存紧张，分散在许多小进程中" ] || { echo "$output"; return 1; }
 }
 
 @test "memory holders sharing a name read as one counted entry" {
     _mem_line 4 30 $'700000 claude\n900000 QQLive\n600000 /usr/local/bin/claude\n500000 claude'
     [ "$status" -eq 0 ]
-    [ "$output" = "◎ Memory is tight · claude ×3 1.84GB · QQLive 921.6MB" ] || { echo "$output"; return 1; }
+    [ "$output" = "◎ 内存紧张 · claude ×3 1.84GB · QQLive 921.6MB" ] || { echo "$output"; return 1; }
 }
 
 @test "memory holders that do not fit the terminal are left off" {
-    _mem_line 2 30 $'2000000 claude\n900000 QQLive' 50
+    # 43 columns fits claude and leaves QQLive off with the current prefix.
+    _mem_line 2 30 $'2000000 claude\n900000 QQLive' 43
     [ "$status" -eq 0 ]
-    [ "$output" = "◎ Memory is tight · claude 2.05GB" ] || { echo "$output"; return 1; }
+    [ "$output" = "◎ 内存紧张 · claude 2.05GB" ] || { echo "$output"; return 1; }
 }
 
 # ---------- idle VM ----------
@@ -69,8 +70,8 @@ _mem_line() {
     "
     [ "$status" -eq 0 ]
     [[ "$output" == *"8.81GB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"no running containers"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"likely Docker Desktop"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"没有正在运行的容器"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"很可能是 Docker Desktop"* ]] || { echo "$output"; return 1; }
 }
 
 @test "idle VM does NOT claim reclaimable when containers are running" {
@@ -84,8 +85,8 @@ _mem_line() {
         opt_diag_idle_vm
     "
     [ "$status" -eq 0 ]
-    [[ "$output" != *"no running containers"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"2 containers running"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"没有正在运行的容器"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"2 个容器正在运行"* ]] || { echo "$output"; return 1; }
 }
 
 @test "idle VM keeps Docker timeout neutral" {
@@ -99,10 +100,10 @@ _mem_line() {
         opt_diag_idle_vm
     "
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Virtual machine using 8.81GB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"no running containers"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"likely Docker Desktop"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"quitting it reclaims"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"虚拟机正在使用 8.81GB"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"没有正在运行的容器"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"很可能是 Docker Desktop"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"退出后可收回全部占用"* ]] || { echo "$output"; return 1; }
 }
 
 @test "idle VM ignores partial output from a failed Docker probe" {
@@ -116,10 +117,10 @@ _mem_line() {
         opt_diag_idle_vm
     "
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Virtual machine using 8.81GB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"containers running"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"no running containers"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"quitting it reclaims"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"虚拟机正在使用 8.81GB"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"个容器正在运行"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"没有正在运行的容器"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"退出后可收回全部占用"* ]] || { echo "$output"; return 1; }
 }
 
 @test "idle VM never asks a remote Docker engine about containers (#1922)" {
@@ -137,9 +138,9 @@ _mem_line() {
         opt_diag_idle_vm
     "
     [ "$status" -eq 0 ]
-    [[ "$output" != *"containers running"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Virtual machine using 8.81GB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"no running containers"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"个容器正在运行"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"虚拟机正在使用 8.81GB"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"没有正在运行的容器"* ]] || { echo "$output"; return 1; }
 }
 
 @test "idle VM silent when no VM is present" {
@@ -166,7 +167,7 @@ _mem_line() {
     "
     [ "$status" -eq 0 ]
     [[ "$output" == *"ControlCenter"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"138h"* ]] || return 1
+    [[ "$output" == *"138 小时"* ]] || return 1
     [[ "$output" == *"kill -TERM 785"* ]] || return 1
 }
 

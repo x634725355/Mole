@@ -133,7 +133,7 @@ execute_optimization network_optimization
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Skipped (已在白名单中): Network Cache Refresh"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已跳过（白名单）: 网络缓存刷新"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"UNEXPECTED_FLUSH"* ]]
 }
 
@@ -152,7 +152,7 @@ execute_optimization network_optimization
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$(grep -c 'skipped, active VPN detected' <<< "$output")" == "1" ]] || { echo "$output"; return 1; }
+	[[ "$(grep -c '已跳过 DNS 缓存刷新，检测到活动 VPN' <<< "$output")" == "1" ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"UNEXPECTED_SUDO"* ]]
 }
 
@@ -188,7 +188,7 @@ EOF
 	[[ "$(grep -c 'SUDO:dscacheutil -flushcache' <<< "$output")" == "1" ]] || return 1
 	[[ "$output" == *"SUDO:/bin/launchctl kill SIGHUP system/com.apple.mDNSResponder.reloaded"* ]] || return 1
 	[[ "$output" == *"已刷新 DNS 缓存"* ]] || return 1
-	[[ "$output" != *"Failed to refresh DNS cache"* ]]
+	[[ "$output" != *"无法刷新 DNS 缓存"* ]]
 }
 
 @test "DNS refresh signals only the allowlisted system plist service" {
@@ -294,8 +294,8 @@ execute_optimization network_optimization
 [[ "$(optimize_outcome_count failed)" == 0 ]] || exit 4
 EOF
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"macOS does not allow signaling mDNSResponder"* ]] || return 1
-	[[ "$output" != *"Failed to refresh DNS cache"* ]]
+	[[ "$output" == *"已跳过 DNS 缓存刷新，macOS 不允许向 mDNSResponder 发送信号"* ]] || return 1
+	[[ "$output" != *"无法刷新 DNS 缓存"* ]]
 }
 
 @test "DNS flush fails closed when the VPN state cannot be determined" {
@@ -313,7 +313,7 @@ execute_optimization network_optimization
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$(grep -c 'Failed to inspect active VPN state' <<< "$output")" == "1" ]] || return 1
+	[[ "$(grep -c '无法检查活动 VPN 状态' <<< "$output")" == "1" ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUDO"* ]]
 }
 
@@ -331,7 +331,7 @@ execute_optimization network_optimization
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$(grep -c 'Failed to refresh DNS cache' <<< "$output")" == "1" ]] || { echo "$output"; return 1; }
+	[[ "$(grep -c '无法刷新 DNS 缓存' <<< "$output")" == "1" ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"已刷新 DNS 缓存"* ]]
 }
 
@@ -421,7 +421,7 @@ execute_optimization fix_broken_configs
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Repaired 1 corrupted preference files"* ]] || return 1
+	[[ "$output" == *"已修复 1 个损坏的偏好设置文件"* ]] || return 1
 	[[ "$output" == *"Removed corrupted preference:"* ]] || return 1
 	[[ "$output" == *"$repaired"* ]] || return 1
 	[[ "$output" != *"$failed"* ]] || return 1
@@ -539,7 +539,7 @@ execute_optimization fix_broken_configs
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Preference scan hit its time budget"* ]] || return 1
+	[[ "$output" == *"偏好设置扫描已达时限"* ]] || return 1
 	[[ "$output" != *"所有偏好设置文件均有效"* ]] || return 1
 }
 
@@ -573,7 +573,7 @@ execute_optimization fix_broken_configs
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Preference scan hit its time budget"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"偏好设置扫描已达时限"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"UNEXPECTED_LINT"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
@@ -654,8 +654,8 @@ EOF
 		return 1
 	}
 	# Both scans really ran and failed, so the empty removal log is not vacuous.
-	[[ "$output" == *"Failed to scan old saved states"* ]] || return 1
-	[[ "$output" == *"Failed to scan shared file lists"* ]]
+	[[ "$output" == *"无法扫描旧的保存状态"* ]] || return 1
+	[[ "$output" == *"无法扫描共享文件列表"* ]]
 }
 
 @test "optimize saved-state cleanup propagates deletion interruption" {
@@ -695,7 +695,7 @@ execute_optimization quarantine_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already clean"* ]]
+	[[ "$output" == *"隔离数据库已是干净状态"* ]]
 }
 
 @test "opt_quarantine_cleanup reports entries in dry-run" {
@@ -715,8 +715,7 @@ execute_optimization quarantine_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Quarantine history cleared"* ]] || return 1
-	[[ "$output" == *"2 entries"* ]]
+	[[ "$output" == *"已清除隔离记录（2 条）"* ]] || return 1
 }
 
 @test "opt_quarantine_cleanup skips when sqlite3 unavailable" {
@@ -729,7 +728,7 @@ execute_optimization quarantine_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"sqlite3 unavailable"* ]]
+	[[ "$output" == *"sqlite3 不可用"* ]]
 }
 
 @test "execute_optimization dispatches quarantine_cleanup" {
@@ -758,7 +757,7 @@ execute_optimization sqlite_vacuum
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"sqlite3 unavailable"* ]]
+	[[ "$output" == *"sqlite3 不可用"* ]]
 }
 
 @test "opt_sqlite_vacuum reports failed when only some databases optimize" {
@@ -791,8 +790,8 @@ execute_optimization sqlite_vacuum
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Optimized 1 databases"* ]] || return 1
-	[[ "$output" == *"Failed on 1 databases"* ]] || return 1
+	[[ "$output" == *"已优化邮件、Safari、信息的 1 个数据库"* ]] || return 1
+	[[ "$output" == *"1 个数据库处理失败"* ]] || return 1
 }
 
 @test "opt_sqlite_vacuum reports a failed integrity probe" {
@@ -822,7 +821,7 @@ execute_optimization sqlite_vacuum
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed on 1 databases"* ]] || return 1
+	[[ "$output" == *"1 个数据库处理失败"* ]] || return 1
 }
 
 @test "opt_sqlite_vacuum reports oversized databases as skipped" {
@@ -843,7 +842,7 @@ execute_optimization sqlite_vacuum
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Skipped 1 databases over the 100 MB safety limit"* ]] || return 1
+	[[ "$output" == *"已跳过 1 个超过 100 MB 安全上限的数据库"* ]] || return 1
 }
 
 @test "optimize does not auto-fix Gatekeeper anymore" {
@@ -867,7 +866,7 @@ execute_optimization prevent_network_dsstore
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *".DS_Store prevention enabled"* ]]
+	[[ "$output" == *"已在网络卷和 USB 卷上启用 .DS_Store 防护"* ]]
 }
 
 @test "opt_prevent_network_dsstore idempotent when already set" {
@@ -886,7 +885,7 @@ execute_optimization prevent_network_dsstore
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already enabled"* ]]
+	[[ "$output" == *"网络卷和 USB 卷已启用 .DS_Store 防护"* ]]
 }
 
 @test "opt_prevent_network_dsstore reports a partial write failure" {
@@ -908,8 +907,8 @@ execute_optimization prevent_network_dsstore
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *".DS_Store prevention enabled"* ]] || return 1
-	[[ "$output" == *"Failed to enable .DS_Store prevention for 1 volume type(s)"* ]] || return 1
+	[[ "$output" == *"已在网络卷和 USB 卷上启用 .DS_Store 防护"* ]] || return 1
+	[[ "$output" == *"无法为 1 种卷类型启用 .DS_Store 防护"* ]] || return 1
 }
 
 @test "opt_legacy_overrides_audit stays silent-positive when defaults are in effect" {
@@ -953,8 +952,8 @@ EOF
 	[[ "$output" == *"DELETE_CALLED:-g NSAppSleepDisabled"* ]] || return 1
 	[[ "$output" == *"DELETE_CALLED:com.apple.frameworks.diskimages skip-verify"* ]] || return 1
 	[[ "$output" != *"skip-verify-locked"* ]] || return 1
-	[[ "$output" == *"Removed override: App Nap disabled globally"* ]] || return 1
-	[[ "$output" == *"Removed override: Disk-image verification skipped (skip-verify)"* ]] || return 1
+	[[ "$output" == *"已移除覆盖项: 已全局关闭 App Nap（NSAppSleepDisabled）"* ]] || return 1
+	[[ "$output" == *"已移除覆盖项: 已跳过磁盘映像验证（skip-verify）"* ]] || return 1
 }
 
 @test "opt_legacy_overrides_audit dry-run previews without deleting" {
@@ -974,7 +973,7 @@ execute_optimization legacy_overrides_audit
 EOF
 
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"Would remove override: App Nap disabled globally"* ]] || return 1
+	[[ "$output" == *"将移除覆盖项: 已全局关闭 App Nap（NSAppSleepDisabled）"* ]] || return 1
 	[[ "$output" != *"DELETE_CALLED"* ]] || return 1
 }
 
@@ -996,7 +995,7 @@ execute_optimization legacy_overrides_audit
 EOF
 
 	[ "$status" -eq 0 ] || return 1
-	[[ "$output" == *"Skipped (已在白名单中): App Nap disabled globally"* ]] || return 1
+	[[ "$output" == *"已跳过（白名单）: 已全局关闭 App Nap（NSAppSleepDisabled）"* ]] || return 1
 	[[ "$output" != *"DELETE_CALLED"* ]] || return 1
 }
 
@@ -1020,8 +1019,8 @@ execute_optimization legacy_overrides_audit
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Removed override: App Nap disabled globally"* ]] || return 1
-	[[ "$output" == *"无法移除 override"* ]] || return 1
+	[[ "$output" == *"已移除覆盖项: 已全局关闭 App Nap（NSAppSleepDisabled）"* ]] || return 1
+	[[ "$output" == *"无法移除覆盖项:"* ]] || return 1
 }
 
 # cc31ee3a ("Remove optimize confirmation prompt, run all tasks automatically")
@@ -1037,7 +1036,7 @@ json="$(generate_health_json | tr '\n' ' ')"
 if printf '%s\n' "$json" | grep -q '"action": "prevent_network_dsstore".*"safe": true'; then
     echo "auto-run"
 fi
-if printf '%s\n' "$json" | grep -q 'persistent Finder preference'; then
+if printf '%s\n' "$json" | grep -q '设置持久的访达偏好'; then
     echo "described"
 fi
 EOF
@@ -1071,7 +1070,7 @@ execute_optimization unknown_action
 EOF
 
 	[ "$status" -eq 1 ] || return 1
-	[[ "$output" == *"Unknown action"* ]] || return 1
+	[[ "$output" == *"未知动作"* ]] || return 1
 }
 
 @test "execute_optimization rejects unknown action before whitelist policy" {
@@ -1084,7 +1083,7 @@ execute_optimization unknown_action
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Unknown action"* ]]
+	[[ "$output" == *"未知动作"* ]]
 }
 
 @test "opt_prune_spotlight_orphan_rules removes orphan but keeps system, apple and installed rules" {
@@ -1113,7 +1112,7 @@ execute_optimization spotlight_orphan_rules_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Removed 1 orphan"* ]] || return 1
+	[[ "$output" == *"已移除 1 条孤立的 Spotlight 规则"* ]] || return 1
 	[[ "$output" == *"DEFAULTS: write"* ]] || return 1
 	[[ "$output" == *"System.iphoneApps"* ]] || return 1
 	[[ "$output" == *"com.apple.Safari"* ]] || return 1
@@ -1153,7 +1152,7 @@ EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	# The positive control: a real orphan is still removed.
-	[[ "$output" == *"Removed 1 orphan"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已移除 1 条孤立的 Spotlight 规则"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"RESOLVED: com.gone.App"* ]] || return 1
 	[[ "$output" != *"RESOLVED: Custom.relatedContents"* ]] || return 1
 	[[ "$output" != *"RESOLVED: MENU_WEBSEARCH.enabled"* ]] || return 1
@@ -1188,7 +1187,7 @@ execute_optimization spotlight_orphan_rules_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Would remove 1 orphan"* ]] || return 1
+	[[ "$output" == *"将移除 1 条孤立的 Spotlight 规则"* ]] || return 1
 	[[ "$output" != *"DEFAULTS: write"* ]] || return 1
 	[[ "$output" != *"DEFAULTS: delete"* ]]
 }
@@ -1218,7 +1217,7 @@ execute_optimization spotlight_orphan_rules_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already clean"* ]] || return 1
+	[[ "$output" == *"Spotlight 搜索规则已是干净状态"* ]] || return 1
 	[[ "$output" != *"DEFAULTS: write"* ]]
 }
 
@@ -1273,7 +1272,7 @@ execute_optimization spotlight_orphan_rules_cleanup
 EOF
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
         [[ "$output" != *"UNEXPECTED_WRITE"* ]] || return 1
-        [[ "$output" != *"Removed 1 orphan"* ]] || return 1
+        [[ "$output" != *"已移除 1 条孤立的 Spotlight 规则"* ]] || return 1
     done
 }
 
@@ -1316,7 +1315,7 @@ execute_optimization spotlight_orphan_rules_cleanup
 cat "$HOME/defaults-calls"
 EOF
 		[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-		[[ "$output" == *"Removed 1 orphan"* ]] || { echo "$output"; return 1; }
+		[[ "$output" == *"已移除 1 条孤立的 Spotlight 规则"* ]] || { echo "$output"; return 1; }
 		[[ "$output" == *"DEFAULTS_DOMAIN: read com.apple.Spotlight"* ]] || { echo "$output"; return 1; }
 		if [[ "$keep" == none ]]; then
 			[[ "$output" == *"DEFAULTS_DOMAIN: delete com.apple.Spotlight"* ]] || { echo "$output"; return 1; }
@@ -1398,7 +1397,7 @@ execute_optimization spotlight_orphan_rules_cleanup
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already clean"* ]]
+	[[ "$output" == *"Spotlight 搜索规则已是干净状态"* ]]
 }
 
 @test "execute_optimization dispatches spotlight_orphan_rules_cleanup" {
@@ -1467,8 +1466,8 @@ execute_optimization launch_agents_cleanup
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Launch Agent com.test.broken: program missing at /nonexistent/binary"* ]] || return 1
-	[[ "$output" == *"left in ~/Library/LaunchAgents"* ]] || return 1
+	[[ "$output" == *"Launch Agent com.test.broken: 程序缺失于 /nonexistent/binary"* ]] || return 1
+	[[ "$output" == *"仍保留在 ~/Library/LaunchAgents"* ]] || return 1
 	[[ "$output" != *"SAFE_REMOVE"* ]] || return 1
 	[[ ! -s "$trace" ]] || { cat "$trace"; return 1; }
 	[[ "$output" != *"Cleaned"* ]]
@@ -1507,8 +1506,8 @@ execute_optimization launch_agents_cleanup
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Launch Agent com.test.program: program missing at /nonexistent/program_binary"* ]] || return 1
-	[[ "$output" == *"left in ~/Library/LaunchAgents"* ]] || return 1
+	[[ "$output" == *"Launch Agent com.test.program: 程序缺失于 /nonexistent/program_binary"* ]] || return 1
+	[[ "$output" == *"仍保留在 ~/Library/LaunchAgents"* ]] || return 1
 }
 
 @test "opt_launch_agents_cleanup skips healthy agents" {
@@ -1602,7 +1601,7 @@ rm -f "$tmplog"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already current"* ]]
+	[[ "$output" == *"定期维护已是最新"* ]]
 }
 
 @test "opt_periodic_maintenance ignores non-BSD stat earlier in PATH" {
@@ -1627,7 +1626,7 @@ rm -rf "$tmpdir"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"already current"* ]] || return 1
+	[[ "$output" == *"定期维护已是最新"* ]] || return 1
 	[[ "$output" != *"unbound variable"* ]]
 }
 
@@ -1692,7 +1691,7 @@ MOLE_PERIODIC_LOG="$HOME/missing-daily.out" execute_optimization periodic_mainte
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to run periodic maintenance (exit=7)"* ]] || return 1
+	[[ "$output" == *"无法运行定期维护（退出码=7）"* ]] || return 1
 }
 
 @test "opt_disk_verify reports a timed out probe as failed" {
@@ -1708,7 +1707,7 @@ execute_optimization disk_verify
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Disk verification 超时"* ]] || return 1
+	[[ "$output" == *"磁盘验证超时"* ]] || return 1
 }
 
 @test "opt_network_stack_optimize reports a partial flush failure" {
@@ -1737,7 +1736,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"已刷新网络路由表"* ]] || return 1
-	[[ "$output" == *"Network stack refresh incomplete (1 operation(s) failed)"* ]] || return 1
+	[[ "$output" == *"网络栈刷新未完成（1 项操作失败）"* ]] || return 1
 }
 
 @test "run_optimize_diagnostics flags sustained CloudShell as primary bottleneck" {
@@ -1755,8 +1754,8 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Likely bottleneck: CloudShell / AliEntSafe"* ]] || return 1
-	[[ "$output" == *"Mole will not terminate enterprise security processes"* ]]
+	[[ "$output" == *"可能的瓶颈: CloudShell / AliEntSafe"* ]] || return 1
+	[[ "$output" == *"Mole 不会结束企业安全进程"* ]]
 }
 
 @test "run_optimize_diagnostics never headlines WindowServer" {
@@ -1778,7 +1777,7 @@ EOF
 	[ "$status" -eq 0 ]
 	# WindowServer is busy because something else is; it is never reported.
 	[[ "$output" != *"WindowServer"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Likely bottleneck: syspolicyd · ~32.5% CPU"* ]]
+	[[ "$output" == *"可能的瓶颈: syspolicyd · 约 32.5% CPU"* ]]
 }
 
 @test "run_optimize_diagnostics treats CoreSimulator images as informational for syspolicyd" {
@@ -1798,10 +1797,10 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Likely bottleneck: syspolicyd"* ]] || return 1
-	[[ "$output" == *"Gatekeeper status: assessments enabled"* ]] || return 1
-	[[ "$output" == *"Only system-managed CoreSimulator images are mounted"* ]] || return 1
-	[[ "$output" != *"assessment overhead:"* ]]
+	[[ "$output" == *"可能的瓶颈: syspolicyd"* ]] || return 1
+	[[ "$output" == *"Gatekeeper 状态: assessments enabled"* ]] || return 1
+	[[ "$output" == *"当前仅挂载系统管理的 CoreSimulator 映像"* ]] || return 1
+	[[ "$output" != *"评估开销:"* ]]
 }
 
 @test "run_optimize_diagnostics suppresses one-off CPU spikes" {
@@ -1819,7 +1818,7 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"No sustained high-CPU bottleneck detected"* ]]
+	[[ "$output" == *"未检测到持续的高 CPU 瓶颈"* ]]
 }
 
 @test "run_optimize_diagnostics offers user-mounted images under syspolicyd pressure in dry-run" {
@@ -1839,11 +1838,11 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Likely bottleneck: syspolicyd"* ]] || return 1
-	[[ "$output" == *"Mounted image adds assessment overhead:"* ]] || return 1
+	[[ "$output" == *"可能的瓶颈: syspolicyd"* ]] || return 1
+	[[ "$output" == *"已挂载映像会增加评估开销:"* ]] || return 1
 	[[ "$output" == *"TestInstaller.dmg"* ]] || return 1
 	[[ "$output" == *"/Volumes/Test Installer"* ]] || return 1
-	[[ "$output" == *"Would offer detach for 1 mounted image"* ]]
+	[[ "$output" == *"将询问是否推出 1 个已挂载映像"* ]]
 }
 
 @test "run_optimize_diagnostics keeps healthy runs quiet even with user-mounted images" {
@@ -1862,9 +1861,9 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"No sustained high-CPU bottleneck detected"* ]] || return 1
-	[[ "$output" != *"assessment overhead:"* ]] || return 1
-	[[ "$output" != *"Would offer detach"* ]] || return 1
+	[[ "$output" == *"未检测到持续的高 CPU 瓶颈"* ]] || return 1
+	[[ "$output" != *"评估开销:"* ]] || return 1
+	[[ "$output" != *"将询问是否推出"* ]] || return 1
 	[[ "$output" != *"/Volumes/Test Installer"* ]]
 }
 
@@ -1887,9 +1886,9 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Likely bottleneck: syspolicyd"* ]] || return 1
-	[[ "$output" != *"assessment overhead:"* ]] || return 1
-	[[ "$output" != *"Would offer detach"* ]]
+	[[ "$output" == *"可能的瓶颈: syspolicyd"* ]] || return 1
+	[[ "$output" != *"评估开销:"* ]] || return 1
+	[[ "$output" != *"将询问是否推出"* ]]
 }
 
 @test "run_optimize_diagnostics honors optimize whitelist paths for mounted images (#977)" {
@@ -1916,9 +1915,9 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Likely bottleneck: syspolicyd"* ]] || return 1
-	[[ "$output" != *"assessment overhead:"* ]] || return 1
-	[[ "$output" != *"Would offer detach"* ]]
+	[[ "$output" == *"可能的瓶颈: syspolicyd"* ]] || return 1
+	[[ "$output" != *"评估开销:"* ]] || return 1
+	[[ "$output" != *"将询问是否推出"* ]]
 }
 
 @test "run_optimize_diagnostics stays quiet when nothing matches" {
@@ -1936,7 +1935,7 @@ run_optimize_diagnostics
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"No sustained high-CPU bottleneck detected"* ]]
+	[[ "$output" == *"未检测到持续的高 CPU 瓶颈"* ]]
 }
 
 @test "opt_diag_detach_candidates prints summary line only for multiple images" {
@@ -1955,9 +1954,9 @@ EOF
 	single="${output#*--- single ---}"
 	single="${single%%--- double ---*}"
 	double="${output#*--- double ---}"
-	[[ "$single" == *"Detached /Volumes/A"* ]] || return 1
-	[[ "$single" != *"mounted images"* ]] || return 1
-	[[ "$double" == *"Detached 2 mounted images"* ]] || return 1
+	[[ "$single" == *"已推出 /Volumes/A"* ]] || return 1
+	[[ "$single" != *"个已挂载映像"* ]] || return 1
+	[[ "$double" == *"已推出 2 个已挂载映像"* ]] || return 1
 }
 
 @test "opt_diag_offer_detach_candidates renders image paths without terminal escapes" {
@@ -1995,8 +1994,8 @@ opt_diag_detach_candidates "$candidates"
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *'Detached /Volumes/Success\033[2J-'* ]] || return 1
-	[[ "$output" == *'Failed to detach /Volumes/Failed\033[H-'* ]] || return 1
+	[[ "$output" == *'已推出 /Volumes/Success\033[2J-'* ]] || return 1
+	[[ "$output" == *'无法推出 /Volumes/Failed\033[H-'* ]] || return 1
 	[[ "$output" != *$'\033[2J'* ]] || return 1
 	[[ "$output" != *$'\033[H'* ]]
 }
@@ -2049,7 +2048,7 @@ execute_optimization cache_refresh
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Skipped (已在白名单中): Finder Cache Refresh"* ]] || return 1
+	[[ "$output" == *"已跳过（白名单）: 访达缓存刷新"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_CACHE"* ]]
 }
 
@@ -2100,9 +2099,9 @@ show_system_health "$health_json"
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"6/8 GB RAM"* ]] || return 1
-	[[ "$output" == *"288/351 GB Disk"* ]] || return 1
-	[[ "$output" == *"Uptime 6d"* ]]
+	[[ "$output" == *"6/8 GB 内存"* ]] || return 1
+	[[ "$output" == *"288/351 GB 磁盘"* ]] || return 1
+	[[ "$output" == *"已运行 6 天"* ]]
 }
 
 @test "optimize whitelist items include task ids" {
@@ -2113,9 +2112,9 @@ get_optimize_whitelist_items
 EOF
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Permission Repair|disk_permissions_repair|optimize_task"* ]] || return 1
-	[[ "$output" == *"登录项 Audit|login_items_audit|optimize_task"* ]] || return 1
-	[[ "$output" == *"Legacy Overrides|legacy_overrides_audit|optimize_task"* ]] || return 1
+	[[ "$output" == *"权限修复|disk_permissions_repair|optimize_task"* ]] || return 1
+	[[ "$output" == *"登录项|login_items_audit|optimize_task"* ]] || return 1
+	[[ "$output" == *"旧版覆盖项|legacy_overrides_audit|optimize_task"* ]] || return 1
 }
 
 # Login-item matching fixtures must not scan apps installed on the test host.
@@ -2667,9 +2666,9 @@ execute_optimization fix_broken_configs
 [[ "$(optimize_outcome_count applied)" == "0" ]] || exit 1
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to validate preference files"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"无法验证偏好设置文件"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"所有偏好设置文件均有效"* ]] || { echo "$output"; return 1; }
-	[[ "$output" != *"time budget"* ]] || { echo "$output"; return 1; }
+	[[ "$output" != *"时限"* ]] || { echo "$output"; return 1; }
 }
 
 @test "fix_broken_preferences propagates plutil signals without removing preferences (#2585)" {
@@ -2820,7 +2819,7 @@ printf 'PLUTIL_INDEX_CALLS=%s\n' "$(grep -c 'EnabledPreferenceRules\.' "$PLUTIL_
 EOF
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
 	[[ "$output" == *"PLUTIL_INDEX_CALLS=1"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect Spotlight search rules"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"无法检查 Spotlight 搜索规则"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"CHECKED="* ]] || { echo "$output"; return 1; }
 }
 

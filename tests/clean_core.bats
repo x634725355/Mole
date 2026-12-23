@@ -161,11 +161,11 @@ safe_clean "$base/a" "$base/b" "$base/keep" "Test cache"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    # Two items were removed, so the detail column must say "2 items", not "3".
+    # Two items were removed, so the detail column must say "2 项", not "3".
     # Every assertion ends with || return 1: bare [[ ]] failures mid-test can be
     # swallowed and let the test pass vacuously (same shape as #886).
-    [[ "$output" == *"2 items"* ]] || return 1
-    [[ "$output" != *"3 items"* ]] || return 1
+    [[ "$output" == *"2 项"* ]] || return 1
+    [[ "$output" != *"3 项"* ]] || return 1
     [[ ! -e "$base/a" ]] || return 1
     [[ ! -e "$base/b" ]] || return 1
     [[ -e "$base/keep" ]] || return 1
@@ -542,7 +542,7 @@ EOF
     }
     [[ "$output" != *"UNEXPECTED_REGISTER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
-    [[ "$output" != *"would clean"* ]]
+    [[ "$output" != *"预览"* ]]
 }
 
 @test "safe_clean_guarded dry-run shows loading while the guard checks each item" {
@@ -574,9 +574,9 @@ EOF
 
     local content
     content=$(tr -d '\r' < "$raw")
-    [[ "$content" == *"GUARD_WHILE:Checking Guarded cache..."* ]] || { echo "$content"; return 1; }
+    [[ "$content" == *"GUARD_WHILE:正在检查 Guarded cache..."* ]] || { echo "$content"; return 1; }
     [[ "$content" != *"GUARD_WHILE:none"* ]] || { echo "$content"; return 1; }
-    [[ "$content" == *"GUARD_WHILE:Checking Guarded cache..."*"STOP"*"Guarded cache"*"dry"* ]] || { echo "$content"; return 1; }
+    [[ "$content" == *"GUARD_WHILE:正在检查 Guarded cache..."*"STOP"*"Guarded cache"*"预览"* ]] || { echo "$content"; return 1; }
 }
 
 @test "safe_clean_guarded dry-run stops at the first target-specific denial" {
@@ -618,7 +618,7 @@ EOF
     [[ "$output" == *"REGISTER:$base/a"* ]] || return 1
     [[ "$output" != *"REGISTER:$base/b"* ]] || return 1
     [[ "$output" == *"RC=75 FILES=1"* ]] || return 1
-    [[ "$output" != *"2 items"* ]]
+    [[ "$output" != *"2 项"* ]]
 }
 
 @test "safe_clean_guarded skips only the path its guard names and keeps going" {
@@ -1105,7 +1105,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"预览模式"* ]] || return 1
     [[ "$output" == *"sudo -v && mo clean --dry-run"* ]] || return 1
-    [[ "$output" != *"system preview included"* ]]
+    [[ "$output" != *"包含系统预览"* ]]
 }
 
 @test "MOLE_DRY_RUN enables the complete clean preview without deleting Trash" {
@@ -1140,7 +1140,7 @@ MOCK
     for removed_flag in "--select" "--categories" "--exclude"; do
         run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean "$removed_flag"
         [ "$status" -eq 1 ]
-        [[ "$output" == *"was removed in this release"* ]] || return 1
+        [[ "$output" == *"此版本已移除"* ]] || return 1
         [[ "$output" == *"mo clean --dry-run"* ]] || return 1
     done
 }
@@ -1150,7 +1150,7 @@ MOCK
     run_clean_dry_run
     [ "$status" -eq 0 ]
     [[ "$output" == *"sudo -v"* ]] || return 1
-    [[ "$output" == *"full preview"* ]]
+    [[ "$output" == *"完整预览"* ]]
 }
 
 @test "mo clean adopts cached sudo before system cleanup (#1084)" {
@@ -1242,12 +1242,12 @@ printf '\nSYSTEM_CLEAN=%s\n' "$SYSTEM_CLEAN"
 SCRIPT
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"continue"* ]] || return 1
+    [[ "$output" == *"继续"* ]] || return 1
     [[ "$output" != *"Enter"*"password"* ]] || return 1
     [[ "$output" == *"ENSURE_PASSWORD=secret"* ]] || return 1
     [[ "$output" != *"ENSURE_PLAIN"* ]] || return 1
     [[ "$output" == *"SYSTEM_CLEAN=true"* ]] || return 1
-    [[ "$output" != *"Skipped"* ]]
+    [[ "$output" != *"已跳过"* ]]
 }
 
 @test "mo clean sudo prompt strips bracketed-paste tail and preserves UTF-8 password under LC_ALL=C" {
@@ -1357,7 +1357,7 @@ SCRIPT
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"ENSURE_NATIVE_FALLBACK_FAILED"* ]] || return 1
-    [[ "$output" == *"Authentication failed"* ]] || return 1
+    [[ "$output" == *"认证失败"* ]] || return 1
     [[ "$output" == *"SYSTEM_CLEAN=false"* ]]
 }
 
@@ -1381,7 +1381,7 @@ printf '\nSYSTEM_CLEAN=%s\n' "$SYSTEM_CLEAN"
 SCRIPT
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Skipped"* ]] || return 1
+    [[ "$output" == *"已跳过"* ]] || return 1
     [[ "$output" != *"ENSURE_SUDO"* ]] || return 1
     [[ "$output" == *"SYSTEM_CLEAN=false"* ]]
 }
@@ -1450,7 +1450,7 @@ EOF
     [[ "$output" == *"DEV=true"* ]] || return 1
     [[ "$output" == *"清理完成"* ]] || return 1
     [[ "$output" != *"清理已取消"* ]] || return 1
-    [[ "$output" == *"time limit reached, skipped remaining items"* ]] || return 1
+    [[ "$output" == *"已达时限，跳过剩余项"* ]] || return 1
     [[ "$output" != *"OFFICE_SHOULD_NOT_RUN"* ]] || return 1
 }
 
@@ -1543,7 +1543,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"mktemp:"* ]] || return 1
-    [[ "$output" != *"Failed to create temporary file"* ]] || return 1
+    [[ "$output" != *"无法创建临时文件"* ]] || return 1
     [ -d "$HOME/.cache/mole/tmp" ]
 }
 
@@ -1581,9 +1581,9 @@ EOF
         PATH="$TEST_MOCK_BIN:$MOCK_TOOLCHAIN_BIN:$PATH" \
         "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Potential space:"* ]] || return 1
+    [[ "$output" == *"可释放空间:"* ]] || return 1
     [[ "$output" == *"无法安全写入清理预览文件"* ]] || return 1
-    [[ "$output" != *"Detailed file list:"* ]] || return 1
+    [[ "$output" != *"详细文件列表:"* ]] || return 1
     [[ "$(cat "$preview")" == "previous preview" ]] || return 1
     [[ "$(cat "$cache")" == "cache data" ]] || return 1
     grep -Fq "clean-dry-run" "$HOME/Library/Logs/mole/operations.log"
@@ -1596,7 +1596,7 @@ EOF
     run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ]
     [[ "$output" == *"用户应用缓存"* ]] || return 1
-    [[ "$output" == *"Potential space"* ]] || return 1
+    [[ "$output" == *"可释放空间"* ]] || return 1
     [ -f "$HOME/Library/Caches/TestApp/cache.tmp" ]
 }
 
@@ -1624,8 +1624,8 @@ PLIST
     run env HOME="$HOME" MOLE_TEST_MODE=0 MOLE_TEST_NO_AUTH=1 \
         PATH="$MOCK_TOOLCHAIN_BIN:$PATH" "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.example.stale.plist"* ]] || return 1
-    [[ "$output" == *"review before removing"* ]] || return 1
+    [[ "$output" == *"过期登录项 · ~/Library/LaunchAgents/com.example.stale.plist"* ]] || return 1
+    [[ "$output" == *"移除前请先检查"* ]] || return 1
     [ -f "$HOME/Library/LaunchAgents/com.example.stale.plist" ]
 }
 
@@ -1681,16 +1681,16 @@ PLIST
     [[ "$(grep -cF "$whitelisted_cache/keep.bin" "$preview")" -eq 0 ]] || return 1
     [[ "$(grep -cF "$protected_cache/protected.bin" "$preview")" -eq 0 ]] || return 1
     local preview_total preview_items preview_categories
-    preview_total=$(sed -n 's/^# Potential cleanup: //p' "$preview")
-    preview_items=$(sed -n 's/^# Items: //p' "$preview")
-    preview_categories=$(sed -n 's/^# Categories: //p' "$preview")
+    preview_total=$(sed -n 's/^# 可释放空间: //p' "$preview")
+    preview_items=$(sed -n 's/^# 项数: //p' "$preview")
+    preview_categories=$(sed -n 's/^# 分类: //p' "$preview")
     [[ -n "$preview_total" && "$preview_items" =~ ^[0-9]+$ && "$preview_categories" =~ ^[0-9]+$ ]] || return 1
-    [[ "$output" != *"Category total"* ]] || return 1
-    printf '%s\n' "$output" | grep -F "Potential space:" |
-        grep -E " · $preview_items items?\b" |
+    [[ "$output" != *"分类合计"* ]] || return 1
+    printf '%s\n' "$output" | grep -F "可释放空间:" |
+        grep -E " · $preview_items 项" |
         grep -qF "$preview_total" || return 1
     # The box keeps two lines: the total and the file list.
-    [[ "$output" != *"Categories:"* && "$output" != *"add protection rules"* ]] || return 1
+    [[ "$output" != *"分类:"* && "$output" != *"add protection rules"* ]] || return 1
 }
 
 @test "mo clean protects mediaanalysisd, SiriEntityCache, and Suggestions (#2504)" {
@@ -1761,15 +1761,15 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"PARTIAL=true"* ]] || return 1
     [[ "$output" == *"云盘与办公"* ]] || return 1
-    [[ "$output" == *"cache.bin  # size unknown"* ]] || return 1
+    [[ "$output" == *"cache.bin  # 大小未知"* ]] || return 1
 }
 
 @test "dry-run ledger counts a candidate nested under a measured candidate once" {
     # "User essentials" sweeps ~/Library/Caches/* whole, then "Developer
     # tools" lists ~/Library/Caches/Yarn/v6 again. A real run frees those
-    # bytes once, but the preview measured both, so Potential space counted
+    # bytes once, but the preview measured both, so 可释放空间 counted
     # them twice. The nested row stays in the preview file (a whitelist entry
-    # for the child is how a user protects it) and is marked as counted under
+    # for the child is how a user protects it) and is marked as 已计入
     # its ancestor. An ancestor whose own size is unknown must not hide its
     # measured children, and a stale unknown-size duplicate of a measured
     # ancestor must not either. A child recorded before its parent is still
@@ -1843,12 +1843,12 @@ EOF
         # inside measured ancestors; Twice stays unknown, so inner counts.
         [[ "$output" == *"$engine TOTAL_KB=5004 ITEMS=9 PARTIAL=true"* ]] || return 1
         [[ "$output" == *"$engine "*"$HOME/Library/Caches/Yarn/  # 3.1MB|"* ]] || return 1
-        [[ "$output" == *"$HOME/Library/Caches/Yarn/v6  # 3.1MB, 4 items, counted under $HOME/Library/Caches/Yarn|"* ]] || return 1
-        [[ "$output" == *"$HOME/Library/Caches/Slow  # size unknown|"* ]] || return 1
-        [[ "$output" == *"$HOME/Library/Caches/Slow/berry  # 262KB, 2 items|"* ]] || return 1
+        [[ "$output" == *"$HOME/Library/Caches/Yarn/v6  # 3.1MB，4 项，已计入 $HOME/Library/Caches/Yarn|"* ]] || return 1
+        [[ "$output" == *"$HOME/Library/Caches/Slow  # 大小未知|"* ]] || return 1
+        [[ "$output" == *"$HOME/Library/Caches/Slow/berry  # 262KB，2 项|"* ]] || return 1
         [[ "$output" == *"$HOME/Library/Caches/Twice/inner  # 66KB|"* ]] || return 1
-        [[ "$output" == *"videoCache/abc_contents  # 922KB, 3 items, counted under $HOME/Library/Application Support/Quark/videoCache|"* ]] || return 1
-        [[ "$output" == *"name/sub  # 51KB, counted under $HOME/Library/Caches/Odd|name|"* ]] || return 1
+        [[ "$output" == *"videoCache/abc_contents  # 922KB，3 项，已计入 $HOME/Library/Application Support/Quark/videoCache|"* ]] || return 1
+        [[ "$output" == *"name/sub  # 51KB，已计入 $HOME/Library/Caches/Odd|name|"* ]] || return 1
     done
     # Both engines render the same preview body.
     local perl_body bash_body
@@ -1916,7 +1916,7 @@ render_case bash covered
 cmp "$HOME/mixed-perl.ledger" "$HOME/mixed-bash.ledger" && echo MIXED_LEDGER_EQUAL
 cmp "$HOME/covered-perl.ledger" "$HOME/covered-bash.ledger" && echo COVERED_LEDGER_EQUAL
 cmp <(grep -v '^#' "$HOME/mixed-perl.txt") <(grep -v '^#' "$HOME/mixed-bash.txt") && echo MIXED_PREVIEW_EQUAL
-grep -c "counted under /p" "$HOME/covered-bash.txt"
+grep -c "已计入 /p" "$HOME/covered-bash.txt"
 EOF
 
     [ "$status" -eq 0 ] || {
@@ -2067,7 +2067,7 @@ EOF
 
     run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Protected"* ]] || return 1
+    [[ "$output" == *"发现受保护项"* ]] || return 1
     [ -f "$HOME/Library/Caches/WhitelistedApp/data.tmp" ]
 }
 
@@ -2081,7 +2081,7 @@ EOF
 
     run env HOME="$HOME" MOLE_TEST_MODE=1 "$PROJECT_ROOT/mole" clean --dry-run
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Protected"* ]] || return 1
+    [[ "$output" == *"发现受保护项"* ]] || return 1
     [ -f "$HOME/Library/Caches/WhitelistedApp/data.tmp" ]
 }
 
@@ -2272,8 +2272,8 @@ EOF
 }
 
 @test "_clean_mail_downloads skips cleanup when size below threshold" {
-    mkdir -p "$HOME/Library/邮件下载"
-    echo "test" > "$HOME/Library/邮件下载/small.txt"
+    mkdir -p "$HOME/Library/Mail Downloads"
+    echo "test" > "$HOME/Library/Mail Downloads/small.txt"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2283,20 +2283,20 @@ _clean_mail_downloads
 EOF
 
     [ "$status" -eq 0 ]
-    [ -f "$HOME/Library/邮件下载/small.txt" ]
+    [ -f "$HOME/Library/Mail Downloads/small.txt" ]
 }
 
 @test "_clean_mail_downloads removes old attachments" {
     # One opening's folder with Mail's untouched copy inside, a month old.
-    mkdir -p "$HOME/Library/邮件下载/OPENING"
-    touch "$HOME/Library/邮件下载/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING"
+    mkdir -p "$HOME/Library/Mail Downloads/OPENING"
+    touch "$HOME/Library/Mail Downloads/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING"
 
     # The cleanup threshold uses allocated blocks; a sparse file stays below it.
-    dd if=/dev/zero of="$HOME/Library/邮件下载/dummy.dat" bs=1024 count=6000 2> /dev/null
+    dd if=/dev/zero of="$HOME/Library/Mail Downloads/dummy.dat" bs=1024 count=6000 2> /dev/null
 
-    [ -f "$HOME/Library/邮件下载/OPENING/old.pdf" ]
+    [ -f "$HOME/Library/Mail Downloads/OPENING/old.pdf" ]
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2307,18 +2307,18 @@ _clean_mail_downloads
 EOF
 
     [ "$status" -eq 0 ]
-    [ ! -f "$HOME/Library/邮件下载/OPENING/old.pdf" ]
+    [ ! -f "$HOME/Library/Mail Downloads/OPENING/old.pdf" ]
 }
 
 @test "_clean_mail_downloads uses dry-run wording and keeps attachments" {
     # One opening's folder with Mail's untouched copy inside, a month old.
-    mkdir -p "$HOME/Library/邮件下载/OPENING"
-    touch "$HOME/Library/邮件下载/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING/old.pdf"
-    touch -t 202301010000 "$HOME/Library/邮件下载/OPENING"
+    mkdir -p "$HOME/Library/Mail Downloads/OPENING"
+    touch "$HOME/Library/Mail Downloads/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING/old.pdf"
+    touch -t 202301010000 "$HOME/Library/Mail Downloads/OPENING"
 
     # The cleanup threshold uses allocated blocks; a sparse file stays below it.
-    dd if=/dev/zero of="$HOME/Library/邮件下载/dummy.dat" bs=1024 count=6000 2> /dev/null
+    dd if=/dev/zero of="$HOME/Library/Mail Downloads/dummy.dat" bs=1024 count=6000 2> /dev/null
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DRY_RUN=true /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -2329,9 +2329,9 @@ _clean_mail_downloads
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Would clean 1 mail attachments"* ]] || return 1
-    [[ "$output" != *"Cleaned 1 mail attachments"* ]] || return 1
-    [ -f "$HOME/Library/邮件下载/OPENING/old.pdf" ]
+    [[ "$output" == *"将清理 1 个早于 30 天的邮件附件"* ]] || return 1
+    [[ "$output" != *"已清理 1 个早于 30 天的邮件附件"* ]] || return 1
+    [ -f "$HOME/Library/Mail Downloads/OPENING/old.pdf" ]
 }
 
 @test "clean_time_machine_failed_backups detects running backup correctly" {
@@ -2377,7 +2377,7 @@ clean_time_machine_failed_backups
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Time Machine cleanup · skipped (backup in progress)"* ]]
+    [[ "$output" != *"Time Machine 清理 · 已跳过（备份进行中）"* ]]
 }
 
 @test "clean_time_machine_failed_backups skips when backup is actually running" {
@@ -2423,7 +2423,7 @@ clean_time_machine_failed_backups
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Time Machine cleanup · skipped (backup in progress)"* ]]
+    [[ "$output" == *"Time Machine 清理 · 已跳过（备份进行中）"* ]]
 }
 
 @test "safe_clean names the item it is cleaning and its position on a TTY" {
@@ -2485,24 +2485,24 @@ EOF
             safe_clean "$ELLIPSIS_DIR" "Long cache"
         ' < /dev/null > /dev/null 2>&1
 
-    # No redundant bare "Cleaning..." frame before the named first item.
-    ! grep -qxF "Cleaning..." "$messages" || { cat "$messages"; return 1; }
+    # No redundant bare "正在清理..." frame before the named first item.
+    ! grep -qxF "正在清理..." "$messages" || { cat "$messages"; return 1; }
     # The 2MB item and the timed-out-sizing item are each named with position
     # even though the previous update came less than a second earlier.
-    grep -qxF "Cleaning Test cache 4/5 · huge" "$messages" || { cat "$messages"; return 1; }
-    grep -qxF "Cleaning Test cache 5/5 · slow" "$messages" || { cat "$messages"; return 1; }
+    grep -qxF "正在清理 Test cache 4/5 · huge" "$messages" || { cat "$messages"; return 1; }
+    grep -qxF "正在清理 Test cache 5/5 · slow" "$messages" || { cat "$messages"; return 1; }
     # Small batches (<=3) also name the active item and strip trailing slashes.
-    grep -qxF "Cleaning Solo cache 1/1 · solo" "$messages" || { cat "$messages"; return 1; }
+    grep -qxF "正在清理 Solo cache 1/1 · solo" "$messages" || { cat "$messages"; return 1; }
     # A control byte in a name on disk never reaches the terminal raw.
-    grep -qxF "Cleaning Esc cache 1/1 · esc?[31m" "$messages" || { cat -v "$messages"; return 1; }
+    grep -qxF "正在清理 Esc cache 1/1 · esc?[31m" "$messages" || { cat -v "$messages"; return 1; }
     ! grep -q $'\033' "$messages" || { cat -v "$messages"; return 1; }
     # No label ends in "...", which after a name reads as a cut name.
     ! grep -q '\.\.\.$' "$messages" || { cat "$messages"; return 1; }
     # A name too long for 60 columns keeps its head and distinguishing tail.
-    grep -qxF "Cleaning Long cache 1/1 · com.exam…ongvendor.ShipIt" "$messages" || { cat "$messages"; return 1; }
+    grep -qxF "正在清理 Long cache 1/1 · com.ex…gvendor.ShipIt" "$messages" || { cat "$messages"; return 1; }
     # The real formatter preserves both suffixes, including for a literal ellipsis in the filename.
-    grep -qE "^Cleaning Long cache 1/1 · .*….*-preview[.]mov$" "$messages" || { cat "$messages"; return 1; }
-    grep -qE "^Cleaning Long cache 1/1 · .*….*-preview[.]mkv$" "$messages" || { cat "$messages"; return 1; }
+    grep -qE "^正在清理 Long cache 1/1 · .*….*-preview[.]mov$" "$messages" || { cat "$messages"; return 1; }
+    grep -qE "^正在清理 Long cache 1/1 · .*….*-preview[.]mkv$" "$messages" || { cat "$messages"; return 1; }
     [[ ! -e "$base/huge" && ! -e "$base/slow" && ! -e "$base/solo" ]] || return 1
     rm -rf "$base" "$messages"
 }
@@ -2531,7 +2531,7 @@ EOF
     [[ "$raw_content" == *"Idle Alpha"* ]] || return 1
     [[ "$raw_content" == *$'\033[1A\r\033[2K'*"Active Beta"* ]] || return 1
     # TTY path must not fall back to the piped-output placeholder row.
-    [[ "$raw_content" != *"Nothing to clean"* ]] || return 1
+    [[ "$raw_content" != *"无需清理"* ]] || return 1
 }
 
 @test "log_success rows mark section activity so headers keep their blank separator" {
@@ -2558,7 +2558,7 @@ EOF
     # next header must not recycle (and eat) the row line.
     [[ "$raw_content" == *"系统崩溃报告"* ]] || return 1
     [[ "$raw_content" != *$'\033[1A'* ]] || return 1
-    [[ "$raw_content" != *"Nothing to clean"* ]] || return 1
+    [[ "$raw_content" != *"无需清理"* ]] || return 1
 }
 
 @test "sections whose rows come only from log_success are not marked idle in pipes" {
@@ -2572,7 +2572,7 @@ EOF
         '
     [ "$status" -eq 0 ]
     [[ "$output" == *"系统崩溃报告"* ]] || return 1
-    [[ "$output" != *"Nothing to clean"* ]] || return 1
+    [[ "$output" != *"无需清理"* ]] || return 1
 }
 
 @test "safe_clean skips caches that hold a compiled model cache" {
@@ -2615,7 +2615,7 @@ EOF
         '
     [[ "$status" -eq 0 ]] || return 1
     [[ "$output" == *"First"*"Second"* ]] || return 1
-    [[ "$output" != *"Category total"* ]] || return 1
+    [[ "$output" != *"分类合计"* ]] || return 1
 }
 
 @test "active cleanup families are deduplicated for the final summary" {
@@ -2646,7 +2646,7 @@ EOF
     [[ "$output" == *"iOS 备份"* ]] || return 1
     # A hint row is activity but reclaims nothing: a "0B" footer under a row
     # quoting a huge directory reads as a bug, so there must be no footer.
-    [[ "$output" != *"Category total"* ]] || return 1
+    [[ "$output" != *"分类合计"* ]] || return 1
 }
 
 @test "log rows do not trigger purge's export-only note_activity override" {
@@ -2702,8 +2702,8 @@ EOF
         '
     [ "$status" -eq 0 ]
     [[ "$output" == *"Idle Alpha"* ]] || return 1
-    [[ "$output" == *"Nothing to clean"* ]] || return 1
-    [[ "$output" != *"Category total"* ]] || return 1
+    [[ "$output" == *"无需清理"* ]] || return 1
+    [[ "$output" != *"分类合计"* ]] || return 1
 }
 
 @test "cleanup libs share one engine-absent shim instead of forking their own" {
@@ -2957,7 +2957,7 @@ SCRIPT
     chmod 755 "$caches" "$logs"
 
     [ "$status" -eq 1 ]
-    [[ "$output" == *"writing to ~/Library/Caches was refused (Permission denied)"* ]] || return 1
+    [[ "$output" == *"写入 ~/Library/Caches 被拒绝（权限被拒绝）"* ]] || return 1
     [[ "$output" == *"$refused_reason"* ]] || return 1
     [[ "$output" != *"清理完成"* ]] || return 1
     [ -f "$caches/com.example.refused/blob" ]
@@ -2973,7 +2973,7 @@ SCRIPT
     chmod 755 "$caches"
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"was refused"* ]] || return 1
+    [[ "$output" != *"被拒绝"* ]] || return 1
     [ -z "$(find "$logs" -name '.mole-write-check.*' -print -quit)" ]
 }
 
@@ -3003,7 +3003,7 @@ SH
     run env HOME="$HOME" PATH="$bin_dir:$PATH" MOLE_TEST_MODE=1 MO_NO_OPLOG=1 "$PROJECT_ROOT/bin/clean.sh" < /dev/null
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"was refused"* ]] || return 1
+    [[ "$output" != *"被拒绝"* ]] || return 1
 }
 
 @test "mo clean carries on when removing the probe fails for another reason" {
@@ -3014,7 +3014,7 @@ SH
     find "$HOME/Library" -maxdepth 2 -name '.mole-write-check.*' -exec /bin/rmdir {} +
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"was refused"* ]] || return 1
+    [[ "$output" != *"被拒绝"* ]] || return 1
 }
 
 @test "mo clean refuses when the system denies removing the probe" {
@@ -3025,13 +3025,13 @@ SH
     find "$HOME/Library" -maxdepth 2 -name '.mole-write-check.*' -exec /bin/rmdir {} +
 
     [ "$status" -eq 1 ]
-    [[ "$output" == *"was refused (Operation not permitted)"* ]] || return 1
+    [[ "$output" == *"被拒绝（操作不被允许）"* ]] || return 1
 }
 
 @test "the write check ignores stderr noise from a healthy mktemp and refusal words in a path" {
     run env HOME="$HOME" MallocStackLogging=1 MOLE_TEST_MODE=1 MO_NO_OPLOG=1 "$PROJECT_ROOT/bin/clean.sh" < /dev/null
     [ "$status" -eq 0 ]
-    [[ "$output" != *"was refused"* ]] || return 1
+    [[ "$output" != *"被拒绝"* ]] || return 1
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TEST_MODE=1 /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -3058,7 +3058,7 @@ EOF
     chmod 755 "$volume"
 
     [ "$status" -eq 1 ]
-    [[ "$output" == *"was refused (Permission denied)"* ]] || return 1
+    [[ "$output" == *"被拒绝（权限被拒绝）"* ]] || return 1
 }
 
 @test "mo clean --dry-run writes no probe and is not refused by the write check" {
@@ -3071,6 +3071,6 @@ EOF
     chmod 755 "$caches" "$logs"
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"was refused"* ]] || return 1
+    [[ "$output" != *"被拒绝"* ]] || return 1
     [ -z "$(find "$caches" -name '.mole-write-check.*' -print -quit)" ]
 }

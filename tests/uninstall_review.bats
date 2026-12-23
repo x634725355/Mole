@@ -90,7 +90,7 @@ printf '%s\n' "$HOME/Applications/Live.app/run" > "$HOME/.cursor/mcp.json"
 uninstall_configuration_references "$app" "$HOME/Applications/Live.app"
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Configuration references"* ]] || return 1
+    [[ "$output" != *"仍引用已删路径的配置"* ]] || return 1
 }
 
 @test "configuration hint failures discard partial output and signals propagate" {
@@ -197,7 +197,7 @@ _MOLE_MENU_KEEP_EMPTY=true
 _MOLE_MENU_SELECT_ALL=true
 pick Data CHAR:a ENTER
 [[ "$MOLE_SELECTION_RESULT" == 0,1,2 ]] || exit 1
-grep -q 'A All' "$KEYS.screen" || exit 1
+grep -q 'A 全选' "$KEYS.screen" || exit 1
 pick Data CHAR:A CHAR:a ENTER
 [[ -z "$MOLE_SELECTION_RESULT" ]] || exit 1
 MOLE_PRESELECTED_INDICES=1
@@ -210,7 +210,7 @@ pick Data CHAR:/ CHAR:m CHAR:m ENTER CHAR:a CLEAR_LINE ENTER
 unset _MOLE_MENU_KEEP_EMPTY _MOLE_MENU_SELECT_ALL
 pick Apps CHAR:a ENTER
 [[ "$MOLE_SELECTION_RESULT" == 0 ]] || exit 1
-if grep -q 'A All' "$KEYS.screen"; then exit 1; fi
+if grep -q 'A 全选' "$KEYS.screen"; then exit 1; fi
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
 }
@@ -269,11 +269,11 @@ total_estimated_size=0
 _batch_scan_app_details
 MOLE_DRY_RUN=1 MOLE_TEST_MODE=1 _batch_preview_and_confirm <<< '' > "$HOME/default.out"
 sed $'s/\033\\[[0-9;]*m//g' "$HOME/default.out" > "$HOME/default.txt"
-grep -Fq 'Personal data kept, press D to choose:' "$HOME/default.txt" || exit 1
-if grep -Fq '选择要移除的个人数据' "$HOME/default.txt"; then exit 1; fi
+grep -Fq '保留的个人数据，按 D 选择:' "$HOME/default.txt" || exit 1
+if grep -Fq '将移除的个人数据' "$HOME/default.txt"; then exit 1; fi
 # The key hint lives on the heading; the old stray line is gone.
 if grep -Fq 'D choose personal data' "$HOME/default.txt"; then exit 1; fi
-if grep -Fq 'including personal data' "$HOME/default.out"; then exit 1; fi
+if grep -Fq '，含个人数据' "$HOME/default.out"; then exit 1; fi
 [[ $(grep -Fxc "$app" "$HOME/measured") -eq 1 ]] || exit 1
 if grep -Fxq "$data" "$HOME/measured"; then exit 1; fi
 grep -Fxq "$cache" "$HOME/measured" || exit 1
@@ -318,16 +318,16 @@ SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    local confirmed="${plain##*Files to be removed:}"
-    local apps_part="${confirmed%%选择要移除的个人数据, press D to choose:*}"
-    local data_part="${confirmed#*选择要移除的个人数据, press D to choose:}"
+    local confirmed="${plain##*将移除的文件:}"
+    local apps_part="${confirmed%%将移除的个人数据，按 D 选择:*}"
+    local data_part="${confirmed#*将移除的个人数据，按 D 选择:}"
     # The cache stays beside the app; the chosen data moves under its heading.
-    [[ "$confirmed" == *"选择要移除的个人数据, press D to choose:"* ]] || { echo "$output"; return 1; }
+    [[ "$confirmed" == *"将移除的个人数据，按 D 选择:"* ]] || { echo "$output"; return 1; }
     [[ "$apps_part" == *"Caches/com.example.app"* ]] || { echo "$output"; return 1; }
     [[ "$apps_part" != *"Application Support/Example"* ]] || { echo "$output"; return 1; }
     [[ "$data_part" == *"Application Support/Example"* ]] || { echo "$output"; return 1; }
-    [[ "$confirmed" != *"Personal data kept"* ]] || { echo "$output"; return 1; }
-    [[ "$confirmed" == *"Remove 1 app, "*"，含个人数据"* ]] || { echo "$output"; return 1; }
+    [[ "$confirmed" != *"保留的个人数据"* ]] || { echo "$output"; return 1; }
+    [[ "$confirmed" == *"移除 1 个应用，"*"，含个人数据"* ]] || { echo "$output"; return 1; }
 }
 
 @test "a default uninstall starts with the app's own identifier data selected and nothing matched by name" {
@@ -429,7 +429,7 @@ IFS='|' read -r _ _ _ _ result _ <<< "${app_details[0]}"
 [[ "$(decode_file_list "$result" Gemini)" != *"$lib/WebKit/$id"* ]] || exit 1
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"选择要移除的个人数据"* && "$output" == *"Personal data kept"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"将移除的个人数据"* && "$output" == *"保留的个人数据"* ]] || { echo "$output"; return 1; }
 }
 
 @test "the Antigravity extension directory is offered as personal data, not removed by default (#2165)" {
@@ -461,7 +461,7 @@ SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     local plain
     plain=$(printf '%s' "$output" | sed $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain" == *"Personal data kept"* && "$plain" == *"/.antigravity"* ]] || { echo "$output"; return 1; }
+    [[ "$plain" == *"保留的个人数据"* && "$plain" == *"/.antigravity"* ]] || { echo "$output"; return 1; }
 }
 
 @test "a release-channel data folder is kept by a default uninstall and removed with --with-data (#2603)" {
@@ -494,7 +494,7 @@ selected="${default_run##*SELECTED:}"
 grep -Fxq -- "$own" <<< "$selected" || { echo "own data not selected"; exit 1; }
 ! grep -Fxq -- "$channel" <<< "$selected" || { echo "channel folder selected by default"; exit 1; }
 preview=$(printf '%s' "${default_run%%SELECTED:*}" | sed $'s/\033\\[[0-9;]*m//g')
-[[ "$preview" == *"Personal data kept"* && "$preview" == *"/com.qoder.app.stable"* ]] || { echo "$default_run"; exit 1; }
+[[ "$preview" == *"保留的个人数据"* && "$preview" == *"/com.qoder.app.stable"* ]] || { echo "$default_run"; exit 1; }
 with_data_run=$(review 1 2>&1)
 selected="${with_data_run##*SELECTED:}"
 grep -Fxq -- "$channel" <<< "$selected" || { echo "$with_data_run"; exit 1; }
@@ -544,7 +544,7 @@ files=$(decode_file_list "$result" Two)
 [[ -d "$one_data" && -f "$two_data" && -d "$two_profile" ]] || exit 1
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    local kept="${output##*Personal data kept:}"
+    local kept="${output##*保留的个人数据:}"
     [[ "$kept" == *"group.com.example.one"* && "$kept" == *"GOOGLE/Chrome"* && "$kept" == *"Application Support/DIA"* ]] || { echo "$output"; return 1; }
     [[ "$kept" != *"Application Support/One"* && "$kept" != *"com.example.two.plist"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"，含个人数据"* ]] || { echo "$output"; return 1; }
@@ -580,15 +580,15 @@ files=$(decode_file_list "$result" CrossOver)
 [[ "$files" != *"$roms"* ]] || exit 1
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    local kept="${output##*Personal data kept:}"
+    local kept="${output##*保留的个人数据:}"
     [[ "$kept" == *"CrossOver"* && "$kept" == *"Whisky"* && "$kept" == *"OpenEmu"* ]] || { echo "$output"; return 1; }
 }
 
 run_non_tty_confirmation() {
-    local input_mode="$1" dry_run="${2:-0}" expected_rc=3 expected_text='interactive terminal'
+    local input_mode="$1" dry_run="${2:-0}" expected_rc=3 expected_text='交互式终端'
     if [[ "$dry_run" == 1 ]]; then
         expected_rc=4
-        expected_text='Dry run complete'
+        expected_text='预览完成'
     fi
     local out="$HOME/no-tty-$input_mode-$dry_run.out"
     # No sudo or Homebrew apps are selected, so the real-mode confirmation

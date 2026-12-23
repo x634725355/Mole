@@ -85,9 +85,9 @@ require_fd() {
     ' bash "$PROJECT_ROOT/bin/installer.sh"
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RC=1 COUNT=0"* ]] || return 1
-    [[ "$output" == *"Installer scan incomplete"* ]] || return 1
+    [[ "$output" == *"安装包扫描未完成"* ]] || return 1
     [[ "$output" != *"SELECTED"* ]] || return 1
-    [[ "$output" != *"No installer files to clean"* ]]
+    [[ "$output" != *"没有可清理的安装包"* ]]
 }
 
 @test "scan_installers_in_path (fd): finds .dmg files" {
@@ -453,7 +453,7 @@ require_fd() {
         printf "RC=%s COUNT=%s\n" "$rc" "${#INSTALLER_PATHS[@]}"
     ' bash "$PROJECT_ROOT/bin/installer.sh"
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"RC=143 COUNT=0"* && "$output" == *"Installer scan interrupted"* ]] || return 1
+    [[ "$output" == *"RC=143 COUNT=0"* && "$output" == *"安装包扫描被中断"* ]] || return 1
     [[ "$output" != *"SELECTED"* ]]
 }
 
@@ -584,6 +584,6 @@ require_fd() {
             [[ ! -e "$trace" && -f "$root/first.dmg" && -f "$root/second.dmg" ]] || exit 1
         ' bash "$PROJECT_ROOT/bin/installer.sh" "$fixture_root" "$cancel_status"
         [ "$status" -eq 0 ] || return 1
-        [[ "$output" != *"Files to be removed"* ]] || return 1
+        [[ "$output" != *"选择要移除的安装包"* ]] || return 1
     done
 }

@@ -186,7 +186,7 @@ source "$PROJECT_ROOT/lib/manage/remove.sh"
 remove_mole true
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Would remove: $iso/.local/bin/"* ]] || return 1
+    [[ "$output" != *"将移除: $iso/.local/bin/"* ]] || return 1
     [ ! -e "$iso/EXECUTED" ] || return 1
     [ -f "$iso/.local/bin/mo" ] || return 1
     [ -f "$iso/.local/bin/mole" ]
@@ -245,7 +245,7 @@ EOF
     # reads the same folder; removing the CLI must not erase them.
     grep -Fq "REMOVED /tmp/x" "$HOME/Library/Logs/mole/operations.log" || return 1
     grep -Fq "/tmp/x" "$HOME/Library/Logs/mole/deletions.log" || return 1
-    [[ "$output" == *"Library/Logs/mole (kept, operation history)"* ]] || return 1
+    [[ "$output" == *"Library/Logs/mole（保留，操作历史）"* ]] || return 1
     # Config is user-authored state and must survive in the Trash (#1346).
     [ -f "$HOME/.Trash/mole-config/whitelist" ] || return 1
 }
@@ -354,8 +354,8 @@ EOF
 
         remove_dry_run_utf8 "$iso"
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-        [[ "$output" == *"Would remove: $iso/.local/bin/mole"* ]] || { echo "mole not listed ($name): $output"; return 1; }
-        [[ "$output" == *"Would remove: $iso/.local/bin/mo"* ]] || return 1
+        [[ "$output" == *"将移除: $iso/.local/bin/mole"* ]] || { echo "mole not listed ($name): $output"; return 1; }
+        [[ "$output" == *"将移除: $iso/.local/bin/mo"* ]] || return 1
     done
 }
 
@@ -381,7 +381,7 @@ EOF
 
         remove_dry_run_utf8 "$iso"
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-        [[ "$output" == *"Would remove: $iso/.local/bin/mole"* ]] || { echo "mole not listed ($name): $output"; return 1; }
+        [[ "$output" == *"将移除: $iso/.local/bin/mole"* ]] || { echo "mole not listed ($name): $output"; return 1; }
     done
 }
 
@@ -409,7 +409,7 @@ EOF
     [ -f "$iso/.local/whitelist" ] || return 1
     [ -f "$iso/.config/mole/whitelist" ] || return 1
     [ ! -e "$iso/.local/bin/mole" ] || return 1
-    [[ "$output" == *"$iso/.local (kept for manual review)"* ]]
+    [[ "$output" == *"$iso/.local（保留供手动检查）"* ]]
 }
 
 @test "remove_mole custom config preview never promises a whole-directory move (#1589)" {
@@ -425,8 +425,8 @@ EOF
         MOLE_CONFIG_DIR="$custom" /bin/bash "$PROJECT_ROOT/mole" remove --dry-run
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"$custom (kept for manual review)"* ]] || return 1
-    [[ "$output" != *"Would move to Trash:"* ]] || return 1
+    [[ "$output" == *"$custom（保留供手动检查）"* ]] || return 1
+    [[ "$output" != *"将移到废纸篓:"* ]] || return 1
     [ -f "$iso/.local/bin/mole" ] || return 1
     [ -f "$custom/whitelist" ] || return 1
     [ -f "$iso/.config/mole/whitelist" ]
@@ -477,8 +477,8 @@ EOF
     [ -d "$HOME/.config/mole" ]
     [ -d "$HOME/.cache/mole" ]
     [ -d "$HOME/Library/Logs/mole" ]
-    [[ "$output" == *"Library/Logs/mole (kept, operation history)"* ]] || return 1
-    [[ "$output" != *"Would remove: $HOME/Library/Logs/mole"* ]] || return 1
+    [[ "$output" == *"Library/Logs/mole（保留，操作历史）"* ]] || return 1
+    [[ "$output" != *"将移除: $HOME/Library/Logs/mole"* ]] || return 1
 }
 
 @test "remove_mole test mode ignores PATH installs outside test HOME" {
@@ -550,10 +550,10 @@ remove_mole true
 EOF
         [ "$status" -eq 0 ] || { echo "$output"; return 1; }
         [ ! -e "$iso/EXECUTED" ] || { echo "foreign command ran ($first_on_path first)"; return 1; }
-        [[ "$output" != *"Would remove: $foreign/"* ]] || { echo "foreign listed ($first_on_path first): $output"; return 1; }
+        [[ "$output" != *"将移除: $foreign/"* ]] || { echo "foreign listed ($first_on_path first): $output"; return 1; }
         if [[ "$first_on_path" == genuine ]]; then
-            [[ "$output" == *"Would remove: $genuine/mole"* ]] || { echo "genuine mole not listed: $output"; return 1; }
-            printf '%s\n' "$output" | grep -Eq "Would remove: $genuine/mo([^l]|\$)" || { echo "genuine mo not listed: $output"; return 1; }
+            [[ "$output" == *"将移除: $genuine/mole"* ]] || { echo "genuine mole not listed: $output"; return 1; }
+            printf '%s\n' "$output" | grep -Eq "将移除: $genuine/mo([^l]|\$)" || { echo "genuine mo not listed: $output"; return 1; }
         fi
     done
 }
@@ -634,7 +634,7 @@ EOF
 
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"count=0"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"'Postman' matches 3 applications; skipping this name"* ]] || return 1
+    [[ "$output" == *"'Postman' 匹配 3 个应用，已跳过此名称"* ]] || return 1
     [[ "$output" == *"Comet Apps.localized/Postman.app"* ]] || return 1
     [[ "$output" == *"Chrome Apps.localized/Postman.app"* ]] || return 1
     [[ "$output" == *"  /Applications/Postman.app"* ]] || return 1
@@ -663,7 +663,7 @@ EOF
 
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"by_name=0"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"or pass one of these paths"* ]] || return 1
+    [[ "$output" == *"或传入上述路径之一"* ]] || return 1
     [[ "$output" == *"by_path=1|1001|/Applications/Pages.app|"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"trailing_slash=1|1001|/Applications/Pages.app|"* ]] || return 1
     [[ "$output" == *"repeated=1"* ]]
@@ -689,7 +689,7 @@ EOF
 
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"prefix=0"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"No installed application at '/Applications/Page'"* ]] || return 1
+    [[ "$output" == *"该路径没有已安装的应用: '/Applications/Page'"* ]] || return 1
     [[ "$output" == *"slash_name=0"* ]] || return 1
     [[ "$output" == *"name_with_slash=1|1001|"* ]]
 }
@@ -768,14 +768,14 @@ echo "two_paths=${#selected_apps[@]}|${selected_apps[0]-}"
 EOF
 
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"No installed application at '/Applications/Page Creator Studio.app'"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"该路径没有已安装的应用: '/Applications/Page Creator Studio.app'"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"missing_abs=0"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"No installed application at '~/Missing Creator Tool.app'"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"该路径没有已安装的应用: '~/Missing Creator Tool.app'"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"missing_home=0"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"mixed_valid=2|1000|/Applications/Pages.app|"*"::1002|/Applications/Creator Tools.app|"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"No installed application at '/Applications/Missing.app/'"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"该路径没有已安装的应用: '/Applications/Missing.app/'"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"mixed_missing=1|1002|/Applications/Creator Tools.app|"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"No installed application at '/Applications/Page'"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"该路径没有已安装的应用: '/Applications/Page'"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"two_paths=1|1000|/Applications/Pages.app|"* ]]
 }
 
@@ -796,7 +796,7 @@ EOF
 
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"count=0"* ]] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"'Visual Studio Code' matches 2 applications; skipping this name"* ]] || return 1
+    [[ "$output" == *"'Visual Studio Code' 匹配 2 个应用，已跳过此名称"* ]] || return 1
     [[ "$output" != *"Insiders.app"* ]]
 }
 
@@ -819,7 +819,7 @@ EOF
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"count=1"* ]] || { printf '%s\n' "$output"; return 1; }
     [[ "$output" == *"match=1002|/Applications/Zed.app|"* ]] || return 1
-    [[ "$output" == *"'Postman' matches 2 applications; skipping this name"* ]]
+    [[ "$output" == *"'Postman' 匹配 2 个应用，已跳过此名称"* ]]
 }
 
 @test "match_apps_by_name warns on no match" {
@@ -835,7 +835,7 @@ echo "count=${#selected_apps[@]}"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Warning: No application found matching 'nonexistent'"* ]] || return 1
+    [[ "$output" == *"没有找到匹配的应用: 'nonexistent'"* ]] || return 1
     [[ "$output" == *"count=0"* ]]
 }
 
@@ -890,7 +890,7 @@ echo "done"
 EOF
 
     [ "$status" -eq 0 ] || { printf '%s\n' "$output"; return 1; }
-    [[ "$output" == *"Warning: No application found matching 'No\\cMatch'"$'\n'"done"* ]]
+    [[ "$output" == *"没有找到匹配的应用: 'No\\cMatch'"$'\n'"done"* ]]
 }
 
 @test "match_apps_by_name handles multiple app names" {
@@ -1663,8 +1663,8 @@ source "$PROJECT_ROOT/lib/ui/app_selector.sh"
 name=$(printf 'A%.0s' {1..70})
 row=$(format_app_display "$name" "1023.5MB" "Yesterday" 40)
 normal_line="  ○ $row"
-[[ "$row" == *Yesterday* ]] || {
-    printf 'missing Yesterday: %s\n' "$row" >&2
+[[ "$row" == *昨天* ]] || {
+    printf 'missing 昨天: %s\n' "$row" >&2
     exit 1
 }
 [[ $(get_display_width "$normal_line") -le 40 ]] || {
@@ -1692,6 +1692,7 @@ reference_format_app_display() {
     if [[ -z "$compact_last_used" || "$compact_last_used" == "Never" ]]; then
         compact_last_used="Unknown"
     fi
+    _mole_localize_last_used_into compact_last_used "$compact_last_used"
     if [[ $(get_display_width "$compact_last_used") -gt 9 ]]; then
         compact_last_used=$(truncate_by_display_width "$compact_last_used" 9)
     fi
@@ -1814,7 +1815,7 @@ paginated_multi_select() { shift; captured=$(printf '%s\n' "$@"); MOLE_SELECTION
 tput() { echo 100; }
 select_apps_for_uninstall || true
 [[ ! -s "$trace" ]] || { sort "$trace" | uniq -c; exit 1; }
-[[ $(printf '%s\n' "$captured" | grep -c '3d ago') -eq 5 ]] || { printf '%s\n' "$captured"; exit 1; }
+[[ $(printf '%s\n' "$captured" | grep -c '3 天前') -eq 5 ]] || { printf '%s\n' "$captured"; exit 1; }
 printf 'no-subshell-wrappers\n'
 INNER
 
@@ -2069,7 +2070,7 @@ main > "$HOME/countdown.out" 2> "$HOME/countdown.err"
     cat "$HOME/countdown.err" >&2
     exit 1
 }
-[[ "$(grep -o 'Press Enter to return to the app list' "$HOME/countdown.out" | wc -l | tr -d ' ')" -eq 5 ]]
+[[ "$(grep -o '按 Enter 返回应用列表' "$HOME/countdown.out" | wc -l | tr -d ' ')" -eq 5 ]]
 INNER
 
     rm -f "$apps_cache"
@@ -2398,7 +2399,7 @@ INNER
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RC=0 DETAILS=1"* ]] || return 1
-    [[ "$output" == *"NOTES="*"|Leftovers kept (scan 超时)"* ]] || return 1
+    [[ "$output" == *"NOTES="*"|已保留残留（扫描超时）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DIAG"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_SYSTEM"* ]] || return 1
 }
@@ -2528,7 +2529,7 @@ INNER
 @test "uninstall main still rejects unknown flags next to --with-data" {
     run_uninstall_main_with_data_probe --with-datas
     [ "$status" -eq 1 ] || return 1
-    [[ "$output" == *"Unknown uninstall option: --with-datas"* ]] || return 1
+    [[ "$output" == *"未知卸载选项: --with-datas"* ]] || return 1
     [[ "$output" != *"with_data="* ]]
 }
 
@@ -3367,8 +3368,8 @@ INNER
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RC=1"* ]] || return 1
     [[ "$output" == *"Homebrew 归属检查"* ]] || return 1
-    [[ "$output" == *"nothing was removed"* ]] || return 1
-    [[ "$output" == *"'TimedOut' matches a Homebrew cask brew cannot read"* ]] || return 1
+    [[ "$output" == *"未移除任何内容"* ]] || return 1
+    [[ "$output" == *"'TimedOut' 匹配到 brew 无法读取的 Homebrew cask"* ]] || return 1
     [[ "$output" == *"brew info --cask"* ]] || return 1
     # A cask brew cannot parse still lists cleanly, so pointing the user at
     # `brew list --cask` diagnoses nothing.
@@ -3425,9 +3426,9 @@ INNER
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"RC=1"* ]] || return 1
-    [[ "$output" == *"nothing was removed"* ]] || return 1
-    [[ "$output" == *"Homebrew itself failed: You have not agreed to the Xcode license agreements."* ]] || return 1
-    [[ "$output" != *"matches a Homebrew cask brew cannot read"* ]] || return 1
+    [[ "$output" == *"未移除任何内容"* ]] || return 1
+    [[ "$output" == *"Homebrew 自身失败: You have not agreed to the Xcode license agreements."* ]] || return 1
+    [[ "$output" != *"匹配到 brew 无法读取的 Homebrew cask"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DELETE"* ]]
 }
 
@@ -3540,13 +3541,13 @@ SCRIPT
         # A dry run reports the plan the user confirmed and does not shrink it
         # for the kept row; a real run subtracts the bytes it retained.
         local plan_total
-        plan_total=$(printf '%s\n' "$output" | sed -n 's/.*Remove 1 app, \([0-9.]*[KMGT]*B\).*/\1/p')
+        plan_total=$(printf '%s\n' "$output" | sed -n 's/.*移除 1 个应用，\([0-9.]*[KMGT]*B\).*/\1/p')
         plan_total=${plan_total##*$'\n'} # The final preview includes the explicit data choice.
         [[ -n "$plan_total" ]] || return 1
         if [[ "$preview" == 1 ]]; then
-            [[ "$output" == *"would free"*"$plan_total"* ]] || return 1
+            [[ "$output" == *"预计释放"*"$plan_total"* ]] || return 1
         else
-            [[ "$output" == *"freed"* && "$output" != *"freed"*"$plan_total"* ]] || return 1
+            [[ "$output" == *"已释放"* && "$output" != *"已释放"*"$plan_total"* ]] || return 1
         fi
     done
 }
@@ -3603,7 +3604,7 @@ SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"AGENT_CHANGED"* ]] || return 1
     [[ "$output" == *"已保留（无法核验代理归属；请检查 plist）: ~/Library/LaunchAgents/com.thirdparty.changed.plist"* ]] || return 1
-    [[ "$(printf '%s\n' "$output" | grep -cF 'Kept (')" -eq 1 ]] || return 1
+    [[ "$(printf '%s\n' "$output" | grep -cF '已保留（')" -eq 1 ]] || return 1
     [[ "$output" != *"无法移除"* && "$output" != *"Kept $HOME/Library/LaunchAgents"* ]] || return 1
     [[ "$output" != *"macOS 拒绝访问:"* && "$output" != *"com.thirdparty.intact"* ]] || return 1
 }
@@ -3734,8 +3735,8 @@ _batch_execute_removals
 printf 'FAILURE=%s\n' "${failed_items[0]}"
 SCRIPT
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"macOS denied Trash access"* ]] || return 1
-    [[ "$output" == *"Try moving the item to Trash in Finder. Run with --debug for details"* ]] || return 1
+    [[ "$output" == *"macOS 拒绝访问废纸篓"* ]] || return 1
+    [[ "$output" == *"可在访达中将该项移到废纸篓。加上 --debug 可查看详情"* ]] || return 1
     [[ "$output" != *"check permissions"* ]] || return 1
     [[ "$output" != *"Full Disk Access"* ]]
 }
@@ -3777,7 +3778,7 @@ for root_rc in 3 7; do
 done
 EOF_CAUSES
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Sibling package receipt scan 超时 (exit 124)"* && "$output" == *RECEIPT_VERDICT=3* ]] || return 1
+    [[ "$output" == *"Sibling package receipt scan timed out (exit 124)"* && "$output" == *RECEIPT_VERDICT=3* ]] || return 1
     [[ "$output" == *"Sibling application root scan incomplete (exit 3)"* && "$output" == *ROOT_VERDICT=3* ]] || return 1
     [[ "$output" == *"Sibling application root scan failed (exit 7)"* && "$output" == *ROOT_VERDICT=2* ]] || return 1
 }
@@ -4292,7 +4293,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Matched 1 app(s)"* ]] || return 1
+    [[ "$output" == *"匹配到 1 个应用"* ]] || return 1
     [[ "$output" == *"BATCH_CALLED"* ]] || return 1
     [[ "$output" != *"Proceed with uninstallation"* ]]
 }
@@ -4326,9 +4327,9 @@ EOF
             [[ "$output" != *"BATCH_CALLED"* ]] || { echo "$output"; return 1; }
         else
             [ "$status" -eq 0 ] || { echo "$query: $status $output"; return 1; }
-            [[ "$output" == *"Matched 1 app(s)"* ]] || { echo "$output"; return 1; }
+            [[ "$output" == *"匹配到 1 个应用"* ]] || { echo "$output"; return 1; }
             [[ "$output" == *"BATCH_CALLED"* ]] || { echo "$output"; return 1; }
-            [[ "$output" == *"matches 2 applications; skipping this name"*"Matched 1 app(s)"* ]] || { echo "$output"; return 1; }
+            [[ "$output" == *"匹配 2 个应用，已跳过此名称"*"匹配到 1 个应用"* ]] || { echo "$output"; return 1; }
         fi
         [[ "$output" == *"/Applications/Postman.app"* ]] || { echo "$output"; return 1; }
         [[ "$output" != *"CLEARED"* ]] || { echo "$query: $output"; return 1; }
@@ -4518,7 +4519,7 @@ EOF
     grep -Fq '# user fish setting' "$HOME/.config/fish/config.fish" || return 1
     [ ! -e "$HOME/.config/fish/completions/mole.fish" ] || return 1
     [ ! -e "$HOME/.config/fish/completions/mo.fish" ] || return 1
-    [[ "$output" == *"Removed shell completion"* ]] || return 1
+    [[ "$output" == *"移除 shell 补全"* ]] || return 1
 }
 
 @test "remove_mole preserves multi-level rc links and unrelated completion tools" {
@@ -4586,7 +4587,7 @@ EOF
     }
     grep -Fq '# Mole shell completion' "$HOME/.zshrc" || return 1
     [ -e "$HOME/.config/fish/completions/mole.fish" ] || return 1
-    [[ "$output" == *"shell completion"* ]] || return 1
+    [[ "$output" == *"Mole shell 补全"* ]] || return 1
     [ -f "$HOME/.local/bin/mole" ] || return 1
 }
 
@@ -4619,7 +4620,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"无法移除 shell completion from $HOME/.zshrc"* ]] || return 1
+    [[ "$output" == *"无法从 $HOME/.zshrc 移除 shell 补全"* ]] || return 1
     grep -Fq '# Mole shell completion' "$HOME/.zshrc" || return 1
 }
 
@@ -4760,7 +4761,7 @@ EOF
     cmp -s "$iso/expected-zshrc" "$iso/dotfiles/zshrc" || { cat "$iso/dotfiles/zshrc"; return 1; }
     [ "$(/usr/bin/stat -f '%Lp' "$iso/dotfiles/zshrc")" = "640" ] || return 1
     [[ -z "$(find "$iso/dotfiles" -maxdepth 1 -name '.mole-completion-clean.*')" ]] || return 1
-    [[ "$output" == *"Removed shell completion from $iso/.zshrc"* ]]
+    [[ "$output" == *"已从 $iso/.zshrc 移除 shell 补全"* ]]
 }
 
 @test "_remove_completion_integration preserves the shell config when rewriting fails" {
@@ -4797,7 +4798,7 @@ EOF
 
     [ "$status" -ne 0 ] || { echo "$output"; return 1; }
     cmp -s "$iso/expected-zshrc" "$iso/dotfiles/zshrc" || { cat "$iso/dotfiles/zshrc"; return 1; }
-    [[ "$output" != *"Removed shell completion"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"移除 shell 补全"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"$iso/.zshrc"* ]] || { echo "$output"; return 1; }
     grep -Fq "$iso/dotfiles/.mole-completion-clean." "$iso/mktemp.log" || { cat "$iso/mktemp.log"; return 1; }
     [[ -z "$(find "$iso/dotfiles" -maxdepth 1 -name '.mole-completion-clean.*')" ]] || return 1
@@ -4824,7 +4825,7 @@ EOF
 
     [ "$status" -ne 0 ] || { echo "$output"; return 1; }
     cmp -s "$iso/expected-zshrc" "$iso/dotfiles/zshrc" || { cat "$iso/dotfiles/zshrc"; return 1; }
-    [[ "$output" != *"Removed shell completion"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"移除 shell 补全"* ]] || { echo "$output"; return 1; }
     [[ -z "$(find "$iso/dotfiles" -maxdepth 1 -name '.mole-completion-clean.*')" ]]
 }
 
@@ -4858,7 +4859,7 @@ EOF
 
     [ "$status" -ne 0 ] || { echo "$output"; return 1; }
     cmp -s "$iso/expected-only-mole" "$iso/.zshrc" || { cat "$iso/.zshrc"; return 1; }
-    [[ "$output" != *"Removed shell completion"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"移除 shell 补全"* ]] || { echo "$output"; return 1; }
 
     # Normal rewrite (even with noclobber active) cleanly empties the file.
     run env HOME="$iso" PROJECT_ROOT="$PROJECT_ROOT" SHELLOPTS=noclobber MOLE_TEST_NO_AUTH=1 \
@@ -4873,7 +4874,7 @@ EOF
     [ -f "$iso/.zshrc" ] || return 1
     [ ! -s "$iso/.zshrc" ] || { cat "$iso/.zshrc"; return 1; }
     [ "$(/usr/bin/stat -f '%Lp' "$iso/.zshrc")" = "640" ] || return 1
-    [[ "$output" == *"Removed shell completion from $iso/.zshrc"* ]]
+    [[ "$output" == *"已从 $iso/.zshrc 移除 shell 补全"* ]]
 }
 
 @test "remove_mole without a terminal exits nonzero and removes nothing" {
@@ -4892,7 +4893,7 @@ remove_mole false < /dev/null
 EOF
 
     [ "$status" -ne 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"interactive terminal"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"交互式终端"* ]] || { echo "$output"; return 1; }
     [ -f "$iso/.local/bin/mole" ] || return 1
     [ -f "$iso/.local/bin/mo" ] || return 1
     [ -d "$iso/.config/mole" ] || return 1
@@ -4919,10 +4920,10 @@ EOF
         local plain
         plain=$(printf '%s\n' "$output" | sed $'s/\033\\[[0-9;]*m//g')
         if [[ "$mode" == "trash" ]]; then
-            [[ "$plain" == *"Removed 1 app · 2.1MB: Foo"* ]] || { echo "$plain"; return 1; }
-            [[ "$plain" != *"freed"* ]] || { echo "$plain"; return 1; }
+            [[ "$plain" == *"已移除 1 个应用 · 2.1MB: Foo"* ]] || { echo "$plain"; return 1; }
+            [[ "$plain" != *"已释放"* ]] || { echo "$plain"; return 1; }
         else
-            [[ "$plain" == *"Removed 1 app, freed 2.1MB: Foo"* ]] || { echo "$plain"; return 1; }
+            [[ "$plain" == *"已移除 1 个应用，已释放 2.1MB: Foo"* ]] || { echo "$plain"; return 1; }
         fi
     done
 }
@@ -4990,9 +4991,9 @@ echo "count2=${#selected_apps[@]}"
 SCRIPT
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"'shared-token' matches 2 applications"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"'shared-token' 匹配 2 个应用"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"count=0"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"No application found matching 'no-such-token'"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"没有找到匹配的应用: 'no-such-token'"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"count2=0"* ]] || { echo "$output"; return 1; }
 }
 
@@ -5037,8 +5038,8 @@ selected_apps=(
 before=$(declare -p selected_apps)
 _uninstall_print_selected_summary "Selected" > "$HOME/rows"
 [[ "$(declare -p selected_apps)" == "$before" ]] || exit 1
-grep -Eq '工具 +N/A +[|] +Last: Unknown$' "$HOME/rows" || exit 1
-grep -Eq 'Écran +N/A \(Steam-managed\) +[|] +Last: 2d ago$' "$HOME/rows" || exit 1
+grep -Eq '工具 +不适用 +[|] +上次: 未知$' "$HOME/rows" || exit 1
+grep -Eq 'Écran +Steam +[|] +上次: 2 天前$' "$HOME/rows" || exit 1
 diff -u <(printf '0:Tools.app\n0:Game.app\n') "$HOME/probes"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }

@@ -538,7 +538,7 @@ EOF
 
     assert_run_success
     assert_output_contains "CODEX_START_RACE_CLOSED"
-    assert_output_not_contains "Codex Desktop 缓存 · stopped"
+    assert_output_not_contains "Codex Desktop 缓存 · 已停止"
 }
 
 @test "clean_codex_desktop_caches skips while ChatGPT owns the Codex app cache" {
@@ -554,7 +554,7 @@ clean_codex_desktop_caches
 EOF
 
     assert_run_success
-    assert_output_not_contains "Codex Desktop 缓存 · skipped"
+    assert_output_not_contains "Codex Desktop 缓存 · 已跳过"
 }
 
 @test "clean_codex_desktop_caches skips when its process probe fails" {
@@ -749,7 +749,7 @@ EOF
     assert_output_not_contains "UNEXPECTED_DEFER"
     assert_output_not_contains "UNEXPECTED_CLEAN"
     assert_output_not_contains "UNEXPECTED_SWC"
-    assert_output_not_contains "process state unknown"
+    assert_output_not_contains "进程状态未知"
 }
 
 @test "clean_antigravity_caches recognizes root-level cache candidates" {
@@ -811,7 +811,7 @@ clean_antigravity_caches
 EOF
 
     assert_run_success
-    assert_output_not_contains "Antigravity/Gemini caches · skipped"
+    assert_output_not_contains "Antigravity/Gemini 缓存 · 已跳过"
     assert_output_not_contains "NOTE_ACTIVITY"
     assert_output_not_contains "SAFE_CLEAN:"
     assert_output_not_contains "SWC:"
@@ -889,7 +889,7 @@ EOF
 
     assert_run_success
     assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code 旧版本|$claude_support/claude-code/2.1.140"
-    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code VM old version|$claude_support/claude-code-vm/2.1.140"
+    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code VM 旧版本|$claude_support/claude-code-vm/2.1.140"
     assert_output_not_contains "$claude_support/claude-code/2.1.142"
     assert_output_not_contains "$claude_support/claude-code-vm/2.1.142"
     assert_output_not_contains "$claude_support/claude-code/2.1.150"
@@ -917,7 +917,7 @@ EOF
 
     assert_run_success
     assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code 旧版本|$claude_support/claude-code/2.1.142"
-    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code VM old version|$claude_support/claude-code-vm/2.1.142"
+    assert_output_contains "SAFE_CLEAN:Claude Desktop 捆绑的 Claude Code VM 旧版本|$claude_support/claude-code-vm/2.1.142"
     assert_output_not_contains "$claude_support/claude-code/2.1.140"
     assert_output_not_contains "$claude_support/claude-code-vm/2.1.140"
     assert_output_not_contains "$claude_support/claude-code/2.1.150"
@@ -964,7 +964,7 @@ EOF
     # The keep reason is debug-only; the default summary stays silent.
     assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
-    assert_output_not_contains "skipped ("
+    assert_output_not_contains "已跳过（"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -988,7 +988,7 @@ EOF
 
     assert_run_success
     assert_output_contains "kept: active version unknown"
-    assert_output_not_contains "skipped ("
+    assert_output_not_contains "已跳过（"
     assert_output_not_contains "UNEXPECTED_DEFER"
     assert_output_not_contains "UNEXPECTED_CLEAN"
 }
@@ -1253,7 +1253,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "Claude Code old version · 已停止（保留规则已变化）"
+    assert_output_contains "Claude Code 旧版本 · 已停止 (保留规则已变化)"
 }
 
 @test "versioned agent cleanup rechecks the active symlink after retention planning" {
@@ -1289,7 +1289,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "Claude Code old version · 已停止（当前版本已变化）"
+    assert_output_contains "Claude Code 旧版本 · 已停止 (当前版本已变化)"
 }
 
 @test "Claude Desktop bundled cleanup rechecks activity after sizing" {
@@ -1355,7 +1355,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "已停止（当前版本已变化）"
+    assert_output_contains "已停止 (当前版本已变化)"
 }
 
 @test "Claude Desktop bundled cleanup rechecks the SDK after retention planning" {
@@ -1391,7 +1391,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "已停止（当前版本已变化）"
+    assert_output_contains "已停止 (当前版本已变化)"
 }
 
 @test "Claude Desktop bundled cleanup rechecks compiled-model policy after sizing" {
@@ -1419,7 +1419,7 @@ EOF
 
     assert_run_success
     assert_output_not_contains "UNEXPECTED_DELETE"
-    assert_output_contains "已停止（保留规则已变化）"
+    assert_output_contains "已停止 (保留规则已变化)"
 }
 
 @test "clean_dev_ai_agents skips Claude Desktop bundled versions when sdk version is path-like" {
@@ -1443,7 +1443,7 @@ EOF
     # The keep reason is debug-only; the default summary stays silent.
     assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
-    assert_output_not_contains "skipped ("
+    assert_output_not_contains "已跳过（"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -1468,7 +1468,7 @@ EOF
     # The keep reason is debug-only; the default summary stays silent.
     assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
-    assert_output_not_contains "skipped ("
+    assert_output_not_contains "已跳过（"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -1491,7 +1491,7 @@ EOF
     # The keep reason is debug-only; the default summary stays silent.
     assert_output_contains "DEBUG:Claude Desktop 捆绑的 Claude Code"
     assert_output_contains "kept: active version"
-    assert_output_not_contains "skipped ("
+    assert_output_not_contains "已跳过（"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -1514,7 +1514,7 @@ clean_dev_ai_agents
 EOF
 
     assert_run_success
-    assert_output_not_contains "Claude Desktop 捆绑的 Claude Code · skipped"
+    assert_output_not_contains "Claude Desktop 捆绑的 Claude Code · 已跳过"
     assert_output_not_contains "SAFE_CLEAN:"
 }
 
@@ -1871,7 +1871,7 @@ clean_codex_daemon_releases
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Codex 守护进程旧版本 · 已跳过（无法检查打开的文件）"* ]] || return 1
+    [[ "$output" == *"Codex daemon 旧版本 · 已跳过（无法检查打开的文件）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED:"* ]]
 }
 
@@ -2015,7 +2015,7 @@ clean_agent_browser_old_chrome
 EOF
 
     assert_run_success
-    assert_output_contains "agent-browser 旧 Chrome · 已停止（保留规则已变化）"
+    assert_output_contains "agent-browser 旧 Chrome · 已停止 (保留规则已变化)"
     assert_output_not_contains "DEFERRED_AS_ACTIVE"
     assert_output_not_contains "REMOVED"
 }
@@ -2041,7 +2041,7 @@ EOF
 
     assert_run_success
     assert_output_contains "AGENT_BROWSER_RUNNING_KEPT"
-    assert_output_not_contains "agent-browser 旧 Chrome · stopped"
+    assert_output_not_contains "agent-browser 旧 Chrome · 已停止"
 }
 
 @test "clean_agent_browser_old_chrome keeps every build when its process probe fails" {
@@ -2065,7 +2065,7 @@ EOF
 
     assert_run_success
     assert_output_contains "AGENT_BROWSER_UNKNOWN_KEPT"
-    assert_output_contains "agent-browser 旧 Chrome · 已停止（进程状态未知）"
+    assert_output_contains "agent-browser 旧 Chrome · 已停止 (进程状态未知)"
 }
 
 @test "versioned agent pins the exact active directory or file with trailing newlines" {

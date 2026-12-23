@@ -304,10 +304,9 @@ paginated_multi_select() {
         local stripped
         stripped=$(printf "%s" "$text" | LC_ALL=C awk '{gsub(/\033\[[0-9;]*[A-Za-z]/,""); print}' || true)
         [[ -z "$stripped" ]] && stripped="$text"
-        # These controls use ASCII and single-cell arrows. Count UTF-8
-        # characters even when the caller (including slim) uses LC_ALL=C.
-        local LC_ALL=en_US.UTF-8
-        printf "%d" "${#stripped}"
+        # Chinese labels are two columns wide. Measure display width even when
+        # the caller (including slim) uses LC_ALL=C.
+        get_display_width "$stripped"
     }
 
     # Print footer lines wrapping only at separators

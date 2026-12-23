@@ -44,7 +44,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Items: 0"* ]] || return 1
-    [[ "$output" != *"Cached device firmware"* ]]
+    [[ "$output" != *"已缓存的设备固件"* ]]
 }
 
 @test "clean_cached_device_firmware reports .ipsw files in dry-run from iTunes dirs" {
@@ -82,9 +82,9 @@ echo "Files: $files_cleaned Items: $total_items"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cached device firmware"* ]] || return 1
-    [[ "$output" == *"3 files"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"已缓存的设备固件"* ]] || return 1
+    [[ "$output" == *"3 个文件"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"Files: 3 Items: 1"* ]]
 }
 
@@ -116,7 +116,7 @@ echo "Files: $files_cleaned"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cached device firmware"* ]] || return 1
+    [[ "$output" == *"已缓存的设备固件"* ]] || return 1
     [[ "$output" == *"Files: 1"* ]]
 }
 
@@ -155,7 +155,7 @@ echo "DELETED"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cached device firmware"* ]] || return 1
+    [[ "$output" == *"已缓存的设备固件"* ]] || return 1
     [[ "$output" == *"DELETED"* ]]
 }
 
@@ -194,8 +194,8 @@ echo "PRESERVED"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cached device firmware"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"已缓存的设备固件"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"PRESERVED"* ]]
 }
 
@@ -228,7 +228,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Files: 0"* ]] || return 1
-    [[ "$output" != *"Cached device firmware"* ]]
+    [[ "$output" != *"已缓存的设备固件"* ]]
 }
 
 @test "clean_cached_device_firmware does not report success when deletion fails" {
@@ -269,7 +269,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"Files: 0 Items: 0 Size: 0"* ]] || return 1
     [[ "$output" == *"PRESENT"* ]] || return 1
-    [[ "$output" != *"Cached device firmware"* ]]
+    [[ "$output" != *"已缓存的设备固件"* ]]
 }
 
 @test "clean_cached_device_firmware reports .ipsw files from Apple TV Software Updates" {
@@ -302,9 +302,9 @@ echo "Files: $files_cleaned Items: $total_items"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cached device firmware"* ]] || return 1
-    [[ "$output" == *"1 files"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"已缓存的设备固件"* ]] || return 1
+    [[ "$output" == *"1 个文件"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"Files: 1 Items: 1"* ]]
 }
 
@@ -329,7 +329,7 @@ clean_cached_device_firmware
 [[ "$files_cleaned" == 0 && "${MOLE_CLEAN_CANCEL_STATUS:-0}" == 0 ]] || exit 1
 EOF
             [ "$status" -eq 0 ]
-            [[ "$output" != *UNEXPECTED_DELETE* && "$output" != *"Cached device firmware"* ]] || return 1
+            [[ "$output" != *UNEXPECTED_DELETE* && "$output" != *"已缓存的设备固件"* ]] || return 1
         done
     done
 }
@@ -351,7 +351,7 @@ clean_cached_device_firmware
 [[ -f "$file" && "$files_cleaned" == 0 ]] || exit 1
 EOF
         [ "$status" -eq 0 ]
-        [[ "$output" != *"Cached device firmware"* ]] || return 1
+        [[ "$output" != *"已缓存的设备固件"* ]] || return 1
     done
 }
 
@@ -457,7 +457,7 @@ clean_cached_device_firmware
 [[ "$(wc -l < "$HOME/probes" | tr -d ' ')" == 2 ]] || exit 1
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Cached device firmware"* ]] || return 1
+    [[ "$output" == *"已缓存的设备固件"* ]] || return 1
 }
 
 

@@ -889,8 +889,8 @@ EOF
     [[ -d "$app_bundle" ]] || return 1
     [[ -d "$leftover" ]] || return 1
     [[ ! -e "$fixture_home/brew-manual-side-effects.log" ]] || return 1
-    [[ "$output" == *"Mole cannot safely use elevated deletion below a user-writable parent"* ]] || return 1
-    [[ "$output" == *"Move the app to Trash in Finder"* ]] || return 1
+    [[ "$output" == *"父目录可被用户改写，Mole 无法安全地提权删除"* ]] || return 1
+    [[ "$output" == *"请在访达中将应用移到废纸篓"* ]] || return 1
 }
 
 @test "batch_uninstall_applications skips brew sudo pre-auth in dry-run mode" {

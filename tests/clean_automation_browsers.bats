@@ -99,7 +99,7 @@ SCRIPT
     run_cleanup false
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$(cat "$HOME/ps.trace")" == $'-Ao pid=,ppid=,etime=,lstart=,command= -ww\n-p 902 -o pid=,ppid=,etime=,lstart=,command= -ww' ]] || { cat "$HOME/ps.trace"; return 1; }
-    [[ "$output" == *"stopped 0 processes"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"已停止 0 个进程"* ]] || { echo "$output"; return 1; }
     [ ! -s "$HOME/kill.trace" ] || { cat "$HOME/kill.trace"; return 1; }
 }
 
@@ -146,7 +146,7 @@ EOF
 
     run_cleanup false
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"stopped 1 processes"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"已停止 1 个进程"* ]] || { echo "$output"; return 1; }
     grep -q 'KILL -TERM 902' "$HOME/kill.trace" || return 1
     # The playwright-cli daemon is spawned detached and unref'd, so ppid 1 is
     # its steady state for an active session. Killing it ends a live session.
@@ -186,8 +186,8 @@ clean_dev_automation_browsers
 EOF
         [ "$status" -eq 0 ] || { echo "$mode: $output"; return 1; }
         [ ! -s "$HOME/kill.trace" ] || { echo "$mode:"; cat "$HOME/kill.trace"; return 1; }
-        [[ "$output" != *"stopped"* ]] || { echo "$mode: $output"; return 1; }
-        [[ "$output" == *"would stop 1 processes"* ]] || { echo "$mode: $output"; return 1; }
+        [[ "$output" != *"已停止"* ]] || { echo "$mode: $output"; return 1; }
+        [[ "$output" == *"将停止 1 个进程"* ]] || { echo "$mode: $output"; return 1; }
     done
 }
 
@@ -197,7 +197,7 @@ EOF
 
     run_cleanup true
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"would stop 1 processes"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"将停止 1 个进程"* ]] || { echo "$output"; return 1; }
     [ ! -s "$HOME/kill.trace" ] || { cat "$HOME/kill.trace"; return 1; }
 }
 
@@ -268,7 +268,7 @@ SCRIPT
 
     run_cleanup false
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"stopped"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"已停止"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"SAFE_CLEAN"* ]] || { echo "$output"; return 1; }
 }
 
@@ -305,7 +305,7 @@ SCRIPT
 
     run_cleanup false
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"stopped 1 processes"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"已停止 1 个进程"* ]] || { echo "$output"; return 1; }
     grep -q 'KILL -TERM 910' "$HOME/kill.trace" || return 1
     ! grep -q ' 911' "$HOME/kill.trace" || return 1
 }
@@ -339,7 +339,7 @@ SCRIPT
 
     run_cleanup false
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"stopped 1 processes"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"已停止 1 个进程"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"SAFE_CLEAN"*"agent-browser-chrome-0a1b2c3d-1111-4222-8333-aaaabbbbcccc"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"SAFE_CLEAN"*"agent-browser-chrome-0a1b2c3d-1111-4222-8333-777788889999"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"SAFE_CLEAN"*"agent-browser-chrome-0a1b2c3d-1111-4222-8333-ddddeeeeffff"* ]] || { echo "$output"; return 1; }

@@ -50,11 +50,11 @@ def check_search(keys):
             preexec_fn=own_terminal)
         output = b''
         try:
-            output = read_until(master, output, b'selected', 10)
+            output = read_until(master, output, '已选'.encode(), 10)
             os.write(master, b'/')
-            output = read_until(master, output, b'type to search', 5)
+            output = read_until(master, output, '(输入以搜索)'.encode(), 5)
             keys(master)
-            output = read_until(master, output, b'Search: zebra_', 5)
+            output = read_until(master, output, '/ 搜索: zebra_'.encode(), 5)
             print('PASS: search kept the full term')
         finally:
             if process.poll() is None:
@@ -120,7 +120,7 @@ def check_term_without_keypress():
             preexec_fn=own_terminal)
         output = b''
         try:
-            output = read_until(master, output, b'selected', 10)
+            output = read_until(master, output, '已选'.encode(), 10)
             time.sleep(.3)
             os.kill(process.pid, signal.SIGTERM)
             deadline = time.monotonic() + 4
@@ -165,13 +165,13 @@ def check_word_search():
                 preexec_fn=own_terminal)
             output = b''
             try:
-                output = read_until(master, output, b'selected', 10)
+                output = read_until(master, output, '已选'.encode(), 10)
                 os.write(master, b'/')
-                output = read_until(master, output, b'type to search', 5)
+                output = read_until(master, output, '(输入以搜索)'.encode(), 5)
                 mark = len(output)
                 os.write(master, term)
-                output = read_until(master, output, b'Search: ' + term + b'_', 5)
-                output = read_until(master, output[mark:], b'selected)', 5)
+                output = read_until(master, output, '/ 搜索: '.encode() + term + b'_', 5)
+                output = read_until(master, output[mark:], '已选)'.encode(), 5)
                 # The header counts the matches of the 41 rows; the list follows it.
                 assert (b'(1/41;' if found else b'(0/41;') in output, (term, output[-200:])
                 print('PASS: search for', term.decode(), 'found' if found else 'empty')
@@ -214,20 +214,20 @@ def check_word_search_steps():
             preexec_fn=own_terminal)
         output = b''
         try:
-            output = read_until(master, output, b'selected', 10)
+            output = read_until(master, output, '已选'.encode(), 10)
             os.write(master, b'/')
-            output = read_until(master, output, b'type to search', 5)
+            output = read_until(master, output, '(输入以搜索)'.encode(), 5)
             for key, shown, count in steps:
                 mark = len(output)
                 os.write(master, key)
-                marker = b'Search: ' + shown + b'_'
+                marker = '/ 搜索: '.encode() + shown + b'_'
                 deadline = time.monotonic() + 5
                 while marker not in output[mark:]:
                     assert time.monotonic() < deadline, ('missing', marker, output[-800:])
                     if select.select([master], [], [], .02)[0]:
                         output += os.read(master, 65536)
                 # The header counts the matches of the 41 rows; the list follows it.
-                output = read_until(master, output[output.rindex(marker):], b'selected)', 5)
+                output = read_until(master, output[output.rindex(marker):], '已选)'.encode(), 5)
                 assert b'(%d/41;' % count in output, (shown, output[-200:])
             print('PASS: search steps kept the filter cache honest')
         finally:

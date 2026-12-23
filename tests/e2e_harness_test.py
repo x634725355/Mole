@@ -190,7 +190,9 @@ class DownloadTests(unittest.TestCase):
         image = b"verified image"
         asset = {"name": "fixture.dmg", "browser_download_url": "https://fixture.invalid/fixture.dmg",
                  "digest": "sha256:" + hashlib.sha256(image).hexdigest()}
-        limited = E2E.urllib.error.HTTPError("https://api.github.com", 403, "rate limit exceeded", {}, None)
+        # Python 3.9 HTTPError.close is tempfile's wrapper close, so fp cannot be None.
+        limited = E2E.urllib.error.HTTPError(
+            "https://api.github.com", 403, "rate limit exceeded", {}, io.BytesIO())
         self.addCleanup(limited.close)
         gh = SimpleNamespace(returncode=0, stdout=json.dumps({"tag_name": "v1", "assets": [asset]}), stderr="")
         with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:

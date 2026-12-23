@@ -119,7 +119,7 @@ check('failed authentication', permission + ' blocked/auth working done', keys=b
       output=b'scanning (dry=false, system=false)')
 check('typed password', permission + ' blocked/auth working done', keys=b'secret\n',
       output=b'scanning (dry=false, system=true)')
-check('Escape', permission + ' idle', keys=b'\x1b', output=b'Canceled')
+check('Escape', permission + ' idle', keys=b'\x1b', output='已取消'.encode())
 check('trapped SIGTERM', 'working idle', outcome='signal', code=143)
 check('interrupted step', 'working idle', outcome=130, code=130)
 check('failed step', 'working error', outcome=1, code=1)

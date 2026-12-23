@@ -2,7 +2,7 @@
 
 load helpers/common
 
-# Orphaned simulator runtime detection: report a runtime no device uses,
+# 孤立的模拟器运行时 detection: report a runtime no device uses,
 # stay silent on in-use runtimes, and never delete anything.
 
 setup_file() {
@@ -74,11 +74,11 @@ DEVICES='{
 @test "reports a runtime no device uses and names the owner command" {
     run_check "$RUNTIMES" "$DEVICES"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned simulator runtime"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的模拟器运行时"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"iOS 18.4 (22E238)"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"8.80GB"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"no devices in default set"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"remove with "*"xcrun simctl runtime delete 70DF9A83-C8CF-458E-B463-356D557B8D2D"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"默认集合中没有设备"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"可用以下命令移除 "*"xcrun simctl runtime delete 70DF9A83-C8CF-458E-B463-356D557B8D2D"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"DEVELOPER_DIR="* ]] || { echo "$output"; return 1; }
     # The in-use runtime must never appear.
     [[ "$output" != *"26.5"* ]] || { echo "$output"; return 1; }
@@ -135,7 +135,7 @@ EOF
 }'
     run_check "$runtimes" "$devices"
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Orphaned"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"孤立的"* ]] || { echo "$output"; return 1; }
 }
 
 @test "a runtime whose device group is empty is still an orphan" {
@@ -270,7 +270,7 @@ EOF
     run_check_with_probe_status 124
     [ "$status" -eq 0 ] || { echo "status=$status $output"; return 1; }
     [[ "$output" == *"DEBUG:Orphaned runtime review skipped"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Orphaned simulator runtime"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"孤立的模拟器运行时"* ]] || { echo "$output"; return 1; }
 }
 
 @test "an interrupted probe still propagates the signal status" {
@@ -315,7 +315,7 @@ safe_remove() { echo "UNEXPECTED_DELETE $*"; }
 check_orphaned_simulator_runtimes
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"UNEXPECTED_DELETE"* ]] || { echo "$output"; return 1; }
 }
 
@@ -344,7 +344,7 @@ check_orphaned_simulator_runtimes
 EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"iOS 18.4 (22E238)"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"no devices in default set"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"默认集合中没有设备"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"26.5"* ]] || { echo "$output"; return 1; }
 }
 
@@ -373,7 +373,7 @@ check_orphaned_simulator_runtimes
 EOF
     [ "$status" -eq 0 ] || { echo "status=$status $output"; return 1; }
     [[ "$output" == *"DEBUG:Orphaned runtime review skipped: Previews device probe failed"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Orphaned simulator runtime"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"孤立的模拟器运行时"* ]] || { echo "$output"; return 1; }
 
     run env HOME="$test_home" PROJECT_ROOT="$PROJECT_ROOT" RT_OUT="$RUNTIMES" \
         DEFAULT_DEV_OUT="$NO_DEVICES" /bin/bash --noprofile --norc <<'EOF'

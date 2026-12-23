@@ -250,7 +250,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" != *"N/A (Steam-managed)"* ]] || {
+    [[ "$output" != *"Steam 管理"* ]] || {
         echo "$output"
         return 1
     }

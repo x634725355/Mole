@@ -212,7 +212,7 @@ EOF
 
     local log_file="$HOME/Library/Logs/mole/mole.log"
     [[ -f "$log_file" ]] || return 1
-    grep -q "错误: $message" "$log_file"
+    grep -q "ERROR: $message" "$log_file"
 }
 
 @test "log_operation recreates operations log if the log directory disappears mid-session" {

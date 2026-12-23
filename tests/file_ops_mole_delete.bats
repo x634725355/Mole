@@ -122,7 +122,7 @@ EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"bounded-$1 payload-preserved"* ]] || return 1
     if [[ "$1" != stage-before ]]; then
-        [[ "$output" == *"item preserved for recovery at: $SANDBOX/stage/item"* ]] || return 1
+        [[ "$output" == *"项目已保留以便恢复: $SANDBOX/stage/item"* ]] || return 1
     fi
 }
 
@@ -534,7 +534,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"RC=1"* ]] || return 1
-    [[ "$output" == *"item preserved for recovery"* ]] || return 1
+    [[ "$output" == *"项目已保留以便恢复"* ]] || return 1
     [[ ! -e "$victim" ]] || return 1
     [[ -f "$stage/item/data.txt" ]] || return 1
     [[ "$(grep -c "/bin/rm -rf $stage" "$trace" 2> /dev/null || true)" -eq 0 ]] || return 1

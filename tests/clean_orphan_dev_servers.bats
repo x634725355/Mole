@@ -121,13 +121,13 @@ EOF
 }
 
 assert_orphan_review_rows() {
-    [[ "$output" == *"Orphaned vite"*"pid 701 · 1d · 代理 worktree"* ]] || return 1
-    [[ "$output" == *"Orphaned http.server"*"pid 702 · 2d · 文件夹已删除"*"~/gone-scratchpad"* ]] || return 1
-    [[ "$output" == *"Orphaned tilt up"*"pid 703 · 3h · 文件夹已删除"*"~/recreated"* ]] || return 1
-    [[ "$output" == *"Orphaned go run"*"pid 704 · 1d · 临时构建"* ]] || return 1
-    [[ "$output" == *"Orphaned headless emulator"*"6.44GB"*"pid 705 · 1d · 临时文件夹"* ]] || return 1
-    [[ "$output" != *"would stop"* ]] || return 1
-    [[ "$output" != *"stopped"* ]] || return 1
+    [[ "$output" == *"孤立的 vite"*"pid 701 · 1d · 代理 worktree"* ]] || return 1
+    [[ "$output" == *"孤立的 http.server"*"pid 702 · 2d · 文件夹已删除"*"~/gone-scratchpad"* ]] || return 1
+    [[ "$output" == *"孤立的 tilt up"*"pid 703 · 3h · 文件夹已删除"*"~/recreated"* ]] || return 1
+    [[ "$output" == *"孤立的 go run"*"pid 704 · 1d · 临时构建"* ]] || return 1
+    [[ "$output" == *"孤立的 headless emulator"*"6.44GB"*"pid 705 · 1d · 临时文件夹"* ]] || return 1
+    [[ "$output" != *"将停止"* ]] || return 1
+    [[ "$output" != *"已停止"* ]] || return 1
     local kept
     for kept in 710 711 712 713 714 715; do
         [[ "$output" != *"pid $kept "* ]] || return 1
@@ -287,7 +287,7 @@ EOF
         [ "$status" -eq 0 ] || { echo "$probe: $output"; return 1; }
         [[ "$output" == *"RC=0 CANCEL=0"* ]] || { echo "$probe: $output"; return 1; }
         [[ "$output" == *"LATER_STEP_RAN"* ]] || { echo "$probe: $output"; return 1; }
-        [[ "$output" != *"Orphaned"* ]] || { echo "$probe: $output"; return 1; }
+        [[ "$output" != *"孤立的"* ]] || { echo "$probe: $output"; return 1; }
         [[ "$output" != *"UNEXPECTED_KILL"* ]] || { echo "$probe: $output"; return 1; }
     done
 }
@@ -424,13 +424,13 @@ EOF
         [[ "$output" != *"pid $kept "* ]] || { echo "$output"; return 1; }
     done
     # Deleted CJK directory (802) reports decoded UTF-8 path.
-    [[ "$output" == *"Orphaned http.server"*"21.0MB"*"pid 802 · 1d · 文件夹已删除"*"~/已删-app"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的 http.server"*"21.0MB"*"pid 802 · 1d · 文件夹已删除"*"~/已删-app"* ]] || { echo "$output"; return 1; }
     # Pipe path in temp dir (803) keeps columns intact with accurate MB/pid and no unbound variable.
-    [[ "$output" == *"Orphaned vite"*"41.9MB"*"pid 803 · 4h · 临时文件夹"*"$temp_pipe"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的 vite"*"41.9MB"*"pid 803 · 4h · 临时文件夹"*"$temp_pipe"* ]] || { echo "$output"; return 1; }
     # Deleted literal-backslash path (805) renders literal ~/gone\name without echo -e expanding \n.
-    [[ "$output" == *"Orphaned http.server"*"31.5MB"*"pid 805 · 2h · 文件夹已删除"*"~/gone\\name"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的 http.server"*"31.5MB"*"pid 805 · 2h · 文件夹已删除"*"~/gone\\name"* ]] || { echo "$output"; return 1; }
     # Deleted newline path (807) renders cleanly on a single review row.
-    [[ "$output" == *"Orphaned http.server"*"10.5MB"*"pid 807 · 5h · 文件夹已删除"*"~/gone line2"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的 http.server"*"10.5MB"*"pid 807 · 5h · 文件夹已删除"*"~/gone line2"* ]] || { echo "$output"; return 1; }
     [ "${#lines[@]}" -eq 4 ] || { echo "$output"; return 1; }
 }
 
@@ -517,7 +517,7 @@ EOF
     for kept in 811 812 813 815; do
         [[ "$output" != *"pid $kept "* ]] || { echo "$output"; return 1; }
     done
-    [[ "$output" == *"Orphaned http.server"*"21.0MB"*"pid 814 · 2h · 文件夹已删除"*"~/gone^1"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"Orphaned vite"*"21.0MB"*"pid 816 · 4h · 临时文件夹"*"$temp_caret"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的 http.server"*"21.0MB"*"pid 814 · 2h · 文件夹已删除"*"~/gone^1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立的 vite"*"21.0MB"*"pid 816 · 4h · 临时文件夹"*"$temp_caret"* ]] || { echo "$output"; return 1; }
     [ "${#lines[@]}" -eq 2 ] || { echo "$output"; return 1; }
 }

@@ -561,7 +561,7 @@ clean_micromamba_caches() {
     info=$(run_with_timeout "$MOLE_TIMEOUT_QUICK_DETECT_SEC" "$micromamba_bin" info --json < /dev/null 2> /dev/null) || info_rc=$?
     mole_rc_signal "$info_rc" && return "$info_rc"
     [[ $info_rc -eq 0 ]] || return 0
-    roots_text=$(_owner_json_path_list "$info" "package 缓存") || return 0
+    roots_text=$(_owner_json_path_list "$info" "package cache") || return 0
     local -a pkg_roots=()
     while IFS= read -r root; do
         pkg_roots+=("$root")

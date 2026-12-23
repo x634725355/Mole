@@ -55,7 +55,7 @@ EOF
 	run "$PROJECT_ROOT/bin/installer.sh" --unknown-option
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Unknown option"* ]]
+	[[ "$output" == *"未知选项"* ]]
 }
 
 @test "installer.sh accepts --dry-run option" {
@@ -74,7 +74,7 @@ EOF
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"Foo-1.2.dmg"* ]] || return 1
 	[[ "$output" == *"bar.pkg"* ]] || return 1
-	[[ "$output" != *"Select Installers"* ]] || return 1
+	[[ "$output" != *"选择要移除的安装包"* ]] || return 1
 	[[ "$output" != *$'\033[2K'* ]] || return 1
 	[[ -f "$HOME/Downloads/Foo-1.2.dmg" && -f "$HOME/Downloads/bar.pkg" ]]
 }
@@ -86,8 +86,8 @@ EOF
 
 	[ "$status" -eq 0 ] || return 1
 	[[ "$output" == *"Foo-1.2.dmg"* ]] || return 1
-	[[ "$output" == *"Run mo installer in a terminal to choose files."* ]] || return 1
-	[[ "$output" != *"Select Installers"* ]] || return 1
+	[[ "$output" == *"请在终端中运行 mo installer 以选择文件。"* ]] || return 1
+	[[ "$output" != *"选择要移除的安装包"* ]] || return 1
 	[[ -f "$HOME/Downloads/Foo-1.2.dmg" ]]
 }
 
@@ -96,7 +96,7 @@ EOF
 
 	[ "$status" -eq 0 ] || return 1
 	local empty_lines
-	empty_lines=$(grep -c "No installer files to clean" <<< "$output" || true)
+	empty_lines=$(grep -c "没有可清理的安装包" <<< "$output" || true)
 	[ "$empty_lines" -eq 1 ]
 }
 
@@ -472,7 +472,7 @@ EOF
 
     [ "$status" -eq 0 ]
     local expected="${output##*expected allocation: }"
-    [[ "$output" == *"Would remove 1 个安装包, free $expected"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"将移除 1 个安装包，释放 $expected"* ]] || { echo "$output"; return 1; }
     [ -f "$disk" ]
 }
 
@@ -510,16 +510,16 @@ EOF
         total_deleted=1
         estimated_freed_bytes=1
         total_delete_failed=2
-        INSTALLER_DELETE_FAILURES=("$HOME/Downloads/Blocked.dmg (protected path)" "$HOME/Downloads/Stale.pkg (文件仍存在)")
+        INSTALLER_DELETE_FAILURES=("$HOME/Downloads/Blocked.dmg (删除失败)" "$HOME/Downloads/Stale.pkg (文件仍存在)")
 
         show_summary
     ' bash "$PROJECT_ROOT/bin/installer.sh"
 
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"安装包清理未完成"* ]] || return 1
-	[[ "$output" == *"Failed to remove"* ]] || return 1
+	[[ "$output" == *"无法移除"* ]] || return 1
 	[[ "$output" == *"Blocked.dmg"* ]] || return 1
-	[[ "$output" == *"protected path"* ]] || return 1
+	[[ "$output" == *"删除失败"* ]] || return 1
 	[[ "$output" == *"Stale.pkg"* ]] || return 1
 	[[ "$output" == *"文件仍存在"* ]] || return 1
 	[[ "$output" != *"这台 Mac 现在更干净了！"* ]]
@@ -598,7 +598,7 @@ EOF
 
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"安装包清理未完成"* ]] || return 1
-	[[ "$output" == *"Failed to remove"* ]] || return 1
+	[[ "$output" == *"无法移除"* ]] || return 1
 	[[ ! -e "$removable" ]]
 }
 
@@ -644,9 +644,9 @@ EOF
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"rc=124"* ]] || return 1
 	[[ "$output" == *"安装包清理未完成"* ]] || return 1
-	[[ "$output" == *"Removed "* ]] || return 1
+	[[ "$output" == *"已移除 "* ]] || return 1
 	[[ "$output" == *"TimeoutSecond.dmg (删除失败)"* ]] || return 1
-	[[ "$output" == *"A file check 超时"* ]] || return 1
+	[[ "$output" == *"文件检查超时"* ]] || return 1
 	[[ ! -e "$first" ]] || return 1
 	[[ -e "$second" ]]
 }

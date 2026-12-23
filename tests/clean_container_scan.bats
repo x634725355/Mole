@@ -322,7 +322,7 @@ EOF
         [[ "$output" != *"ACTION=Library/Containers/.hidden-container"* ]] || return 1
         [[ "$output" != *"ACTION="*"Caches/link"* ]] || return 1
         [[ "$output" == *"RC=0 CANCEL=0 SPINNER=off"* ]] || return 1
-        [[ "$output" != *"time limit reached"* ]] || return 1
+        [[ "$output" != *"已达时限"* ]] || return 1
     done
 }
 
@@ -375,7 +375,7 @@ EOF
         [[ "$output" == *"ACTION=Library/Containers/com.example.a/Data/Library/Caches/payload"* ]] || return 1
         [[ "$output" != *"ACTION="*"Caches/zlater"* ]] || return 1
         [[ "$output" != *"ACTION=Library/Containers/com.example.z/"* ]] || return 1
-        budget_note=$(printf '%s\n' "$output" | grep -F "time limit reached, skipped remaining items") || { echo "$output"; return 1; }
+        budget_note=$(printf '%s\n' "$output" | grep -F "已达时限，跳过剩余项") || { echo "$output"; return 1; }
         [[ "$budget_note" == *"沙盒应用缓存 · "* && "$budget_note" != *$'\n'* ]] || { echo "$output"; return 1; }
         [[ "$output" == *LATER_SECTION* ]] || return 1
     done
@@ -396,7 +396,7 @@ EOF
         [[ "$output" == *"ITEMS=5 SIZE=35"* ]] || return 1
         [[ "$output" == *"ACTION=Library/Group Containers/group.com.example.a/Library/Caches/payload"* ]] || return 1
         [[ "$output" != *"ACTION=Library/Group Containers/group.com.example.z/"* ]] || return 1
-        budget_note=$(printf '%s\n' "$output" | grep -F "time limit reached, skipped remaining items") || { echo "$output"; return 1; }
+        budget_note=$(printf '%s\n' "$output" | grep -F "已达时限，跳过剩余项") || { echo "$output"; return 1; }
         [[ "$budget_note" == *"Group Containers 日志/缓存 · "* && "$budget_note" != *$'\n'* ]] || { echo "$output"; return 1; }
         [[ "$output" == *LATER_SECTION* ]] || return 1
     done

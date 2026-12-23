@@ -880,7 +880,7 @@ EOF
     [[ "$output" == *"CLEAN=用户应用日志"* ]] || return 1
     # Refusing silently would drop the whole category from the section with no
     # way for the user to tell cleanup from a stopped gate.
-    [[ "$output" == *"用户应用缓存 · stopped (DENO_DIR unresolved)"* ]] || {
+    [[ "$output" == *"用户应用缓存 · 已停止（无法解析 DENO_DIR）"* ]] || {
         echo "$output"
         return 1
     }
@@ -1831,7 +1831,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"FIND:$support_home/Library/Application Support/CrashReporter:30:f"* ]] || return 1
     [[ "$output" != *"com.apple.idleassetsd"* ]] || return 1
-    [[ "$output" != *"Aerial wallpaper videos"* ]] || return 1
+    [[ "$output" != *"航拍壁纸临时文件"* ]] || return 1
     [[ "$output" == *"信息贴纸缓存"* ]] || return 1
     [[ "$output" == *"信息预览附件缓存"* ]] || return 1
     [[ "$output" == *"信息预览贴纸缓存"* ]] || return 1
@@ -2053,7 +2053,7 @@ rm -rf "$HOME/Library/Application Support"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Application Support logs/caches"* ]] || return 1
+    [[ "$output" == *"Application Support 日志/缓存"* ]] || return 1
     local total_kb
     total_kb=$(printf '%s\n' "$output" | sed -n 's/.*TOTAL_KB=\([0-9][0-9]*\).*/\1/p' | tail -1)
     [[ -n "$total_kb" ]] || return 1
@@ -2360,9 +2360,9 @@ rm -rf "$HOME/Library/Application Support"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SPIN:正在扫描 Application Support... 1/1 [adspower_global, bulk clean]"* ]] || return 1
-    [[ "$output" == *"Application Support logs/caches"* ]] || return 1
-    [[ "$output" != *"151250 items"* ]] || return 1
+    [[ "$output" == *"SPIN:正在扫描 Application Support... 1/1 [adspower_global, 批量清理]"* ]] || return 1
+    [[ "$output" == *"Application Support 日志/缓存"* ]] || return 1
+    [[ "$output" != *"151250 项"* ]] || return 1
     [[ "$output" != *"REMOVE:"* ]]
 }
 
@@ -2904,7 +2904,7 @@ fi
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Handoff clipboard cache"* ]] || return 1
+    [[ "$output" == *"接力剪贴板缓存"* ]] || return 1
     [[ "$output" == *"PASS"* ]] || return 1
 }
 
@@ -2936,8 +2936,8 @@ fi
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Handoff clipboard cache"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"接力剪贴板缓存"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"PASS"* ]] || return 1
 }
 
@@ -3068,11 +3068,11 @@ EOF
     block=$(printf '%s\n' "$output" | sed -n '/^== three$/,/^== unknown$/p')
     row=$(printf '%s\n' "$block" | grep '未使用的 JetBrains 缓存') || { echo "$output"; return 1; }
     [[ "$row" =~ "未使用的 JetBrains 缓存 · "[^$'\n']*"1.23GB" ]] || { echo "$output"; return 1; }
-    [[ "$row" == *"GoLand2020.3, IntelliJIdea2021.2 and PhpStorm2021.1"* ]] || { echo "$output"; return 1; }
+    [[ "$row" == *"GoLand2020.3、IntelliJIdea2021.2 和 PhpStorm2021.1"* ]] || { echo "$output"; return 1; }
     [[ "$row" == *"~/Library/Caches/JetBrains"* ]] || { echo "$output"; return 1; }
     [[ "$block" != *"GoLand2025.2"* ]] || { echo "$output"; return 1; }
     row=$(printf '%s\n' "$block" | grep '旧版 JetBrains 插件') || { echo "$output"; return 1; }
-    [[ "$row" == *"GoLand2018.3, IdeaIC2017.2 and PyCharm2019.1"* ]] || { echo "$output"; return 1; }
+    [[ "$row" == *"GoLand2018.3、IdeaIC2017.2 和 PyCharm2019.1"* ]] || { echo "$output"; return 1; }
     [[ "$row" == *"~/Library/Application Support"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"REMOVED"* ]] || { echo "$output"; return 1; }
     block=$(printf '%s\n' "$output" | sed -n '/^== unknown$/,/^== interrupted$/p')
@@ -3463,7 +3463,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Chrome profile caches · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Chrome 配置缓存 · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"SAFE_CLEAN:Chrome 代码缓存"* ]]
 }
 
@@ -3491,7 +3491,7 @@ EOF
     }
     [[ "$output" != *"UNEXPECTED_DEFER:Chrome"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER:Firefox"* ]] || return 1
-    [[ "$output" != *"process state unknown"* ]]
+    [[ "$output" != *"进程状态未知"* ]]
 }
 
 @test "clean_browsers does not defer broken-symlink-only Chrome and Firefox roots" {
@@ -3994,7 +3994,7 @@ EOF
     # sink, then with pgrep failing, where the sink must not run.
     local row case_name sink display_name pgrep_rc case_home failures=""
     for row in \
-        "mail|邮件下载/OPENING/old.bin|邮件下载" \
+        "mail|Mail Downloads/OPENING/old.bin|邮件下载" \
         "arc|Arc 代码缓存|Arc 配置缓存" \
         "brave|Brave 代码缓存|Brave 配置缓存" \
         "vivaldi|Vivaldi 代码缓存|Vivaldi 配置缓存" \
@@ -4022,10 +4022,10 @@ support="$HOME/Library/Application Support"
 case "$CASE" in
     mail)
         # Mail keeps each opened attachment in its own folder.
-        mkdir -p "$HOME/Library/邮件下载/OPENING"
-        echo x > "$HOME/Library/邮件下载/OPENING/old.bin"
-        touch -t 202401010000 "$HOME/Library/邮件下载/OPENING/old.bin"
-        touch -t 202401010000 "$HOME/Library/邮件下载/OPENING"
+        mkdir -p "$HOME/Library/Mail Downloads/OPENING"
+        echo x > "$HOME/Library/Mail Downloads/OPENING/old.bin"
+        touch -t 202401010000 "$HOME/Library/Mail Downloads/OPENING/old.bin"
+        touch -t 202401010000 "$HOME/Library/Mail Downloads/OPENING"
         _clean_mail_downloads
         ;;
     arc)
@@ -4067,7 +4067,7 @@ EOF
                 if [[ "$output" == *"SINK:"*"$sink"* ]]; then
                     failures+="$case_name cleaned while pgrep could not tell"$'\n'
                 fi
-                if [[ "$output" != *"$display_name · 已停止（进程状态未知）"* ]]; then
+                if [[ "$output" != *"$display_name · 已停止 (进程状态未知)"* ]]; then
                     failures+="$case_name did not report the unknown process state"$'\n'
                 fi
             fi
@@ -4090,7 +4090,7 @@ clean_application_support_logs
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Skipped: No permission"* ]]
+    [[ "$output" == *"已跳过: 没有权限"* ]]
 }
 
 @test "clean_apple_silicon_caches exits when not M-series" {
@@ -4215,7 +4215,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"RESOLVED="*"/USB"* ]] || return 1
-    [[ "$output" != *"must be under"* ]]
+    [[ "$output" != *"必须位于"* ]]
 }
 
 @test "validate_external_volume_target refuses internal volumes and an empty answer (#1818)" {
@@ -4251,10 +4251,10 @@ validate_external_volume_target "$volumes/Data" > /dev/null && echo "ACCEPTED_EM
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Refusing to clean an internal volume"* ]] || return 1
+    [[ "$output" == *"拒绝清理内部卷"* ]] || return 1
     [[ "$output" != *"ACCEPTED_INTERNAL"* ]] || return 1
     [[ "$output" != *"ACCEPTED_EMPTY"* ]] || return 1
-    [[ "$output" == *"diskutil could not describe"* ]] || return 1
+    [[ "$output" == *"diskutil 无法描述"* ]] || return 1
     [[ "$output" == *"ACCEPTED_EXTERNAL"* ]]
 }
 
@@ -4410,8 +4410,8 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Dia Application Support cache"* ]] || return 1
-    [[ "$output" == *"skipped (Dia 正在运行)"* ]] || return 1
+    [[ "$output" == *"Dia Application Support 缓存"* ]] || return 1
+    [[ "$output" == *"已跳过 (Dia 正在运行)"* ]] || return 1
     [[ "$output" != *"CLEAN:Dia 组件 CRX 缓存"* ]] || return 1
     [[ "$output" != *"CLEAN:Dia HTTP 缓存"* ]] || return 1
 }
@@ -4436,7 +4436,7 @@ clean_browsers
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"已跳过 (进程状态未知)"* ]] || return 1
     [[ "$output" != *"CLEAN:Dia 组件 CRX 缓存"* ]] || return 1
     [[ "$output" != *"CLEAN:Dia HTTP 缓存"* ]] || return 1
 }
@@ -4522,13 +4522,13 @@ EOF
     [[ "$output" == *"Android 模拟器"* ]] &&
         [[ "$output" == *"Android 系统镜像"* ]] &&
         [[ "$output" == *"Hugging Face 缓存"* ]] &&
-        [[ "$output" == *"mise node installs"* ]] &&
+        [[ "$output" == *"mise node 安装"* ]] &&
         [[ "$output" == *"Gradle 缓存"* ]] || {
         echo "$output"
         return 1
     }
     # A symlinked tool alias must not double-report the same payload.
-    [[ "$output" != *"mise nodejs installs"* ]] || {
+    [[ "$output" != *"mise nodejs 安装"* ]] || {
         echo "$output"
         return 1
     }
@@ -4573,8 +4573,8 @@ holds_compiled_model_cache "$HOME/Library/Caches/python" || exit 1
 holds_compiled_model_cache "$HOME/Library/Caches/python/com.apple.e5rt.e5bundlecache" || exit 1
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Compiled model cache (python)"* ]] || return 1
-    [[ "$output" != *"Compiled model cache (small)"* ]] || return 1
+    [[ "$output" == *"已编译模型缓存（python)"* ]] || return 1
+    [[ "$output" != *"已编译模型缓存（small)"* ]] || return 1
     [[ "$output" != *"linked-owner"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DELETE"* ]] || return 1
     [ -d "$review_home/Library/Caches/python/com.apple.e5rt.e5bundlecache" ]
@@ -4609,7 +4609,7 @@ check_large_file_candidates 3> "$HOME/measurement.trace"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [ "$(cat "$review_home/measurement.trace")" = MEASURED_E5RT ] || return 1
-    [[ "$output" != *"Compiled model cache"* ]] || return 1
+    [[ "$output" != *"已编译模型缓存"* ]] || return 1
     [[ "$output" == *"Android 模拟器"* ]]
 }
 
@@ -4667,7 +4667,7 @@ run_with_timeout() {
 check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Compiled model cache"* ]] || return 1
+    [[ "$output" != *"已编译模型缓存"* ]] || return 1
     [[ "$output" == *"模拟器数据"* ]]
 }
 
@@ -4696,7 +4696,7 @@ run_with_timeout() {
 check_large_file_candidates
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" != *"Compiled model cache"* ]] || return 1
+    [[ "$output" != *"已编译模型缓存"* ]] || return 1
     [[ "$output" == *"Android 模拟器"* ]] || return 1
     [[ "$output" == *"ACTIVITY"* ]]
 }
@@ -4746,7 +4746,7 @@ EOF
             [ "$(cat "$review_home/$mode.trace")" = LISTING ] || return 1
             [[ "$output" == *"Android 模拟器"* ]] || return 1
         fi
-        [[ "$output" != *"Compiled model cache"* ]] || return 1
+        [[ "$output" != *"已编译模型缓存"* ]] || return 1
     done
 }
 
@@ -4877,7 +4877,7 @@ check_large_file_candidates
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"APFS 快照 · "*"1"*"from com.synology.activebackup, deleted files keep using space until removed"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"APFS 快照 · "*"1"*"来自 com.synology.activebackup，已删除文件在移除前仍占用空间"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"Time Machine 本地快照"* ]] || { echo "$output"; return 1; }
 }
 
@@ -5001,7 +5001,7 @@ EOF
         "$review_home/Library/Developer/Xcode/DerivedData" \
         "$review_home/Library/Developer/CoreSimulator/Devices" \
         "$review_home/Library/Mail" \
-        "$review_home/Library/邮件下载" \
+        "$review_home/Library/Mail Downloads" \
         "$review_home/Library/Updates" \
         "$review_home/.lima" \
         "$review_home/.m2/repository" \
@@ -5052,7 +5052,7 @@ EOF
         "$review_home/Library/Developer/CoreSimulator/Devices" \
         "$review_home/Library/Application Support/MobileSync/Backup" \
         "$review_home/Library/Mail" \
-        "$review_home/Library/邮件下载"
+        "$review_home/Library/Mail Downloads"
     run env -u ANDROID_AVD_HOME -u ANDROID_HOME -u ANDROID_SDK_ROOT -u DENO_DIR -u FVM_CACHE_PATH -u HF_HOME -u MISE_DATA_DIR \
         HOME="$review_home" PROJECT_ROOT="$PROJECT_ROOT" MOLE_TIMEOUT_HINT_SCAN_SEC=4 /bin/bash --noprofile --norc << 'EOF'
 set -euo pipefail
@@ -5114,7 +5114,7 @@ EOF
 @test "large files queues every fixed review row for early measurement" {
     local review_home="$HOME/large-review-queue"
     local -a queued_rows=(
-        "Library/Mail" "Library/邮件下载" "Library/Updates"
+        "Library/Mail" "Library/Mail Downloads" "Library/Updates"
         "Library/Developer/Xcode/DerivedData" "Library/Developer/Xcode/Archives"
         "Library/Developer/CoreSimulator/Devices" "Library/Containers/com.docker.docker/Data"
         "Library/Application Support/MobileSync/Backup" ".lmstudio/models"
@@ -5213,7 +5213,7 @@ EOF
         return 1
     }
     # Archives count their builds and give the month range from the folders.
-    [[ "$output" == *"Xcode 归档"*"3 builds, Nov 2025 to Mar 2026"* ]] || {
+    [[ "$output" == *"Xcode 归档"*"3 个构建，11月 2025 至 3月 2026"* ]] || {
         echo "$output"
         return 1
     }
@@ -5229,7 +5229,7 @@ EOF
         echo "$derived_row"
         return 1
     }
-    [[ "$derived_row" == *"1 project"* ]] || {
+    [[ "$derived_row" == *"1 个项目"* ]] || {
         echo "$derived_row"
         return 1
     }
@@ -5396,7 +5396,7 @@ Build Cache|0|0|0B|0B"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 7.093GB, 2/2 in use · Containers 846.3MB, 3.658MB reclaimable · Volumes 65.76MB"* ]] || {
+    [[ "$docker_row" == *"镜像 7.093GB，2/2 正在使用 · 容器 846.3MB，3.658MB 可回收 · 卷 65.76MB"* ]] || {
         echo "$output"
         return 1
     }
@@ -5419,7 +5419,7 @@ Containers|1|1|12MB|0B (0%)"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 4.2GB, 1/3 in use · Containers 12MB"* ]] || {
+    [[ "$docker_row" == *"镜像 4.2GB，1/3 正在使用 · 容器 12MB"* ]] || {
         echo "$output"
         return 1
     }
@@ -5437,11 +5437,11 @@ Containers|1|1|12MB|0B (0%)"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 2.8GB, 3/3 in use"* ]] || {
+    [[ "$docker_row" == *"镜像 2.8GB，3/3 正在使用"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$docker_row" != *"reclaimable"* ]] || {
+    [[ "$docker_row" != *"可回收"* ]] || {
         echo "$docker_row"
         return 1
     }
@@ -5460,7 +5460,7 @@ Build Cache|12|0|1.2GB|1.2GB"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 2.5GB, 2.5GB reclaimable · Containers 40MB, 12MB reclaimable · Volumes 300MB, 100MB reclaimable · 构建缓存 1.2GB, 1.2GB reclaimable"* ]] || {
+    [[ "$docker_row" == *"镜像 2.5GB，2.5GB 可回收 · 容器 40MB，12MB 可回收 · 卷 300MB，100MB 可回收 · 构建缓存 1.2GB，1.2GB 可回收"* ]] || {
         echo "$output"
         return 1
     }
@@ -5481,11 +5481,11 @@ Build Cache|9|0|852.6MB|12.29kB"
     }
     local docker_row
     docker_row=$(_docker_row "$output")
-    [[ "$docker_row" == *"Images 931.5MB, 859.1MB reclaimable · 构建缓存 852.6MB"* ]] || {
+    [[ "$docker_row" == *"镜像 931.5MB，859.1MB 可回收 · 构建缓存 852.6MB"* ]] || {
         echo "$output"
         return 1
     }
-    [[ "$docker_row" != *"kB"* && "$docker_row" != *"%"* && "$docker_row" != *"Containers"* && "$docker_row" != *"Volumes"* ]] || {
+    [[ "$docker_row" != *"kB"* && "$docker_row" != *"%"* && "$docker_row" != *"容器"* && "$docker_row" != *"卷"* ]] || {
         echo "$docker_row"
         return 1
     }

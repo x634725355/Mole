@@ -143,8 +143,8 @@ show_project_artifact_hint_notice
 EOT2
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Build artifacts"* ]] || return 1
-    [[ "$output" == *"5+ dirs, 2.00MB+"* ]] || return 1
+    [[ "$output" == *"构建产物"* ]] || return 1
+    [[ "$output" == *"5+ 个目录, 2.00MB+"* ]] || return 1
     [[ "$output" == *"mo purge"* ]] || return 1
 }
 
@@ -194,7 +194,7 @@ printf "ACTIVITY:%s\n" "$SECTION_ACTIVITY"
 EOTFLOOR
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Build artifacts"* ]] || return 1
+    [[ "$output" != *"构建产物"* ]] || return 1
     [[ "$output" == *"ACTIVITY:0"* ]] || return 1
 }
 
@@ -218,7 +218,7 @@ show_project_artifact_hint_notice
 EOTABOVE
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Build artifacts"* ]] || return 1
+    [[ "$output" == *"构建产物"* ]] || return 1
     [[ "$output" == *"500MB"* ]] || return 1
 }
 
@@ -242,7 +242,7 @@ show_project_artifact_hint_notice
 EOTPARTIAL
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Build artifacts"* ]] || return 1
+    [[ "$output" == *"构建产物"* ]] || return 1
 }
 
 @test "show_project_artifact_hint_notice reports skipped slow project artifact scans (#1053)" {
@@ -263,7 +263,7 @@ show_project_artifact_hint_notice
 EOT2C
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Build artifacts · scan skipped"* ]] || return 1
+    [[ "$output" == *"构建产物 · 扫描已跳过"* ]] || return 1
     [[ "$output" == *"mo purge"* ]] || return 1
 }
 
@@ -362,9 +362,9 @@ show_user_launch_agent_hint_notice
 EOT4
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.example.stale.plist"* ]] || return 1
+    [[ "$output" == *"过期登录项 · ~/Library/LaunchAgents/com.example.stale.plist"* ]] || return 1
     [[ "$output" == *"缺少应用/辅助目标"* ]] || return 1
-    [[ "$output" == *"review before removing"* ]] || return 1
+    [[ "$output" == *"移除前请先检查"* ]] || return 1
 }
 
 @test "show_user_launch_agent_hint_notice trusts an existing executable Program target (#1262)" {
@@ -400,7 +400,7 @@ bundle_has_installed_app() { return 0; }
 note_activity() { :; }
 
 live_output=$(show_user_launch_agent_hint_notice)
-[[ "$live_output" != *"Stale login item"* ]] || exit 1
+[[ "$live_output" != *"过期登录项"* ]] || exit 1
 
 chmod -x "$UPDATER"
 show_user_launch_agent_hint_notice
@@ -411,7 +411,7 @@ show_user_launch_agent_hint_notice
 EOT4A
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.google.GoogleUpdater.wake.plist"* ]] || return 1
+    [[ "$output" == *"过期登录项 · ~/Library/LaunchAgents/com.google.GoogleUpdater.wake.plist"* ]] || return 1
     [[ "$output" == *"程序目标不可执行"* ]] || return 1
     [[ "$output" == *"缺少应用/辅助目标"* ]] || return 1
 }
@@ -445,7 +445,7 @@ show_user_launch_agent_hint_notice
 EOT4B
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Stale login item · ~/Library/LaunchAgents/com.example.program-precedence.plist"* ]] || return 1
+    [[ "$output" == *"过期登录项 · ~/Library/LaunchAgents/com.example.program-precedence.plist"* ]] || return 1
     [[ "$output" == *"缺少应用/辅助目标"* ]] || return 1
 }
 
@@ -478,7 +478,7 @@ show_user_launch_agent_hint_notice
 EOT5
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Stale login item"* ]] || return 1
+    [[ "$output" != *"过期登录项"* ]] || return 1
 }
 
 @test "show_user_launch_agent_hint_notice skips MachServices-only plists" {
@@ -508,7 +508,7 @@ show_user_launch_agent_hint_notice
 EOT6
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"Stale login item"* ]] || return 1
+    [[ "$output" != *"过期登录项"* ]] || return 1
     [[ "$output" != *"未找到关联应用"* ]] || return 1
 }
 

@@ -961,7 +961,7 @@ main
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Uninstall aborted: 未能完成应用扫描"* ]]
+	[[ "$output" == *"卸载已中止: 未能完成应用扫描"* ]]
 }
 
 @test "failed app selection aborts visibly instead of returning success (#1339)" {
@@ -991,7 +991,7 @@ main
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Uninstall aborted: 应用选择未完成"* ]]
+	[[ "$output" == *"卸载已中止: 应用选择未完成"* ]]
 }
 
 @test "a deliberate quit in the selector stays a quiet cancel, not an abort" {
@@ -1027,7 +1027,7 @@ EOF
 		echo "$output"
 		return 1
 	}
-	[[ "$output" != *"Uninstall aborted"* ]] || return 1
+	[[ "$output" != *"卸载已中止"* ]] || return 1
 	[ "$status" -eq 0 ]
 }
 
@@ -1042,7 +1042,7 @@ uninstall_list_apps
 EOF
 
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"Uninstall aborted: 未能完成应用扫描"* ]]
+	[[ "$output" == *"卸载已中止: 未能完成应用扫描"* ]]
 }
 
 @test "a receipt scan that outlives its budget degrades to indeterminate, not a dead run" {
@@ -1563,13 +1563,13 @@ printf 'FREED_KB=%s\n' "$total_size_freed"
 EOF
         [ "$status" -eq 0 ] || { echo "$scenario: $output"; return 1; }
         case "$scenario" in
-            shared) label='已保留（与另一已安装应用共享）: 3 paths' ;;
-            unknown) label='已保留（未能检查该应用的其他副本）: 3 paths' ;;
-            reappeared) label='已保留（所选应用路径再次出现；请重新选择该应用）: 3 paths' ;;
+            shared) label='已保留（与另一已安装应用共享）: 3 条路径' ;;
+            unknown) label='已保留（未能检查该应用的其他副本）: 3 条路径' ;;
+            reappeared) label='已保留（所选应用路径再次出现；请重新选择该应用）: 3 条路径' ;;
             single) label='已保留（与另一已安装应用共享）: ~/Library/Application Support/IntelliJ' ;;
         esac
         [[ "$output" == *"$label"* ]] || { echo "$scenario: $output"; return 1; }
-        [[ "$(printf '%s\n' "$output" | grep -cF 'Kept (')" -eq 1 ]] || { echo "$scenario: $output"; return 1; }
+        [[ "$(printf '%s\n' "$output" | grep -cF '已保留（')" -eq 1 ]] || { echo "$scenario: $output"; return 1; }
         [[ "$output" != *"protected by Mole"* && "$output" != *"无法移除"* ]] || { echo "$scenario: $output"; return 1; }
         [[ "$output" == *"FREED_KB=1000"* ]] || { echo "$scenario: $output"; return 1; }
     done
@@ -1842,7 +1842,7 @@ _MOLE_UNINSTALL_SELECTOR_APP="$app"
 _MOLE_UNINSTALL_SELECTED_SELECTOR=IdeaIC2026.2
 mv "$app" "$app.removed"
 uninstall_bundles_share_remnants com.jetbrains.custom com.jetbrains.other "$app" "$other"
-/usr/libexec/PlistBuddy -c 'Set :JVM选项:Properties:idea.paths.selector PyCharm2026.2' "$other/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :JVMOptions:Properties:idea.paths.selector PyCharm2026.2' "$other/Contents/Info.plist"
 if uninstall_bundles_share_remnants com.jetbrains.custom com.jetbrains.other "$app" "$other"; then exit 1; fi
 SH
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -1876,7 +1876,7 @@ failed_items=() success_items=() success_dock_targets=() system_extension_warnin
 review_only_system_leftovers=() review_only_system_leftover_keys=() running_at_uninstall_apps=()
 _batch_execute_removals
 [[ $failed_count -eq 1 && $success_count -eq 0 && ! -e "$HOME/forbidden" ]] || exit 1
-[[ "${failed_items[*]}" == *'metadata changed after preview'* ]] || exit 1
+[[ "${failed_items[*]}" == *'预览后所选应用元数据已变化'* ]] || exit 1
 SH
         [ "$status" -eq 0 ] || { echo "$scenario: $output"; return 1; }
     done

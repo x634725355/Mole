@@ -895,7 +895,7 @@ printf 'REGISTRY_CLEANUP_OK\n'
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"DEBUG:已扫描 0 unique applications"* ]] || return 1
+    [[ "$output" == *"DEBUG:Scanned 0 unique applications"* ]] || return 1
     [[ "$output" == *"REGISTRY_CLEANUP_OK"* ]] || return 1
 }
 
@@ -933,7 +933,7 @@ printf 'SCAN_FAILURE_CLOSED\n'
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Skipped: Unable to scan installed applications"* ]] || return 1
+    [[ "$output" == *"已跳过: 无法扫描已安装应用"* ]] || return 1
     [[ "$output" == *"SCAN_FAILURE_CLOSED"* ]]
 }
 
@@ -1005,7 +1005,7 @@ printf 'APP_DIRECTORY_SCAN_FAILURE_CLOSED\n'
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Skipped: Unable to scan installed applications"* ]] || return 1
+    [[ "$output" == *"已跳过: 无法扫描已安装应用"* ]] || return 1
     [[ "$output" == *"APP_DIRECTORY_SCAN_FAILURE_CLOSED"* ]]
 }
 
@@ -1063,7 +1063,7 @@ EOF
     # The full path, home shortened, is what lets the user find a bundle that
     # lives outside /Applications, such as a Caskroom staging copy. --debug
     # lists every failing path, not just the first.
-    [[ "$output" == *"Skipped: Unable to scan installed applications (~/Applications/Broken.app)"* ]] || return 1
+    [[ "$output" == *"已跳过: 无法扫描已安装应用 (~/Applications/Broken.app)"* ]] || return 1
     [[ "$output" != *"(Broken.app)"* ]] || return 1
     [[ "$output" == *"Unreadable application bundle: $scan_home/Applications/Broken.app"* ]] || return 1
     [[ "$output" == *"ERREXIT_SCAN_FAILURE_CLOSED"* ]]
@@ -1440,7 +1440,7 @@ clean_orphaned_app_data
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"No permission"* ]]
+    [[ "$output" == *"已跳过: 没有权限访问 Library 文件夹"* ]]
 }
 
 @test "clean_orphaned_app_data handles paths with spaces correctly" {
@@ -1631,8 +1631,8 @@ clean_orphaned_app_data
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Would clean 1 item, about 2.1MB"* ]] || return 1
-    [[ "$output" != *"Cleaned 1 item"* ]] || return 1
+    [[ "$output" == *"将清理 1 项, 约 2.1MB"* ]] || return 1
+    [[ "$output" != *"已清理 1 项"* ]] || return 1
     [ -d "$test_home/Library/Caches/com.test.orphan-dry-run" ] || return 1
 }
 
@@ -1687,7 +1687,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"孤立的 Claude workspace VM"* ]] || return 1
     # HOME is shared across this file, so the count may include earlier fixtures.
-    [[ "$output" =~ Cleaned\ [0-9]+\ items?,\ about\ [0-9]+KB ]] || return 1
+    [[ "$output" =~ 已清理\ [0-9]+\ 项,\ 约\ [0-9]+KB ]] || return 1
     [[ "$output" == *"PASS: Claude VM removed"* ]]
 }
 
@@ -2238,7 +2238,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" != *"UNEXPECTED_CLEAN"* ]] || return 1
-    [[ "$output" == *"PASS: 已在白名单中 orphan cache preserved"* ]]
+    [[ "$output" == *"PASS: whitelisted orphan cache preserved"* ]]
 }
 
 @test "is_critical_system_component matches known system services" {
@@ -2334,7 +2334,7 @@ EOF
     [[ "$output" != *"launchctl-called"* ]] || return 1
     # Positive control: every other assertion here is true on empty output, so
     # without this the test cannot distinguish "dry-run behaved" from "nothing ran".
-    [[ "$output" == *"Orphaned services · "*" found dry"* ]]
+    [[ "$output" == *"孤立服务 · "*"预览"* ]]
 }
 
 @test "clean_orphaned_system_services never takes a brew services job under either label" {
@@ -2418,7 +2418,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"authorization check 超时, skipped cleanup"* ]] || return 1
+    [[ "$output" == *"授权检查超时，已跳过清理"* ]] || return 1
     [[ "$output" == *"ACTIVITY"* ]]
 }
 
@@ -2445,7 +2445,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"scan incomplete, skipped cleanup"* ]] || return 1
+    [[ "$output" == *"扫描未完成，已跳过清理"* ]] || return 1
     [[ "$output" == *"ACTIVITY"* ]]
 }
 
@@ -2636,7 +2636,7 @@ EOF
     [[ "$output" == *"CANDIDATE_PROBED"* ]] || return 1
     [[ "$output" == *"IDENTITY_CAPTURED"* ]] || return 1
     [[ "$output" == *"SCAN:/Library/LaunchAgents"* ]] || return 1
-    [[ "$output" == *"scan incomplete, skipped cleanup"* ]] || return 1
+    [[ "$output" == *"扫描未完成，已跳过清理"* ]] || return 1
     [[ "$output" == *"ACTIVITY"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
@@ -2890,7 +2890,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"REMOVE_REFUSED:"* ]] || return 1
-    [[ "$output" == *"Orphaned services · skipped 1 protected"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 已跳过 1 个受保护项"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_LAUNCHCTL"* ]]
 }
 
@@ -3027,7 +3027,7 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"BOUND:/"*":"*":"* ]] || return 1
     [[ "$output" == *"REPLACEMENT_SURVIVED"* ]] || return 1
-    [[ "$output" == *"Orphaned services · 1 failed"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 1 个失败"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_LAUNCHCTL"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
@@ -3100,8 +3100,8 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned services · skipped 1 protected"* ]] || return 1
-    [[ "$output" != *"Orphaned services · cleaned"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 已跳过 1 个受保护项"* ]] || return 1
+    [[ "$output" != *"孤立服务 · 已清理"* ]] || return 1
     [[ "$output" != *"unexpected-remove"* ]] || return 1
     [[ "$output" != *"unexpected-launchctl"* ]]
 }
@@ -3177,7 +3177,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]] || return 1
     [[ "$output" == *"removed:"*"org.amnezia.awg.plist"* ]] || return 1
     [[ "$output" == *"bound:/"*":"*":"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_LAUNCHCTL"* ]]
@@ -3246,7 +3246,7 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" != *"REMOVED:"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_LAUNCHCTL"* ]] || return 1
-    [[ "$output" != *"Orphaned services · cleaned"* ]]
+    [[ "$output" != *"孤立服务 · 已清理"* ]]
 }
 
 @test "clean_orphaned_system_services still reclaims the OpenCore Legacy Patcher helper once the app is gone (#2459)" {
@@ -3255,7 +3255,7 @@ EOF
 
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"REMOVED:"*"com.dortania.opencore-legacy-patcher.privileged-helper"* ]] || return 1
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]]
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]]
 }
 
 @test "clean_orphaned_system_services adds the removed services to the run totals (#2045)" {
@@ -3317,7 +3317,7 @@ printf 'TOTALS=%s:%s:%s\n' "$files_cleaned" "$total_size_cleaned" "$total_items"
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"TOTALS=1:4:1"* ]] || { echo "$output"; return 1; }
 }
 
@@ -3465,7 +3465,7 @@ EOF
     [[ "$output" != *"PARENT_RESOLVER:VendorCloudPrintUpdater"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_LAUNCHCTL"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
-    [[ "$output" != *"Orphaned services · cleaned"* ]]
+    [[ "$output" != *"孤立服务 · 已清理"* ]]
 }
 
 @test "clean_orphaned_system_services keeps a live helper built on this Mac" {
@@ -3534,7 +3534,7 @@ EOF
         [[ "$output" == *"SIGNATURE_CHECK:/Library/PrivilegedHelperTools/com.local.lid.helper"* ]] || { echo "$output"; return 1; }
         if [[ "$signed" == "0" ]]; then
             [[ "$output" != *"REMOVE:"* ]] || { echo "$output"; return 1; }
-            [[ "$output" != *"Orphaned services · cleaned"* ]] || { echo "$output"; return 1; }
+            [[ "$output" != *"孤立服务 · 已清理"* ]] || { echo "$output"; return 1; }
         else
             [[ "$output" == *"REMOVE:"*"com.local.lid.plist"* ]] || { echo "signed vendor helper was not offered: $output"; return 1; }
         fi
@@ -3764,7 +3764,7 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" != *"UNEXPECTED_PARENT_RESOLVER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
-    [[ "$output" != *"Orphaned services · cleaned"* ]]
+    [[ "$output" != *"孤立服务 · 已清理"* ]]
 }
 
 @test "orphan helper eligibility refuses a helper still referenced by a surviving plist" {
@@ -4198,9 +4198,9 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]] || return 1
     [[ "$output" == *"removed:"* ]] || return 1
-    [[ "$output" != *"skipped 1 protected"* ]] || return 1
+    [[ "$output" != *"已跳过 1 个受保护项"* ]] || return 1
 }
 
 @test "clean_orphaned_system_services never nominates a half-removed Symantec or Broadcom agent" {
@@ -4263,7 +4263,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"com.example.gone.daemon.plist"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"com.symantec.mes.daemon.plist"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"com.broadcom.mes.agent.plist"* ]] || { echo "$output"; return 1; }
@@ -4339,7 +4339,7 @@ fi
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"com.example.gone.daemon.plist"* ]] || { echo "$output"; return 1; }
     local kept
     for kept in com.microsoft.autoupdate.helper ClashXPro com.jamf.management io.tailscale; do
@@ -4416,7 +4416,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Orphaned services · cleaned 1"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 已清理 1"* ]] || return 1
     [[ "$output" == *"removed:"* ]] || return 1
     [[ "$output" == *"com.example.gone.daemon.plist"* ]] || return 1
     [[ "$output" != *"com.example.selfprotect.daemon.plist"* ]] || return 1
@@ -4489,7 +4489,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Found 1 orphaned"* ]] || return 1
-    [[ "$output" == *"Orphaned services · skipped 1 protected"* ]] || return 1
+    [[ "$output" == *"孤立服务 · 已跳过 1 个受保护项"* ]] || return 1
     [[ "$output" != *"rm-called"* ]] || return 1
     [[ "$output" != *"Failed to remove orphaned service"* ]] || return 1
 }
@@ -4540,7 +4540,7 @@ EOF
     # passing command; see #886 review notes).
     [ "$status" -eq 0 ]
     [[ "$output" == *"Found 1 orphaned"* ]] || return 1
-    [[ "$output" == *"skipped 1 protected"* ]] || return 1
+    [[ "$output" == *"已跳过 1 个受保护项"* ]] || return 1
     [[ "$output" != *"Would remove orphaned service"* ]] || return 1
 }
 
@@ -4591,7 +4591,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Found 1 orphaned"* ]] || return 1
-    [[ "$output" == *"skipped 1 protected"* ]] || return 1
+    [[ "$output" == *"已跳过 1 个受保护项"* ]] || return 1
     [[ "$output" != *"Would remove orphaned service"* ]] || return 1
 }
 
@@ -4814,7 +4814,7 @@ cat "$EXPORT_LIST_FILE"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"found dry"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"com.example.exported.orphan.plist  # "* ]] || return 1
 }
 
@@ -4877,7 +4877,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"PASS: stub removed"* ]] || return 1
-    [[ "$output" == *"Orphaned app container stubs"* ]]
+    [[ "$output" == *"孤立的应用容器残留"* ]]
 }
 
 @test "clean_orphaned_container_stubs preserves content that appears during removal" {
@@ -4939,7 +4939,7 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"PASS: race content preserved"* ]] || return 1
-    [[ "$output" == *"未能移除"* ]]
+    [[ "$output" == *"无法移除"* ]]
 }
 
 @test "container stub removal must bypass safe_remove because Containers are protected" {
@@ -5443,7 +5443,7 @@ clean_orphaned_system_services
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Orphaned services · "*" found dry"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"孤立服务 · "*"预览"* ]] || { echo "$output"; return 1; }
     local order
     order=$(grep -v '^START:Scanning' "$order_log" | tr '\n' '|')
     # The per-candidate work runs under the "Checking" spinner, and the

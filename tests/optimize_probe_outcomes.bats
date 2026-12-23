@@ -27,7 +27,7 @@ execute_optimization spotlight_index_optimize
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect Spotlight index (exit=124)"* ]] || return 1
+	[[ "$output" == *"无法检查 Spotlight 索引（退出码=124）"* ]] || return 1
 }
 
 @test "quarantine cleanup reports a failed row-count probe" {
@@ -47,7 +47,7 @@ execute_optimization quarantine_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect quarantine database"* ]] || return 1
+	[[ "$output" == *"无法检查隔离数据库"* ]] || return 1
 }
 
 @test "login item audit reports a failed snapshot" {
@@ -63,7 +63,7 @@ execute_optimization login_items_audit
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect login items"* ]] || return 1
+	[[ "$output" == *"无法检查登录项"* ]] || return 1
 }
 
 @test "login item snapshot runs through the bounded command wrapper" {
@@ -276,9 +276,9 @@ printf 'FAILED=%s ATTENTION=%s UNAVAILABLE=%s\n' \
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Login items audit incomplete"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"登录项检查未完成"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"FAILED=0 ATTENTION=0 UNAVAILABLE=1"* ]] || { echo "$output"; return 1; }
-	[[ "$output" != *"Broken login item"* ]] || { echo "$output"; return 1; }
+	[[ "$output" != *"损坏的登录项"* ]] || { echo "$output"; return 1; }
 }
 
 @test "login item audit still reports conclusively absent items" {
@@ -310,7 +310,7 @@ printf 'FAILED=%s ATTENTION=%s\n' \
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Broken login item: Confirmed Missing"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"损坏的登录项: Confirmed Missing"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"FAILED=0 ATTENTION=1"* ]] || { echo "$output"; return 1; }
 }
 
@@ -345,7 +345,7 @@ EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"BUILDS=1 FAILED=0 ATTENTION=1"* ]] || return 1
-	[[ "$output" == *"3 broken login item(s)"* ]] || return 1
+	[[ "$output" == *"3 个损坏的登录项"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED:"* ]] || return 1
 }
 
@@ -365,7 +365,7 @@ execute_optimization notification_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect Notification Center database size"* ]] || return 1
+	[[ "$output" == *"无法检查通知中心数据库大小"* ]] || return 1
 }
 
 @test "CoreDuet cleanup reports a failed size probe" {
@@ -383,7 +383,7 @@ execute_optimization coreduet_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect Knowledge database size"* ]] || return 1
+	[[ "$output" == *"无法检查 Knowledge 数据库大小"* ]] || return 1
 }
 
 @test "sudo-dependent maintenance is skipped when admin access is denied" {
@@ -399,7 +399,7 @@ execute_optimization network_optimization
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"admin access required"* ]] || return 1
+	[[ "$output" == *"已跳过网络缓存刷新（需要管理员权限）"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_MDUTIL"* ]] || return 1
 }
 
@@ -436,7 +436,7 @@ execute_optimization spotlight_index_optimize
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Spotlight speed check failed (2 probe(s))"* ]] || return 1
+	[[ "$output" == *"Spotlight 速度检查失败（2 次探测）"* ]] || return 1
 }
 
 @test "saved state cleanup reports a failed discovery scan" {
@@ -454,9 +454,9 @@ execute_optimization saved_state_cleanup
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to scan old saved states"* ]] || return 1
+	[[ "$output" == *"无法扫描旧的保存状态"* ]] || return 1
 	[[ "$output" != *"应用保存状态已优化"* ]] || return 1
-	[[ "$output" != *"Failed to remove"* ]] || return 1
+	[[ "$output" != *"无法移除"* ]] || return 1
 }
 
 @test "shared file list repair reports a failed discovery scan" {
@@ -474,8 +474,8 @@ execute_optimization shared_file_list_repair
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to scan shared file lists"* ]] || return 1
-	[[ "$output" != *"Failed to repair"* ]] || return 1
+	[[ "$output" == *"无法扫描共享文件列表"* ]] || return 1
+	[[ "$output" != *"无法修复"* ]] || return 1
 }
 
 @test "optimize external probes use bounded execution" {
@@ -526,7 +526,7 @@ execute_optimization network_stack_optimize
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Network health check 超时"* ]] || return 1
+	[[ "$output" == *"网络健康检查超时"* ]] || return 1
 	[[ "$output" != *"已刷新网络路由表"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUDO"* ]] || return 1
 }
@@ -546,7 +546,7 @@ echo "survived:$(optimize_outcome_count failed)"
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to inspect active VPN state"* ]] || return 1
+	[[ "$output" == *"无法检查活动 VPN 状态"* ]] || return 1
 	[[ "$output" == *"survived:1"* ]] || return 1
 	[[ "$output" != *"已刷新网络路由表"* ]] || return 1
 	[[ "$output" != *"UNEXPECTED_SUDO"* ]] || return 1
@@ -644,8 +644,8 @@ done
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Failed to scan old saved states"* ]] || return 1
-	[[ "$output" == *"Failed to scan shared file lists"* ]] || return 1
+	[[ "$output" == *"无法扫描旧的保存状态"* ]] || return 1
+	[[ "$output" == *"无法扫描共享文件列表"* ]] || return 1
 	[[ "$output" == *"Launch Agents 均正常"* ]] || return 1
 	[[ "$output" != *"应用保存状态已优化"* ]] || return 1
 	[[ "$output" != *"共享文件列表均正常"* ]] || return 1
@@ -696,7 +696,7 @@ opt_launch_agents_cleanup || rc=$?
 EOF
 
 	[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Launch Agent com.test.broken: program missing at /nonexistent/missing_agent_binary"* ]] || return 1
+	[[ "$output" == *"Launch Agent com.test.broken: 程序缺失于 /nonexistent/missing_agent_binary"* ]] || return 1
 	[[ "$output" == *"应用保存状态已优化"* ]] || return 1
 	[[ "$output" != *"Launch Agents 均正常"* ]] || return 1
 	[[ "$output" != *"imed out"* ]]
@@ -725,6 +725,6 @@ execute_optimization network_stack_optimize
 EOF
 		[[ "$(sort "$TEST_HOME/mixed-$broken/calls")" == $'dscacheutil\nroute' ]] || return 1
 		[[ "$status" -eq 0 ]] || { echo "$output"; return 1; }
-		[[ "$output" == *"Failed to inspect network health"* ]] || return 1
+		[[ "$output" == *"无法检查网络健康状态"* ]] || return 1
 	done
 }

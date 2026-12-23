@@ -212,7 +212,7 @@ EOF
     # Ghostty reads echo off as a password prompt and turns on Secure Keyboard
     # Entry, which keeps keyboard focus away from the Touch ID dialog.
     # shellcheck disable=SC2016 # The inner bash expands these, not this one.
-    run python3 -c 'import pty, sys; pty.spawn(sys.argv[1:])' /bin/bash -c '
+    run python3 "$PROJECT_ROOT/tests/helpers/pty_spawn.py" /bin/bash -c '
         unset MOLE_TEST_MODE MOLE_TEST_NO_AUTH
         source "'"$PROJECT_ROOT"'/lib/core/common.sh"
         source "'"$PROJECT_ROOT"'/lib/core/sudo.sh"
@@ -238,7 +238,7 @@ EOF
         rc=0
         request_sudo_access "Admin access required" || rc=$?
         printf "RC=%s\n" "$rc"
-    ' < /dev/null
+    '
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=0"* ]] || { echo "$output"; return 1; }
@@ -251,7 +251,7 @@ EOF
     # discarded the password typed into the first one. A pseudo-terminal gives
     # the dialog sudo a real /dev/tty, which Bats does not have.
     # shellcheck disable=SC2016 # The inner bash expands these, not this one.
-    run python3 -c 'import pty, sys; pty.spawn(sys.argv[1:])' /bin/bash -c '
+    run python3 "$PROJECT_ROOT/tests/helpers/pty_spawn.py" /bin/bash -c '
         unset MOLE_TEST_MODE MOLE_TEST_NO_AUTH
         source "'"$PROJECT_ROOT"'/lib/core/common.sh"
         source "'"$PROJECT_ROOT"'/lib/core/sudo.sh"
@@ -280,12 +280,12 @@ EOF
         rc=0
         request_sudo_access "Admin access required" || rc=$?
         printf "RC=%s V_CALLS=%s\n" "$rc" "$(grep -c . "$calls")"
-    ' < /dev/null
+    '
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=0 V_CALLS=1"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"once more"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Enter your credentials"* ]]
+    [[ "$output" != *"请输入凭据"* ]]
 }
 
 @test "check_touchid_support ignores a commented-out pam_tid line (#1815)" {

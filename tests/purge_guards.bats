@@ -144,8 +144,8 @@ EOF
 	[[ "$output" == *"REMOVE:$root/a-fast/node_modules"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"REMOVE:$root/c-fast/node_modules"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"REMOVE:$root/b-slow/node_modules"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Skipped 1 project scan root because scanning did not complete"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"~/sites-1666/b-slow"*"(status 124)"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已跳过 1 个项目扫描根目录，因为扫描未完成"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"~/sites-1666/b-slow"*"（状态 124）"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"OUTCOME=incomplete"* ]] || { echo "$output"; return 1; }
 }
 
@@ -238,7 +238,7 @@ EOF
 		[ "$status" -eq 0 ] || { echo "$output"; rm -rf "$box" "$stub"; return 1; }
 		removed=$(printf '%s\n' "$output" | sed -n "s|^REMOVE:$box/||p" | LC_ALL=C sort | paste -sd, -)
 		[[ "$removed" == "$expected" ]] || { echo "FALLBACK=$fallback GOT=$removed"; echo "$output"; rm -rf "$box" "$stub"; return 1; }
-		[[ "$output" != *"Skipped"* ]] || { echo "$output"; rm -rf "$box" "$stub"; return 1; }
+		[[ "$output" != *"已跳过"* ]] || { echo "$output"; rm -rf "$box" "$stub"; return 1; }
 	done
 	grep -Fxq -- "$container/x" "$box/walks-1" || { rm -rf "$box" "$stub"; return 1; }
 	rm -rf "$box" "$stub"
@@ -411,10 +411,10 @@ EOF
 	[[ "$output" != *"REMOVE:$root/b/node_modules"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"REMOVE:$root/c/node_modules"* ]] || { echo "$output"; return 1; }
 	[[ "$output" == *"UNITS=a 2" ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"Skipped 2 project scan roots because scanning did not complete"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"~/cap-1666/b"*"(status 124)"*"~/cap-1666/c"*"(status 124)"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已跳过 2 个项目扫描根目录，因为扫描未完成"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"~/cap-1666/b"*"（状态 124）"*"~/cap-1666/c"*"（状态 124）"* ]] || { echo "$output"; return 1; }
 	local listed
-	listed=$(printf '%s\n' "$output" | grep -c '(status ' || true)
+	listed=$(printf '%s\n' "$output" | grep -c '（状态 ' || true)
 	[[ "$listed" == 2 ]] || { echo "$output"; return 1; }
 }
 
@@ -479,13 +479,13 @@ EOF
 
 	rm -rf "$root"
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" == *"Skipped 13 project scan roots because scanning did not complete"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"已跳过 13 个项目扫描根目录，因为扫描未完成"* ]] || { echo "$output"; return 1; }
 	local listed
-	listed=$(printf '%s\n' "$output" | grep -c '(status 124)' || true)
+	listed=$(printf '%s\n' "$output" | grep -c '（状态 124）' || true)
 	[[ "$listed" == 10 ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"~/many-skipped-1666/p10"*"(status 124)"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"~/many-skipped-1666/p10"*"（状态 124）"* ]] || { echo "$output"; return 1; }
 	[[ "$output" != *"~/many-skipped-1666/p11"* ]] || { echo "$output"; return 1; }
-	[[ "$output" == *"and 3 more"* ]] || { echo "$output"; return 1; }
+	[[ "$output" == *"以及 3 项更多"* ]] || { echo "$output"; return 1; }
 }
 
 @test "purge node_modules proves npm pnpm and yarn installs and preserves scan uncertainty" {
@@ -1512,7 +1512,7 @@ MOLE_DRY_RUN=1 MOLE_PURGE_YES=1 clean_project_artifacts < /dev/null || true
 SCRIPT
     kill "$holder" 2> /dev/null || true
     wait "$holder" 2> /dev/null || true
-    [[ "$output" == *"Skipped ~/www/rusty/target (in use"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"已跳过 ~/www/rusty/target (正在使用"* ]] || { echo "$output"; return 1; }
     [ -f "$project/target/debug/app" ]
 }
 
@@ -1557,9 +1557,9 @@ SCRIPT
     kill "$holder" 2> /dev/null || true
     wait "$holder" 2> /dev/null || true
     [ -f "$project/dist/bundle.js" ] || { echo "$real"; return 1; }
-    [[ "$dry" != *"[DRY RUN] ~/www/busy/dist"* ]] || { echo "$dry"; return 1; }
-    [[ "$dry" == *"in use"* ]] || { echo "$dry"; return 1; }
-    [[ "$real" == *"in use"* ]] || { echo "$real"; return 1; }
+    [[ "$dry" != *"[预览] ~/www/busy/dist"* ]] || { echo "$dry"; return 1; }
+    [[ "$dry" == *"正在使用"* ]] || { echo "$dry"; return 1; }
+    [[ "$real" == *"正在使用"* ]] || { echo "$real"; return 1; }
 }
 
 @test "purge discovery reads one lsof snapshot per filter pass" {
@@ -2019,20 +2019,20 @@ SCRIPT
     done
     rm -f "$la_dir"/*.plist
     [ -f "$project/dist/server.js" ] || { echo "$real"; return 1; }
-    [[ "$dry" != *"[DRY RUN] ~/www/la-selected/dist"* ]] || { echo "$dry"; return 1; }
-    [[ "$dry" == *"referenced by a LaunchAgent"* ]] || { echo "$dry"; return 1; }
-    [[ "$real" == *"referenced by a LaunchAgent"* ]] || { echo "$real"; return 1; }
+    [[ "$dry" != *"[预览] ~/www/la-selected/dist"* ]] || { echo "$dry"; return 1; }
+    [[ "$dry" == *"被 LaunchAgent 引用"* ]] || { echo "$dry"; return 1; }
+    [[ "$real" == *"被 LaunchAgent 引用"* ]] || { echo "$real"; return 1; }
 }
 
 @test "a LaunchAgent refusal names its reason at the review recheck and at the final removal check" {
     # The final check printed "final removal check failed" for an artifact a
     # LaunchAgent started to reference between review and removal.
     local count
-    count=$(grep -c 'referenced by a LaunchAgent; unload or update the plist, then run mo purge again' "$PROJECT_ROOT/lib/clean/project.sh")
+    count=$(grep -c '被 LaunchAgent 引用；请卸载或更新 plist，再运行 mo purge' "$PROJECT_ROOT/lib/clean/project.sh")
     [ "$count" -eq 2 ] || { echo "sites: $count"; return 1; }
-    run grep -B2 'final removal check failed; re-run mo purge to review it again' "$PROJECT_ROOT/lib/clean/project.sh"
+    run grep -B2 '最终移除检查失败；请重新运行 mo purge 再检查' "$PROJECT_ROOT/lib/clean/project.sh"
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"referenced by a LaunchAgent"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"被 LaunchAgent 引用"* ]] || { echo "$output"; return 1; }
 }
 
 @test "purge lsof snapshot discards stderr and invalidates previous evidence" {

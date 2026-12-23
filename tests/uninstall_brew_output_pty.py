@@ -65,7 +65,7 @@ for expected in (124, 130):
                     break
             process.wait(timeout=2)
             assert process.returncode == 0, output
-            assert b'Removing Example (1KB)...\r\nBREW_FIRST\r\n' in output, output
+            assert '正在移除 Example (1KB)...\r\nBREW_FIRST\r\n'.encode() in output, output
             assert b'BREW_FIRST\r\nBREW_SECOND\r\n' in output, output
             assert f'RESULT:{expected}'.encode() in output, output
         finally:

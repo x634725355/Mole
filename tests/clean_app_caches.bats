@@ -230,7 +230,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"process state unknown"* ]] || return 1
+    [[ "$output" == *"进程状态未知"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN"* ]]
 }
 
@@ -310,7 +310,7 @@ EOF
     }
     [[ "$output" != *"UNEXPECTED_DEFER"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_CLEAN"* ]] || return 1
-    [[ "$output" != *"process state unknown"* ]]
+    [[ "$output" != *"进程状态未知"* ]]
 }
 
 @test "clean_xcode_tools does not defer broken-symlink-only Xcode roots" {
@@ -827,7 +827,7 @@ clean_jianying_pro_generated_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"剪映专业版生成缓存s · skipped (剪映专业版正在运行)"* ]] || return 1
+    [[ "$output" == *"JianyingPro 生成缓存 · 已跳过 (剪映专业版正在运行)"* ]] || return 1
     [[ "$output" != *"unexpected safe_clean"* ]] || return 1
 }
 
@@ -848,7 +848,7 @@ clean_jianying_pro_generated_caches
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"已跳过 (进程状态未知)"* ]] || return 1
     [[ "$output" != *"unexpected safe_clean"* ]] || return 1
 }
 
@@ -1544,7 +1544,7 @@ clean_notion_service_worker_caches
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Notion Service Worker · 已停止（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Notion Service Worker · 已停止 (进程状态未知)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER"* ]]
 }
@@ -1620,7 +1620,7 @@ EOF
                 [[ "$output" != *"CLEAN:"* ]] || return 1
                 ;;
             unknown)
-                [[ "$output" == *"富途更新下载 · 已停止（进程状态未知）"* ]] || return 1
+                [[ "$output" == *"富途更新下载 · 已停止 (进程状态未知)"* ]] || return 1
                 [[ "$output" != *"CLEAN:"* ]] || return 1
                 ;;
             symlink)
@@ -1738,7 +1738,7 @@ clean_feishu_service_worker_caches
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Feishu/Lark Service Worker · 已停止（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Feishu/Lark Service Worker · 已停止 (进程状态未知)"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_DEFER"* ]]
 }
@@ -2284,7 +2284,7 @@ EOF
     # Count every row the app prints, so a split back into per-folder rows fails.
     for app in Vesktop mihomo-party Antigravity Filo Claude Qoder; do
         [[ "$(grep -c "^CALL:$app " <<< "$output")" == 1 ]] || { echo "ROWS:$app"; return 1; }
-        [[ "$output" == *"CALL:$app cache"* ]] || { echo "LABEL:$app"; return 1; }
+        [[ "$output" == *"CALL:$app 缓存"* ]] || { echo "LABEL:$app"; return 1; }
     done
 }
 
@@ -2439,8 +2439,8 @@ clean_neatdm_stale_segments
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"NeatDM stale downloads"* ]] || return 1
-    [[ "$output" == *"1 item,"* ]]
+    [[ "$output" == *"NeatDM 过期下载"* ]] || return 1
+    [[ "$output" == *"1 项,"* ]]
 }
 
 @test "clean_neatdm_stale_segments skips recent segments" {
@@ -2461,7 +2461,7 @@ clean_neatdm_stale_segments
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"NeatDM stale downloads"* ]] || return 1
+    [[ "$output" != *"NeatDM 过期下载"* ]] || return 1
     # The absence of a label is weak evidence on its own: this run prints nothing at
     # all, so assert the survival the test is actually named for.
     [ -f "$neatdm_dir/67890/seg.x0" ]
@@ -2487,7 +2487,7 @@ clean_neatdm_stale_segments
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" != *"NeatDM stale downloads"* ]] || return 1
+    [[ "$output" != *"NeatDM 过期下载"* ]] || return 1
     # This path prints nothing, so the absence check alone cannot fail. Assert the
     # survival the test is named for.
     [ -f "$neatdm_dir/history-backup/seg.x0" ]
@@ -2782,7 +2782,7 @@ clean_autodesk_fusion_old_bundles
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"production root not trusted"* ]] || return 1
+    [[ "$output" == *"Autodesk Fusion 旧版本 · 已跳过（生产根目录不可信）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ -d "$old" ]]
 }
@@ -2892,7 +2892,7 @@ clean_autodesk_fusion_old_bundles
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"current version unknown"* ]] || return 1
+    [[ "$output" == *"当前版本未知"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
     [[ -d "$old" ]]
 }
@@ -2924,7 +2924,7 @@ clean_autodesk_fusion_old_bundles
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"stopped (current version changed)"* ]] || return 1
+    [[ "$output" == *"已停止 (当前版本已变化)"* ]] || return 1
     [[ -d "$old" ]]
 }
 
@@ -2951,7 +2951,7 @@ clean_autodesk_fusion_old_bundles
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"stopped (Autodesk started)"* ]] || return 1
+    [[ "$output" == *"已停止 (Autodesk 已启动)"* ]] || return 1
     [[ -d "$old" ]]
 }
 
@@ -2984,7 +2984,7 @@ clean_autodesk_fusion_old_bundles
 INNER
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"stopped (candidate replaced)"* ]] || return 1
+    [[ "$output" == *"已停止 (候选项已被替换)"* ]] || return 1
     [[ -d "$old" ]]
 }
 
@@ -3026,7 +3026,7 @@ INNER
         echo "$output"
         return 1
     }
-    [[ "$output" == *"1 failed"* ]] || return 1
+    [[ "$output" == *"1 个失败"* ]] || return 1
     [[ "$output" == *"COUNTS:1:1:1"* ]] || return 1
     [[ -d "$old_one" && ! -d "$old_two" ]]
 }
@@ -3432,7 +3432,7 @@ if _wechat_container_delete_guard_allows "$profile/IndexedDB/site.db"; then echo
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"OK|$iso/Library/Containers/com.tencent.xinWeChat/Data/Documents/app_data/radium/web/profiles/multitab_a1/Cache/data_0|WeChat web cache"* ]] || return 1
+    [[ "$output" == *"OK|$iso/Library/Containers/com.tencent.xinWeChat/Data/Documents/app_data/radium/web/profiles/multitab_a1/Cache/data_0|WeChat 网页缓存"* ]] || return 1
     [[ "$output" == *"OK|"*"multitab_a1/Service Worker/CacheStorage/index|WeChat service worker 缓存"* ]] || return 1
     [[ "$output" != *"IndexedDB"* ]] || return 1
     [[ "$output" != *"WebStorage"* ]] || return 1
@@ -4060,8 +4060,8 @@ safe_clean_guarded() { echo "SCG|${*: -1}|$(($# - 2))"; }
 clean_wechat_container_caches
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [ "$(printf '%s\n' "$output" | grep -c '^SCG|WeChat web cache|')" -eq 1 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"SCG|WeChat web cache|3"* ]] || { echo "$output"; return 1; }
+    [ "$(printf '%s\n' "$output" | grep -c '^SCG|WeChat 网页缓存|')" -eq 1 ] || { echo "$output"; return 1; }
+    [[ "$output" == *"SCG|WeChat 网页缓存|3"* ]] || { echo "$output"; return 1; }
     [ "$(printf '%s\n' "$output" | grep -c '^SCG|WeChat service worker 缓存|')" -eq 1 ] || { echo "$output"; return 1; }
 }
 
@@ -4252,7 +4252,7 @@ EOF
                 [[ -f "$support/Cache/Cache_Data/f_0001" && -f "$support/Code Cache/js/bytecode" ]] || { echo "$state: cache removed while running"; return 1; }
                 ;;
             unknown)
-                [[ "$output" == *"Obsidian 网页缓存 · 已停止（进程状态未知）"* ]] || { echo "$state: $output"; return 1; }
+                [[ "$output" == *"Obsidian 网页缓存 · 已停止 (进程状态未知)"* ]] || { echo "$state: $output"; return 1; }
                 [[ "$output" == *"DEFERRED:none"* ]] || { echo "$state: $output"; return 1; }
                 [[ -f "$support/Cache/Cache_Data/f_0001" && -f "$support/Code Cache/js/bytecode" ]] || { echo "$state: cache removed on unknown state"; return 1; }
                 ;;
@@ -4361,7 +4361,7 @@ EOF
                 [[ -f "$sw/CacheStorage/origin-1/cache-1/payload" ]] || { echo "$state: CacheStorage removed while active"; return 1; }
                 ;;
             unknown)
-                [[ "$output" == *"Obsidian Service Worker · 已停止（进程状态未知）"* ]] || { echo "$state: $output"; return 1; }
+                [[ "$output" == *"Obsidian Service Worker · 已停止 (进程状态未知)"* ]] || { echo "$state: $output"; return 1; }
                 [[ "$output" == *"DEFERRED:none"* ]] || { echo "$state: $output"; return 1; }
                 [[ -f "$sw/CacheStorage/origin-1/cache-1/payload" ]] || { echo "$state: CacheStorage removed on unknown state"; return 1; }
                 ;;

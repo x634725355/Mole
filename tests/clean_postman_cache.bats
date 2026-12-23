@@ -61,7 +61,7 @@ done
 grep -q 'REMOVED.*Partitions/' "$HOME/Library/Logs/mole/operations.log" || exit 1
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [ "$(printf '%s\n' "$output" | grep -c 'Postman partition')" -eq 1 ] || { echo "$output"; return 1; }
+    [ "$(printf '%s\n' "$output" | grep -c 'Postman 分区缓存')" -eq 1 ] || { echo "$output"; return 1; }
 }
 
 @test "Postman preview leaves every cache unchanged" {
@@ -80,7 +80,7 @@ for partition in alpha beta; do
 done
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Postman partition"* && "$output" == *dry* ]] || return 1
+    [[ "$output" == *"Postman 分区缓存"* && "$output" == *预览* ]] || return 1
 }
 
 @test "Postman cleanup keeps caches when its owner is busy or unknown" {

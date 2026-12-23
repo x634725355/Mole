@@ -221,6 +221,13 @@ result = subprocess.run(['/bin/bash', '--noprofile', '--norc', '-c', script],
                         env=env, capture_output=True, text=True, check=True)
 ansi = re.compile(r'\x1b\[[0-?]*[ -/]*[@-~]')
 chunks = re.split(r'===CASE:(browse|search):(\d+):([^:]+):([^=]+)===\n', result.stderr)
+
+def display_width(text):
+    import unicodedata
+    return sum(0 if unicodedata.combining(c) else
+               2 if unicodedata.east_asian_width(c) in 'WF' else 1
+               for c in text)
+
 cases = 0
 for idx in range(1, len(chunks), 5):
     kind, cols_s, mode, select_all, stderr = chunks[idx:idx + 5]
@@ -228,35 +235,41 @@ for idx in range(1, len(chunks), 5):
     if kind == 'browse':
         lines = ansi.sub('', stderr).splitlines()
         controls = [line for line in lines if re.match(
-            r'(?:↑↓|Space 选择|A All|Enter Save|Q Cancel|S |O |/ Search|h/l Page)', line)]
+            r'(?:↑↓|Space 选择|A 全选|Enter 保存|Q 取消|S |O |/ 搜索|h/l 翻页)', line)]
         footer = ' | '.join(controls)
-        for key in ('Space 选择', 'Enter Save', 'Q Cancel'):
+        for key in ('Space 选择', 'Enter 保存', 'Q 取消'):
             assert key in footer, (columns, mode, key, controls)
         for index, line in enumerate(controls):
-            assert len(line) <= columns, (columns, line)
+            assert display_width(line) <= columns, (columns, line)
             if index + 1 < len(controls):
                 next_segment = controls[index + 1].split(' | ')[0]
-                assert len(line) + 3 + len(next_segment) > columns, (columns, controls)
-        if columns >= 36:
+                assert display_width(line) + 3 + display_width(next_segment) > columns, (columns, controls)
+        if columns >= 32:
             assert len(controls) == 1, (columns, mode, controls)
-        if columns >= 47:
-            assert '/ Search' in footer, (columns, controls)
+        if columns >= 41:
+            assert '/ 搜索' in footer, (columns, controls)
+        else:
+            assert '/ 搜索' not in footer, (columns, controls)
         if columns == 54:
-            assert 'S ' not in footer and 'O ' not in footer and 'h/l Page' not in footer, controls
+            assert 'S ' in footer and 'O ' not in footer and 'h/l 翻页' not in footer, controls
         if columns == 120:
-            for key in ('↑↓', 'S ', 'O ', '/ Search', 'h/l Page'):
+            for key in ('↑↓', 'S ', 'O ', '/ 搜索', 'h/l 翻页'):
                 assert key in footer, (key, controls)
-            assert ('A All' in footer) == (select_all == 'true'), controls
+            assert ('A 全选' in footer) == (select_all == 'true'), controls
         item_rows = [line for line in lines if 'App ' in line]
         assert len(item_rows) == 12 - 4 - len(controls), (columns, mode, len(item_rows), controls)
     else:
         frame = next(frame for frame in stderr.split('\x1b[H') if 'Enter 应用' in frame)
         lines = ansi.sub('', frame).splitlines()
         controls = [line for line in lines if line.startswith('Enter 应用')]
-        assert len(controls) == 1 and len(controls[0]) <= columns, (columns, controls)
+        assert len(controls) == 1 and display_width(controls[0]) <= columns, (columns, controls)
         assert 'Esc 清除' in controls[0], (columns, controls)
-        if columns >= 50:
-            assert 'Backspace' in controls[0] and 'Ctrl+U Clear' in controls[0], controls
+        if columns >= 47:
+            assert 'Backspace' in controls[0] and 'Ctrl+U 清除' in controls[0], controls
+        elif columns >= 33:
+            assert 'Backspace' in controls[0] and 'Ctrl+U 清除' not in controls[0], controls
+        else:
+            assert 'Backspace' not in controls[0] and 'Ctrl+U 清除' not in controls[0], controls
     cases += 1
 assert cases == len(case_lines), (cases, len(case_lines))
 print(f'PASS: {cases} browse/search footer layouts under LC_ALL=C')

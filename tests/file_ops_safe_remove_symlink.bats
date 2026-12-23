@@ -241,7 +241,7 @@ safe_sudo_remove "$link" 2>&1
 EOF
 
     [ "$status" -eq 1 ] || { echo "expected status 1, got $status: $output"; return 1; }
-    [[ "$output" == *"Refusing to sudo remove symlink"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"拒绝用 sudo 删除符号链接"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"OPLOG:SKIPPED:symlink"* ]] || { echo "no SKIPPED row: $output"; return 1; }
     [[ -L "$link" ]] || { echo "dangling symlink was deleted"; return 1; }
 }

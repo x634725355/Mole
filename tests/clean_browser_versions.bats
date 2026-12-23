@@ -47,7 +47,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"DEFER:Chrome"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
-    [[ "$output" != *"Chrome old versions · skipped"* ]]
+    [[ "$output" != *"Chrome 旧版本 · 已跳过"* ]]
 }
 
 @test "clean_chrome_old_versions does not defer protected-only versions" {
@@ -108,7 +108,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"DEFER:Chrome"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
-    [[ "$output" != *"Chrome old versions · skipped"* ]]
+    [[ "$output" != *"Chrome 旧版本 · 已跳过"* ]]
 }
 
 @test "clean_chrome_old_versions fails closed when the process probe errors" {
@@ -136,7 +136,7 @@ EOF
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Chrome old versions · 已跳过（进程状态未知）"* ]] || return 1
+    [[ "$output" == *"Chrome 旧版本 · 已跳过（进程状态未知）"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]]
 }
 
@@ -185,7 +185,7 @@ EOF
     }
     [[ "$output" == *"ALL_FAILED:0:0"* ]] || return 1
     [[ "$output" == *"PARTIAL:1:10"* ]] || return 1
-    [[ "$output" == *"Chrome old versions"*"1 dir,"* ]]
+    [[ "$output" == *"Chrome 旧版本"*"1 个目录,"* ]]
 }
 
 @test "clean_chrome_old_versions removes old versions but keeps current" {
@@ -226,8 +226,8 @@ echo "Cleaned: $files_cleaned items"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Chrome old versions"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"Chrome 旧版本"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"Cleaned: 2 items"* ]]
 }
 
@@ -437,8 +437,8 @@ echo "Cleaned: $files_cleaned items"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Edge updater old versions"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"Edge 更新程序 旧版本"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"Cleaned: 2 items"* ]]
 }
 
@@ -534,7 +534,7 @@ EOF
     }
     [[ "$output" == *"ALL_FAILED:0:0"* ]] || return 1
     [[ "$output" == *"PARTIAL:1:10"* ]] || return 1
-    [[ "$output" == *"Edge updater old versions"*"1 dir,"* ]]
+    [[ "$output" == *"Edge 更新程序 旧版本"*"1 个目录,"* ]]
 }
 
 # Issue #1216: after Edge updates itself, the updater staging dir can hold a
@@ -571,7 +571,7 @@ echo "Cleaned: $files_cleaned items"
 EOF
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Edge updater old versions"* ]] || return 1
+    [[ "$output" == *"Edge 更新程序 旧版本"* ]] || return 1
     [[ "$output" == *"Cleaned: 1 items"* ]] || return 1
 }
 
@@ -680,7 +680,7 @@ clean_chrome_old_versions
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     # Verify marker file 文件仍存在 (not deleted in dry run)
     [ -f "$VERSIONS_DIR/128.0.0.0/marker.txt" ]
 }
@@ -749,7 +749,7 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *"DEFER:Edge"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_REMOVE"* ]] || return 1
-    [[ "$output" != *"Edge old versions · skipped"* ]]
+    [[ "$output" != *"Edge 旧版本 · 已跳过"* ]]
 }
 
 @test "clean_edge_old_versions removes old versions but keeps current" {
@@ -782,8 +782,8 @@ echo "Cleaned: $files_cleaned items"
 EOF
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Edge old versions"* ]] || return 1
-    [[ "$output" == *"dry"* ]] || return 1
+    [[ "$output" == *"Edge 旧版本"* ]] || return 1
+    [[ "$output" == *"预览"* ]] || return 1
     [[ "$output" == *"Cleaned: 2 items"* ]]
 }
 
@@ -820,7 +820,7 @@ EOF
     rm -rf "$TEST_HOME"
     [ "$status" -eq 0 ]
     # Should exit gracefully with no cleanup output
-    [[ "$output" != *"Edge old versions"* ]]
+    [[ "$output" != *"Edge 旧版本"* ]]
 }
 
 @test "browser cleanup stops after an old-version size timeout" {

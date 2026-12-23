@@ -73,7 +73,7 @@ EOF
     run env HOME="$HOME" EDITOR=/usr/bin/true MOLE_TEST_NO_AUTH=1 "$PROJECT_ROOT/mole" purge --paths
 
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"Using custom config with 1 paths"* ]] || return 1
+    [[ "$output" == *"正在使用包含 1 个路径的自定义配置"* ]] || return 1
     cmp "$expected_file" "$config_file"
 }
 
@@ -108,10 +108,10 @@ EOF
         chmod 600 "$config_file"
         cmp "$expected_file" "$config_file" || return 1
         [ "$status" -ne 0 ] || return 1
-        [[ "$output" == *"Cannot read your purge 路径:"* ]] || return 1
+        [[ "$output" == *"无法读取你的purge 路径:"* ]] || return 1
         [[ "$output" == *"chmod u+r"* ]] || return 1
         [[ "$output" != *"purge_shared.sh"* ]] || return 1
-        [[ "$output" != *"Configuration updated"* ]] || return 1
+        [[ "$output" != *"配置已更新"* ]] || return 1
     done
 }
 
@@ -135,10 +135,10 @@ EOF
     chmod 600 "$config_file"
     cmp "$expected_file" "$config_file" || return 1
     [ "$status" -ne 0 ] || return 1
-    [[ "$output" == *"Cannot read your purge 路径:"* ]] || return 1
+    [[ "$output" == *"无法读取你的purge 路径:"* ]] || return 1
     [[ "$output" == *"chmod u+r"* ]] || return 1
     [[ "$output" != *"purge_shared.sh"* ]] || return 1
-    [[ "$output" != *"Configuration updated"* ]]
+    [[ "$output" != *"配置已更新"* ]]
 }
 
 @test "purge refuses a config path that is not a readable file without discovering or rewriting" {
@@ -168,13 +168,13 @@ EOF
         [ "$status" -ne 0 ] || return 1
         case "$kind" in
             broken-link | directory)
-                [[ "$output" == *"Cannot read your purge 路径: invalid path or broken link:"* ]] || return 1
+                [[ "$output" == *"无法读取你的purge 路径: 路径无效或链接已损坏:"* ]] || return 1
                 ;;
             link-loop)
-                [[ "$output" == *"Cannot inspect your purge 路径 path:"* ]] || return 1
+                [[ "$output" == *"无法检查你的purge 路径路径:"* ]] || return 1
                 ;;
             unsearchable-parent)
-                [[ "$output" == *"Cannot access your purge 路径 directory:"* ]] || return 1
+                [[ "$output" == *"无法访问你的purge 路径目录:"* ]] || return 1
                 [[ "$output" == *"chmod u+rx"* ]] || return 1
                 ;;
         esac
@@ -207,7 +207,7 @@ EOF
     [ "$status" -eq 0 ] || return 1
     [[ "$output" == *"signal=130"* ]] || return 1
     [[ "$output" == *"failure=1"* ]] || return 1
-    [ "$(grep -c 'Cannot read your purge 路径' <<< "$output")" -eq 1 ] || return 1
+    [ "$(grep -c '无法读取你的purge 路径' <<< "$output")" -eq 1 ] || return 1
     [[ "$output" == *"$HOME/custom"* ]] || return 1
 }
 
@@ -439,7 +439,7 @@ load_purge_config
 [[ ! -e "$PURGE_CONFIG_FILE" ]]
 EOF
     [ "$status" -eq 0 ] || return 1
-    [[ "$output" == *"discovery was incomplete"* ]] || return 1
+    [[ "$output" == *"项目发现未完成"* ]] || return 1
 }
 
 @test "discover_project_cache_roots fails closed on unreadable or broken purge_paths instead of scanning HOME" {

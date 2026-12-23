@@ -70,32 +70,32 @@ def check_menu(columns):
             return data
 
         try:
-            frame = receive(b'Enter Save')
-            app_rows = [line for line in plain(frame).splitlines() if ' | Unknown' in line]
+            frame = receive('Enter 保存'.encode())
+            app_rows = [line for line in plain(frame).splitlines() if ' | 未知' in line]
             assert len(app_rows) == 5 and 'alph' in app_rows[0] and 'Zebra' in app_rows[-1], app_rows
             assert_fits(frame, 16, columns)
             os.write(master, b'o')
-            frame = receive(b'Enter Save')
+            frame = receive('Enter 保存'.encode())
             # Verify the actual order even when the order hint is hidden.
-            app_rows = [line for line in plain(frame).splitlines() if ' | Unknown' in line]
+            app_rows = [line for line in plain(frame).splitlines() if ' | 未知' in line]
             assert len(app_rows) == 5 and 'Zebra' in app_rows[0] and 'alph' in app_rows[-1], app_rows
             assert_fits(frame, 16, columns)
             # An unrecognized sequence (Shift+Up) must not leak bytes into
             # the query, while a later paste is still kept whole.
             os.write(master, b'/vIs')
-            receive(b'/ Search: vIs_')
+            receive('/ 搜索: vIs_'.encode())
             os.write(master, b'\x1b[1;2A')
             time.sleep(.3)
             # Paste as one write: the menu must not drain query characters.
             os.write(master, b'UaL studio\r')
-            frame = receive(b'Esc 清除')
+            frame = receive('Esc 清除'.encode())
             # Wait for Enter to apply (editing frames also show Esc 清除).
-            if b'Enter Save' not in frame:
-                frame += receive(b'Enter Save')
-            assert '(1/5; 0 selected)' in plain(frame), plain(frame)
+            if 'Enter 保存'.encode() not in frame:
+                frame += receive('Enter 保存'.encode())
+            assert '(1/5; 0 已选)' in plain(frame), plain(frame)
             assert_fits(frame, 16, columns)
             os.write(master, b' ')
-            receive(b'1 selected')
+            receive('1 已选'.encode())
             os.write(master, b'\r')
             result = receive(b'SELECTED=/fixture/Studio.app')
             assert b'SELECTED=/fixture/Alpha.app' not in result, plain(result)

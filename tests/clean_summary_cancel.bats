@@ -94,7 +94,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"LATER_SECTION"* ]] || return 1
-    [[ "$output" == *"Dry run complete"* ]] || return 1
+    [[ "$output" == *"预览完成"* ]] || return 1
     [[ "$output" != *"预览已取消"* ]] || return 1
 }
 
@@ -102,9 +102,9 @@ EOF
     MOLE_DRY_RUN=1 MOLE_TEST_DEFER_DEVELOPER_TOOLS=1 run_perform_cleanup_with 0
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    local notice="Skipped in this preview · Xcode, Simulator"
-    [[ "$output" == *"Dry run complete"*$'\n'"$notice"$'\n'* ]] || { echo "$output"; return 1; }
-    [[ "$(grep -cF 'Skipped in this preview' <<< "$output")" -eq 1 ]] || { echo "$output"; return 1; }
+    local notice="本次预览已跳过 · Xcode, Simulator"
+    [[ "$output" == *"预览完成"*$'\n'"$notice"$'\n'* ]] || { echo "$output"; return 1; }
+    [[ "$(grep -cF '本次预览已跳过' <<< "$output")" -eq 1 ]] || { echo "$output"; return 1; }
 }
 
 @test "real cleanup omits the preview deferral notice (#2039)" {
@@ -112,7 +112,7 @@ EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"清理完成"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"Skipped in this preview"* ]] || { echo "$output"; return 1; }
+    [[ "$output" != *"本次预览已跳过"* ]] || { echo "$output"; return 1; }
 }
 
 @test "sizing timeout (124) still prints the summary (#1342)" {
@@ -120,16 +120,16 @@ EOF
 
     [ "$status" -eq 124 ]
     [[ "$output" == *"清理已取消"* ]] || return 1
-    [[ "$output" == *"超时 (exit 124)"* ]] || return 1
-    [[ "$output" == *"Remaining cleanup was skipped"* ]]
+    [[ "$output" == *"超时（退出码 124）"* ]] || return 1
+    [[ "$output" == *"其余清理已跳过"* ]]
 }
 
 @test "a timeout names the cancelled step in the summary and mole.log" {
     run_perform_cleanup_with 124
 
     [ "$status" -eq 124 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cancelled: clean_user_essentials 超时 (exit 124)."* ]] || return 1
-    grep -qF "WARNING: Cancelled: clean_user_essentials 超时 (exit 124). Section: User essentials." \
+    [[ "$output" == *"已取消：clean_user_essentials 超时（退出码 124）。"* ]] || return 1
+    grep -qF "WARNING: 已取消：clean_user_essentials 超时（退出码 124）。 Section: 用户基础项." \
         "$HOME/Library/Logs/mole/mole.log"
 }
 
@@ -158,9 +158,9 @@ perform_cleanup
 EOF
 
     [ "$status" -eq 124 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Cancelled: Slow owner cache 超时 (exit 124)."* ]] || return 1
+    [[ "$output" == *"已取消：Slow owner cache 超时（退出码 124）。"* ]] || return 1
     [[ "$output" != *"clean_app_caches 超时"* ]] || return 1
-    grep -qF "WARNING: Cancelled: Slow owner cache 超时 (exit 124). Section: 应用缓存." \
+    grep -qF "WARNING: 已取消：Slow owner cache 超时（退出码 124）。 Section: 应用缓存." \
         "$HOME/Library/Logs/mole/mole.log"
 }
 
@@ -169,7 +169,7 @@ EOF
 
     [ "$status" -eq 130 ]
     [[ "$output" == *"清理已中断"* ]] || return 1
-    [[ "$output" == *"was interrupted (exit 130)"* ]]
+    [[ "$output" == *"被中断（退出码 130）"* ]]
 }
 
 @test "external volume scan failure makes the command incomplete" {
@@ -194,10 +194,10 @@ EOF
     [ "$status" -eq 7 ] || { echo "$output"; return 1; }
     [[ "$output" == *"EXTERNAL_SCAN_FAILED"* ]] || return 1
     [[ "$output" == *"清理未完成"* ]] || return 1
-    [[ "$output" == *"failed (exit 7)"* ]] || return 1
+    [[ "$output" == *"失败（退出码 7）"* ]] || return 1
     [[ "$output" != *"清理完成"* ]] || return 1
-    [[ "$output" != *"system already clean"* ]] || return 1
-    [[ "$output" != *"System was already clean"* ]] || return 1
+    [[ "$output" != *"系统已干净"* ]] || return 1
+    [[ "$output" != *"系统原本已干净"* ]] || return 1
 }
 
 # Exercise the real external-volume and Finder-metadata helpers through the
@@ -341,7 +341,7 @@ EOF
 
     [ "$status" -eq 124 ] || return 1
     [[ "$output" == *"清理已取消"* ]] || return 1
-    [[ "$output" == *"Remaining cleanup was skipped"* ]] || return 1
+    [[ "$output" == *"其余清理已跳过"* ]] || return 1
     [[ "$output" != *"UNEXPECTED_"* ]]
 }
 
@@ -374,7 +374,7 @@ EOF
     MOLE_DRY_RUN=0 run_perform_cleanup_with 0
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    local hint="⊙ Disk still 93% full, run mo analyze to see the biggest folders"
+    local hint="⊙ 磁盘仍占用 93%，运行 mo analyze 查看最大的文件夹"
     [[ "$output" == *"可用空间: "*$'\n'"======"*$'\n\n'"$hint"* ]] || { echo "$output"; return 1; }
     [[ "$(grep -cF 'mo analyze' <<< "$output")" -eq 1 ]] || { echo "$output"; return 1; }
 }
@@ -406,7 +406,7 @@ EOF
 
     MOLE_DRY_RUN=1 run_perform_cleanup_with 0
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *"Dry run complete"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"预览完成"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"mo analyze"* ]] || { echo "$output"; return 1; }
 
     MOLE_DRY_RUN=0 run_perform_cleanup_with 124
@@ -457,7 +457,7 @@ perform_cleanup
 EOF
 
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
-    [[ "$output" == *$'Removed: \033[0;31m10.74GB\033[0m'* ]]
+    [[ "$output" == *$'已释放空间: \033[0;31m10.74GB\033[0m'* ]]
 }
 
 @test "partial cleanup keeps routine timeouts out of the default summary" {
@@ -493,12 +493,12 @@ EOF
     local plain_output
     plain_output=$(printf '%s' "$output" | sed -E $'s/\033\\[[0-9;]*m//g')
     [[ "$output" == *"清理完成"* ]] || return 1
-    [[ "$plain_output" == *"Removed: 10.74GB+ · 42 items"* ]] || return 1
+    [[ "$plain_output" == *"已释放空间: 10.74GB+ · 42 项"* ]] || return 1
     [[ "$output" == *"RECORDED=1/2"* ]] || return 1
     [[ "$output" == *"可用空间:"* ]] || return 1
     [[ "$output" != *"size-check budget"* && "$output" != *"removal budget"* ]] || return 1
-    [[ "$output" != *"MOLE_TIMEOUT_DISK_VERIFY_SEC"* && "$output" != *"Run clean again"* ]] || return 1
-    [[ "$output" != *"Categories:"* && "$output" != *"4K movie"* ]] || return 1
+    [[ "$output" != *"MOLE_TIMEOUT_DISK_VERIFY_SEC"* && "$output" != *"再次运行 clean"* ]] || return 1
+    [[ "$output" != *"分类:"* && "$output" != *"4K movie"* ]] || return 1
 }
 
 @test "debug output retains routine timeout details and paths (#1384)" {
@@ -539,7 +539,7 @@ EOF
     # the one line this note is capped to.
     [[ "$output" == *"~/Library/Developer/XCTestDevices/clone-one"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"$HOME/Library/Developer/XCTestDevices/clone-one"* ]] || { echo "$output"; return 1; }
-    [[ "$output" != *"System was already clean"* ]] || return 1
+    [[ "$output" != *"系统原本已干净"* ]] || return 1
 }
 
 @test "sizing timeouts still clean and the summary reports the under-count (#1374)" {
@@ -578,9 +578,9 @@ EOF
     [[ "$output" != *"清理已取消"* ]] || return 1
     local plain_output
     plain_output=$(printf '%s' "$output" | sed -E $'s/\033\\[[0-9;]*m//g')
-    [[ "$plain_output" == *"Removed: 部分已测量"* ]] || return 1
+    [[ "$plain_output" == *"已释放空间: 部分已测量"* ]] || return 1
     [[ "$output" != *"size-check budget"* ]] || return 1
-    [[ "$output" != *"System was already clean"* ]] || return 1
+    [[ "$output" != *"系统原本已干净"* ]] || return 1
     [[ ! -e "$HOME/Library/Caches/cache1374" ]]
 }
 

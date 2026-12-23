@@ -289,10 +289,10 @@ EOF
                 echo "$output"
                 return 1
             }
-            [[ "$output" == *"permissions"* && "$output" == *"System Settings"* ]] || return 1
+            [[ "$output" == *"权限"* && "$output" == *"系统设置"* ]] || return 1
             [[ "$output" != *'/Second:'* && "$output" != *$'\033[31m'* ]] || return 1
             [[ "$output" != *UNEXPECTED_REMOVE* && "$output" != *UNEXPECTED_PREVIEW* ]] || return 1
-            [[ "$output" == *incomplete* ]] || return 1
+            [[ "$output" == *未完成* ]] || return 1
             [[ "$output" == *DIAGNOSTICS_LOGGED* ]] || return 1
         done
     done
@@ -381,7 +381,7 @@ EOF
             }
             # A populated preview shows potential space, not a free-space row.
             if [[ "$dry_run" == true && "$summary_case" == cleaned ]]; then
-                [[ "$output" == *"Potential space:"* ]] || {
+                [[ "$output" == *"可释放空间:"* ]] || {
                     echo "$output"
                     return 1
                 }

@@ -74,28 +74,28 @@ def check(cols, choice):
                                    stdin=slave, stdout=slave, stderr=slave,
                                    env=env, preexec_fn=own_terminal)
         try:
-            preview = read_until(master, b'cancel: ')
-            assert b'Personal data kept' in preview, preview
+            preview = read_until(master, '取消: '.encode())
+            assert '保留的个人数据'.encode() in preview, preview
             assert b'D choose personal data' not in preview, preview
             wait_for_key_read(slave)
             os.write(master, b'd')
-            menu = read_until(master, b'Q Cancel')
-            assert b'0/1 selected' in menu and b'IncorrectAppName' not in menu, menu
-            assert b'A All' in menu, menu
+            menu = read_until(master, 'Q 取消'.encode())
+            assert '0/1 已选'.encode() in menu and b'IncorrectAppName' not in menu, menu
+            assert 'A 全选'.encode() in menu, menu
             if choice in ('select', 'all'):
                 time.sleep(.12)
                 os.write(master, b' ' if choice == 'select' else b'a')
-                menu += read_until(master, b'1/1 selected')
+                menu += read_until(master, '1/1 已选'.encode())
             time.sleep(.12)
             os.write(master, b'q' if choice == 'cancel' else b'\r')
-            reviewed = read_until(master, b'cancel: ')
+            reviewed = read_until(master, '取消: '.encode())
             removes = choice in ('select', 'all')
-            assert (b'Personal data kept' in reviewed) != removes, reviewed
+            assert ('保留的个人数据'.encode() in reviewed) != removes, reviewed
             # Leaving the picker restores the old preview; the redrawn plan
             # starts on a cleared screen so the stale one is not left above it.
             redrawn = reviewed.rsplit(b'\x1b[?1049l', 1)[-1]
             cleared = redrawn.find(b'\x1b[2J')
-            assert -1 < cleared < redrawn.find(b'Files to be removed'), reviewed
+            assert -1 < cleared < redrawn.find('将移除的文件'.encode()), reviewed
             wait_for_key_read(slave)
             os.write(master, b'\r')
             expected = b'TEST_REMOVE_DATA' if removes else b'TEST_KEEP_DATA'

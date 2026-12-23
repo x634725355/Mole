@@ -201,7 +201,7 @@ EOF
     [[ "$output" == *"RECORD:fedcba9876543210fedcba9876543210fedcba98/66666666-7777-4888-9999-aaaaaaaaaaaa"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"RECORD:0123456789abcdef0123456789abcdef01234567/"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"RECORD:9b1f6d0c2e5a4b7f8c3d1e0a9f8b7c6d5e4f3a2b/"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"2 protected"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"2 受保护"* ]] || { echo "$output"; return 1; }
 }
 
 # Regression for #724: MV3 extension SW caches are keyed by origin hash,
@@ -245,7 +245,7 @@ EOF
     # Non-whitelisted dir must be removed
     [[ "$output" == *"REMOVE:$test_cache/def456hash_other"* ]] || return 1
     # UI reports the protection count
-    [[ "$output" == *"1 protected"* ]] || return 1
+    [[ "$output" == *"1 受保护"* ]] || return 1
 
     rm -rf "$test_cache"
 }
@@ -602,7 +602,7 @@ EOF
     # The readable projects root keeps its normal depth-nine scan.
     grep -q -- "$HOME/Projects.*-maxdepth 9" "$HOME/find-calls" || { cat "$HOME/find-calls"; return 1; }
     # Coverage loss is still reported once as a skipped root.
-    [[ "$output" == *"skipped 1 slow/incomplete root scan"* ]] || { printf '%s\n' "$output"; return 1; }
+    [[ "$output" == *"已跳过 1 次根目录扫描（过慢或未完成）"* ]] || { printf '%s\n' "$output"; return 1; }
 
     rm -rf "$HOME/.config/mole" "$HOME/Library/CloudStorage" "$HOME/Projects" "$HOME/find-calls" "$HOME/find-stub.sh"
 }
@@ -622,9 +622,9 @@ DRY_RUN=true
 clean_project_caches
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Python bytecode cache"* ]] || return 1
-    [[ "$output" == *"Python bytecode cache · python-app"* ]] || return 1
-    [[ "$output" == *"2 dirs"* ]] || return 1
+    [[ "$output" == *"Python 字节码缓存"* ]] || return 1
+    [[ "$output" == *"Python 字节码缓存 · python-app"* ]] || return 1
+    [[ "$output" == *"2 个目录"* ]] || return 1
     [[ "$output" != *"module.pyc"* ]] || return 1
 
     rm -rf "$HOME/Projects"
@@ -660,7 +660,7 @@ EOF
     content=$(tr -d '\r' < "$raw")
     rm -rf "$HOME/Projects" "$raw"
     [[ "$content" == *"SIZE_WHILE:正在检查项目缓存..."* ]] || { echo "$content"; return 1; }
-    [[ "$content" == *"SIZE_WHILE:正在检查项目缓存..."*"STOP"*"Python bytecode cache · python-app"* ]] || { echo "$content"; return 1; }
+    [[ "$content" == *"SIZE_WHILE:正在检查项目缓存..."*"STOP"*"Python 字节码缓存 · python-app"* ]] || { echo "$content"; return 1; }
     [[ "$content" == *"AFTER:none"* ]] || { echo "$content"; return 1; }
 }
 
@@ -679,8 +679,8 @@ DRY_RUN=true
 clean_project_caches
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Python bytecode cache"* ]] || return 1
-    [[ "$output" == *"1 dir,"* ]] || return 1
+    [[ "$output" == *"Python 字节码缓存"* ]] || return 1
+    [[ "$output" == *"1 个目录,"* ]] || return 1
 
 	rm -rf "$HOME/Projects"
 }
@@ -713,7 +713,7 @@ EOF
     rm -rf "$HOME/Projects" "$HOME/discover.trace"
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *COLLECTED* ]] || return 1
-    [[ "$output" == *"Python bytecode cache · python-app"* ]] || return 1
+    [[ "$output" == *"Python 字节码缓存 · python-app"* ]] || return 1
 }
 
 @test "stop_project_cache_prefetch stops an uncollected scan and its workers" {
@@ -1012,8 +1012,8 @@ cat "$EXPORT_LIST_FILE"
 printf '\nSKIPPED=%s\n' "$whitelist_skipped_count"
 EOF
     [ "$status" -eq 0 ]
-    [[ "$output" == *"1 dir,"* ]] || return 1
-    [[ "$output" == *"1 skipped"* ]] || return 1
+    [[ "$output" == *"1 个目录,"* ]] || return 1
+    [[ "$output" == *"1 已跳过"* ]] || return 1
     [[ "$output" == *"EXPORT"* ]] || return 1
     [[ "$output" == *"$HOME/Projects/python-app/pkg/__pycache__"* ]] || return 1
     [[ "$output" != *"$HOME/Projects/python-app/protected/__pycache__"* ]] || return 1
@@ -1762,12 +1762,12 @@ source "$PROJECT_ROOT/bin/clean.sh"
 DRY_RUN=true
 record_dry_run_cleanup_target() { printf '%s\n' "$1" >> "$HOME/preview"; }
 clean_project_caches > "$HOME/out"
-sed -E $'s/\x1b\\[[0-9;]*m//g' "$HOME/out" | grep "build cache" | sed -E 's/^[^A-Z]*//; s/, [0-9.]+[KMG]?B dry$//; s/ · [0-9.]+[KMG]?B dry$//' | LC_ALL=C sort > "$HOME/rows"
+sed -E $'s/\x1b\\[[0-9;]*m//g' "$HOME/out" | grep "build 缓存" | sed -E 's/^[^A-Z]*//; s/，[0-9.]+[KMG]?B 预览$//; s/ · [0-9.]+[KMG]?B 预览$//' | LC_ALL=C sort > "$HOME/rows"
 diff "$HOME/rows" - <<'ROWS' || exit 11
-Flutter build 缓存 · notes · 2 items
-Flutter build 缓存 · shop · 6 items
-Flutter build 缓存 · shop-admin · 2 items
-Next.js build 缓存 · shop · 2 items
+Flutter build 缓存 · notes · 2 项
+Flutter build 缓存 · shop · 6 项
+Flutter build 缓存 · shop-admin · 2 项
+Next.js build 缓存 · shop · 2 项
 Next.js build 缓存 · site
 ROWS
 # Every path is still previewed on its own.
@@ -1829,7 +1829,7 @@ for package in a-listed b-tracked c-nested d-clean; do
 done
 EOF
     [ "$status" -eq 0 ] || { echo "status $status: $output"; return 1; }
-    [[ "$output" == *"Flutter build 缓存 · shop"*"5 items"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"Flutter build 缓存 · shop"*"5 项"* ]] || { echo "$output"; return 1; }
 }
 
 @test "clean_project_caches scans configured roots instead of HOME" {
@@ -2095,7 +2095,7 @@ EOF
     elapsed=$(printf '%s\n' "$output" | awk -F= '/ELAPSED=/{print $2}' | tail -1)
     [[ "$elapsed" =~ ^[0-9]+$ ]] || return 1
     (( elapsed < 5 )) || return 1
-    [[ "$output" == *"Project caches · skipped 1 slow/incomplete root scan"* ]] || return 1
+    [[ "$output" == *"项目缓存 · 已跳过 1 次根目录扫描（过慢或未完成）"* ]] || return 1
 
 	rm -rf "$HOME/.config/mole" "$HOME/SlowProjects" "$fake_bin"
 }
@@ -2744,7 +2744,7 @@ EOF
     mkdir -p "$stub_bin" "$root/app/.next" "$root/other"
     # GNU find failed on a File Provider mount BSD find walks past, and the
     # whole root was then counted as a failed scan.
-    printf '#!/bin/bash\necho "find: Operation 超时" >&2\nexit 1\n' > "$stub_bin/find"
+    printf '#!/bin/bash\necho "find: Operation timed out" >&2\nexit 1\n' > "$stub_bin/find"
     chmod +x "$stub_bin/find"
 
     run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="$stub_bin:$PATH" ROOT="$root" /bin/bash --noprofile --norc << 'EOF'
@@ -2805,7 +2805,7 @@ BASH
     [[ "$output" == *"$HOME/Projects/good/__pycache__"* ]] || return 1
     [[ "$output" != *"$HOME/Projects/slow/__pycache__"* ]] || return 1
     [[ "$output" != *"node_modules"* ]] || return 1
-    [[ "$output" == *"Project caches · partial coverage in 1 root scan"* ]]
+    [[ "$output" == *"项目缓存 · 部分覆盖于 1 次根目录扫描"* ]]
 }
 
 @test "a timed-out project cache root keeps timeout status when no child unit completes" {

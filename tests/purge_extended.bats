@@ -499,7 +499,7 @@ unset MOLE_PURGE_YES MOLE_DRY_RUN
 clean_project_artifacts
 EOF
     [ "$status" -ne 0 ]
-    [[ "$output" == *"Purge requires confirmation"* ]] || return 1
+    [[ "$output" == *"Purge 需要确认"* ]] || return 1
 }
 
 @test "purge inspection never executes repository fsmonitor hooks" {
@@ -603,7 +603,7 @@ EOF_INNER
         echo "$output"
         return 1
     }
-    [[ "$output" == *"Could not inspect ~/www/test-project/node_modules; kept"* ]] || return 1
+    [[ "$output" == *"无法检查 ~/www/test-project/node_modules；已保留"* ]] || return 1
     [[ "$output" == *"OUTCOME=incomplete"* ]] || return 1
 }
 
@@ -669,7 +669,7 @@ EOF_INNER
         echo "$output"
         return 1
     }
-    [[ "$output" != *"[DRY RUN] ~/www/test-project/node_modules"* ]] || {
+    [[ "$output" != *"[预览] ~/www/test-project/node_modules"* ]] || {
         echo "$output"
         return 1
     }
@@ -1320,7 +1320,7 @@ printf 'OUTCOME=%s\n' "$PURGE_RUN_OUTCOME"
 EOF_SWAP
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"OUTCOME=no_candidates"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"No eligible project artifacts to purge"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"没有符合条件的项目产物可清理"* ]] || { echo "$output"; return 1; }
     [[ "$output" != *"SELECTED:"* ]] || { echo "$output"; return 1; }
 }
 

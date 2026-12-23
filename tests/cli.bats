@@ -428,10 +428,10 @@ tagline="${GREEN}${MOLE_TAGLINE}${NC}"$'\n'
 
 # The real banner is used: command substitution strips its trailing blank line,
 # so the separator has to come from the notice itself.
-out="$(render 'Update 9.8.7 available, run mo update')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}Update 9.8.7 available, run ${GREEN}mo update${NC}"$'\n'"${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
-out="$(render 'New nightly commit abc1234 available, run mo update --nightly')"
-[[ "$out" == *"${tagline}${line}"$'\n'"${line}New nightly commit abc1234 available, run ${GREEN}mo update --nightly${NC}"$'\n'"${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
+out="$(render '发现新版本 9.8.7，请运行 mo update')"
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}发现新版本 9.8.7，请运行 ${GREEN}mo update${NC}"$'\n'"${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
+out="$(render '发现新的 nightly 提交 abc1234，请运行 mo update --nightly')"
+[[ "$out" == *"${tagline}${line}"$'\n'"${line}发现新的 nightly 提交 abc1234，请运行 ${GREEN}mo update --nightly${NC}"$'\n'"${line}"$'\n'"${line}清理"* ]] || { printf '%q\n' "$out"; exit 1; }
 
 # Control: without a notice no extra rows appear between banner and options.
 out="$(render '')"
@@ -440,9 +440,9 @@ out="$(render '')"
 # Rendering must not rewrite the stored text: the idle refresh compares it
 # against the plain cache contents on every tick.
 MAIN_MENU_BANNER=""
-MAIN_MENU_UPDATE_MESSAGE='Update 9.8.7 available, run mo update'
+MAIN_MENU_UPDATE_MESSAGE='发现新版本 9.8.7，请运行 mo update'
 show_main_menu 1 true > /dev/null
-[[ "$MAIN_MENU_UPDATE_MESSAGE" == 'Update 9.8.7 available, run mo update' ]] || exit 1
+[[ "$MAIN_MENU_UPDATE_MESSAGE" == '发现新版本 9.8.7，请运行 mo update' ]] || exit 1
 EOF
 
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
@@ -558,7 +558,7 @@ export MOLE_CONFIG_DIR="$HOME/config"
 mkdir -p "$HOME/.cache/mole" "$MOLE_CONFIG_DIR"
 msg_cache="$HOME/.cache/mole/update_message"
 receipt="$MOLE_CONFIG_DIR/install_channel"
-nightly_notice='New nightly commit bbbbbbb available, run mo update --nightly'
+nightly_notice='发现新的 nightly 提交 bbbbbbb，请运行 mo update --nightly'
 source "$PROJECT_ROOT/mole"
 show_brand_banner() { :; }
 show_main_menu() { :; }
@@ -574,7 +574,7 @@ press_u() {
 }
 is_homebrew_install() { return 1; }
 press_u nightly "$nightly_notice"
-press_u nightly 'Update 9.8.7 available, run mo update'
+press_u nightly '发现新版本 9.8.7，请运行 mo update'
 press_u stable "$nightly_notice"
 # No receipt of its own: the default one belongs to another install.
 mkdir -p "$HOME/.config/mole"
@@ -1287,7 +1287,7 @@ EOF
 		MOLE_PAM_SUDO_LOCAL_FILE="$pam_local" \
 		"$PROJECT_ROOT/bin/touchid.sh" enable
 	[ "$status" -eq 0 ]
-	[[ "$output" != *"already enabled"* ]] || return 1
+	[[ "$output" != *"无需更改"* ]] || return 1
 	grep -q '^auth[[:space:]]*sufficient[[:space:]]*pam_tid\.so' "$pam_local"
 }
 

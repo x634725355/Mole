@@ -46,7 +46,7 @@ run_selector() {
     [[ "$output" == *"SELECTED=/fixture/Alpha.app"* ]] || return 1
     [[ "$output" == *"KEYS=9"* ]] || return 1
     run cat "$MENU_OUTPUT"
-    [[ "$output" == *'/ Search: [100%]'* ]] || return 1
+    [[ "$output" == *'/ 搜索: [100%]'* ]] || return 1
     [[ "$output" != *'invalid format'* ]] || return 1
 }
 
@@ -54,9 +54,9 @@ run_selector() {
     COLUMNS=40 run_selector CHAR:/ CHAR:a CHAR:b CHAR:c CHAR:d CHAR:e CHAR:f CHAR:g CHAR:h CHAR:i \
         CHAR:j CHAR:k CHAR:l CHAR:m CHAR:n CHAR:o CHAR:p CHAR:q ENTER
     run cat "$MENU_OUTPUT"
-    # 40 columns leave 11 for "(0/5; 0 selected)" plus the query: "..." and 8 characters.
-    [[ "$output" == *'/ Search: ...jklmnopq'$'\033'* ]] || return 1
-    [[ "$output" != *'/ Search: abcdefgh...'* ]] || return 1
+    # 40 columns still keep the end of the query visible while typing.
+    [[ "$output" == *'/ 搜索: ...efghijklmnopq'* ]] || return 1
+    [[ "$output" != *'/ 搜索: abcdefgh...'* ]] || return 1
 }
 
 @test "uninstall preserves selected app identities across sorting and searching" {
@@ -78,7 +78,7 @@ run_selector() {
     [[ "$output" == *"SELECTED=/fixture/Studio.app"* ]] || return 1
     [[ "$output" == *"KEYS=11"* ]] || return 1
     run cat "$MENU_OUTPUT"
-    [[ "$output" == *"No matches"* ]] || return 1
+    [[ "$output" == *"无匹配"* ]] || return 1
 }
 
 @test "uninstall cannot submit hidden selections from an empty search result" {
@@ -99,12 +99,14 @@ run_selector() {
     run_selector CHAR:/ CHAR:v CHAR:i CHAR:s ENTER
     run cat "$MENU_OUTPUT"
     # Q clears an applied search, so its frame must not label Q as Cancel.
-    # Typing frames draw "vis_"; only the applied frame has a color reset here.
-    local applied="${output##*Search: vis$'\033'}"
-    [[ "$applied" != "$output" ]] || return 1
-    applied="${applied%%$'\033[H'*}"
-    [[ "$applied" == *"Esc 清除"* ]] || return 1
-    [[ "$applied" != *"Q Cancel"* ]] || return 1
+    # Typing frames draw "vis_"; the applied frame has "vis" without the cursor.
+    local plain applied
+    plain=$(printf '%s\n' "$output" | sed $'s/\033\\[[0-9;]*[A-Za-z]//g')
+    applied="${plain##*搜索: vis  (}"
+    [[ "$applied" != "$plain" ]] || { echo "$plain"; return 1; }
+    applied="${applied%%选择要卸载*}"
+    [[ "$applied" == *"Esc 清除"* ]] || { echo "$applied"; return 1; }
+    [[ "$applied" != *"Q 取消"* ]] || { echo "$applied"; return 1; }
 }
 
 @test "uninstall footer prioritizes core actions before optional hints" {
@@ -114,19 +116,19 @@ run_selector() {
         run_selector CHAR:s QUIT
         run cat "$MENU_OUTPUT"
         [[ "$output" == *"Space 选择"* ]] || return 1
-        [[ "$output" == *"Enter Save"* ]] || return 1
-        [[ "$output" == *"Q Cancel"* ]] || return 1
-        if ((COLUMNS >= 47)); then
-            [[ "$output" == *"/ Search"* ]] || return 1
+        [[ "$output" == *"Enter 保存"* ]] || return 1
+        [[ "$output" == *"Q 取消"* ]] || return 1
+        if ((COLUMNS >= 41)); then
+            [[ "$output" == *"/ 搜索"* ]] || return 1
         else
-            [[ "$output" != *"/ Search"* ]] || return 1
+            [[ "$output" != *"/ 搜索"* ]] || return 1
         fi
-        if ((COLUMNS >= 56)); then
-            [[ "$output" == *"S Name"* ]] || return 1
+        if ((COLUMNS >= 50)); then
+            [[ "$output" == *"S 名称"* ]] || return 1
         else
-            [[ "$output" != *"S Name"* ]] || return 1
+            [[ "$output" != *"S 名称"* ]] || return 1
         fi
-        if ((COLUMNS >= 80)); then
+        if ((COLUMNS >= 58)); then
             [[ "$output" == *"O A-Z"* ]] || return 1
         else
             [[ "$output" != *"O A-Z"* ]] || return 1
@@ -155,7 +157,7 @@ run_selector() {
         /usr/bin/script -q "$raw" /bin/bash --noprofile --norc -c '
             source "$PROJECT_ROOT/lib/core/common.sh"
             source "$STOP_FN"
-            MOLE_SPINNER_PREFIX="" start_inline_spinner "Preparing app list..."
+            MOLE_SPINNER_PREFIX="" start_inline_spinner "正在准备应用列表..."
             pid="$INLINE_SPINNER_PID"
             [[ -n "$pid" ]] && echo "SPINNER_STARTED"
             /bin/sleep 0.2

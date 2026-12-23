@@ -44,7 +44,7 @@ setup() {
 	run "$PROJECT_ROOT/bin/completion.sh" --help
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"用法: mole completion"* ]] || return 1
-	[[ "$output" == *"Auto-install"* ]]
+	[[ "$output" == *"自动安装"* ]]
 }
 
 @test "completion bash generates valid bash script" {
@@ -116,7 +116,7 @@ setup() {
 	[[ "$output" == *"--json"* ]] || return 1
 	[[ "$output" == *"--limit"* ]] || return 1
 	[[ "$output" == *"--include-empty"* ]] || return 1
-	[[ "$output" == *"--yes[Confirm unattended cleanup of eligible artifacts]"* ]] || return 1
+	[[ "$output" == *"--yes[确认无人值守清理符合条件的产物]"* ]] || return 1
 	[[ "$output" != *"--select"* ]] || return 1
 	[[ "$output" != *"--categories"* ]] || return 1
 	[[ "$output" != *"--exclude-paths"* ]]
@@ -159,8 +159,8 @@ setup() {
 	# Simulate auto-install (no interaction)
 	run /bin/bash -c "echo 'y' | \"$PROJECT_ROOT/bin/completion.sh\""
 
-	if [[ "$output" == *"Already configured"* ]]; then
-		skip "Already configured from previous test"
+	if [[ "$output" == *"已更新"* ]]; then
+		skip "已更新 from previous test"
 	fi
 
 	[ -f "$HOME/.zshrc" ] || skip "Auto-install didn't create .zshrc"
@@ -176,7 +176,7 @@ setup() {
 
 	run env SHELL=/bin/zsh "$PROJECT_ROOT/bin/completion.sh"
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"updated"* ]]
+	[[ "$output" == *"已更新"* ]]
 }
 
 @test "completion --dry-run previews changes without writing config" {
@@ -208,7 +208,7 @@ setup() {
 @test "completion fish includes explicit unattended purge consent" {
     run "$PROJECT_ROOT/bin/completion.sh" fish
     [ "$status" -eq 0 ]
-    [[ "$output" == *'__fish_seen_subcommand_from purge" -l yes -d "Confirm unattended cleanup of eligible artifacts"'* ]]
+    [[ "$output" == *'__fish_seen_subcommand_from purge" -l yes -d "确认无人值守清理符合条件的产物"'* ]]
 }
 
 @test "completion auto-install preserves a symlinked zshrc" {
@@ -229,7 +229,7 @@ setup() {
 
 	run env SHELL=/bin/zsh "$PROJECT_ROOT/bin/completion.sh" --dry-run
 	[ "$status" -eq 0 ] || { echo "$output"; return 1; }
-	[[ "$output" != *"Would normalize completion entry"* ]] || return 1
+	[[ "$output" != *"将规范"* ]] || return 1
 	[ "$(cat "$HOME/.zshrc")" = "gizmo completion zsh" ]
 }
 
@@ -257,14 +257,14 @@ RC
 @test "completion confirmation cancels on closed input (#1837)" {
 	run /bin/bash -c "SHELL=/bin/zsh \"$PROJECT_ROOT/bin/completion.sh\" </dev/null"
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Cancelled"* ]] || return 1
+	[[ "$output" == *"已取消"* ]] || return 1
 	[ ! -f "$HOME/.zshrc" ]
 }
 
 @test "completion fish confirmation cancels on closed input (#1837)" {
 	run /bin/bash -c "SHELL=/bin/fish \"$PROJECT_ROOT/bin/completion.sh\" </dev/null"
 	[ "$status" -ne 0 ]
-	[[ "$output" == *"Cancelled"* ]] || return 1
+	[[ "$output" == *"已取消"* ]] || return 1
 	[ ! -f "$HOME/.config/fish/completions/mole.fish" ]
 	[ ! -f "$HOME/.config/fish/completions/mo.fish" ]
 }
@@ -276,7 +276,7 @@ RC
 	local cmd shell_name expected
 	for cmd in mole mo; do
 		for shell_name in bash zsh fish; do
-			expected="complete -f -c $cmd -n \"__fish_seen_subcommand_from completion; and not __fish_seen_subcommand_from bash zsh fish\" -a $shell_name -d \"generate $shell_name completion\""
+			expected="complete -f -c $cmd -n \"__fish_seen_subcommand_from completion; and not __fish_seen_subcommand_from bash zsh fish\" -a $shell_name -d \"生成 $shell_name 补全\""
 			[[ "$output" == *"$expected"* ]] || return 1
 		done
 	done

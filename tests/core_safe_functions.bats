@@ -352,7 +352,7 @@ check_find_delete_cancellation() {
 
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '$fake_caches/Library/Caches/victim'"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"resolves into a critical system path"* ]] || return 1
+    [[ "$output" == *"解析到关键系统路径"* ]] || return 1
 }
 
 @test "validate_path_for_deletion rejects a target whose ancestor symlink redirects into protected user data" {
@@ -461,7 +461,7 @@ check_find_delete_cancellation() {
     # The volume's own System tree is not the directory the root calls /System.
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/System/Volumes/Data/System/Library/Caches/com.example' 2>&1"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"critical system path"* ]]
+    [[ "$output" == *"关键系统路径"* ]]
 }
 
 @test "validate_path_for_deletion accepts CoreSimulator system cache children" {
@@ -475,7 +475,7 @@ check_find_delete_cancellation() {
 
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '/Library/Extensions/com.example.driver/com.apple.metal' 2>&1"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"critical system path"* ]]
+    [[ "$output" == *"关键系统路径"* ]]
 }
 
 @test "validate_path_for_deletion rejects endpoint-security agent var/folders caches" {
@@ -1895,7 +1895,7 @@ EOF
 
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; validate_path_for_deletion '$link_path' 2>&1"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"protected system path"* ]]
+    [[ "$output" == *"受保护的系统路径"* ]]
 }
 
 @test "safe_remove silent mode hides protected symlink validation warning" {
@@ -1905,7 +1905,7 @@ EOF
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; safe_remove '$link_path' true 2>&1"
     [ "$status" -eq 1 ]
     [[ -L "$link_path" ]] || return 1
-    [[ "$output" != *"Symlink points to protected system path"* ]]
+    [[ "$output" != *"符号链接指向受保护的系统路径"* ]]
 }
 
 @test "safe_remove successfully removes file" {
@@ -2104,7 +2104,7 @@ EOF
     for age in 08 x 7d "a[0]" -1; do
         run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; safe_find_delete '$dir' '*.tmp' '$age' 'f' 2>&1"
         [ "$status" -eq 1 ] || { echo "age=$age $output"; rm -rf "$dir"; return 1; }
-        [[ "$output" == *"Invalid age"* ]] || { echo "age=$age $output"; rm -rf "$dir"; return 1; }
+        [[ "$output" == *"天数无效"* ]] || { echo "age=$age $output"; rm -rf "$dir"; return 1; }
         [ -e "$dir/old.tmp" ] || { echo "age=$age removed the file"; rm -rf "$dir"; return 1; }
     done
     rm -rf "$dir"
@@ -2340,7 +2340,7 @@ SCRIPT
         safe_sudo_remove '$link_dir' 2>&1
     "
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Refusing to sudo remove symlink"* ]]
+    [[ "$output" == *"拒绝用 sudo 删除符号链接"* ]]
 }
 
 @test "safe_sudo_remove never opens an interactive sudo prompt" {
@@ -4018,7 +4018,7 @@ SCRIPT
 @test "safe_find_delete validates type filter" {
     run /bin/bash -c "source '$PROJECT_ROOT/lib/core/common.sh'; safe_find_delete '$TEST_DIR' '*.tmp' 7 'x' 2>&1"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Invalid type filter"* ]]
+    [[ "$output" == *"类型过滤无效"* ]]
 }
 
 @test "safe_find_delete deletes old files" {
@@ -4118,7 +4118,7 @@ printf 'LOADED_RC=%s\n' "$rc"
 EOF
     [ "$status" -eq 0 ] || { echo "$output"; return 1; }
     [[ "$output" == *"RC=1 REASON=protected"* ]] || { echo "$output"; return 1; }
-    [[ "$output" == *"protection rules not loaded"* ]] || { echo "$output"; return 1; }
+    [[ "$output" == *"保护规则未加载"* ]] || { echo "$output"; return 1; }
     [[ "$output" == *"LOADED_RC=0"* ]]
 }
 
@@ -4776,6 +4776,9 @@ start_section_spinner() { :; }
 stop_section_spinner() { :; }
 note_activity() { :; }
 safe_clean() { echo "CLEAN:$2|$1"; }
+# Host pnpm/yarn processes must not make this relocated-home check look busy.
+corepack_process_state() { return 1; }
+mise_process_state() { return 1; }
 
 mkdir -p "$HOME/.local/share/cargo" "$HOME/Library/Caches/mise" "$HOME/.local/share/corepack-home/v1"
 for good in "$HOME/.local/share/cargo" "$HOME/Library/Caches/mise" "$HOME/.local/share/corepack-home"; do

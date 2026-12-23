@@ -222,17 +222,17 @@ print('PASS: all seven interactive subcommands retain their status and show the 
 for flag in ['--json', '-json', '--json=true', '-json=true', '--ndjson', '--watch', '-watch', '--watch=true',
              '-watch=true', '--help', '-h', '--version', '-V', '--list', '--list=x']:
     check_notice(setup + f'''run_mole_command /bin/bash -c 'printf "JSON_OUTPUT\\n"' test {flag}''',
-                 required=(b'JSON_OUTPUT',), forbidden=(b'CHECK_CALLED', b'Update 9.8.7'))
+                 required=(b'JSON_OUTPUT',), forbidden=(b'CHECK_CALLED', '发现新版本 9.8.7'.encode()))
 # Each of the three standard streams alone is enough to skip the notice. The
 # all-terminal runs above are the positive control for CHECK_CALLED.
 for redirect in ['> "$HOME/output"', '< /dev/null', '2> "$HOME/errors"']:
     check_notice(setup + f"""run_mole_command /bin/bash -c 'exit 0' {redirect}""",
-                 forbidden=(b'CHECK_CALLED', b'Update 9.8.7'))
+                 forbidden=(b'CHECK_CALLED', '发现新版本 9.8.7'.encode()))
 print('PASS: machine-readable flags, help, lists and any redirected stream stay silent')
 
 check_notice(setup + '''run_mole_command /bin/bash -c 'trap "exit 130" INT; echo CHILD_READY; while :; do :; done' ''',
              expected_status=130, wait_marker=b'CHILD_READY', keys=b'\x03',
-             forbidden=(b'Update 9.8.7',))
+             forbidden=('发现新版本 9.8.7'.encode(),))
 print('PASS: Ctrl-C preserves cancellation without printing an update notice')
 
 # Trace only bounded router events, never the child's busy loop or PTY output.
@@ -256,7 +256,7 @@ router_trace += instrument_router('[[ "$observed_generation" -eq "$signal_genera
 for sig in [signal.SIGHUP, signal.SIGINT, signal.SIGTERM]:
     check_notice(setup + router_trace + '''echo WRAPPER_PID=$$; run_mole_command /bin/bash -c 'trap "exit 130" INT; trap "exit 143" TERM; echo CHILD_READY; while :; do :; done' ''',
                  expected_status=128 + sig, wait_marker=b'CHILD_READY', parent_signal=sig,
-                 forbidden=(b'Update 9.8.7',))
+                 forbidden=('发现新版本 9.8.7'.encode(),))
 print('PASS: signals sent only to the router are forwarded to its child')
 check_notice(setup + '''run_mole_command /bin/bash -c 'echo READ_READY; IFS= read -r text; echo GOT:$text' ''',
              wait_marker=b'READ_READY', keys=b'hello\n', required=(b'GOT:hello',))
@@ -279,7 +279,7 @@ echo WRAPPER_PID=$$
 run_mole_command "$HOME/signal-child"
 """,
                           expected_status=128 + first, wait_marker=b'CHILD_READY', parent_signal=first,
-                          repeat_signal=repeat, required=(b'CLEANUP_DONE',), forbidden=(b'Update 9.8.7',))
+                          repeat_signal=repeat, required=(b'CLEANUP_DONE',), forbidden=('发现新版本 9.8.7'.encode(),))
     assert output.index(b'CLEANUP_DONE') < output.index(b'CASE_EXIT='), output
 print('PASS: repeated signals preserve the first cancellation and wait for child cleanup')
 
@@ -296,12 +296,12 @@ chmod 755 "$HOME/bad-interp.sh"
 for target, message, status in [('nope.sh', b'No such file or directory', 1), ('plain.sh', b'Permission denied', 1),
                                 ('adir', b'is a directory', 126)]:
     check_notice(unlaunchable + f'run_mole_command "$HOME/{target}"', expected_status=status,
-                 required=(message,), forbidden=(b'CHECK_CALLED', b'Update 9.8.7'))
+                 required=(message,), forbidden=(b'CHECK_CALLED', '发现新版本 9.8.7'.encode()))
 # A #! line naming a missing interpreter is caught before the wrapper spawns
 # anything, so bash names the interpreter ('bad interpreter') instead of the
 # wrapper blaming the script, and no update check starts.
 check_notice(unlaunchable + 'run_mole_command "$HOME/bad-interp.sh"', expected_status=1,
-             required=(b'bad interpreter',), forbidden=(b'CHECK_CALLED', b'Update 9.8.7'))
+             required=(b'bad interpreter',), forbidden=(b'CHECK_CALLED', '发现新版本 9.8.7'.encode()))
 print('PASS: an unlaunchable target keeps the diagnostic and status of a plain exec')
 
 # Without /usr/bin/perl the command still runs through the plain exec path and
@@ -310,13 +310,13 @@ print('PASS: an unlaunchable target keeps the diagnostic and status of a plain e
 check_notice(setup + """
 eval "$(declare -f run_mole_command | sed 's|/usr/bin/perl|/nonexistent/perl|g')"
 run_mole_command /bin/bash -c 'printf "COMMAND_DONE\\\\n"; exit 7'
-""", expected_status=7, required=(b'COMMAND_DONE',), forbidden=(b'nonexistent', b'Update 9.8.7'))
+""", expected_status=7, required=(b'COMMAND_DONE',), forbidden=(b'nonexistent', '发现新版本 9.8.7'.encode()))
 print('PASS: a missing perl falls back to a plain exec with the command status')
 
 # A child killed by a signal must not surface bash's job-status line, which
 # quotes the internal perl one-liner; the status still reports the signal.
 check_notice(setup + '''run_mole_command /bin/bash -c 'echo CHILD_READY; kill -KILL $$' ''',
-             expected_status=137, required=(b'CHILD_READY',), forbidden=(b'perl', b'Killed', b'Update 9.8.7'))
+             expected_status=137, required=(b'CHILD_READY',), forbidden=(b'perl', b'Killed', '发现新版本 9.8.7'.encode()))
 print('PASS: a child killed by a signal keeps its status without bash job-status text')
 
 # Bash prints that same job-status line from whichever command finishes first
@@ -327,7 +327,7 @@ after_launch = instrument_router('command_pid=$!',
                                  'command_pid=$!; local launch_deadline=$((SECONDS + 2)); '
                                  'while ((SECONDS < launch_deadline)); do :; done; /bin/echo > /dev/null')
 check_notice(setup + after_launch + '''run_mole_command /bin/bash -c 'echo CHILD_READY; kill -KILL $$' ''',
-             expected_status=137, required=(b'CHILD_READY',), forbidden=(b'perl', b'Killed', b'Update 9.8.7'))
+             expected_status=137, required=(b'CHILD_READY',), forbidden=(b'perl', b'Killed', '发现新版本 9.8.7'.encode()))
 print('PASS: a child that dies before the wait starts leaves no job-status line')
 
 # Delivery counts for INT. A terminal Ctrl-C reaches the child from the tty and
@@ -363,7 +363,7 @@ for early_signal in [None, signal.SIGINT, signal.SIGHUP, signal.SIGTERM]:
                           expected_status=128 + (early_signal or signal.SIGINT), wait_marker=b'CHILD_READY',
                           keys=b'\x03' if terminal_signal else b'',
                           parent_signal=early_signal,
-                          required=(b'INT_COUNT=',), forbidden=(b'Update 9.8.7',))
+                          required=(b'INT_COUNT=',), forbidden=('发现新版本 9.8.7'.encode(),))
     count = re.search(rb'INT_COUNT=(\d+)', output)
     assert count and int(count.group(1)) in ([1, 2] if terminal_signal else [1]), output
 print('PASS: cancellation survives the child-launch PID assignment window')
@@ -375,7 +375,7 @@ before_reset = instrument_router('$SIG{INT}="DEFAULT";',
 early_child = """echo WRAPPER_PID=$$; run_mole_command /bin/bash -c 'trap "exit 130" INT; end=$((SECONDS+2)); while ((SECONDS<end)); do :; done; echo CHILD_COMPLETED'"""
 check_notice(setup + before_reset + early_child, expected_status=130,
              wait_marker=b'BEFORE_RESET', parent_signal=signal.SIGINT,
-             forbidden=(b'CHILD_COMPLETED', b'Update 9.8.7'))
+             forbidden=(b'CHILD_COMPLETED', '发现新版本 9.8.7'.encode()))
 print('PASS: early INT stops the child after its inherited ignore is reset')
 
 before_fork = instrument_router('if [[ "$interrupted" -ne 0 ]]; then',
@@ -384,7 +384,7 @@ launch_marker = instrument_router('$SIG{INT}="DEFAULT";',
                                   '$|=1; print "LAUNCH_ENTER\\n"; $SIG{INT}="DEFAULT";')
 check_notice(setup + before_fork + launch_marker + early_child, expected_status=130,
              wait_marker=b'PRE_FORK_READY', parent_signal=signal.SIGINT,
-             forbidden=(b'LAUNCH_ENTER', b'CHILD_COMPLETED', b'Update 9.8.7'))
+             forbidden=(b'LAUNCH_ENTER', b'CHILD_COMPLETED', '发现新版本 9.8.7'.encode()))
 print('PASS: cancellation before fork skips command launch')
 
 ready_pause = instrument_router('kill "USR1", getppid();',
@@ -399,7 +399,7 @@ ready_handler_window = instrument_router('command_ready=true;',
                                         'command_ready=true; local ready_deadline=$((SECONDS+1)); while ((SECONDS<ready_deadline)); do :; done;')
 check_notice(setup + ready_handler_window + """echo WRAPPER_PID=$$; run_mole_command /bin/bash -c 'trap "exit 130" INT; echo CHILD_READY; while :; do :; done' """,
              expected_status=130, wait_marker=b'CHILD_READY', parent_signal=signal.SIGINT,
-             forbidden=(b'Update 9.8.7',))
+             forbidden=('发现新版本 9.8.7'.encode(),))
 print('PASS: INT during launcher readiness reaches the child')
 
 for launcher_exit, expected_status in [('exit 7;', 7), ('kill "KILL", $$;', 137)]:
@@ -409,10 +409,10 @@ for launcher_exit, expected_status in [('exit 7;', 7), ('kill "KILL", $$;', 137)
 print('PASS: a launcher that exits before readiness does not block the router')
 
 output = check_notice(counter, expected_status=130, wait_marker=b'CHILD_READY', keys=b'\x03',
-                      forbidden=(b'Update 9.8.7',))
+                      forbidden=('发现新版本 9.8.7'.encode(),))
 count = re.search(rb'INT_COUNT=(\d+)', output)
 assert count and int(count.group(1)) in (1, 2), output
 output = check_notice(counter, expected_status=130, wait_marker=b'CHILD_READY', parent_signal=signal.SIGINT,
-                      forbidden=(b'Update 9.8.7',))
+                      forbidden=('发现新版本 9.8.7'.encode(),))
 assert b'INT_COUNT=1\r\n' in output, output
 print(f'PASS: INT reaches the child once from the router and at most twice from a terminal Ctrl-C (saw {int(count.group(1))})')
